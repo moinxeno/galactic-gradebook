@@ -1,0 +1,19 @@
+# A multi-stage build: the heavy Node image builds, the lean nginx image serves.
+# Only the second stage ends up in the result - node_modules and the sources stay out.
+
+FROM docker.io/library/node:24-alpine AS build
+WORKDIR /app
+
+# Copy the manifests first, on their own. If only the sources change, the
+# npm ci layer stays cached and the install is skipped.
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+FROM docker.io/library/nginx:1.29-alpine AS runtime
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
