@@ -1,0 +1,155 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+import { students, subjects } from '@/data/seed'
+import { useGradesStore } from '@/stores/grades'
+import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+import { GRADES, type Grade, type StudentId } from '@/types/domain'
+import StatTile from '@/components/StatTile.vue'
+
+// Comes from the route (`props: true` in the router).
+const props = defineProps<{ subjectId: string }>()
+
+const gradesStore = useGradesStore()
+
+/**
+ * The ID comes from the URL and is freely chosen - /lecturer/subjects/f99
+ * must not crash the view. `undefined` means: no such subject.
+ */
+const subject = computed(() => subjects.find((entry) => entry.id === props.subjectId))
+
+/**
+ * The draft is a LOCAL copy, not store state. Typing changes only the draft;
+ * "Save" writes it into the store in one go.
+ */
+const draft = ref<Record<StudentId, Grade | null>>({})
+const savedAt = ref<Date | null>(null)
+
+function loadDraft() {
+  draft.value = gradesStore.gradeMapForSubject(props.subjectId)
+  savedAt.value = null
+}
+
+// `immediate: true` runs the watcher once right away - so the draft is filled
+// on the first render. Without the watcher, switching from f02 to f03 would
+// keep the old draft: the route changes, but Vue reuses the component.
+watch(() => props.subjectId, loadDraft, { immediate: true })
+
+/** Grades in roster order - the input for the metrics. */
+const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
+
+/** Does the draft differ from the saved state? Derived, never maintained. */
+const isDirty = computed(() =>
+  students.some(
+    (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+  ),
+)
+
+function clearAll() {
+  draft.value = Object.fromEntries(students.map((student) => [student.id, null]))
+}
+
+function save() {
+  gradesStore.saveSubject(props.subjectId, draft.value)
+  savedAt.value = new Date()
+}
+</script>
+
+<template>
+  <div v-if="subject === undefined" class="rounded-lg border border-slate-200 bg-white p-8">
+    <p class="font-medium">Subject not found</p>
+    <p class="mt-1 text-sm text-slate-500">There is nothing here with the ID «{{ subjectId }}».</p>
+    <RouterLink
+      :to="{ name: 'lecturer-subjects' }"
+      class="mt-4 inline-block text-sm font-medium text-sky-700 hover:underline"
+    >
+      Back to the overview
+    </RouterLink>
+  </div>
+
+  <div v-else class="space-y-6">
+    <div>
+      <RouterLink
+        :to="{ name: 'lecturer-subjects' }"
+        class="text-sm text-slate-500 hover:underline"
+      >
+        ← All subjects
+      </RouterLink>
+      <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
+      <p class="text-sm text-slate-500">
+        {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+      </p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <StatTile label="Assessed" :value="`${gradedCount(draftGrades)} / ${students.length}`" />
+      <StatTile label="Average" :value="formatAverage(average(draftGrades))" />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+        @click="clearAll"
+      >
+        Clear
+      </button>
+      <button
+        type="button"
+        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200 disabled:opacity-50"
+        :disabled="!isDirty"
+        @click="loadDraft"
+      >
+        Discard
+      </button>
+      <button
+        type="button"
+        class="rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+        :disabled="!isDirty"
+        @click="save"
+      >
+        Save
+      </button>
+    </div>
+
+    <p v-if="isDirty" class="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
+      Unsaved changes.
+    </p>
+    <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+      Saved at {{ savedAt.toLocaleTimeString() }}.
+    </p>
+
+    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+      <li
+        v-for="student in students"
+        :key="student.id"
+        class="flex items-center justify-between px-4 py-2"
+      >
+        <span>
+          {{ student.lastName }}, {{ student.firstName }}
+          <span class="ml-2 text-xs text-slate-400 tabular-nums">
+            {{ student.matriculationNumber }}
+          </span>
+        </span>
+        <!--
+          Bare for now: a 9 gets straight into the draft (saveSubject filters
+          it out again). Chapter 11 replaces this with GradeInput.
+        -->
+        <input
+          v-model.number="draft[student.id]"
+          type="number"
+          min="1"
+          max="5"
+          :aria-label="`Assessment for ${student.firstName} ${student.lastName}`"
+          class="w-16 rounded border border-slate-300 px-2 py-1 text-center tabular-nums"
+        />
+      </li>
+    </ul>
+
+    <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+      <span v-for="grade in GRADES" :key="grade">
+        {{ grade }}: {{ distribution(draftGrades)[grade] }}×
+      </span>
+    </p>
+  </div>
+</template>
