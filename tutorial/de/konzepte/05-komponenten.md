@@ -211,6 +211,43 @@ dein Fenster in der oberen linken Ecke. Genau das ist mir beim Bauen der Referen
 > **Und ein Hinweis für [Tests mit Vitest](13-tests-vitest.md):** jsdom, die Testumgebung, kennt
 > `showModal()` nicht. Der Test braucht deshalb einen kleinen Ersatz — nachzulesen dort.
 
+## `provide` / `inject`: Ebenen überspringen
+
+Props gehen genau eine Ebene hinunter. Wird ein Wert fünf Ebenen tiefer gebraucht, ist es mühsam,
+ihn durch jede Komponente dazwischen zu reichen („Prop Drilling"), und die mittleren Komponenten
+müssen Props deklarieren, die sie nicht interessieren.
+
+```ts
+// an ancestor, e.g. a form layout
+import { provide, ref, type InjectionKey, type Ref } from 'vue'
+
+export const DENSE_KEY: InjectionKey<Ref<boolean>> = Symbol('dense')
+
+const dense = ref(false)
+provide(DENSE_KEY, dense)
+```
+
+```ts
+// any descendant, however deep
+import { inject, ref } from 'vue'
+const dense = inject(DENSE_KEY, ref(false))   // second argument: default if nobody provides
+```
+
+Der `InjectionKey` gibt `inject` seinen Typ; ein String als Schlüssel käme als `unknown` zurück.
+
+**Wann was:**
+
+| Bedarf | Werkzeug |
+| --- | --- |
+| Eltern → direktes Kind | Props |
+| ein Teilbaum teilt eine Einstellung (Größe eines Formulars, Dichte einer Tabelle, ein Theme für einen Abschnitt) | `provide` / `inject` |
+| unabhängige Teile der App teilen State (angemeldete Person, Noten) | Pinia |
+
+Das Gradebook braucht `provide`/`inject` nicht: Der geteilte State ist global (Pinia), und die
+Komponentenbäume sind flach. Du benutzt es aber, ohne es zu merken — der Router (`useRoute`),
+Pinia (`useXStore`) und vue-i18n (`useI18n`) bauen alle darauf auf. `app.use(plugin)` stellt
+etwas ganz oben bereit, und die Funktion `use…()` holt es sich per `inject`.
+
 ## Warum überhaupt Basiskomponenten
 
 Statt
@@ -232,7 +269,7 @@ vergessen.
 Wo die Grenze verläuft:
 
 - **`components/base/`** — weiß nichts über Noten. `BaseButton`, `BaseInput`, `BaseCard`,
-  `BaseTable`, `BaseBadge`, `BaseSelect`, `EmptyState`. In jedem Projekt wiederverwendbar.
+  `BaseTable`, `BaseBadge`, `BaseDialog`, `EmptyState`. In jedem Projekt wiederverwendbar.
 - **`components/`** — kennt die Fachlichkeit. `GradeInput`, `GradeBadge`,
   `GradeDistributionChart`, `StatTile`, `AppNav`.
 - **`views/`** — eine ganze Seite, hängt an einer Route.
@@ -305,5 +342,5 @@ Baue sie in deinem Bildschirm aus [Vue-Reaktivität](04-vue-reactivity.md) ein u
 
 - `reference/src/components/base/` — alle Basiskomponenten
 - `reference/src/components/base/BaseDialog.vue` — das native `<dialog>`
-- `reference/src/components/base/BaseSelect.vue` — die generische Variante
+- `reference/src/components/base/BaseInput.vue` — `useId()` und `aria-describedby`
 - `reference/src/components/base/BaseCard.vue` — `$slots.header`

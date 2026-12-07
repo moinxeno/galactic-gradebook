@@ -6,12 +6,12 @@
 ## Wo du stehst
 
 Die App ist fertig und sieht gut aus. Abgesichert ist nichts — jede Änderung an `seed.ts` oder
-am Store prüfst du von Hand durch Klicken.
+einem Store wird von Hand geprüft, durch Herumklicken.
 
 ## Was dazukommt
 
-Vitest, und Tests in der Reihenfolge, in der sie am meisten bringen: erst die reinen
-Funktionen, dann die Stores, zuletzt Komponenten.
+Vitest, und Tests in der Reihenfolge, die am meisten bringt: erst reine Funktionen, dann Stores,
+zuletzt Komponenten.
 
 ```mermaid
 flowchart TD
@@ -19,70 +19,99 @@ flowchart TD
   T2["+ stores/__tests__/auth.spec.ts"] --> Stores["stores/"]
   T3["+ data/__tests__/academies.spec.ts"] --> Data["data/"]
   T4["+ components/__tests__/<br/>GradeInput · BaseDialog"] --> Comp["components/"]
-  classDef neu stroke-width:3px
-  class T1,T2,T3,T4 neu
+  classDef new stroke-width:3px
+  class T1,T2,T3,T4 new
 ```
 
 ## Der Weg
 
-1. **Einrichten:** `vitest`, `@vue/test-utils`, `jsdom`, dazu `vitest.config.ts` und ein
-   `tsconfig.vitest.json`. `npm run test:unit`.
+1. **Einrichten.** Die letzte Ladung Werkzeuge:
 
-2. **Zuerst `lib/`.** Reine Funktionen, keine Vorbereitung, sofort grün. Die Fälle, die zählen,
-   sind die Ränder:
+   ```bash
+   npm install -D vitest @vue/test-utils jsdom @types/jsdom @vitest/eslint-plugin
+   ```
+
+   Dann die Verdrahtung, Datei für Datei:
+
+   - `vitest.config.ts` — `mergeConfig(viteConfig, defineConfig({ test: { environment: 'jsdom', setupFiles: ['./vitest.setup.ts'] } }))`.
+     Das Zusammenführen hält Plugins und den Alias `@/` an einer Stelle. Importier die
+     Vite-Konfiguration als `'./vite.config.ts'` — mit `"module": "nodenext"` in
+     `tsconfig.node.json` ist die Dateiendung Pflicht — und nimm `vitest.config.ts` ins
+     `include` dieser Datei auf.
+   - `tsconfig.vitest.json` — erweitert `tsconfig.app.json`, nimmt nur `src/**/__tests__/*`
+     auf (plus `vitest.setup.ts`), mit `"types": ["node", "jsdom", "vite/client"]`. Trag sie in
+     die `references` von `tsconfig.json` ein, und schließ die Tests in `tsconfig.app.json` aus,
+     damit jede Datei genau einmal geprüft wird.
+   - `vitest.setup.ts` — siehe Schritt 5.
+   - `package.json` — `"test:unit": "vitest run"` und `"test:watch": "vitest"`.
+   - Lint-Regeln für Tests: `pluginVitest.configs.recommended` für `src/**/__tests__/*` in
+     `eslint.config.ts`, `"vitest"` in den `plugins` von `.oxlintrc.json`.
+   - `.gitignore` — `coverage`.
+
+   Tests liegen neben dem Code in Ordnern `__tests__/`: `src/lib/__tests__/grades.spec.ts` und
+   so weiter.
+
+2. **Mit `lib/` anfangen.** Reine Funktionen, kein Setup, sofort grün. Die Fälle, auf die es
+   ankommt, sind die Ränder:
 
    - `average([])` → `null`, nicht `NaN`
-   - `average([1, null, 3])` → `2` — `null` zählt nicht mit
+   - `average([1, null, 3])` → `2` — `null` zählt nicht
    - `parseGrade('')` → `null`, `parseGrade('9')` → `undefined`, `parseGrade('2,0')` → `2`
    - `toUsername('Sabé')` → `sabe`, `toUsername('Groß')` → `gross`
    - `fullName({ firstName: 'Yoda', lastName: 'Yoda' })` → `Yoda`
 
-3. **Dann die Stores.** Pinia braucht je Test eine frische Instanz:
+3. **Dann die Stores.** Pinia braucht pro Test eine frische Instanz:
 
    ```ts
    beforeEach(() => setActivePinia(createPinia()))
    ```
 
-   Und `localStorage` muss zwischen den Tests leer sein, sonst schleppt ein Test den Zustand des
-   vorherigen mit. Genau dafür war es wichtig, dass `createGradeBook()` eine **Funktion** ist
+   Und der `localStorage` muss zwischen den Tests leer sein, sonst schleppt ein Test den Stand
+   des vorigen mit. Genau deshalb war es wichtig, dass `createGradeBook()` eine **Funktion** ist
    und keine exportierte Konstante ([Kapitel 04](04-seed-und-typen.md)).
 
-   Testenswert: erfolgreicher Login, falsches Passwort (`error` gesetzt, nicht angemeldet),
-   unbekannter Benutzername (**dieselbe** Meldung), Logout.
+   Testenswert: eine erfolgreiche Anmeldung, ein falsches Passwort (`error` gesetzt, nicht
+   angemeldet), ein unbekannter Benutzername (**dieselbe** Meldung), das Abmelden.
 
-4. **Ein Test, der die fachliche Zusage absichert.** Der wertvollste Test des ganzen Projekts
-   ist nicht der auf `average`, sondern der auf die Trennung der Akademien: `studentsOf('jedi')`
-   enthält niemanden aus einer anderen Akademie, und `createGradeBook()` trägt für ein
-   Jedi-Fach keine Sith-Lernenden ein. Das ist die Regel, die man beim Refactoring am ehesten
-   versehentlich bricht.
+4. **Ein Test, der das fachliche Versprechen absichert.** Der wertvollste Test im ganzen Projekt
+   ist nicht der auf `average` — es ist der auf die Trennung der Akademien: `studentsOf('jedi')`
+   enthält niemanden aus einer anderen Akademie, und `createGradeBook()` trägt in ein Jedi-Fach
+   nie Sith-Lernende ein. Das ist die Regel, die bei einem Refactoring am ehesten versehentlich
+   bricht.
 
-5. **Zuletzt Komponenten**, und nur die, bei denen Verhalten drinsteckt:
+5. **Komponenten zuletzt**, und nur die mit echtem Verhalten:
 
-   - `GradeInput` — prüft die zentrale Zusage: eine `9` erzeugt **kein** `update:modelValue`,
-     eine leere Eingabe erzeugt eines mit `null`.
-   - `BaseDialog` — öffnet und schließt, Escape funktioniert.
+   - `GradeInput` — prüft das zentrale Versprechen: Eine `9` erzeugt **kein**
+     `update:modelValue`, eine leere Eingabe erzeugt eines mit `null`.
+   - `BaseDialog` — öffnet und schließt, und meldet zurück, wenn der Browser ihn schließt (das
+     tut Escape).
 
-   Teste, was die Nutzerin sieht und tut, nicht die interne Struktur. `findByText` und
-   `trigger('click')` statt Zugriff auf `vm.internerZaehler`.
+   `BaseDialog` stößt zuerst auf eine Lücke in jsdom: Es hat kein `showModal()` und kein
+   `close()`. Behebe das in `vitest.setup.ts`, der Testumgebung, mit ein paar Zeilen Polyfill —
+   nicht in der Komponente. Produktionscode sollte keinen Ballast für ein Problem tragen, das nur
+   Tests haben.
 
-6. **In CI einhängen** — spätestens in [Kapitel 20](20-build-deployment.md).
+   Teste, was die Nutzenden sehen und tun, nicht die innere Struktur. `findByText` und
+   `trigger('click')` statt eines Griffs in `vm.internalCounter`.
+
+6. **In die CI einbinden** — spätestens in [Kapitel 20](20-build-deployment.md).
 
 ## Was noch vereinfacht ist
 
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
 | Keine End-to-End-Tests | Playwright wäre ein eigenes Tutorial | — |
-| Keine Coverage-Schwelle | eine Zahl ersetzt kein Urteil | — |
-| Views sind ungetestet | dort steckt fast nur Darstellung | — |
+| Keine Coverage-Schwelle | eine Zahl ersetzt kein Urteilsvermögen | — |
+| Views sind ungetestet | sie sind fast nur Darstellung | — |
 
 ## Review
 
-- [ ] `npm run test:unit` ist grün und läuft in wenigen Sekunden
+- [ ] `npm run test:unit` ist sauber und läuft in wenigen Sekunden
 - [ ] Ändere `average` so, dass leere Listen `0` liefern → ein Test wird rot
-- [ ] Verschiebe eine lernende Person in `students.ts` in eine andere Akademie → der
-      Trennungs-Test wird rot
-- [ ] Die Tests laufen in beliebiger Reihenfolge und einzeln (`-t`) genauso grün
-- [ ] Kein Test greift auf `localStorage` zu, ohne ihn vorher zu leeren
+- [ ] Verschieb in `students.ts` eine lernende Person in eine andere Akademie → der Test der
+      Trennung wird rot
+- [ ] Tests laufen in jeder Reihenfolge durch, und auch einzeln (`-t`)
+- [ ] Kein Test fasst den `localStorage` an, ohne ihn vorher zu leeren
 
 ## Commit
 
@@ -95,5 +124,1152 @@ git add -A && git commit -m "test: Vitest für lib, Stores und Komponenten"
 ## Zum Nachlesen
 
 - [Konzepte: Tests mit Vitest](../konzepte/13-tests-vitest.md) — Vitest, Store-Tests, Komponententests
-- `reference/src/lib/__tests__/`, `reference/src/stores/__tests__/auth.spec.ts`
-- `reference/src/components/__tests__/GradeInput.spec.ts`
+- Das Listing unten enthält alle neun Testdateien — lies sie wegen der Kommentare, nicht nur
+  wegen der Assertions
+
+## Code am Ende dieses Kapitels
+
+<!-- listing:start -->
+
+Snapshot: [`steps/19-tests-vitest/`](../../../steps/19-tests-vitest/) — das vollständige Projekt an dieser Stelle.
+Mit deinem vergleichen (im Tutorial-Repository ausführen):
+
+```bash
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/19-tests-vitest
+```
+
+**20 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
+
+```text
+.vscode/
+  extensions.json
+public/
+  backgrounds/
+    empire.jpg  (binär)
+    jedi.jpg  (binär)
+    rebels.jpg  (binär)
+    sith.jpg  (binär)
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    __tests__/
+      BaseDialog.spec.ts  ★ neu
+      GradeInput.spec.ts  ★ neu
+    base/
+      BaseBadge.vue
+      BaseButton.vue
+      BaseCard.vue
+      BaseDialog.vue
+      BaseInput.vue
+      BaseTable.vue
+      EmptyState.vue
+    emblems/
+      EmpireEmblem.vue
+      JediEmblem.vue
+      RebelEmblem.vue
+      SithEmblem.vue
+    AcademyBanner.vue
+    AcademyEmblem.vue
+    AppNav.vue
+    GradeBadge.vue
+    GradeDistributionChart.vue
+    GradeInput.vue
+    StatTile.vue
+  composables/
+    __tests__/
+      useAcademyTheme.spec.ts  ★ neu
+      useGradeStats.spec.ts  ★ neu
+    useAcademyTheme.ts
+    useGradeStats.ts
+    useLocalStorage.ts
+    useRandomGrades.ts
+  data/
+    __tests__/
+      academies.spec.ts  ★ neu
+    academies.ts
+    lecturers.ts
+    seed.ts
+    students.ts
+    subjects.ts
+  lib/
+    __tests__/
+      collection.spec.ts  ★ neu
+      grades.spec.ts  ★ neu
+      strings.spec.ts  ★ neu
+    collection.ts
+    grades.ts
+    strings.ts
+  router/
+    index.ts
+  stores/
+    __tests__/
+      auth.spec.ts  ★ neu
+    auth.ts
+    grades.ts
+  types/
+    domain.ts
+  views/
+    lecturer/
+      GradeEntryView.vue
+      SubjectListView.vue
+    student/
+      DashboardView.vue
+      SubjectMirrorView.vue
+    LoginView.vue
+    NotFoundView.vue
+  App.vue
+  main.ts
+.editorconfig
+.gitattributes
+.gitignore  ✎ geändert
+.oxlintrc.json  ✎ geändert
+.prettierrc.json
+eslint.config.ts  ✎ geändert
+index.html
+package-lock.json  ✎ geändert  (generiert)
+package.json  ✎ geändert
+tsconfig.app.json  ✎ geändert
+tsconfig.json  ✎ geändert
+tsconfig.node.json  ✎ geändert
+tsconfig.vitest.json  ★ neu
+vite.config.ts
+vitest.config.ts  ★ neu
+vitest.setup.ts  ★ neu
+```
+
+<details><summary><code>src/components/__tests__/BaseDialog.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import BaseDialog from '@/components/base/BaseDialog.vue'
+
+function mountDialog(modelValue = false) {
+  return mount(BaseDialog, {
+    props: { modelValue, title: 'Accounts' },
+    slots: { default: '<p>Content</p>' },
+    attachTo: document.body,
+  })
+}
+
+describe('BaseDialog', () => {
+  it('starts closed', () => {
+    expect(mountDialog(false).get('dialog').element.open).toBe(false)
+  })
+
+  it('opens when the model turns true', async () => {
+    const wrapper = mountDialog(false)
+
+    await wrapper.setProps({ modelValue: true })
+
+    expect(wrapper.get('dialog').element.open).toBe(true)
+  })
+
+  it('closes again', async () => {
+    const wrapper = mountDialog(false)
+    await wrapper.setProps({ modelValue: true })
+
+    await wrapper.setProps({ modelValue: false })
+
+    expect(wrapper.get('dialog').element.open).toBe(false)
+  })
+
+  it('reports back when the browser closes it itself', async () => {
+    // The case that breaks silently without the @close handler: Escape closes
+    // the native <dialog> without Vue noticing. The model would stay true -
+    // and another click on the opening button would do nothing.
+    const wrapper = mountDialog(true)
+
+    wrapper.get('dialog').element.dispatchEvent(new Event('close'))
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false])
+  })
+
+  it('closes on a click on the backdrop', async () => {
+    const wrapper = mountDialog(true)
+
+    // A click on the <dialog> itself is a click outside - the content lives
+    // in child elements.
+    await wrapper.get('dialog').trigger('click')
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false])
+  })
+
+  it('leaves clicks inside the content alone', async () => {
+    const wrapper = mountDialog(true)
+
+    await wrapper.get('p').trigger('click')
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('shows title and slot content', () => {
+    const wrapper = mountDialog(true)
+
+    expect(wrapper.text()).toContain('Accounts')
+    expect(wrapper.text()).toContain('Content')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/components/__tests__/GradeInput.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import GradeInput from '@/components/GradeInput.vue'
+import type { Grade } from '@/types/domain'
+
+function mountInput(modelValue: Grade | null = null) {
+  return mount(GradeInput, {
+    props: { modelValue, label: 'Grade for a test person' },
+  })
+}
+
+describe('GradeInput', () => {
+  it('shows the value passed in', () => {
+    expect(mountInput(3).get('input').element.value).toBe('3')
+  })
+
+  it('shows a missing grade as an empty field', () => {
+    expect(mountInput(null).get('input').element.value).toBe('')
+  })
+
+  it('reports a valid input upward', async () => {
+    const wrapper = mountInput(null)
+
+    await wrapper.get('input').setValue('2')
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([2])
+  })
+
+  it('reports a cleared field as null', async () => {
+    const wrapper = mountInput(4)
+
+    await wrapper.get('input').setValue('')
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([null])
+  })
+
+  it('does NOT pass invalid input upward', async () => {
+    const wrapper = mountInput(2)
+
+    await wrapper.get('input').setValue('9')
+
+    // The error is shown, but the model stays valid - that's the central
+    // promise of this component.
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    expect(wrapper.text()).toContain('only 1–5')
+    expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
+  })
+
+  it('takes over changes from outside', async () => {
+    const wrapper = mountInput(1)
+
+    // Happens for real on "Fill at random" and when switching subjects.
+    await wrapper.setProps({ modelValue: 5 })
+
+    expect(wrapper.get('input').element.value).toBe('5')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/composables/__tests__/useAcademyTheme.spec.ts</code> — neu</summary>
+
+```ts
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { effectScope, nextTick } from 'vue'
+import { useAcademyPreview, useAcademyTheme } from '@/composables/useAcademyTheme'
+import { useAuthStore } from '@/stores/auth'
+
+/**
+ * `useAcademyTheme` registers watchers. Outside a component they need a scope,
+ * otherwise Vue warns and the watchers are never cleaned up.
+ */
+function runTheme() {
+  const scope = effectScope()
+  scope.run(() => useAcademyTheme())
+  return scope
+}
+
+describe('useAcademyTheme', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    setActivePinia(createPinia())
+    delete document.documentElement.dataset.academy
+    useAcademyPreview().previewAcademyId.value = 'jedi'
+  })
+
+  it('starts signed out with the preview', async () => {
+    runTheme()
+    await nextTick()
+
+    expect(document.documentElement.dataset.academy).toBe('jedi')
+  })
+
+  it('follows the choice on the sign-in screen', async () => {
+    runTheme()
+    const { previewAcademyId } = useAcademyPreview()
+
+    previewAcademyId.value = 'empire'
+    await nextTick()
+
+    expect(document.documentElement.dataset.academy).toBe('empire')
+  })
+
+  it('lets the real academy beat the preview', async () => {
+    runTheme()
+    const auth = useAuthStore()
+
+    // Jedi previewed, but signed in as a Sith acolyte.
+    auth.login('maul', 'maul')
+    await nextTick()
+
+    expect(document.documentElement.dataset.academy).toBe('sith')
+  })
+
+  it('stays with the last real academy after signing out', async () => {
+    runTheme()
+    const auth = useAuthStore()
+    auth.login('thrawn', 'thrawn')
+    await nextTick()
+
+    auth.logout()
+    await nextTick()
+
+    // Without remembering it, signing out would jump back to Jedi visually.
+    expect(document.documentElement.dataset.academy).toBe('empire')
+    expect(useAcademyPreview().previewAcademyId.value).toBe('empire')
+  })
+
+  it('shares the preview state between all callers', () => {
+    // The ref sits outside the function - that's why it's the same one.
+    const a = useAcademyPreview()
+    const b = useAcademyPreview()
+
+    a.previewAcademyId.value = 'rebels'
+
+    expect(b.previewAcademyId.value).toBe('rebels')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/composables/__tests__/useGradeStats.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
+import { useGradeStats } from '@/composables/useGradeStats'
+import type { Grade } from '@/types/domain'
+
+describe('useGradeStats', () => {
+  it('computes over a plain list', () => {
+    const stats = useGradeStats([1, 2, 3, null])
+
+    expect(stats.count.value).toBe(3)
+    expect(stats.total.value).toBe(4)
+    expect(stats.average.value).toBe(2)
+    expect(stats.isComplete.value).toBe(false)
+  })
+
+  it('follows changes to a ref', () => {
+    const grades = ref<(Grade | null)[]>([5, 5])
+    const stats = useGradeStats(grades)
+
+    expect(stats.average.value).toBe(5)
+
+    // This is the actual point: the metrics are computed and update when the
+    // source changes. Had the composable taken a plain array, the value would
+    // stay at 5.
+    grades.value = [1, 1]
+
+    expect(stats.average.value).toBe(1)
+    expect(stats.passRate.value).toBe(100)
+  })
+
+  it('follows a getter too', () => {
+    const grades = ref<(Grade | null)[]>([4])
+    const stats = useGradeStats(() => grades.value)
+
+    grades.value = [4, 5]
+
+    expect(stats.distribution.value).toEqual({ 1: 0, 2: 0, 3: 0, 4: 1, 5: 1 })
+  })
+
+  it('copes with an empty list', () => {
+    const stats = useGradeStats([])
+
+    expect(stats.isEmpty.value).toBe(true)
+    expect(stats.average.value).toBeNull()
+    // peak is at least 1, so the chart never divides by 0.
+    expect(stats.peak.value).toBe(1)
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/data/__tests__/academies.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import {
+  academies,
+  accessEntriesFor,
+  createGradeBook,
+  lecturers,
+  students,
+  studentsOf,
+  subjects,
+  subjectsOf,
+  users,
+} from '@/data/seed'
+import { toUsername } from '@/lib/strings'
+import { GRADES, type AcademyId } from '@/types/domain'
+
+const ACADEMY_IDS: AcademyId[] = ['jedi', 'sith', 'empire', 'rebels']
+
+describe('master data', () => {
+  it('has four academies with one instructor each', () => {
+    expect(academies.size).toBe(4)
+
+    for (const id of ACADEMY_IDS) {
+      expect(lecturers.filter((person) => person.academyId === id).size).toBe(1)
+    }
+  })
+
+  it('spreads trainees and subjects evenly', () => {
+    expect(students.size).toBe(40)
+    expect(subjects.size).toBe(24)
+
+    for (const id of ACADEMY_IDS) {
+      expect(studentsOf(id)).toHaveLength(10)
+      expect(subjectsOf(id)).toHaveLength(6)
+    }
+  })
+
+  it('hands out login names that are unique across academies', () => {
+    // Sign-in searches ONE collection - two identical last names couldn't be
+    // told apart. This test fails the moment someone adds a person with a
+    // last name that already exists.
+    const logins = users.map((user) => toUsername(user.lastName))
+
+    expect(new Set(logins).size).toBe(logins.length)
+  })
+
+  it('gives every academy complete grade labels', () => {
+    for (const academy of academies) {
+      for (const grade of GRADES) {
+        expect(academy.gradeLabels[grade]).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe('studentsOf', () => {
+  it('contains nobody from another academy', () => {
+    // The domain promise: the separation between academies. The rule most
+    // likely to break by accident during a refactor.
+    for (const id of ACADEMY_IDS) {
+      expect(studentsOf(id).every((student) => student.academyId === id)).toBe(true)
+    }
+  })
+})
+
+describe('createGradeBook', () => {
+  it('enters only the own academy per subject', () => {
+    const book = createGradeBook()
+
+    for (const subject of subjects) {
+      const ownIds = studentsOf(subject.academyId).map((student) => student.id)
+      const rowIds = Object.keys(book[subject.id] ?? {})
+
+      // Exactly the own ones - none from outside, none missing.
+      expect(rowIds.sort()).toEqual([...ownIds].sort())
+    }
+  })
+
+  it('has two pre-assessed subjects per academy', () => {
+    const book = createGradeBook()
+
+    for (const id of ACADEMY_IDS) {
+      const graded = subjectsOf(id).filter((subject) =>
+        Object.values(book[subject.id] ?? {}).some((grade) => grade !== null),
+      )
+      expect(graded).toHaveLength(2)
+    }
+  })
+
+  it('returns a fresh object every time', () => {
+    // Were it a constant, one test would influence the next.
+    const first = createGradeBook()
+    const second = createGradeBook()
+
+    expect(first).not.toBe(second)
+    expect(first).toEqual(second)
+  })
+})
+
+describe('accessEntriesFor', () => {
+  it('lists the instructor first, then ten trainees', () => {
+    const entries = accessEntriesFor('jedi')
+
+    expect(entries).toHaveLength(11)
+    expect(entries[0]?.isLecturer).toBe(true)
+    expect(entries.slice(1).every((entry) => !entry.isLecturer)).toBe(true)
+  })
+
+  it('keeps name and login apart', () => {
+    const [lecturer] = accessEntriesFor('jedi')
+
+    expect(lecturer?.name).toBe('Yoda')
+    expect(lecturer?.login).toBe('yoda')
+  })
+
+  it('normalises accents in the login', () => {
+    const sabe = accessEntriesFor('rebels').find((entry) => entry.name.includes('Sabé'))
+
+    expect(sabe?.login).toBe('sabe')
+  })
+
+  it('does not mix academies', () => {
+    const sithLogins = accessEntriesFor('sith').map((entry) => entry.login)
+
+    expect(sithLogins).toContain('bane')
+    expect(sithLogins).not.toContain('yoda')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/lib/__tests__/collection.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import { Collection } from '@/lib/collection'
+
+interface Animal {
+  id: string
+  name: string
+  legs: number
+}
+
+const animals = new Collection<Animal>([
+  { id: 'a', name: 'Zebra', legs: 4 },
+  { id: 'b', name: 'Ant', legs: 6 },
+  { id: 'c', name: 'Human', legs: 2 },
+])
+
+describe('Collection', () => {
+  it('finds by ID', () => {
+    expect(animals.byId('b')?.name).toBe('Ant')
+    expect(animals.byId('missing')).toBeUndefined()
+  })
+
+  it('throws on require with an unknown ID', () => {
+    expect(() => animals.require('missing')).toThrow(/missing/)
+  })
+
+  it('stays unchanged when filtering', () => {
+    const few = animals.filter((animal) => animal.legs <= 4)
+
+    expect(few.size).toBe(2)
+    // The original collection must not have changed.
+    expect(animals.size).toBe(3)
+  })
+
+  it('sorts strings alphabetically', () => {
+    expect(animals.sortBy((animal) => animal.name).map((animal) => animal.name)).toEqual([
+      'Ant',
+      'Human',
+      'Zebra',
+    ])
+  })
+
+  it('sorts numbers numerically', () => {
+    expect(animals.sortBy((animal) => animal.legs).map((animal) => animal.legs)).toEqual([2, 4, 6])
+  })
+
+  it('is iterable', () => {
+    expect([...animals]).toHaveLength(3)
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/lib/__tests__/grades.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import {
+  average,
+  distribution,
+  formatAverage,
+  formatGrade,
+  gradedCount,
+  gradeLabel,
+  isGrade,
+  isPassing,
+  parseGrade,
+  passRate,
+} from '@/lib/grades'
+
+describe('isGrade', () => {
+  it('accepts exactly 1 to 5', () => {
+    expect([1, 2, 3, 4, 5].every(isGrade)).toBe(true)
+  })
+
+  it('rejects everything else', () => {
+    // '3' as a string is the case that comes out of forms in practice.
+    for (const value of [0, 6, -1, 2.5, '3', null, undefined, NaN]) {
+      expect(isGrade(value)).toBe(false)
+    }
+  })
+})
+
+describe('parseGrade', () => {
+  it('reads digits', () => {
+    expect(parseGrade('3')).toBe(3)
+    expect(parseGrade(' 1 ')).toBe(1)
+  })
+
+  it('accepts a decimal comma, but no values in between', () => {
+    expect(parseGrade('2,0')).toBe(2)
+    expect(parseGrade('2,5')).toBeUndefined()
+  })
+
+  it('tells empty apart from invalid', () => {
+    // This is the core: a cleared field is allowed, nonsense isn't.
+    expect(parseGrade('')).toBeNull()
+    expect(parseGrade('   ')).toBeNull()
+    expect(parseGrade('9')).toBeUndefined()
+    expect(parseGrade('abc')).toBeUndefined()
+  })
+})
+
+describe('average', () => {
+  it('averages assigned grades only', () => {
+    // null must not count as 0 - otherwise the result would be 1.5.
+    expect(average([1, 2, null, 3])).toBe(2)
+  })
+
+  it('returns null instead of NaN when nothing is assessed', () => {
+    expect(average([])).toBeNull()
+    expect(average([null, null])).toBeNull()
+  })
+})
+
+describe('distribution', () => {
+  it('counts per grade and leaves no gaps', () => {
+    expect(distribution([1, 1, 3, null, 5])).toEqual({ 1: 2, 2: 0, 3: 1, 4: 0, 5: 1 })
+  })
+})
+
+describe('passRate', () => {
+  it('counts a 5 as failed', () => {
+    expect(isPassing(4)).toBe(true)
+    expect(isPassing(5)).toBe(false)
+    expect(passRate([1, 2, 5, 5])).toBe(50)
+  })
+
+  it('ignores places that are not assessed', () => {
+    expect(passRate([1, null, null])).toBe(100)
+    expect(passRate([null])).toBeNull()
+  })
+})
+
+describe('gradeLabel', () => {
+  it('uses the neutral labels by default', () => {
+    expect(gradeLabel(1)).toBe('very good')
+  })
+
+  it('takes a table of its own', () => {
+    const labels = { 1: 'a', 2: 'b', 3: 'c', 4: 'd', 5: 'e' } as const
+    expect(gradeLabel(5, labels)).toBe('e')
+  })
+})
+
+describe('formatting', () => {
+  it('shows missing values as a dash', () => {
+    expect(formatGrade(null)).toBe('–')
+    expect(formatAverage(null)).toBe('–')
+  })
+
+  it('uses the German decimal comma', () => {
+    expect(formatAverage(2.3456)).toBe('2,3')
+  })
+
+  it('counts assigned grades', () => {
+    expect(gradedCount([1, null, 3])).toBe(2)
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/lib/__tests__/strings.spec.ts</code> — neu</summary>
+
+```ts
+import { describe, expect, it } from 'vitest'
+import { fullName, toUsername } from '@/lib/strings'
+
+describe('toUsername', () => {
+  it('lowercases', () => {
+    expect(toUsername('Tano')).toBe('tano')
+  })
+
+  it('spells out German umlauts', () => {
+    // The most common mistake would be 'muller' - ue, not u.
+    expect(toUsername('Müller')).toBe('mueller')
+    expect(toUsername('Dörner')).toBe('doerner')
+    expect(toUsername('Groß')).toBe('gross')
+  })
+
+  it('strips accents and special characters', () => {
+    expect(toUsername('Sabé')).toBe('sabe')
+    expect(toUsername('Ferreira-Gómez')).toBe('ferreiragomez')
+    expect(toUsername("O'Brien")).toBe('obrien')
+  })
+})
+
+describe('fullName', () => {
+  it('joins first and last name', () => {
+    expect(fullName({ firstName: 'Ahsoka', lastName: 'Tano' })).toBe('Ahsoka Tano')
+  })
+
+  it('does not double mononyms', () => {
+    // Yoda and Maul carry the same first and last name in the master data,
+    // because the model demands both. "Yoda Yoda" must still never appear.
+    expect(fullName({ firstName: 'Yoda', lastName: 'Yoda' })).toBe('Yoda')
+    expect(fullName({ firstName: 'Maul', lastName: 'Maul' })).toBe('Maul')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/stores/__tests__/auth.spec.ts</code> — neu</summary>
+
+```ts
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+
+describe('useAuthStore', () => {
+  beforeEach(() => {
+    // Without this, every test shares the same store and the same
+    // localStorage - and the second test would depend on the first one's state.
+    window.localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('starts signed out', () => {
+    const auth = useAuthStore()
+
+    expect(auth.isAuthenticated).toBe(false)
+    expect(auth.currentUser).toBeNull()
+    expect(auth.role).toBeNull()
+    expect(auth.academy).toBeNull()
+  })
+
+  it('signs in an instructor', () => {
+    const auth = useAuthStore()
+
+    expect(auth.login('yoda', 'yoda')).toBe(true)
+    expect(auth.isLecturer).toBe(true)
+    expect(auth.academy?.id).toBe('jedi')
+  })
+
+  it('signs in a trainee and brings the academy along', () => {
+    const auth = useAuthStore()
+
+    expect(auth.login('maul', 'maul')).toBe(true)
+    expect(auth.isStudent).toBe(true)
+    expect(auth.academy?.id).toBe('sith')
+  })
+
+  it.each([
+    ['yoda', 'jedi'],
+    ['bane', 'sith'],
+    ['thrawn', 'empire'],
+    ['organa', 'rebels'],
+  ])('assigns %s to the academy %s', (login, academyId) => {
+    const auth = useAuthStore()
+
+    expect(auth.login(login, login)).toBe(true)
+    expect(auth.academy?.id).toBe(academyId)
+  })
+
+  it('normalises accents in the last name', () => {
+    const auth = useAuthStore()
+
+    // Elana Sabé -> sabe. Case and accent don't matter.
+    expect(auth.login('Sabé', 'sabe')).toBe(true)
+    expect(auth.currentUser?.id).toBe('s40')
+    expect(auth.academy?.id).toBe('rebels')
+  })
+
+  it('rejects a wrong password', () => {
+    const auth = useAuthStore()
+
+    expect(auth.login('yoda', 'secret')).toBe(false)
+    expect(auth.isAuthenticated).toBe(false)
+    expect(auth.error).toMatch(/incorrect/i)
+  })
+
+  it('does not reveal whether the user exists', () => {
+    const auth = useAuthStore()
+
+    auth.login('yoda', 'wrong')
+    const knownUserError = auth.error
+    auth.login('nobody', 'nobody')
+
+    expect(auth.error).toBe(knownUserError)
+  })
+
+  it('signs out', () => {
+    const auth = useAuthStore()
+    auth.login('yoda', 'yoda')
+
+    auth.logout()
+
+    expect(auth.isAuthenticated).toBe(false)
+    expect(auth.currentUser).toBeNull()
+    expect(auth.academy).toBeNull()
+  })
+
+  it('persists only the ID', async () => {
+    const auth = useAuthStore()
+    auth.login('yoda', 'yoda')
+
+    // `watch` doesn't fire right away, but batched in the next tick. Without
+    // this await localStorage would still return null - a trap that turns up
+    // in tests all the time but never shows in the browser.
+    await nextTick()
+
+    expect(window.localStorage.getItem('gradebook.session')).toBe('"d01"')
+    // Neither name nor academy end up in storage - both are derived.
+    expect(window.localStorage.getItem('gradebook.session')).not.toContain('jedi')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>.gitignore</code> — geändert</summary>
+
+```gitignore
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ESLint
+.eslintcache
+
+# Vitest
+coverage
+```
+
+</details>
+
+<details><summary><code>.oxlintrc.json</code> — geändert</summary>
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue", "vitest"],
+  "env": {
+    "browser": true
+  },
+  "categories": {
+    "correctness": "error"
+  }
+}
+```
+
+</details>
+
+<details><summary><code>eslint.config.ts</code> — geändert</summary>
+
+```ts
+import { globalIgnores } from 'eslint/config'
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
+import pluginVue from 'eslint-plugin-vue'
+import pluginVitest from '@vitest/eslint-plugin'
+import pluginOxlint from 'eslint-plugin-oxlint'
+import skipFormatting from 'eslint-config-prettier/flat'
+
+// Two linters, one job each:
+//   oxlint - very fast, catches the common correctness bugs
+//   ESLint - slower, but knows Vue templates (eslint-plugin-vue)
+// eslint-plugin-oxlint switches off every ESLint rule that oxlint already
+// covers, and eslint-config-prettier every rule Prettier takes care of.
+export default defineConfigWithVueTs(
+  {
+    name: 'app/files-to-lint',
+    files: ['**/*.{vue,ts,mts,tsx}'],
+  },
+
+  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+
+  ...pluginVue.configs['flat/essential'],
+  vueTsConfigs.recommended,
+
+  // Test rules only where tests live.
+  {
+    ...pluginVitest.configs.recommended,
+    files: ['src/**/__tests__/*'],
+  },
+
+  ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
+
+  skipFormatting,
+)
+```
+
+</details>
+
+<details><summary><code>package.json</code> — geändert</summary>
+
+```json
+{
+  "name": "my-gradebook",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --build",
+    "lint": "run-s \"lint:*\"",
+    "lint:oxlint": "oxlint . --fix",
+    "lint:eslint": "eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli src/",
+    "test:unit": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-oxlint": "^1.97.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "jiti": "^2.7.0",
+    "jsdom": "^31.0.1",
+    "npm-run-all2": "^9.1.0",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  }
+}
+```
+
+</details>
+
+<details><summary><code>tsconfig.app.json</code> — geändert</summary>
+
+```json
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
+    "noUncheckedIndexedAccess": true,
+
+    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
+  // Tests are checked by tsconfig.vitest.json - with test globals and jsdom types.
+  "exclude": ["src/**/__tests__/*"]
+}
+```
+
+</details>
+
+<details><summary><code>tsconfig.json</code> — geändert</summary>
+
+```json
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.vitest.json" }
+  ]
+}
+```
+
+</details>
+
+<details><summary><code>tsconfig.node.json</code> — geändert</summary>
+
+```json
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.ts"]
+}
+```
+
+</details>
+
+<details><summary><code>tsconfig.vitest.json</code> — neu</summary>
+
+```json
+{
+  "extends": "./tsconfig.app.json",
+
+  // Only the test files. Application code they import is included through
+  // module resolution anyway.
+  "include": ["src/**/__tests__/*", "vitest.setup.ts"],
+  "exclude": [],
+
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo",
+    // Tests run in Node with a simulated DOM (jsdom), not in a browser.
+    "lib": ["ESNext"],
+    "types": ["node", "jsdom", "vite/client"]
+  }
+}
+```
+
+</details>
+
+<details><summary><code>vitest.config.ts</code> — neu</summary>
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { configDefaults, defineConfig, mergeConfig } from 'vitest/config'
+// With "module": "nodenext" (tsconfig.node.json) the file extension is required.
+import viteConfig from './vite.config.ts'
+
+// mergeConfig: the tests use the same plugins and the same @/ alias as the
+// app. A second, hand-maintained config would drift apart sooner or later.
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      environment: 'jsdom',
+      // Runs before every test file - see vitest.setup.ts.
+      setupFiles: ['./vitest.setup.ts'],
+      exclude: [...configDefaults.exclude, 'e2e/**'],
+      root: fileURLToPath(new URL('./', import.meta.url)),
+    },
+  }),
+)
+```
+
+</details>
+
+<details><summary><code>vitest.setup.ts</code> — neu</summary>
+
+```ts
+/**
+ * Closing gaps in the test environment.
+ *
+ * jsdom is not a browser. It reproduces the DOM very closely, but not
+ * completely - `<dialog>` is one of the gaps: `showModal()` and `close()`
+ * simply don't exist.
+ *
+ * What matters is WHERE you fix something like this: here, in the test
+ * environment. The component itself gets no special treatment - otherwise the
+ * production code would carry ballast for a problem that only exists in tests.
+ */
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.open = true
+  }
+
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement, returnValue?: string) {
+    this.open = false
+    if (returnValue !== undefined) this.returnValue = returnValue
+    // The real <dialog> fires `close`. Without this event there would be no way
+    // to test that the component reports the state back.
+    this.dispatchEvent(new Event('close'))
+  }
+}
+```
+
+</details>
+
+<!-- listing:end -->

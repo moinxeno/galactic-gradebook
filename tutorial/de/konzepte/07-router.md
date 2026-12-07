@@ -26,6 +26,19 @@ Eine SPA lädt **eine** HTML-Seite. Der Router entscheidet anhand der URL, welch
 /student/grades              -> DashboardView
 ```
 
+## Installieren
+
+Der Router ist nicht Teil des Gerüsts; [Kapitel 06](../build/06-router-zwei-views.md) fügt ihn
+hinzu:
+
+```bash
+npm install vue-router
+```
+
+Er ist eine normale `dependency` — er wird an den Browser ausgeliefert. `src/router/index.ts`
+exportiert den Router (unten), `main.ts` registriert ihn mit `app.use(router)` vor `mount`, und
+`App.vue` bekommt ein `<RouterView />` dort, wo die aktuelle Seite erscheinen soll.
+
 ## Routen definieren
 
 ```ts

@@ -31,12 +31,31 @@ Nicht alles. Priorisiere nach **Aufwand pro gefundenem Fehler**:
 
 ## Vitest
 
-Kommt mit `npm create vue@latest` mit. Kein zusätzliches Setup.
+Vitest ist der Test-Runner von Vite: Er liest dieselben Plugins und denselben Alias `@`, also
+importiert ein Test `@/lib/grades` genau wie die App. [Kapitel 19](../build/19-tests-vitest.md)
+installiert ihn zusammen mit vier Helfern:
+
+| Paket | Aufgabe |
+| --- | --- |
+| `vitest` | der Runner, `describe`/`it`/`expect` |
+| `@vue/test-utils` | eine Komponente per `mount()` einhängen und mit ihr reden |
+| `jsdom` (+ `@types/jsdom`) | ein simuliertes Browser-DOM in Node |
+| `@vitest/eslint-plugin` | Lint-Regeln für Testdateien |
+
+und drei Stücke Konfiguration:
+
+- **`vitest.config.ts`** — `mergeConfig(viteConfig, { test: { environment: 'jsdom', setupFiles } })`.
+  Zusammenführen statt einer zweiten, handgeschriebenen Konfiguration verhindert, dass die beiden
+  auseinanderlaufen.
+- **`tsconfig.vitest.json`** — Tests bekommen ein eigenes TypeScript-Projekt mit Node- und
+  jsdom-Typen, und `tsconfig.app.json` schließt `__tests__` aus. Sonst sickerten Globals, die
+  nur Tests kennen, in die Typen der App.
+- **`vitest.setup.ts`** — läuft vor jeder Testdatei: Polyfills für das, was jsdom fehlt, und
+  Plugins, die jede gemountete Komponente braucht (ab Kapitel 21 vue-i18n).
 
 ```bash
 npm run test:unit             # einmal durchlaufen
 npm run test:watch            # bleibt laufen
-npm run test:unit -- --coverage
 npm run test:unit -- grades   # nur passende Dateien
 ```
 
@@ -266,7 +285,7 @@ Schreib mindestens je einen Test pro Schicht:
 2. **`src/lib/__tests__/strings.spec.ts`** — `toUsername` mit `Müller`, `Groß`, einem Namen mit
    Akzent und einem mit Apostroph.
 3. **`src/lib/__tests__/collection.spec.ts`** — `byId`, `require` wirft, `filter` lässt das
-   Original in Ruhe, `sortBy` sortiert Umlaute deutsch.
+   Original in Ruhe, `sortBy` sortiert Strings alphabetisch und Zahlen numerisch.
 4. **`src/stores/__tests__/auth.spec.ts`** — Login richtig und falsch, Akzent-Schreibweisen,
    Abmelden, Persistenz (mit `await nextTick()`), und je Akademie die richtige Zuordnung.
    Für die vier Akademien lohnt sich `it.each`:

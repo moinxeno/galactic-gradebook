@@ -135,7 +135,6 @@ export interface Identifiable {
 export interface Person extends Identifiable {
   readonly firstName: string
   readonly lastName: string
-  readonly roleLabel: string
   readonly academyId: AcademyId    // bindet die Person an genau einen Ausbildungsweg
 }
 
@@ -268,7 +267,7 @@ export function average(grades: readonly (Grade | null)[]): number | null {
 ```ts
 export const LECTURERS = [
   { id: 'd01', firstName: 'Yoda', lastName: 'Yoda', academicTitle: 'Großmeister des Ordens',
-    roleLabel: 'Großmeister', role: 'lecturer', academyId: 'jedi' },
+    role: 'lecturer', academyId: 'jedi' },
   …
 ] as const satisfies readonly Lecturer[]
 ```

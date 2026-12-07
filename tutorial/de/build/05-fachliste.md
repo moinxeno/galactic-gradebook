@@ -5,8 +5,8 @@
 
 ## Wo du stehst
 
-Sechs Fächer und zehn Lernende liegen im Seed, `lib/grades.ts` rechnet. Angezeigt wird aber
-immer nur das eine Fach, das im Quelltext steht.
+Sechs Fächer und zehn Lernende stehen im Seed, `lib/grades.ts` rechnet. Angezeigt wird aber nur
+das eine Fach, das im Quelltext fest steht.
 
 ## Was dazukommt
 
@@ -19,15 +19,15 @@ flowchart TD
   App --> Lib["lib/grades.ts"]
   App --> Badge["GradeBadge.vue"]
   App --> Tile["StatTile.vue"]
-  classDef neu stroke-width:3px
-  class App neu
+  classDef new stroke-width:3px
+  class App new
 ```
 
 ## Der Weg
 
-1. **Die angereicherte Zeile.** Eine Tabellenzeile ist mehr als ein Fach — sie trägt gleich den
-   Fortschritt und den Durchschnitt mit. Diese Anreicherung gehört in ein `computed` und nicht
-   ins Template, wo sie bei jedem Rendern erneut liefe:
+1. **Die angereicherte Zeile.** Eine Tabellenzeile ist mehr als ein Fach — sie trägt
+   Fortschritt und Durchschnitt mit sich. Diese Anreicherung gehört in ein `computed`, nicht ins
+   Template, wo sie bei jedem Rendern neu liefe:
 
    ```ts
    const rows = computed(() =>
@@ -45,49 +45,71 @@ flowchart TD
    )
    ```
 
-2. **Die Tabelle** mit Fach, Semester, `graded / gesamt`, Ø und einem Button „Bewerten".
-   `:key="row.subject.id"`.
+   `gradesOf(subjectId)` ist ein kleiner Helfer daneben — die eine Zeile aus Kapitel 04, die die
+   Noten eines Fachs in der Reihenfolge der Liste holt, jetzt als Funktion, weil die Liste sie
+   für jedes Fach braucht.
+
+2. **Die Tabelle** mit Fach, Semester, `bewertet / gesamt`, Durchschnitt und einem Button
+   „Assess". `:key="row.subject.id"`. Ein echtes `<table>` mit `<thead>` und `<tbody>` — es
+   *sind* tabellarische Daten, und Screenreader sagen Zeilen und Spalten an.
 
 3. **Die Auswahl** als `const selectedId = ref<SubjectId | null>(null)`. Ist sie `null`, zeigt
    die Seite die Liste; sonst die Notenzeilen des gewählten Fachs plus einen Zurück-Button.
 
-4. **Die Kennzahlen oben:** Anzahl Fächer, noch offene Fächer, Gesamtdurchschnitt über alle
-   Fächer. Für den letzten ist `flatMap` das richtige Werkzeug — eine Liste aller Noten über
-   alle Fächer, dann `average` darauf.
+4. **Die Kennzahlen oben:** Anzahl der Fächer, noch offene Fächer, Gesamtdurchschnitt über alle
+   Fächer. Für den letzten ist `flatMap` das richtige Werkzeug — eine Liste aller Noten über alle
+   Fächer, darauf dann `average`.
 
-5. **Sortieren nach zwei Kriterien.** Die Fächer sollen nach Semester und darin nach Nummer
-   stehen. Statt einer zweistufigen Vergleichsfunktion reicht ein Sortierschlüssel:
+5. **Nach zwei Kriterien sortieren.** Die Fächer sollen nach Semester geordnet sein und
+   innerhalb eines Semesters nach Nummer. Das ist Aufgabe von `seed.ts`, nicht der View. Statt
+   eines zweistufigen Vergleichs reicht ein einziger Sortierschlüssel:
 
    ```ts
-   subjects.sort((a, b) => key(a) - key(b))
-   const key = (s: Subject) => s.semester * 1000 + Number(s.id.slice(1))
+   export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
+
+   function sortKey(subject: { semester: number; id: string }): number {
+     return subject.semester * 1000 + Number(subject.id.slice(1))
+   }
    ```
 
    Das erste Kriterium dominiert, weil sein Beitrag immer größer ist als alles, was das zweite
-   beisteuern kann.
+   hinzufügen kann. (`function`-Deklarationen werden gehoistet, deshalb funktioniert `sortKey`
+   schon oberhalb seiner Definition.)
 
-6. **Kosmetik-Pause.** Ein paar Tailwind-Klassen für Abstände und eine lesbare Tabelle sind
-   jetzt in Ordnung. Fang aber nicht mit Farben und Tokens an — das lohnt erst, wenn feststeht,
-   welche Komponenten es überhaupt gibt ([Kapitel 17](17-tailwind-layout.md)).
+### Feinschliff
+
+Eine Tabelle, die ohne Designsystem lesbar ist:
+
+- `w-full text-left text-sm` am `<table>`; die Kopfzeile in `text-slate-500` mit Rahmen unten,
+  der Körper mit `divide-y divide-slate-200`
+- `hover:bg-slate-100` an jeder Zeile — ein leiser Hinweis, zu welcher Zeile der Button gehört
+- Fortschritt je nach Zustand gefärbt, mit einem Ternary in `:class`:
+  `:class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"`. `class` und `:class`
+  stehen nebeneinander an einem Element; Vue führt sie zusammen.
+- `text-sky-700 hover:underline` an den Buttons: Sie sehen aus wie Links, weil sie sich wie
+  Navigation verhalten
+
+Mehr Farben und Tokens fang hier noch nicht an — das lohnt erst, wenn feststeht, welche
+Komponenten es überhaupt gibt ([Kapitel 17](17-tailwind-layout.md)).
 
 ## Was noch vereinfacht ist
 
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Fachwechsel über ein `ref` statt über die URL | du siehst gleich selbst, warum das nicht reicht | [Kapitel 06](06-router-zwei-views.md) |
+| Fachwechsel über einen `ref` statt über die URL | du merkst selbst, warum das nicht reicht | [Kapitel 06](06-router-zwei-views.md) |
 | Liste und Formular in einer Datei | zwei Views brauchen erst einen Router | [Kapitel 06](06-router-zwei-views.md) |
-| `book` ist ein lokaler `ref` in `App.vue` | Store kommt später | [Kapitel 10](10-grades-store-und-draft.md) |
-| Jede:r sieht jedes Fach | es gibt noch keine Anmeldung | [Kapitel 08](08-auth-store.md), [Kapitel 15](15-vier-akademien.md) |
-| Tabelle als rohes `<table>` | `BaseTable` lohnt erst bei mehreren Tabellen | [Kapitel 16](16-base-components.md) |
+| `book` ist ein lokaler `ref` in `App.vue` | ein Store kommt später | [Kapitel 10](10-grades-store-und-draft.md) |
+| Alle sehen alle Fächer | es gibt noch keine Anmeldung | [Kapitel 08](08-auth-store.md), [Kapitel 15](15-vier-akademien.md) |
+| Tabelle als nacktes `<table>` | `BaseTable` lohnt erst bei mehreren Tabellen | [Kapitel 16](16-base-components.md) |
 
 ## Review
 
-- [ ] Sechs Fächer stehen nach Semester sortiert in der Tabelle
+- [ ] Sechs Fächer stehen in der Tabelle, nach Semester sortiert
 - [ ] Zwei Fächer zeigen `10 / 10`, vier zeigen `0 / 10`
-- [ ] Der Gesamtdurchschnitt ist plausibel und wird `–`, wenn du `PREFILLED` leerst
-- [ ] Ein Klick auf „Bewerten" zeigt die zehn Lernenden dieses Fachs
-- [ ] **Der wunde Punkt:** F5 auf der Detailansicht landet wieder in der Liste, und du kannst
-      niemandem einen Link auf ein Fach schicken. Merk dir das — das ist die Begründung für
+- [ ] Der Gesamtdurchschnitt stimmt und wird zu `–`, wenn du `PREFILLED` leerst
+- [ ] Ein Klick auf „Assess" zeigt die zehn Lernenden dieses Fachs
+- [ ] **Die wunde Stelle:** Ein Reload in der Detailansicht wirft dich zurück auf die Liste, und
+      einen Link auf ein Fach kannst du niemandem schicken. Merk dir das — es ist der Grund für
       [Kapitel 06](06-router-zwei-views.md).
 
 ## Commit
@@ -100,6 +122,260 @@ git add -A && git commit -m "feat: Fächerliste mit Fortschritt und Durchschnitt
 
 ## Zum Nachlesen
 
-- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) — Fixtures, Sortierschlüssel, Rechnen mit Noten
+- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) — Fixtures, Sortierschlüssel, Rechnen mit Bewertungen
 - `reference/src/views/lecturer/SubjectListView.vue` — dieselbe `rows`-Idee, nur mit Store und
   Akademie
+
+## Code am Ende dieses Kapitels
+
+<!-- listing:start -->
+
+Snapshot: [`steps/05-subject-list/`](../../../steps/05-subject-list/) — das vollständige Projekt an dieser Stelle.
+Mit deinem vergleichen (im Tutorial-Repository ausführen):
+
+```bash
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/05-subject-list
+```
+
+**2 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
+
+```text
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue
+    StatTile.vue
+  data/
+    seed.ts  ✎ geändert
+    students.ts
+    subjects.ts
+  lib/
+    grades.ts
+  types/
+    domain.ts
+  App.vue  ✎ geändert
+  main.ts
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json  (generiert)
+package.json
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+```
+
+<details><summary><code>src/data/seed.ts</code> — geändert</summary>
+
+```ts
+import type { Grade, GradeBook } from '@/types/domain'
+import { STUDENTS } from './students'
+import { SUBJECTS } from './subjects'
+
+/** Alphabetical by last name. The prefilled grades below follow this order. */
+export const students = [...STUDENTS].sort((a, b) => a.lastName.localeCompare(b.lastName, 'en'))
+
+/**
+ * By semester, and within a semester by number. One sort key instead of a
+ * two-step comparator: the semester dominates, because its contribution
+ * (x 1000) is always larger than anything the number can add.
+ */
+export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
+
+function sortKey(subject: { semester: number; id: string }): number {
+  return subject.semester * 1000 + Number(subject.id.slice(1))
+}
+
+/** Two subjects are fully graded, four still empty - otherwise there's nothing to see. */
+const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
+  f01: [2, 3, 1, 2, 4, 2, 3, 1, 3, 2],
+  f04: [3, 2, 2, 4, 3, 1, 2, 3, 5, 3],
+}
+
+/**
+ * Builds the grade matrix.
+ *
+ * A function, not a constant: every call returns a fresh object. Were it an
+ * exported constant, a store and the tests would later share the same
+ * reference, and one test would influence the next.
+ */
+export function createGradeBook(): GradeBook {
+  const book: GradeBook = {}
+
+  for (const subject of subjects) {
+    const prefilled = PREFILLED[subject.id]
+    const row: Record<string, Grade | null> = {}
+
+    students.forEach((student, index) => {
+      row[student.id] = prefilled?.[index] ?? null
+    })
+
+    book[subject.id] = row
+  }
+
+  return book
+}
+```
+
+</details>
+
+<details><summary><code>src/App.vue</code> — geändert</summary>
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { createGradeBook, students, subjects } from '@/data/seed'
+import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+import { GRADES, type SubjectId } from '@/types/domain'
+import GradeBadge from '@/components/GradeBadge.vue'
+import StatTile from '@/components/StatTile.vue'
+
+const book = ref(createGradeBook())
+
+/** All grades of one subject, in roster order. */
+function gradesOf(subjectId: SubjectId) {
+  return students.map((student) => book.value[subjectId]?.[student.id] ?? null)
+}
+
+/**
+ * A row is more than a subject: it carries progress and average along with
+ * it. That enrichment belongs in a `computed`, not in the template - there it
+ * would run again on every render.
+ */
+const rows = computed(() =>
+  subjects.map((subject) => {
+    const grades = gradesOf(subject.id)
+    const graded = gradedCount(grades)
+
+    return {
+      subject,
+      graded,
+      isComplete: graded === students.length,
+      average: average(grades),
+    }
+  }),
+)
+
+const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
+
+// flatMap: one list of every grade across every subject, then one average.
+const totalAverage = computed(() => average(subjects.flatMap((subject) => gradesOf(subject.id))))
+
+// The selection lives in a ref. A reload forgets it - chapter 06 fixes that.
+const selectedId = ref<SubjectId | null>(null)
+
+const selected = computed(() => subjects.find((subject) => subject.id === selectedId.value))
+const selectedGrades = computed(() => (selectedId.value === null ? [] : gradesOf(selectedId.value)))
+</script>
+
+<template>
+  <main class="mx-auto max-w-3xl space-y-6 p-8">
+    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+
+    <!-- The list -->
+    <template v-if="selected === undefined">
+      <div class="grid gap-4 sm:grid-cols-3">
+        <StatTile label="Subjects" :value="String(subjects.length)" />
+        <StatTile
+          label="Open"
+          :value="String(openCount)"
+          :hint="openCount === 0 ? 'all assessed' : 'not fully assessed yet'"
+        />
+        <StatTile label="Overall average" :value="formatAverage(totalAverage)" />
+      </div>
+
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-300 text-slate-500">
+          <tr>
+            <th class="py-2 pr-4 font-medium">Subject</th>
+            <th class="py-2 pr-4 font-medium">Semester</th>
+            <th class="py-2 pr-4 font-medium">Progress</th>
+            <th class="py-2 pr-4 text-right font-medium">Ø</th>
+            <th class="py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-100">
+            <td class="py-3 pr-4">
+              <div class="font-medium">{{ row.subject.name }}</div>
+              <div class="text-xs text-slate-500">
+                {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+              </div>
+            </td>
+            <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+            <td
+              class="py-3 pr-4 tabular-nums"
+              :class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"
+            >
+              {{ row.graded }} / {{ students.length }}
+            </td>
+            <td class="py-3 pr-4 text-right tabular-nums">{{ formatAverage(row.average) }}</td>
+            <td class="py-3 text-right">
+              <button
+                type="button"
+                class="font-medium text-sky-700 hover:underline"
+                @click="selectedId = row.subject.id"
+              >
+                {{ row.isComplete ? 'Edit' : 'Assess' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </template>
+
+    <!-- One subject -->
+    <template v-else>
+      <div>
+        <button
+          type="button"
+          class="text-sm text-slate-500 hover:underline"
+          @click="selectedId = null"
+        >
+          ← All subjects
+        </button>
+        <h2 class="mt-1 text-2xl font-semibold">{{ selected.name }}</h2>
+        <p class="text-sm text-slate-500">
+          {{ selected.shortName }} · semester {{ selected.semester }} · {{ selected.ects }} ECTS
+        </p>
+      </div>
+
+      <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+        <li
+          v-for="(student, index) in students"
+          :key="student.id"
+          class="flex items-center justify-between px-4 py-2"
+        >
+          <span>
+            {{ student.lastName }}, {{ student.firstName }}
+            <span class="ml-2 text-xs text-slate-400 tabular-nums">
+              {{ student.matriculationNumber }}
+            </span>
+          </span>
+          <GradeBadge :grade="selectedGrades[index] ?? null" />
+        </li>
+      </ul>
+
+      <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+        <span v-for="grade in GRADES" :key="grade">
+          {{ grade }}: {{ distribution(selectedGrades)[grade] }}×
+        </span>
+      </p>
+    </template>
+  </main>
+</template>
+```
+
+</details>
+
+<!-- listing:end -->

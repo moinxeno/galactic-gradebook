@@ -23,15 +23,16 @@ Stellen sind markiert:
 
 ## Wie du damit arbeitest
 
-Das Repo hat **zwei Teile**:
+Das Repo hat **drei Teile**:
 
 | Ordner | Rolle |
 | --- | --- |
 | `tutorial/` (dieser hier) | die Kapitel, die Konzeptseiten und die Übungen |
-| `reference/` | die fertige App |
+| `steps/` | das vollständige Projekt nach jedem Kapitel, 00 bis 20 — siehe [steps/README.md](../../steps/README.md) |
+| `reference/` | die fertige App, zugleich der Stand nach Kapitel 21 |
 
-Und dazu **dein eigenes Projekt**, das du beim [Setup](konzepte/00-setup.md) anlegst — in einem
-*eigenen* Repo daneben, z. B. `~/projects/nodejs/mein-gradebook`. Warum getrennt: dein Nachbau soll eine
+Und dazu **dein eigenes Projekt**, das du in [Kapitel 00](build/00-projekt-anlegen.md) anlegst —
+in einem *eigenen* Repo daneben, z. B. `~/projects/nodejs/my-gradebook`. Warum getrennt: dein Nachbau soll eine
 eigene Historie bekommen, und du sollst ihn wegwerfen und neu anfangen können, ohne dieses
 Repo anzufassen.
 
@@ -39,6 +40,13 @@ Die Referenz ist **kein Vorlagenordner zum Kopieren**. Sie ist dein Nachschlagew
 selbst versuchen, und wenn es klemmt oder du wissen willst, wie es sauberer ginge, dort
 nachsehen. Jede Seite endet mit den passenden Dateipfaden — die beginnen mit `reference/`
 und meinen immer die fertige App, nie dein Projekt.
+
+Willst du einen Zwischenstand statt der fertigen App prüfen, endet jedes Kapitel mit **Code am
+Ende dieses Kapitels**: dem vollständigen Listing jeder Datei, die es angefasst hat, und einem
+`diff`-Befehl gegen den passenden Snapshot in `steps/`.
+
+> **Ein Hinweis zum Code.** Kommentare in `steps/` und `reference/` sind englisch, ebenso die
+> Oberfläche der App. Deutsch kommt in Kapitel 21 als zweite Sprache dazu.
 
 Jede Konzeptseite ist gleich aufgebaut:
 
@@ -58,8 +66,9 @@ baust. Die [Ansicht der Lehrenden](konzepte/10-dozenten-view.md) verlangt am End
 Watcher, `isDirty` und eine Zugriffsprüfung auf
 einmal.
 
-Deshalb gibt es daneben die **[Build-Spur](build/README.md)**: 21 Kapitel, die dasselbe Projekt
-Schritt für Schritt aufbauen. Erst stehen die Noten hartcodiert in `App.vue`, dann kommen sie
+Deshalb gibt es daneben die **[Build-Spur](build/README.md)**: 22 Kapitel (00–21), die dasselbe
+Projekt Schritt für Schritt aufbauen, beginnend mit einem leeren Gerüst aus Vue 3 + Vite, und
+jedes Werkzeug in dem Kapitel ergänzen, das es braucht. Erst stehen die Noten hartcodiert in `App.vue`, dann kommen sie
 aus einem Seed, dann aus einem Store. Der Login-Knopf navigiert erst nur weiter und prüft erst
 später wirklich etwas. Und es gibt lange nur *eine* Akademie.
 
@@ -81,7 +90,9 @@ durchgehen, committen. Wenn du lieber am Stück liest, kannst du die Build-Spur 
 
 | Seite | Thema | Zeit |
 | --- | --- | --- |
-| [Setup](konzepte/00-setup.md) | DevContainer auf Podman, Projekt anlegen, Werkzeuge verstehen | 45–60 min |
+| [Setup](konzepte/00-setup.md) | warum ein DevContainer, Podman, was die Vorlage tut | 30 min |
+| [Projektanatomie und npm](konzepte/16-projektanatomie.md) | die Dateien des Gerüsts, `package.json`, Lockfile, Semver, Pakete hinzufügen | 45 min |
+| [Debugging](konzepte/17-debugging.md) | Fehler-Overlay, Konsole, Breakpoints in `.vue`, Vue DevTools, `vue-tsc` lesen | 45 min |
 | [JavaScript-Grundlagen](konzepte/01-js-grundlagen.md) | Werte, Objekte und Arrays, Referenzsemantik, Array-Methoden | 2–3 h |
 | [Funktionen, Module, async](konzepte/02-js-fortgeschritten.md) | Arrow-Funktionen, `this`, Module, Promises, `async`/`await` | 2–3 h |
 | [TypeScript](konzepte/03-typescript.md) | Typen, Unions, Narrowing, **Generics und generische Klassen** | 2–3 h |
@@ -91,8 +102,8 @@ Kapitel das passiert:
 
 | Seite | Thema | Zeit | Kapitel |
 | --- | --- | --- | --- |
-| [Vue-Reaktivität](konzepte/04-vue-reactivity.md) | SFC, `ref`, `computed`, `watch`, Template-Syntax | 1,5–2 h | [01](build/01-erste-noten.md), [03](build/03-eingabe-roh.md) |
-| [Komponenten](konzepte/05-komponenten.md) | Props, Emits, Slots, `v-model` auf eigenen Komponenten | 2–3 h | [02](build/02-erste-komponente.md), [16](build/16-base-components.md) |
+| [Vue-Reaktivität](konzepte/04-vue-reactivity.md) | SFC, `ref`, `computed`, `watch`, Template-Syntax, Lifecycle, asynchrone Daten | 1,5–2 h | [01](build/01-erste-noten.md), [03](build/03-eingabe-roh.md) |
+| [Komponenten](konzepte/05-komponenten.md) | Props, Emits, Slots, `v-model` auf eigenen Komponenten, `provide`/`inject` | 2–3 h | [02](build/02-erste-komponente.md), [16](build/16-base-components.md) |
 | [Domänenmodell](konzepte/06-domaenenmodell.md) | Typen, Fixtures, die vier Akademien, Vue-freie Fachlogik | 2–3 h | [04](build/04-seed-und-typen.md), [05](build/05-fachliste.md), [15](build/15-vier-akademien.md) |
 | [Vue Router](konzepte/07-router.md) | Routen, Parameter, Guards, Rollenschutz | 1,5–2 h | [06](build/06-router-zwei-views.md), [07](build/07-login-mock.md), [09](build/09-router-guards.md) |
 | [Pinia](konzepte/08-pinia.md) | Anmeldung als Store, `storeToRefs` | 1,5–2 h | [08](build/08-auth-store.md), [10](build/10-grades-store-und-draft.md) |
@@ -107,25 +118,25 @@ Kapitel das passiert:
 
 ## Wie lange dauert das?
 
-**Insgesamt rund 32–43 Stunden.** Die Schätzungen gehen davon aus, dass du selbst tippst,
+**Insgesamt rund 34–45 Stunden.** Die Schätzungen gehen davon aus, dass du selbst tippst,
 nachschlägst, die Übungen machst — und **nicht** aus der Referenz kopierst.
 
 | Teil | Seiten | Zeit |
 | --- | --- | --- |
-| Einrichtung | Setup | ~1 h |
+| Einrichtung | Setup, Projektanatomie, Debugging, Kapitel 00 | ~3 h |
 | Sprachgrundlagen | JavaScript-Grundlagen bis TypeScript | ~6–9 h |
 | Vue verstehen | Vue-Reaktivität, Komponenten | ~3,5–5 h |
 | Fachlichkeit und Struktur | Domänenmodell bis Composables | ~7–10 h |
 | Die beiden Ansichten | Lehrende, Lernende | ~6–8 h |
 | Feinschliff und Ausliefern | Styling bis Deployment | ~6–8,5 h |
 | Erweiterung | Mehrsprachigkeit | ~2–3 h |
-| **Gesamt** | | **~32–43 h** |
+| **Gesamt** | | **~34–45 h** |
 
 Bei zwei Abenden pro Woche à zwei Stunden sind das etwa **zehn Wochen**:
 
 | Woche | Kapitel | Ergebnis am Ende der Woche |
 | --- | --- | --- |
-| 1 | Setup, 01 | Projekt läuft im Container, erster Bildschirm steht |
+| 1 | 00, 01 | Projekt läuft im Container, erster Bildschirm steht |
 | 2 | — | Playground komplett grün, TypeScript sitzt |
 | 3 | 02–05 | eigene Komponenten, Fächerliste aus dem Seed |
 | 4 | 06–09 | Routen greifen, Anmeldung funktioniert |
@@ -180,5 +191,5 @@ Genau daran lernst du, wie man so eine Trennung in die *Datenstruktur* legt stat
 Sorgfalt beim Programmieren — und wie vier komplett verschiedene Designs aus einem einzigen
 HTML-Attribut entstehen.
 
-Los geht es mit dem [Setup](konzepte/00-setup.md) — und danach mit
-[Kapitel 01](build/01-erste-noten.md).
+Los geht es mit [Kapitel 00](build/00-projekt-anlegen.md) — die Seite
+[Setup](konzepte/00-setup.md) erklärt nebenbei, was dabei passiert.

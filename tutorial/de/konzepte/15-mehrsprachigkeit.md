@@ -199,8 +199,8 @@ export const ACADEMIES = [
 ] as const satisfies readonly Academy[]
 ```
 
-Nur noch die Struktur. Und `Person.roleLabel` ist ganz verschwunden: Die Bezeichnung folgt aus
-Rolle plus Akademie und lebt in den Sprachdateien.
+Nur noch die Struktur. Rollenbezeichnungen wie „Padawan" standen nie an der Person: Die
+Bezeichnung folgt aus Rolle plus Akademie und lebt jetzt in den Sprachdateien.
 
 > **Der Grundsatz aus [Domänenmodell](06-domaenenmodell.md) gilt weiter, nur präziser.** Damals
 > hieß es: alles Sprachliche gehört an einen Ort und wird nicht aus dem Namen abgeleitet. Der
@@ -244,15 +244,10 @@ ist der Plural — die Anzahl kennt erst der Aufrufer.
 
 ### Reine Funktionen bleiben sprachfrei
 
-`accessEntriesFor()` in `data/seed.ts` baute vorher fertige Anzeigetexte:
-
-```ts
-display: person.role === 'lecturer' ? `${fullName(person)} (${person.roleLabel})` : fullName(person)
-```
-
-Das geht jetzt nicht mehr — die Klammer hängt an der Sprache, und eine reine Funktion soll
-keinen Übersetzer hereingereicht bekommen. Also gibt sie **Rohdaten** zurück, und die View
-setzt zusammen:
+`accessEntriesFor()` in `data/seed.ts` liefert seit Kapitel 08 **Rohdaten** —
+`{ id, name, login, isLecturer }` — statt eines fertigen Anzeigetexts wie
+`"Yoda (Grand Master)"`. Das zahlt sich jetzt aus: Die Klammer hängt an der Sprache, und eine
+reine Funktion soll keinen Übersetzer hereingereicht bekommen. Die View setzt zusammen:
 
 ```vue
 {{ entry.isLecturer ? `${entry.name} (${labels.lecturerLabel.value})` : entry.name }}
@@ -300,7 +295,7 @@ Aufgabe hat.
 2. `src/i18n/locales/de.json` anlegen und **alle** Oberflächentexte dorthin ziehen.
 3. **Den Vollständigkeitstest zuerst schreiben**, bevor die zweite Sprache existiert. Dann
    sagt er dir beim Übersetzen, was noch fehlt, statt hinterher zu prüfen.
-4. `academies.ts` auf die IDs eindampfen, `Person.roleLabel` entfernen, Fachnamen verschieben.
+4. `academies.ts` auf die IDs eindampfen und die Fachnamen verschieben.
 5. `useAcademyLabels` schreiben, Views umstellen, Plurale reparieren.
 6. `useLocale` mit Persistenz über `useLocalStorage`, Browsersprache als Startwert,
    `<html lang>` und Seitentitel.

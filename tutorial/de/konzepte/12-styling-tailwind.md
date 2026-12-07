@@ -13,7 +13,81 @@ Design-Tokens — und baust **vier komplett verschiedene Erscheinungsbilder, die
 einzigen HTML-Attribut hängen**. Keine Komponente muss dafür wissen, in welcher Akademie sie
 gerade gerendert wird.
 
+Der erste Abschnitt, *Tailwind-Grundlagen*, ist das, worauf die Feinschliff-Abschnitte der
+Kapitel 00–16 aufbauen. Alles danach gehört zu den Kapiteln 17 und 18.
+
 ---
+
+## Tailwind-Grundlagen
+
+### Eine Klasse, eine CSS-Deklaration
+
+Tailwind ist eine Liste kleiner Klassen, von denen jede ungefähr eine Eigenschaft setzt:
+
+```vue
+<h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+```
+
+| Klasse | CSS |
+| --- | --- |
+| `text-3xl` | `font-size: 1.875rem; line-height: …` |
+| `font-bold` | `font-weight: 700` |
+| `text-slate-800` | `color: <slate, Stufe 800>` |
+
+Du gestaltest im Template, statt ein Stylesheet zu schreiben. Das sieht zuerst aus wie
+Inline-Styles, aber es gibt drei Unterschiede: Die Werte kommen aus einer **festen Skala** (ein
+`p-[13px]` schreibst du nicht versehentlich, ohne es zu merken), es gibt **Varianten**
+(`hover:`, `sm:`), die Inline-Styles nicht ausdrücken können, und das fertige CSS enthält nur
+die Klassen, die du wirklich benutzt.
+
+### Die Abstandsskala
+
+Abstands-Utilities nehmen eine Zahl, und ein Schritt ist `0.25rem` (4 px bei der
+Standardschriftgröße):
+
+| Klasse | Bedeutung |
+| --- | --- |
+| `p-4` / `px-4` / `py-2` | Innenabstand rundum / links+rechts / oben+unten: 1 rem, 1 rem, 0,5 rem |
+| `m-auto`, `mx-auto` | Außenabstand auto — `mx-auto` zentriert einen Block mit `max-w-*` |
+| `gap-2` | Abstand zwischen Kindern eines `flex`- oder `grid`-Containers |
+| `space-y-6` | vertikaler Abstand zwischen allen direkten Kindern, ohne Margin an jedem |
+
+Bleibst du bei wenigen Stufen (2, 3, 4, 6, 8), bekommt die Seite einen Rhythmus, ohne dass du
+darüber nachdenkst.
+
+### Schrift und Farbe
+
+- Größe: `text-xs`, `text-sm`, `text-base`, `text-lg` … `text-3xl`
+- Stärke: `font-medium`, `font-semibold`, `font-bold`
+- Zahlen: `tabular-nums` gibt jeder Ziffer dieselbe Breite, damit Zahlenspalten nicht zappeln
+- Farbe: `text-<palette>-<stufe>`, `bg-…`, `border-…` — `slate-500` für Nebentext, `slate-800`
+  für Überschriften. Die Stufen laufen von 50 (fast weiß) bis 950 (fast schwarz).
+- Deckkraft: ein Schrägstrich nach der Farbe — `bg-emerald-500/15` ist zu 15 % deckend
+
+Die Kapitel 01–16 benutzen diese **rohen Palettenfarben** absichtlich. Kapitel 17 zeigt, warum
+das nicht skaliert, und ersetzt sie durch Tokens wie `text-ink-soft`.
+
+### Rahmen und Trennlinien
+
+`border`, `border-b`, `rounded`, `rounded-lg`, `ring-1`; an einer Liste oder einem Tabellenkörper
+zeichnet `divide-y` eine Linie *zwischen* den Kindern — ohne `:not(:last-child)`.
+
+### Varianten: Das Präfix setzt eine Bedingung
+
+```vue
+<button class="bg-slate-800 hover:bg-slate-700 focus-visible:ring-2 disabled:opacity-50">
+```
+
+Ein Präfix heißt „nur wenn …": `hover:`, solange der Zeiger darüber ist, `focus-visible:` bei
+Tastaturfokus, `disabled:` an einem deaktivierten Element, `sm:` ab 640 px Bildschirmbreite.
+Sie lassen sich kombinieren: `sm:hover:underline`.
+
+### Eine lange Klassenliste lesen
+
+Lies sie in Gruppen — Layout, Abstände, Schrift, Farbe, Zustand —, und Prettier hält die Klassen
+in einer festen Reihenfolge, wenn du `prettier-plugin-tailwindcss` ergänzt (optional, hier nicht
+benutzt). Taucht dieselbe Liste an drei Stellen auf, ist das das Signal für eine Komponente,
+nicht für `@apply`; siehe *Utilities oder Komponenten?* weiter unten.
 
 ## Tailwind 4 ist anders als alle Tutorials, die du findest
 
@@ -30,7 +104,7 @@ Version 4 hat die Konfiguration von JavaScript nach CSS verlegt.
 keine `tailwind.config.js` mehr.
 
 ```ts
-// vite.config.ts
+// vite.config.ts — eingerichtet in Kapitel 00
 import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({ plugins: [vue(), tailwindcss()] })
 ```

@@ -292,6 +292,9 @@ npm run build        # type-check + Build nach dist/
 npm run preview      # :4173, liefert dist/
 npm run type-check   npm run lint   npm run format   npm run test:unit
 
+npm install x        # Laufzeitabhängigkeit     npm install -D x   # Build-/Testwerkzeug
+npm ci               # exakt nach Lockfile (CI, Containerfile)
+
 npx @devcontainers/cli up --workspace-folder . --docker-path podman
 podman build -t app:1.0 -f Containerfile .
 podman run --rm -p 8080:80 app:1.0

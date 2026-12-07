@@ -1,49 +1,52 @@
 # 00 — Setup: DevContainer, Podman, Projekt
 
-> **Zeitbedarf:** ca. 45–60 Minuten · einmalige Einrichtung, danach nie wieder
+> **Zeit:** ca. 30 Minuten Lesen · der praktische Teil ist [Kapitel 00](../build/00-projekt-anlegen.md)
 
 ## Ziel
 
-Am Ende dieses Kapitels läuft ein leeres, aber vollständiges Vue-Projekt in einem
-DevContainer auf Podman, und du erreichst es im Browser deines Rechners. Du weißt, was jede
-Zeile der `devcontainer.json` tut und warum in der `vite.config.ts` `host: '0.0.0.0'` stehen
-muss.
+Du verstehst, warum das Projekt in einem Container lebt, was jede Zeile von `devcontainer.json`
+und `post-create.sh` aus der Vorlage tut, und warum `vite.config.ts` `host: '0.0.0.0'` braucht.
+Die Schritte selbst stehen in [Kapitel 00](../build/00-projekt-anlegen.md); diese Seite ist das
+*Warum* dahinter.
 
 ## Zwei Repos, nicht eins
 
-Bevor du anfängst: **dein Projekt gehört nicht in dieses Repo.** Leg es daneben an:
+**Dein Projekt gehört nicht in dieses Repository.** Leg es daneben:
 
 ```
 ~/projects/nodejs/
-  galactic-gradebook/              ← dieses Repo (Tutorial + Referenz), nur lesen
+  galactic-gradebook/     ← dieses Repository (Tutorial, Snapshots, Referenz), nur lesen
     tutorial/
+    steps/
     reference/
-  mein-gradebook/         ← dein Nachbau, eigenes Repo
+  my-gradebook/           ← dein Nachbau, ein eigenes Repository
 ```
 
-Der Grund ist nicht Ordnungsliebe: dein Nachbau soll eine eigene Git-Historie bekommen, und du
-sollst ihn wegwerfen und neu anfangen können, ohne dieses Repo anzufassen. Die Vorlagen in
-[`vorlagen/`](../../vorlagen/) sind genau dafür da.
+Der Grund ist nicht Ordnung: Dein Nachbau soll eine eigene Git-Historie bekommen, und du sollst
+ihn wegwerfen und neu anfangen können, ohne dieses Repository anzufassen. Auch der Ordnername
+zählt ein wenig: Er wird zum Paketnamen, und `my-gradebook` passt zu den Snapshots in `steps/`,
+sodass ein `diff` gegen sie nur echte Unterschiede zeigt.
 
-Dieses Repo hat übrigens **einen** DevContainer an der Wurzel, der Referenz und Playground
-zusammen bedient. Deiner wird einer für ein einzelnes Projekt — das ist der Normalfall und
-etwas einfacher.
+Dieses Repository hat **einen** DevContainer im Wurzelverzeichnis, der Referenz und Playground
+gemeinsam bedient. Deiner ist einer für ein einzelnes Projekt — der Normalfall und etwas
+einfacher.
 
 ## Warum überhaupt ein Container
 
-Node-Projekte binden **plattformspezifische Binärdateien** ein (esbuild, rollup, sharp …).
-Ein `npm install` auf dem Mac legt `darwin-arm64`-Binaries ab, die unter Linux nicht laufen.
-Der Container macht daraus eine feste, reproduzierbare Umgebung — dasselbe Argument, aus dem
-du Build-Jobs containerisierst.
+Node-Projekte ziehen **plattformspezifische Binaries** an (esbuild, rollup, sharp …). Ein
+`npm install` auf dem Mac legt `darwin-arm64`-Binaries ab, die unter Linux nicht laufen. Der
+Container macht daraus eine feste, reproduzierbare Umgebung — dasselbe Argument, mit dem du
+Build-Jobs containerisierst. Und Node brauchst du auf deinem Rechner gar nicht.
 
 ## Die Konfiguration
 
-Lege in deinem neuen Projektordner `.devcontainer/devcontainer.json` an. Die fertige Vorlage
-liegt in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/); hier ist sie Stück für Stück.
+Die Vorlage in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/) ist das, was
+[Kapitel 00](../build/00-projekt-anlegen.md) in dein Projekt kopiert. Hier ist sie Stück für
+Stück.
 
 ```jsonc
 {
-  "name": "Galactic Gradebook (mein Nachbau)",
+  "name": "Galactic Gradebook (my rebuild)",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:24-bookworm",
 ```
 
@@ -51,7 +54,7 @@ Das offizielle DevContainer-Image bringt Node, npm, git und ein paar Bequemlichk
 `24` ist die Node-Hauptversion, `bookworm` die Debian-Basis.
 
 ```jsonc
-  // steht in dieser Vorlage NICHT drin
+  // NOT present in this template
   "runArgs": ["--userns=keep-id"],
 ```
 
@@ -73,7 +76,7 @@ Nachgemessen auf einer **rootful** Maschine, mit und ohne den Schalter:
 
 ```
 uid_map:  0  0  4294967295      ← in beiden Fällen identisch
-Datei im Container als UID 1000 angelegt  ->  auf dem Host: uid 503 (ehlf)
+Datei im Container als UID 1000 angelegt  ->  auf dem Host: uid 503
 ```
 
 `0 0 4294967295` ist die Identitätsabbildung — es gibt schlicht nichts umzurechnen. Podman
@@ -85,7 +88,7 @@ ignoriert `keep-id` in diesem Modus.
 
 ```jsonc
   "mounts": [
-    "source=mein-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+    "source=my-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
 ```
 
@@ -112,9 +115,10 @@ Das Named Volume legt `node_modules` daneben: im Container sichtbar, auf dem Hos
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 ```
 
-Läuft **einmalig**, nachdem der Container gebaut wurde. Das Skript (siehe Vorlage) korrigiert
-den Eigentümer des frisch angelegten Volumes — ein neues Volume gehört `root`, und `npm
-install` scheitert sonst mit `EACCES` — und installiert danach die Abhängigkeiten.
+Läuft **einmalig**, nachdem der Container gebaut wurde. Das Skript korrigiert den Eigentümer
+des frisch angelegten Volumes — ein neues Volume gehört `root`, und `npm install` scheitert
+sonst mit `EACCES` —, legt das Projekt an, falls es noch keines gibt (nächster Abschnitt), und
+installiert die Abhängigkeiten.
 
 Zu den **Ports** steht in der Vorlage bewusst gar nichts. Das ist kein Vergessen, sondern die
 Lehre aus einem Fehler.
@@ -160,143 +164,99 @@ zusätzlich in VS Code öffnen.
 Nicht als `root` arbeiten, und VS Code im Container gleich die richtigen Erweiterungen geben
 (Volar für Vue, ESLint, Prettier, Tailwind IntelliSense, Vitest Explorer).
 
+## Das Henne-Ei-Problem
+
+Kein Node auf deinem Rechner heißt: Du kannst dort kein `npm create` ausführen. Ein DevContainer
+für ein Node-Projekt setzt aber meist voraus, dass das Projekt schon existiert — sein
+`postCreateCommand` führt `npm install` aus, und das braucht eine `package.json`. Ohne sie
+startet der Container, und du sitzt in einem leeren Ordner.
+
+`post-create.sh` löst das, indem der Container das Projekt beim ersten Start selbst anlegt:
+
+| Schritt | Warum so |
+| --- | --- |
+| `if [ ! -f package.json ]` | Nur beim allerersten Start. Danach führt das Skript nur noch `npm install` aus — beliebig oft wiederholbar. |
+| `create-vite … --template vue-ts` | Vue 3 + Vite + TypeScript, **sonst nichts**. Router, Pinia, ESLint, Vitest kommen in den Kapiteln, die sie brauchen — siehe unten. |
+| `create-vite@9`, Hauptversion fest | Dein Gerüst muss zu `steps/00-scaffold` passen. Ein offenes `create-vite@latest` würde eines Tages andere Dateien erzeugen, und niemand wüsste, warum der Diff laut ist. |
+| `--no-interactive --no-immediate` | Keine Fragen (in einem `postCreateCommand` gibt es niemanden, der antwortet), und danach nicht den Dev-Server starten — sonst endete das Skript nie. |
+| ins `/tmp` anlegen, dann kopieren | create-vite weigert sich bei einem nicht leeren Ordner, und deiner enthält schon `.devcontainer/`, `vite.config.ts` und den Mount-Punkt für `node_modules`. |
+| `cp -rn` | `-n`: nie überschreiben. Die `vite.config.ts` der Vorlage mit den Container-Einstellungen muss gegen die schlichte aus dem Gerüst gewinnen. |
+| Fehlermeldung statt stillem Scheitern | Ohne Netz schlägt das Anlegen fehl. Das Skript sagt, wie man es erneut startet: `bash .devcontainer/post-create.sh`. |
+
+### Warum create-vite und nicht create-vue
+
+`npm create vue@latest` fragt nach Router, Pinia, Vitest, ESLint und Prettier und baut alles am
+ersten Tag ein. Das ist bequem für jemanden, der weiß, was jedes Teil tut, und verwirrend für
+jemanden, der es nicht weiß: vierzig Dateien, von denen du die Hälfte wochenlang nicht anfasst.
+
+`create-vite` mit `vue-ts` gibt dir das Minimum. Jedes weitere Werkzeug kommt in dem Kapitel,
+in dem es ein Problem löst, das du gerade hattest — ESLint in Kapitel 02, der Router in 06,
+Pinia in 08, Vitest in 19. Du installierst jedes selbst, also weißt du, warum es da ist. Die
+Tabelle in der [README der Build-Spur](../build/README.md) zeigt, welches Kapitel was ergänzt.
+
 ## VS Code auf Podman umstellen
 
-Einmalig in den User-Settings (`settings.json`):
+Einmalig, in deinen Benutzereinstellungen (`settings.json`):
 
 ```json
 "dev.containers.dockerPath": "podman"
 ```
 
-Ohne das passiert bei *Reopen in Container* schlicht nichts oder du bekommst „Docker not
-found“. Danach: Kommandopalette → **Dev Containers: Reopen in Container**.
-
-Ohne VS Code geht es auch über die CLI:
+Ohne das tut *Reopen in Container* schlicht nichts, oder du bekommst „Docker not found". Ohne
+VS Code erledigt die CLI dieselbe Arbeit:
 
 ```bash
 npx @devcontainers/cli up --workspace-folder . --docker-path podman
 ```
 
-## Das Projekt anlegen
+## Vite im Container
 
-**Im Container** (Terminal in VS Code, oder `podman exec`):
-
-```bash
-npm create vue@latest
-```
-
-Beantworte die Fragen so:
-
-| Frage | Antwort |
-| --- | --- |
-| Project name | `.` (das aktuelle Verzeichnis) |
-| TypeScript | **Ja** |
-| JSX | Nein |
-| Vue Router | **Ja** |
-| Pinia | **Ja** |
-| Vitest | **Ja** |
-| End-to-End Testing | Nein |
-| ESLint | **Ja** |
-| Prettier | **Ja** |
-
-Alternativ in einem Rutsch:
-
-```bash
-npm create vue@latest -- . --ts --router --pinia --vitest --eslint --prettier
-```
-
-> **Stolperfalle:** Ist der Ordner nicht leer (und das ist er nicht — `.devcontainer` liegt
-> ja schon drin), fragt der Scaffolder, ob er ihn **leeren** darf. Sag Nein und lass ihn in
-> einen Unterordner scaffolden, den du danach ausräumst — sonst ist deine
-> DevContainer-Konfiguration weg:
-> ```bash
-> npm create vue@latest -- tmp-scaffold --ts --router --pinia --vitest --eslint --prettier
-> cp -a tmp-scaffold/. . && rm -rf tmp-scaffold
-> ```
-
-Dann installieren:
-
-```bash
-npm install
-```
-
-> **Falls `npm install` mit `ERESOLVE` abbricht:** Die Vue-Vorlage hatte zeitweise einen
-> Versionskonflikt zwischen `oxlint` und `eslint-plugin-oxlint`. Zwei Wege:
->
-> - **Sauber:** beide in der `package.json` auf dieselbe Nebenversion setzen (z. B. beide
->   `~1.79.0`) und den Befehl wiederholen.
-> - **Schnell:** `npm install --legacy-peer-deps`. Das übergeht die Peer-Prüfung allerdings
->   für *alle* Pakete, nicht nur für das eine kaputte — der nächste echte Konflikt fällt dann
->   nicht mehr auf.
->
-> Solche Konflikte in frisch generierten Projekten sind normal, kein Fehler deinerseits.
-
-## Tailwind ergänzen
-
-```bash
-npm install -D tailwindcss @tailwindcss/vite
-```
-
-Tailwind 4 wird als **Vite-Plugin** eingebunden und **in CSS** konfiguriert. Eine
-`tailwind.config.js` gibt es nicht mehr — falls du auf ein Tutorial stößt, das eine anlegt,
-ist es für Version 3. Details in [Styling mit Tailwind](12-styling-tailwind.md).
-
-## Vite für den Container konfigurieren
-
-Öffne `vite.config.ts` und ergänze:
+Die Vorlage bringt ihre eigene `vite.config.ts` mit, und `cp -n` behält sie. Neben dem Plugin
+`vue()` hat sie genau eine Ergänzung — den Block `server`:
 
 ```ts
-import tailwindcss from '@tailwindcss/vite'
-
-export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  // ...
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    strictPort: true,
-    watch: { usePolling: true, interval: 300 },
-  },
-})
+server: {
+  host: '0.0.0.0',
+  port: 5173,
+  strictPort: true,
+  watch: { usePolling: true, interval: 300 },
+},
 ```
 
 Jede Zeile hat einen Grund:
 
-- **`host: '0.0.0.0'`** — Vite lauscht standardmäßig nur auf `localhost`, und das ist
-  *innerhalb des Containers* nur der Container selbst. Von außen käme trotz Port-Weiterleitung
-  keine Verbindung an. `0.0.0.0` heißt „auf allen Netzwerkschnittstellen“.
-- **`port: 5173`** — fest, damit du immer dieselbe Adresse im Browser hast.
-- **`strictPort: true`** — ohne das weicht Vite bei belegtem Port still auf 5174 aus. Die
+- **`host: '0.0.0.0'`** — standardmäßig lauscht Vite nur auf `localhost`, und *im Container* ist
+  das der Container selbst. Von außen käme nichts an, mit oder ohne Port-Weiterleitung.
+  `0.0.0.0` heißt „auf allen Netzwerkschnittstellen".
+- **`port: 5173`** — fest, damit du im Browser immer dieselbe Adresse hast.
+- **`strictPort: true`** — ohne weicht Vite still auf 5174 aus, wenn der Port belegt ist. Die
   Weiterleitung zeigt dann ins Leere, und du suchst den Fehler an der falschen Stelle.
-- **`watch.usePolling`** — über einen Bind-Mount vom Host in den Container kommen keine
-  inotify-Ereignisse an. Ohne Polling merkt Vite Dateiänderungen **nie**: Hot Reload feuert
-  nicht, und selbst ein harter Reload liefert weiter die alte Version aus dem Modulgraphen.
-  Das kostet etwas CPU, ist aber der Unterschied zwischen „funktioniert“ und „ich verstehe
-  nicht, warum sich nichts ändert“.
+- **`watch.usePolling`** — durch einen Bind-Mount vom Host in den Container kommen keine
+  inotify-Ereignisse an. Ohne Polling bemerkt Vite Dateiänderungen **nie**: Hot Reload feuert
+  nicht, und selbst ein harter Reload liefert weiter die alte Fassung aus dem Modulgraphen. Das
+  kostet etwas CPU, ist aber der Unterschied zwischen „läuft" und „ich verstehe nicht, warum sich
+  nichts ändert".
 
-## Deine Aufgabe
-
-1. Projektordner anlegen, `.devcontainer/devcontainer.json` und `post-create.sh` aus
-   [`vorlagen/`](../../vorlagen/) übernehmen.
-2. Container starten.
-3. Vue-Projekt scaffolden, Tailwind ergänzen, `vite.config.ts` anpassen.
-4. `npm run dev` und im Browser deines Rechners <http://localhost:5173> öffnen.
+Tailwind, die Vue DevTools und der Alias `@` kommen später in dieselbe Datei — in den Kapiteln
+00, 01 und 04.
 
 ## Was die npm-Skripte tun
+
+Nach dem Gerüst gibt es drei, und Kapitel 00 ergänzt ein viertes:
 
 | Skript | Bedeutung |
 | --- | --- |
 | `dev` | Dev-Server mit Hot Reload. Kein Build — Vite liefert deine Dateien direkt als ES-Module aus, deshalb startet er in Millisekunden. |
 | `build` | Typprüfung plus Produktions-Build nach `dist/`. Nur das gehört auf einen Server. |
-| `preview` | liefert `dist/` aus, um den Produktionsstand lokal zu prüfen. |
-| `type-check` | `vue-tsc`, der TypeScript-Compiler mit Verständnis für `.vue`-Dateien. Prüft nur, erzeugt nichts. |
-| `lint` | oxlint + ESLint. Findet Fehlerklassen, keine Formatierung. |
-| `format` | Prettier. Formatierung, keine Fehler. |
-| `test:unit` | Vitest. |
+| `preview` | Liefert `dist/` aus, damit du den Produktionsstand lokal prüfen kannst. |
+| `type-check` | `vue-tsc --build`, der TypeScript-Compiler, der `.vue`-Dateien versteht. Prüft nur, erzeugt nichts. Kommt in Kapitel 00 dazu. |
 
-> **Anders als du es kennst**
+`lint` und `format` folgen in Kapitel 02, `test:unit` in Kapitel 19. Was `package.json`, die
+Lockfile und `-D` bedeuten, steht in [Projektanatomie und npm](16-projektanatomie.md).
+
+> **Anders als gewohnt**
 > `npm run dev` **baut nicht**. Der Browser bekommt deine Quelldateien fast unverändert; nur
-> was er anfragt, wird übersetzt. Deshalb ist es egal, wie groß das Projekt wird.
+> was er anfordert, wird umgewandelt. Deshalb ist es egal, wie groß das Projekt wird.
 
 ## Stolperfallen
 
@@ -304,24 +264,25 @@ Jede Zeile hat einen Grund:
 | --- | --- |
 | *Reopen in Container* tut nichts | `dev.containers.dockerPath` nicht auf `podman` gesetzt |
 | `Cannot connect to Podman` | `podman machine start` vergessen |
-| Dateien gehören auf dem Host nicht dir | rootless Maschine ohne `--userns=keep-id` — prüfen mit `podman info --format '{{.Host.Security.Rootless}}'` |
-| `EACCES` bei `npm install` | Volume gehört noch `root` — das ist der Zweck von `post-create.sh` |
-| Browser erreicht 5173 nicht | `host: '0.0.0.0'` fehlt — auf `localhost` kommt selbst VS Code nicht heran |
+| Container läuft, aber im Ordner liegt keine `package.json` | das Anlegen ist gescheitert (kein Netz) — Ausgabe von post-create lesen, dann `bash .devcontainer/post-create.sh` |
+| Dateien auf dem Host gehören nicht dir | rootless Maschine ohne `--userns=keep-id` — prüfen mit `podman info --format '{{.Host.Security.Rootless}}'` |
+| `EACCES` bei `npm install` | Volume gehört noch `root` — dafür ist `post-create.sh` da |
+| Browser erreicht 5173 nicht | `host: '0.0.0.0'` fehlt — nicht einmal VS Code kommt an `localhost` |
 | `localhost:5173` geht, `127.0.0.1:5173` hängt | zwei konkurrierende Weiterleitungen — `appPort` neben VS Codes eigener |
-| Änderungen kommen nicht an | `watch.usePolling` fehlt |
-| `Cannot find module 'esbuild-linux-arm64'` | `node_modules` vom Host durchgereicht statt Named Volume |
+| Änderungen erscheinen nicht | `watch.usePolling` fehlt |
+| `Cannot find module 'esbuild-linux-arm64'` | `node_modules` vom Host durchgereicht statt eines Named Volumes |
 
 ## Selbstcheck
 
-- [ ] `npm run dev` läuft im Container, die Startseite erscheint auf <http://localhost:5173>
-- [ ] **Auch** <http://127.0.0.1:5173> antwortet — sonst hast du zwei Weiterleitungen
+- [ ] Du kannst erklären, warum das Gerüst im Container entsteht und nicht auf deinem Rechner
+- [ ] Du weißt, warum das Skript mit `cp -n` kopiert und nicht mit `cp`
+- [ ] <http://127.0.0.1:5173> antwortet **auch** — sonst hast du zwei Weiterleitungen
 - [ ] `lsof -nP -iTCP:5173 -sTCP:LISTEN` zeigt genau **eine** Zeile
-- [ ] Du änderst Text in `src/App.vue` und der Browser aktualisiert sich **ohne** Reload
 - [ ] Eine im Container angelegte Datei gehört auf dem Host dir (`ls -l`)
-- [ ] `npm run build` läuft durch
+- [ ] Du kannst sagen, was kaputtgeht, wenn `host: '0.0.0.0'` oder `usePolling` fehlt
 
 ## In der Referenz
 
-- `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`
-- `reference/vite.config.ts`
-- `reference/README.md` — Abschnitt *Starten*
+- [`tutorial/vorlagen/`](../../vorlagen/) — die Vorlage, mit der dein Projekt beginnt
+- [`steps/00-scaffold/`](../../../steps/00-scaffold/) — so sieht das Projekt nach Kapitel 00 aus
+- `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh` — der Container dieses Repositorys (Referenz + Playground)

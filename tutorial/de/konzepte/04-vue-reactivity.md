@@ -208,15 +208,83 @@ alles andere: Klassen.
 
 ## Lifecycle
 
+Eine Komponente durchläuft eine feste Abfolge, und du kannst dich einklinken:
+
+| Moment | Was existiert | Hook |
+| --- | --- | --- |
+| `<script setup>` läuft | Props, deine Refs — **noch kein DOM** | (der Code selbst) |
+| das erste Rendern steht in der Seite | das DOM, Template-Refs | `onMounted` |
+| reaktive Daten geändert, DOM aktualisiert | das neue DOM | `onUpdated` (selten nötig) |
+| die Komponente wird entfernt | alles, ein letztes Mal | `onUnmounted` |
+
 ```ts
 import { onMounted, onUnmounted } from 'vue'
 
-onMounted(() => { /* DOM steht */ })
-onUnmounted(() => { /* aufräumen */ })
+function onKey(event: KeyboardEvent) {
+  if (event.key === 'Escape') close()
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 ```
 
-Was du selbst registrierst (Timer, `addEventListener` auf `window`), musst du in
-`onUnmounted` auch wieder abmelden. `watch` und `computed` räumen sich selbst auf.
+Drei Faustregeln:
+
+- **Code, der das DOM nicht braucht, steht direkt in `<script setup>`**, nicht in `onMounted`.
+  Startwerte, `computed`, `watch` — all das gehört auf die oberste Ebene.
+- **Was du selbst registrierst, meldest du selbst ab.** Timer, `addEventListener` auf `window`
+  oder `document`, ein `ResizeObserver`: Jedes braucht sein Gegenstück in `onUnmounted`, sonst
+  läuft es weiter, nachdem die Komponente weg ist — ein Leck, und oft ein Bug, weil der Handler
+  State anfasst, den niemand mehr anzeigt. `watch`, `watchEffect` und `computed` räumen sich
+  selbst auf.
+- **Hooks werden synchron beim Setup aufgerufen**, nicht in einem `if`, einem `setTimeout` oder
+  nach einem `await`. Vue ordnet sie der Komponente zu, die *gerade jetzt* aufgesetzt wird.
+
+## Asynchrone Daten
+
+Das Gradebook hat kein Backend, also wartet es nie auf Daten. Die meisten echten Apps tun das.
+Das Muster ist immer dasselbe: drei Stücke State, und das Template zeigt eines davon.
+
+```ts
+import { onMounted, ref } from 'vue'
+
+const subjects = ref<Subject[]>([])
+const loading = ref(true)
+const error = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/subjects')
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    subjects.value = await response.json()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+  } finally {
+    loading.value = false
+  }
+})
+```
+
+```vue
+<p v-if="loading">Lädt …</p>
+<p v-else-if="error" role="alert">Konnte nicht laden: {{ error }}</p>
+<EmptyState v-else-if="subjects.length === 0" title="Keine Fächer" />
+<ul v-else>…</ul>
+```
+
+- **Vier Zustände, nicht zwei.** Laden, Fehler, leer und Daten. Den leeren Fall vergisst man —
+  und dann zeigt die Seite einen Tabellenkopf ohne etwas darunter.
+- **`fetch` wirft nicht bei 404 oder 500.** Nur Netzwerkfehler lehnen ab. `response.ok` zu
+  prüfen ist deine Aufgabe.
+- **Daten, die von einem Prop oder Routenparameter abhängen,** gehören in einen `watch` mit
+  `{ immediate: true }` statt in `onMounted` — sonst wird beim Navigieren von `/subjects/a`
+  nach `/subjects/b` die Komponente weiterverwendet, und nichts lädt neu.
+- **`await` auf oberster Ebene von `<script setup>`** geht auch, macht die Komponente aber
+  *asynchron*: Sie rendert dann nur innerhalb einer `<Suspense>`-Grenze. Für eine erste App ist
+  der explizite `loading`-Ref leichter nachzuvollziehen.
+
+Brauchen mehrere Komponenten dieselben Daten, zieht der Fetch in eine Action eines Pinia-Stores
+oder in ein Composable — die drei Refs ziehen mit.
 
 ---
 

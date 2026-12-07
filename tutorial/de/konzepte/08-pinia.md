@@ -32,6 +32,21 @@ Ein Store ist Zustand, der außerhalb des Komponentenbaums lebt.
 
 Beides ist dieselbe Technik — ein Store ist ein Composable, das Pinia für dich einmalig hält.
 
+## Installieren
+
+Pinia kommt in [Kapitel 08](../build/08-auth-store.md), wenn zum ersten Mal zwei Komponenten
+denselben State brauchen:
+
+```bash
+npm install pinia
+```
+
+```ts
+// main.ts
+import { createPinia } from 'pinia'
+app.use(createPinia())   // before app.use(router): a route guard may use a store
+```
+
 ## Ein Setup-Store
 
 ```ts
@@ -196,7 +211,7 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
-const { currentUser, greeting } = storeToRefs(auth)
+const { currentUser } = storeToRefs(auth)
 
 function abmelden() {
   auth.logout()
@@ -205,7 +220,7 @@ function abmelden() {
 </script>
 
 <template>
-  <span>{{ greeting }} · {{ currentUser?.roleLabel }}</span>
+  <span>Hello {{ currentUser?.firstName }}</span>
 </template>
 ```
 
@@ -214,7 +229,7 @@ function abmelden() {
 ## Deine Aufgabe
 
 1. `src/stores/auth.ts`: `currentUserId`, `error`, die abgeleiteten Werte `currentUser`,
-   **`academy`**, `isAuthenticated`, `role`, `isLecturer`, `isStudent`, `greeting` sowie
+   **`academy`**, `isAuthenticated`, `role`, `isLecturer`, `isStudent` sowie
    `login`, `logout`, `clearError`.
 2. `src/stores/grades.ts`: `book`, `rosterFor`, `gradesForSubject`, `gradeMapForSubject`,
    `gradesForStudent`, `gradeOf`, `saveSubject`, `resetAll`, `studentCountOf` und ein
@@ -222,10 +237,10 @@ function abmelden() {
 3. Guard aus [Vue Router](07-router.md) auf den echten Store umstellen.
 4. `LoginView` mit `BaseInput`, `BaseButton`, `BaseCard` und einem echten `<form>` mit
    `@submit.prevent`.
-5. `AppNav` zeigt Begrüßung, Rollenbezeichnung und einen Abmelden-Knopf.
+5. `AppNav` zeigt eine Begrüßung, einen Link, der von der Rolle abhängt, und einen Abmelden-Knopf.
 
-Die Begrüßung nutzt nur den **Vornamen** plus die Rollenbezeichnung aus den Daten:
-„Hallo Greta · Studentin“.
+Die Begrüßung nutzt nur den **Vornamen**: „Hello Ahsoka". Eine Rollenbezeichnung wie „Padawan"
+steht nicht an der Person — sie folgt aus Rolle plus Akademie (`academy.lecturerLabel`).
 
 ## Stolperfallen
 

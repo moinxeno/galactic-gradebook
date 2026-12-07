@@ -20,6 +20,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `vue-i18n` in the reference: English by default, German as the second language, real plural
   forms, a language selector before sign-in, and a test that keeps the locale files complete.
 - `steps/README.md`, `CLAUDE.md`.
+- German translation of everything above: chapter 00 (`00-projekt-anlegen.md`), chapters
+  01–21, the concept pages *Projektanatomie und npm* and *Debugging*, the new concept sections
+  and the READMEs. `scripts/listings.mjs` writes German labels into the German listings.
 
 - German build track (`tutorial/de/build/`): 21 chapters that build the app step by step —
   from a hardcoded array to four academies.
@@ -38,6 +41,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   configuration (no `env.d.ts`), English UI with German as a translation.
 - The Setup concept page is pure explanation; the steps moved to chapter 00.
 - Build chapters 01–21 show every step concretely instead of only pointing at `reference/`.
+- The English tutorial is now the source; the German one is a translation of it.
 - The previous 17 topic-based tutorial pages now live under `tutorial/de/konzepte/` and
   `tutorial/en/concepts/`, to make room for the build track.
 - Reference app routes translated to English: `/dozent/faecher` → `/lecturer/subjects`,

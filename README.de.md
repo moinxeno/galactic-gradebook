@@ -9,12 +9,13 @@ Coruscant, die Sith-Akademie Korriban, die Imperiale Akademie Carida und die All
 Yavin IV. Lehrende tragen Bewertungen von 1 bis 5 ein, Lernende sehen ihre eigenen und den
 anonymen Vergleich mit ihrem Jahrgang. Jede Akademie hat ihr eigenes Erscheinungsbild.
 
-Das Repo enthält **zwei Dinge**:
+Das Repo enthält **drei Dinge**:
 
 | Ordner | Was drin ist |
 | --- | --- |
-| [`tutorial/`](tutorial/) | 16 Kapitel, mit denen du die App **selbst** baust — plus ausführbare Übungen |
-| [`reference/`](reference/) | die fertige App, zum Nachschlagen wenn es klemmt |
+| [`tutorial/`](tutorial/) | 22 Kapitel (00–21), mit denen du die App **selbst** baust, Konzeptseiten und ausführbare Übungen |
+| [`steps/`](steps/README.md) | das vollständige Projekt nach jedem Kapitel, zum Vergleich mit deinem Code |
+| [`reference/`](reference/) | die fertige App — der Stand nach dem letzten Kapitel |
 
 Dein eigener Nachbau gehört in ein **eigenes Repo** daneben. Die Referenz ist Nachschlagewerk,
 kein Vorlagenordner zum Kopieren.

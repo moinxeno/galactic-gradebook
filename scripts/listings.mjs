@@ -20,7 +20,40 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const START = '<!-- listing:start -->'
 const END = '<!-- listing:end -->'
-const HEADING = '## Code at the end of this chapter'
+
+// Every piece of text the listing writes, per tutorial language. A language
+// without an entry falls back to English.
+const STRINGS = {
+  en: {
+    heading: '## Code at the end of this chapter',
+    snapshot: 'the complete project at this point.',
+    compare: 'Compare it with yours (run from the tutorial repository):',
+    none: 'No files changed in this chapter.',
+    summary: (changed, deleted) =>
+      `**${changed} new or changed, ${deleted} deleted** (★ new, ✎ changed):`,
+    deleted: 'Deleted',
+    new: 'new',
+    changed: 'changed',
+    generated: 'generated',
+    binary: 'binary',
+    copyBinary: 'Binary file — copy it from',
+  },
+  de: {
+    heading: '## Code am Ende dieses Kapitels',
+    snapshot: 'das vollständige Projekt an dieser Stelle.',
+    compare: 'Mit deinem vergleichen (im Tutorial-Repository ausführen):',
+    none: 'In diesem Kapitel hat sich keine Datei geändert.',
+    summary: (changed, deleted) =>
+      `**${changed} neu oder geändert, ${deleted} gelöscht** (★ neu, ✎ geändert):`,
+    deleted: 'Gelöscht',
+    new: 'neu',
+    changed: 'geändert',
+    generated: 'generiert',
+    binary: 'binär',
+    copyBinary: 'Binärdatei — kopiere sie aus',
+  },
+}
+const stringsFor = (lang) => STRINGS[lang] ?? STRINGS.en
 
 const args = process.argv.slice(2)
 const check = args.includes('--check')
@@ -127,7 +160,7 @@ function langFor(file) {
   return FENCE_LANG_BY_NAME[basename(file)] ?? FENCE_LANG[extname(file)] ?? 'text'
 }
 
-function tree(files, status) {
+function tree(files, status, s) {
   const lines = []
   const seenDirs = new Set()
   for (const file of files) {
@@ -138,14 +171,18 @@ function tree(files, status) {
       seenDirs.add(dir)
       lines.push(`${'  '.repeat(depth)}${parts[depth]}/`)
     }
-    const mark = { new: '  ★ new', changed: '  ✎ changed' }[status.get(file)] ?? ''
-    const note = GENERATED.has(basename(file)) ? '  (generated)' : isBinary(file) ? '  (binary)' : ''
+    const mark = { new: `  ★ ${s.new}`, changed: `  ✎ ${s.changed}` }[status.get(file)] ?? ''
+    const note = GENERATED.has(basename(file))
+      ? `  (${s.generated})`
+      : isBinary(file)
+        ? `  (${s.binary})`
+        : ''
     lines.push(`${'  '.repeat(parts.length - 1)}${parts.at(-1)}${mark}${note}`)
   }
   return lines.join('\n')
 }
 
-function listing(previousDir, currentDir, linkPrefix) {
+function listing(previousDir, currentDir, linkPrefix, s) {
   const prevFiles = previousDir === null ? [] : walk(join(ROOT, previousDir))
   const currFiles = walk(join(ROOT, currentDir))
   const prevSet = new Set(prevFiles)
@@ -162,8 +199,8 @@ function listing(previousDir, currentDir, linkPrefix) {
 
   const out = [START, '']
   out.push(
-    `Snapshot: [\`${currentDir}/\`](${linkPrefix}${currentDir}/) — the complete project at this point.`,
-    'Compare it with yours (run from the tutorial repository):',
+    `Snapshot: [\`${currentDir}/\`](${linkPrefix}${currentDir}/) — ${s.snapshot}`,
+    s.compare,
     '',
     '```bash',
     `diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook ${currentDir}`,
@@ -174,29 +211,29 @@ function listing(previousDir, currentDir, linkPrefix) {
   const changedCount = status.size
   out.push(
     changedCount === 0 && deleted.length === 0
-      ? 'No files changed in this chapter.'
-      : `**${changedCount} new or changed, ${deleted.length} deleted** (★ new, ✎ changed):`,
+      ? s.none
+      : s.summary(changedCount, deleted.length),
     '',
     '```text',
-    tree(currFiles, status),
+    tree(currFiles, status, s),
     '```',
     '',
   )
 
   if (deleted.length > 0) {
-    out.push(`**Deleted:** ${deleted.map((file) => `\`${file}\``).join(', ')}`, '')
+    out.push(`**${s.deleted}:** ${deleted.map((file) => `\`${file}\``).join(', ')}`, '')
   }
 
   for (const file of currFiles) {
     const state = status.get(file)
     if (state === undefined) continue
-    const summary = `<code>${file}</code> — ${state}`
+    const summary = `<code>${file}</code> — ${s[state]}`
     if (GENERATED.has(basename(file))) continue
     if (isBinary(file)) {
       out.push(
-        `<details><summary>${summary} (binary)</summary>`,
+        `<details><summary>${summary} (${s.binary})</summary>`,
         '',
-        `Binary file — copy it from [\`${currentDir}/${file}\`](${linkPrefix}${currentDir}/${file}).`,
+        `${s.copyBinary} [\`${currentDir}/${file}\`](${linkPrefix}${currentDir}/${file}).`,
         '',
         '</details>',
         '',
@@ -240,14 +277,15 @@ for (const lang of languages()) {
     }
     const previousDir = index === 0 ? null : chapters[index - 1].snapshot
     // tutorial/<lang>/build/ -> repository root
-    const generated = listing(previousDir, chapter.snapshot, '../../../')
+    const s = stringsFor(lang)
+    const generated = listing(previousDir, chapter.snapshot, '../../../', s)
     const original = readFileSync(chapter.file, 'utf8')
 
     let updated
     const start = original.indexOf(START)
     const end = original.indexOf(END)
     if (start === -1 || end === -1) {
-      updated = `${original.replace(/\s*$/, '')}\n\n${HEADING}\n\n${generated}\n`
+      updated = `${original.replace(/\s*$/, '')}\n\n${s.heading}\n\n${generated}\n`
     } else {
       updated = original.slice(0, start) + generated + original.slice(end + END.length)
     }

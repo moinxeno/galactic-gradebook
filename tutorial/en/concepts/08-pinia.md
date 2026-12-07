@@ -205,7 +205,7 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
-const { currentUser, greeting } = storeToRefs(auth)
+const { currentUser } = storeToRefs(auth)
 
 function signOut() {
   auth.logout()
@@ -214,7 +214,7 @@ function signOut() {
 </script>
 
 <template>
-  <span>{{ greeting }} · {{ currentUser?.roleLabel }}</span>
+  <span>Hello {{ currentUser?.firstName }}</span>
 </template>
 ```
 
@@ -223,7 +223,7 @@ function signOut() {
 ## Your task
 
 1. `src/stores/auth.ts`: `currentUserId`, `error`, the derived values `currentUser`,
-   **`academy`**, `isAuthenticated`, `role`, `isLecturer`, `isStudent`, `greeting`, plus
+   **`academy`**, `isAuthenticated`, `role`, `isLecturer`, `isStudent`, plus
    `login`, `logout`, `clearError`.
 2. `src/stores/grades.ts`: `book`, `rosterFor`, `gradesForSubject`, `gradeMapForSubject`,
    `gradesForStudent`, `gradeOf`, `saveSubject`, `resetAll`, `studentCountOf` and a `computed`
@@ -231,10 +231,10 @@ function signOut() {
 3. Switch the guard from [Router](07-router.md) to the real store.
 4. `LoginView` with `BaseInput`, `BaseButton`, `BaseCard` and a real `<form>` using
    `@submit.prevent`.
-5. `AppNav` shows the greeting, the role label and a sign-out button.
+5. `AppNav` shows a greeting, a link that depends on the role, and a sign-out button.
 
-The greeting uses only the **first name** plus the role label from the data: "Hello Ahsoka ·
-Padawan".
+The greeting uses only the **first name**: "Hello Ahsoka". A role label like "Padawan" isn't
+stored on the person — it follows from role plus academy (`academy.lecturerLabel`).
 
 ## Pitfalls
 
