@@ -3,17 +3,15 @@ import { useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /**
- * Ein modales Fenster auf Basis des nativen <dialog>-Elements.
+ * A modal window built on the native <dialog> element.
  *
- * `showModal()` bringt drei Dinge mit, die man sonst muehsam nachbaut:
- *   - eine Fokusfalle (Tab bleibt im Fenster)
- *   - Escape zum Schliessen
- *   - die Abdunklung dahinter, ansprechbar ueber ::backdrop
+ * `showModal()` brings three things you'd otherwise rebuild by hand:
+ *   - a focus trap (Tab stays inside the window)
+ *   - Escape to close
+ *   - the dimmed backdrop, styled through ::backdrop
  *
- * Deshalb hier kein eigenes Overlay-Konstrukt: der Browser kann das laengst.
+ * So no home-made overlay here: the browser has been able to do this for ages.
  */
-const { t } = useI18n()
-
 const open = defineModel<boolean>({ required: true })
 
 defineProps<{
@@ -21,6 +19,7 @@ defineProps<{
   description?: string
 }>()
 
+const { t } = useI18n()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 
 watch(open, (isOpen) => {
@@ -30,9 +29,8 @@ watch(open, (isOpen) => {
   if (isOpen) {
     element.showModal()
   } else if (element.open) {
-    // Die Pruefung auf `open` verhindert eine Endlosschleife: close() feuert
-    // `close`, der Handler setzt das Model auf false, was diesen Watcher
-    // erneut ausloest.
+    // The `open` check prevents an endless loop: close() fires `close`, the
+    // handler sets the model to false, which triggers this watcher again.
     element.close()
   }
 })
@@ -40,21 +38,20 @@ watch(open, (isOpen) => {
 
 <template>
   <!--
-    @close ist nicht optional. Escape schliesst das Fenster nativ, ohne dass
-    Vue etwas davon mitbekaeme - ohne diesen Handler wuerde das Model auf
-    `true` stehen bleiben und ein zweiter Klick auf den Knopf taete nichts.
+    @close is not optional. Escape closes the window natively, without Vue
+    noticing - without this handler the model would stay `true`, and a second
+    click on the button would do nothing.
 
-    @click.self schliesst bei Klick auf die Abdunklung: das <dialog> selbst
-    fuellt die ganze Flaeche, `.self` unterscheidet sie vom Inhalt.
-  -->
-  <!--
-    `m-auto` ist nicht optional: Browser zentrieren ein modales <dialog> ueber
-    `margin: auto` bei `inset: 0`. Tailwinds Preflight setzt aber `margin: 0`
-    auf alle Elemente - ohne m-auto klebt das Fenster oben links in der Ecke.
+    @click.self closes on a click on the backdrop: the <dialog> itself fills
+    the whole area, `.self` tells it apart from the content.
+
+    `m-auto` is not optional either: browsers centre a modal <dialog> through
+    `margin: auto`. Tailwind's preflight sets `margin: 0` on everything -
+    without m-auto the window sticks to the top left corner.
   -->
   <dialog
     ref="dialog"
-    class="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] rounded-card bg-surface p-0 text-ink shadow-xl backdrop:bg-black/60"
+    class="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] rounded-card bg-surface p-0 shadow-xl backdrop:bg-black/60"
     :aria-label="title"
     @close="open = false"
     @click.self="open = false"
@@ -74,7 +71,7 @@ watch(open, (isOpen) => {
       </button>
     </header>
 
-    <!-- Bei vielen Eintraegen scrollt der Inhalt, nicht die Seite dahinter. -->
+    <!-- With many entries the content scrolls, not the page behind it. -->
     <div class="max-h-[60vh] overflow-y-auto p-5">
       <slot />
     </div>

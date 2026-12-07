@@ -224,7 +224,7 @@ look different, you change one file instead of forty — and none gets forgotten
 Where the line runs:
 
 - **`components/base/`** — knows nothing about assessments. `BaseButton`, `BaseInput`,
-  `BaseCard`, `BaseTable`, `BaseBadge`, `BaseSelect`, `EmptyState`. Reusable in any project.
+  `BaseCard`, `BaseTable`, `BaseBadge`, `BaseDialog`, `EmptyState`. Reusable in any project.
 - **`components/`** — knows the domain. `GradeInput`, `GradeBadge`,
   `GradeDistributionChart`, `StatTile`, `AppNav`.
 - **`views/`** — a whole page, attached to a route.
@@ -297,5 +297,5 @@ on `BaseButton` even though the component declares no `click` emit.
 
 - `reference/src/components/base/` — all base components
 - `reference/src/components/base/BaseDialog.vue` — the native `<dialog>`
-- `reference/src/components/base/BaseSelect.vue` — the generic variant
+- `reference/src/components/base/BaseInput.vue` — `useId()` and `aria-describedby`
 - `reference/src/components/base/BaseCard.vue` — `$slots.header`

@@ -8,8 +8,8 @@ defineProps<{
 <template>
   <section class="rounded-card bg-surface ring-1 ring-line">
     <!--
-      `$slots.header` pruefen, damit der Kopfbereich komplett verschwindet, wenn
-      niemand ihn befuellt - sonst bliebe ein leerer Rahmen mit Rand stehen.
+      Check `$slots.header` so the header disappears entirely when nobody
+      fills it - otherwise an empty box with a border would stay behind.
     -->
     <header
       v-if="title || $slots.header"
@@ -17,11 +17,9 @@ defineProps<{
     >
       <div>
         <h2 v-if="title" class="text-base font-semibold">{{ title }}</h2>
-        <p v-if="subtitle" class="mt-0.5 text-sm text-ink-soft">
-          {{ subtitle }}
-        </p>
+        <p v-if="subtitle" class="mt-0.5 text-sm text-ink-soft">{{ subtitle }}</p>
       </div>
-      <!-- Benannter Slot: Platz fuer Buttons rechts oben im Kartenkopf. -->
+      <!-- A named slot: room for buttons at the top right of the card. -->
       <slot name="header" />
     </header>
 

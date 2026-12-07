@@ -3,16 +3,17 @@ import { RouterView } from 'vue-router'
 import AppNav from '@/components/AppNav.vue'
 import { useAcademyTheme } from '@/composables/useAcademyTheme'
 
-// Setzt data-academy am <html> und schaltet damit die gesamte Palette um.
-// Einmal hier aufgerufen, gilt es fuer die ganze App.
+// Sets data-academy on <html> and with it switches the entire palette.
+// Called once here, it applies to the whole app.
 useAcademyTheme()
 </script>
 
 <template>
   <div class="min-h-dvh">
     <AppNav />
+    <!-- Mobile first: px-4 on a phone, the max width only bites on wide screens. -->
     <main class="mx-auto max-w-5xl px-4 py-8">
-      <!-- Hier rendert der Router die zur URL passende View. -->
+      <!-- The router renders the view that matches the URL here. -->
       <RouterView />
     </main>
   </div>

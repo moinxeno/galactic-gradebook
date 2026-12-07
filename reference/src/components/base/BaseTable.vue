@@ -1,19 +1,19 @@
 <script setup lang="ts">
 /**
- * Duenner Rahmen um eine <table>: kuemmert sich nur um Rahmen, Abstaende und
- * darum, dass die Tabelle auf schmalen Bildschirmen *in sich* scrollt statt
- * die ganze Seite breit zu machen.
+ * A thin frame around a <table>: it only takes care of borders, spacing, and
+ * making the table scroll *within itself* on narrow screens instead of
+ * widening the whole page.
  *
- * Der Inhalt kommt komplett ueber Slots - die Komponente weiss nichts ueber
- * Noten oder Studierende und ist damit wiederverwendbar.
+ * The content comes entirely through slots - the component knows nothing
+ * about grades or trainees, and that's what makes it reusable.
  */
 </script>
 
 <template>
   <div class="-mx-5 overflow-x-auto px-5">
-    <table class="w-full min-w-lg border-collapse text-sm">
-      <thead>
-        <tr class="border-b border-line text-left">
+    <table class="w-full min-w-lg border-collapse text-left text-sm">
+      <thead class="text-ink-soft">
+        <tr class="border-b border-line">
           <slot name="head" />
         </tr>
       </thead>

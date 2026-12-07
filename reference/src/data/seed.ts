@@ -20,15 +20,15 @@ export const students = new Collection<Student>(STUDENTS)
 export const lecturers = new Collection<Lecturer>(LECTURERS)
 export const subjects = new Collection<Subject>(SUBJECTS)
 
-/** Alle Personen in einer Sammlung - der Login sucht hier, akademieuebergreifend. */
+/** Everyone in one collection - sign-in searches here, across academies. */
 export const users = new Collection<User>([...LECTURERS, ...STUDENTS])
 
 /**
- * Die Lernenden EINER Akademie, alphabetisch.
+ * The trainees of ONE academy, alphabetically.
  *
- * Das ist die zentrale Trennlinie der App: sobald irgendwo "alle Lernenden"
- * gebraucht werden, ist fast immer diese Funktion gemeint. `Collection.filter`
- * gibt eine neue Collection zurueck, die Ausgangsdaten bleiben unberuehrt.
+ * This is the app's central dividing line: whenever "every trainee" is needed
+ * anywhere, it almost always means this function. `Collection.filter` returns
+ * a new collection, the source data stays untouched.
  */
 export function studentsOf(academyId: AcademyId): readonly Student[] {
   return students
@@ -37,7 +37,11 @@ export function studentsOf(academyId: AcademyId): readonly Student[] {
     .all()
 }
 
-/** Die Faecher EINER Akademie, nach Semester und ID. */
+/**
+ * The subjects of ONE academy, by semester and number. One sort key: the
+ * semester dominates, because its contribution (x 1000) is always larger than
+ * anything the number can add.
+ */
 export function subjectsOf(academyId: AcademyId): readonly Subject[] {
   return subjects
     .filter((subject) => subject.academyId === academyId)
@@ -45,24 +49,23 @@ export function subjectsOf(academyId: AcademyId): readonly Subject[] {
     .all()
 }
 
-/** Ein waehlbarer Zugang auf dem Anmeldebildschirm. */
+/** A selectable account on the sign-in screen. */
 export interface AccessEntry {
   readonly id: string
-  /** "Ahsoka Tano" - der Name, sonst nichts. */
+  /** "Ahsoka Tano" - the name, nothing else. */
   readonly name: string
-  /** Der Benutzername, der uebernommen wird. NICHT identisch mit `name`. */
+  /** The username that gets filled in. NOT the same as `name`. */
   readonly login: string
   readonly isLecturer: boolean
 }
 
 /**
- * Alle Zugaenge einer Akademie: lehrende Person zuerst, dann die Lernenden
- * alphabetisch (das sortiert `studentsOf` bereits).
+ * Every account of one academy: the instructor first, then the trainees
+ * alphabetically (`studentsOf` already sorts them).
  *
- * Gibt bewusst **Rohdaten** zurueck und keinen fertigen Anzeigetext. Die
- * Klammer mit der Bezeichnung ("Yoda (Grossmeister)") haengt an der Sprache und
- * gehoert deshalb in die View. So bleibt diese Funktion rein und laesst sich
- * ohne Uebersetzer, Komponente und Store testen.
+ * Deliberately returns **raw data**, not a finished display string. Something
+ * like "Yoda (Grand Master)" depends on the language and belongs in the view.
+ * That keeps this function pure and testable without a component or store.
  */
 export function accessEntriesFor(academyId: AcademyId): AccessEntry[] {
   const lecturer = lecturers.find((person) => person.academyId === academyId)
@@ -77,11 +80,10 @@ export function accessEntriesFor(academyId: AcademyId): AccessEntry[] {
 }
 
 /**
- * Pro Akademie sind zwei Faecher bereits vollstaendig benotet, vier noch leer.
- * So sieht jede lehrende Person sofort offene Arbeit und jede lernende sofort
- * einen gefuellten Klassenspiegel.
+ * Per academy two subjects are fully graded, four still empty. Every
+ * instructor sees open work right away, every trainee a filled comparison.
  *
- * Die Reihenfolge entspricht `studentsOf(...)`, also alphabetisch nach Nachname.
+ * The order matches `studentsOf(...)`, i.e. alphabetical by last name.
  */
 const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
   // Jedi
@@ -90,25 +92,25 @@ const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
   // Sith
   f07: [1, 4, 2, 3, 1, 5, 2, 3, 4, 2],
   f10: [3, 3, 5, 2, 4, 3, 1, 4, 3, 2],
-  // Imperium
+  // Empire
   f13: [2, 1, 3, 2, 3, 4, 2, 1, 3, 2],
   f16: [3, 4, 2, 3, 5, 3, 4, 2, 3, 3],
-  // Rebellen
+  // Rebels
   f19: [1, 2, 3, 2, 1, 3, 2, 4, 2, 1],
   f22: [4, 3, 2, 3, 4, 2, 5, 3, 3, 4],
 }
 
 /**
- * Baut die Notenmatrix auf.
+ * Builds the grade matrix.
  *
- * Der entscheidende Punkt gegenueber der Fassung ohne Akademien: fuer ein Fach
- * werden **nur die Lernenden der eigenen Akademie** eingetragen. Ein Padawan
- * taucht damit gar nicht erst in einem imperialen Fach auf - die Trennung ist
- * eine Eigenschaft der Datenstruktur und keine Frage der Sorgfalt in den Views.
+ * The decisive point compared to the version without academies: a subject
+ * gets **only the trainees of its own academy**. A Padawan never even shows up
+ * in an Imperial subject - the separation is a property of the data structure,
+ * not a matter of diligence in the views.
  *
- * Wichtig ausserdem: die Funktion gibt jedes Mal ein frisches Objekt zurueck.
- * Waere es eine exportierte Konstante, teilten sich Store und Tests dieselbe
- * Referenz, und ein Test wuerde den naechsten beeinflussen.
+ * A function, not a constant: every call returns a fresh object. Were it an
+ * exported constant, a store and the tests would later share the same
+ * reference, and one test would influence the next.
  */
 export function createGradeBook(): GradeBook {
   const book: GradeBook = {}

@@ -5,28 +5,29 @@ import { parseGrade } from '@/lib/grades'
 import type { Grade } from '@/types/domain'
 
 /**
- * Eingabefeld fuer genau eine Note.
+ * An input field for exactly one grade.
  *
- * Der Knackpunkt: ein <input> liefert immer einen String, das Modell will aber
- * `Grade | null`. Deshalb haelt die Komponente einen eigenen Text-`ref` und
- * uebersetzt in beide Richtungen. Ungueltige Eingaben werden angezeigt, aber
- * NICHT nach oben gemeldet - das Modell bleibt zu jedem Zeitpunkt gueltig.
+ * The crux: an <input> always produces a string, but the model wants
+ * `Grade | null`. So the component keeps its own text `ref` and translates in
+ * both directions. Invalid input is displayed, but NOT reported upward - the
+ * model stays valid at every point in time.
  */
-const { t } = useI18n()
-
 const model = defineModel<Grade | null>({ required: true })
 
 defineProps<{
   label: string
 }>()
 
+const { t } = useI18n()
+
 const text = ref(model.value === null ? '' : String(model.value))
 const invalid = ref(false)
 
-// Aenderungen von aussen (z.B. "Zufaellig ausfuellen" oder Fachwechsel) muessen
-// im Textfeld ankommen. Ohne diesen watch bliebe der alte Text stehen.
+// Changes from outside ("fill at random", switching subjects) have to reach
+// the text field. Without this watch the old text would stay put.
 watch(model, (value) => {
   const next = value === null ? '' : String(value)
+  // Without this check: an endless back and forth between the two watchers.
   if (next !== text.value) {
     text.value = next
     invalid.value = false
@@ -36,10 +37,10 @@ watch(model, (value) => {
 watch(text, (value) => {
   const parsed = parseGrade(value)
 
-  // parseGrade unterscheidet drei Faelle:
-  //   null      -> Feld geleert, das ist erlaubt
-  //   undefined -> Unsinn eingegeben, Modell nicht anfassen
-  //   1..5      -> gueltige Note
+  // parseGrade distinguishes three cases:
+  //   null      -> field cleared, that's allowed
+  //   undefined -> nonsense typed, don't touch the model
+  //   1..5      -> a valid grade
   if (parsed === undefined) {
     invalid.value = true
     return
@@ -49,14 +50,14 @@ watch(text, (value) => {
   model.value = parsed
 })
 
-// Pro Instanz eindeutig - die Komponente steht 15-mal auf der Seite, und
-// doppelte IDs zerstoeren die Zuordnung fuer Screenreader.
+// Unique per instance - the component sits on the page ten times, and
+// duplicate IDs break the link for screen readers.
 const hintId = useId()
 const describedBy = computed(() => (invalid.value ? hintId : undefined))
 </script>
 
 <template>
-  <div class="inline-flex flex-col">
+  <div class="inline-flex flex-col items-end">
     <input
       v-model="text"
       type="text"
@@ -66,8 +67,8 @@ const describedBy = computed(() => (invalid.value ? hintId : undefined))
       :aria-invalid="invalid"
       :aria-describedby="describedBy"
       placeholder="–"
-      class="h-9 w-14 rounded-card border-0 bg-surface text-center text-sm font-semibold tabular-nums text-ink ring-1 ring-line focus:ring-2 focus:ring-brand-500"
-      :class="invalid && 'ring-red-500'"
+      class="h-9 w-14 rounded-card border-0 bg-surface text-center text-sm font-semibold text-ink tabular-nums ring-1 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+      :class="invalid ? 'ring-red-500' : 'ring-line'"
     />
     <span v-if="invalid" :id="hintId" class="mt-1 text-xs text-red-600">
       {{ t('grades.onlyOneToFive') }}

@@ -1,13 +1,16 @@
+import { config } from '@vue/test-utils'
+import { i18n } from './src/i18n'
+
 /**
- * Luecken der Testumgebung schliessen.
+ * Closing gaps in the test environment.
  *
- * jsdom ist kein Browser. Es bildet das DOM sehr weitgehend nach, aber nicht
- * vollstaendig - `<dialog>` gehoert zu den Luecken: `showModal()` und `close()`
- * existieren schlicht nicht (Stand jsdom 29).
+ * jsdom is not a browser. It reproduces the DOM very closely, but not
+ * completely - `<dialog>` is one of the gaps: `showModal()` and `close()`
+ * simply don't exist.
  *
- * Wichtig ist, WO man so etwas repariert: hier, in der Testumgebung. Die
- * Komponente selbst bekommt keine Sonderbehandlung - sonst traegt der
- * Produktionscode Ballast fuer ein Problem, das nur im Test existiert.
+ * What matters is WHERE you fix something like this: here, in the test
+ * environment. The component itself gets no special treatment - otherwise the
+ * production code would carry ballast for a problem that only exists in tests.
  */
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -17,18 +20,14 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
   HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement, returnValue?: string) {
     this.open = false
     if (returnValue !== undefined) this.returnValue = returnValue
-    // Das echte <dialog> feuert `close`. Ohne dieses Ereignis liesse sich
-    // nicht testen, dass die Komponente den Zustand zurueckmeldet.
+    // The real <dialog> fires `close`. Without this event there would be no way
+    // to test that the component reports the state back.
     this.dispatchEvent(new Event('close'))
   }
 }
 
 /**
- * Komponenten rufen `useI18n()` auf. Ohne installiertes Plugin wirft das beim
- * Mounten - also wird es hier einmal global bereitgestellt, statt es in jedem
- * einzelnen Test mitzugeben.
+ * Components call `useI18n()`. Without the plugin installed that throws on
+ * mount - so it's provided once, globally, here instead of in every test.
  */
-import { config } from '@vue/test-utils'
-import { i18n } from './src/i18n'
-
 config.global.plugins = [...(config.global.plugins ?? []), i18n]

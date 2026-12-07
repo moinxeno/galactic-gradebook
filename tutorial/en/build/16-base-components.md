@@ -18,7 +18,7 @@ speculation.
 flowchart TD
   Views["every view"] --> Base["+ components/base/"]
   Base --> B1["BaseButton · BaseCard · BaseBadge"]
-  Base --> B2["BaseInput · BaseSelect"]
+  Base --> B2["BaseInput"]
   Base --> B3["BaseTable · EmptyState · BaseDialog"]
   classDef new stroke-width:3px
   class Base,B1,B2,B3 new

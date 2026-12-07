@@ -9,41 +9,41 @@ interface Animal {
 
 const animals = new Collection<Animal>([
   { id: 'a', name: 'Zebra', legs: 4 },
-  { id: 'b', name: 'Ameise', legs: 6 },
-  { id: 'c', name: 'Mensch', legs: 2 },
+  { id: 'b', name: 'Ant', legs: 6 },
+  { id: 'c', name: 'Human', legs: 2 },
 ])
 
 describe('Collection', () => {
-  it('findet ueber die ID', () => {
-    expect(animals.byId('b')?.name).toBe('Ameise')
-    expect(animals.byId('gibtsnicht')).toBeUndefined()
+  it('finds by ID', () => {
+    expect(animals.byId('b')?.name).toBe('Ant')
+    expect(animals.byId('missing')).toBeUndefined()
   })
 
-  it('wirft bei require mit unbekannter ID', () => {
-    expect(() => animals.require('gibtsnicht')).toThrow(/gibtsnicht/)
+  it('throws on require with an unknown ID', () => {
+    expect(() => animals.require('missing')).toThrow(/missing/)
   })
 
-  it('bleibt beim Filtern unveraendert', () => {
+  it('stays unchanged when filtering', () => {
     const few = animals.filter((animal) => animal.legs <= 4)
 
     expect(few.size).toBe(2)
-    // Die Ausgangs-Collection darf sich nicht geaendert haben.
+    // The original collection must not have changed.
     expect(animals.size).toBe(3)
   })
 
-  it('sortiert Strings nach deutschen Regeln', () => {
+  it('sorts strings alphabetically', () => {
     expect(animals.sortBy((animal) => animal.name).map((animal) => animal.name)).toEqual([
-      'Ameise',
-      'Mensch',
+      'Ant',
+      'Human',
       'Zebra',
     ])
   })
 
-  it('sortiert Zahlen numerisch', () => {
+  it('sorts numbers numerically', () => {
     expect(animals.sortBy((animal) => animal.legs).map((animal) => animal.legs)).toEqual([2, 4, 6])
   })
 
-  it('ist iterierbar', () => {
+  it('is iterable', () => {
     expect([...animals]).toHaveLength(3)
   })
 })

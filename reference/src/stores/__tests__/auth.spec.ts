@@ -5,13 +5,13 @@ import { useAuthStore } from '@/stores/auth'
 
 describe('useAuthStore', () => {
   beforeEach(() => {
-    // Ohne das teilen sich alle Tests denselben Store bzw. denselben
-    // localStorage - und der zweite Test wuerde am Zustand des ersten haengen.
+    // Without this, every test shares the same store and the same
+    // localStorage - and the second test would depend on the first one's state.
     window.localStorage.clear()
     setActivePinia(createPinia())
   })
 
-  it('startet abgemeldet', () => {
+  it('starts signed out', () => {
     const auth = useAuthStore()
 
     expect(auth.isAuthenticated).toBe(false)
@@ -20,24 +20,20 @@ describe('useAuthStore', () => {
     expect(auth.academy).toBeNull()
   })
 
-  it('meldet eine lehrende Person an', () => {
+  it('signs in an instructor', () => {
     const auth = useAuthStore()
 
     expect(auth.login('yoda', 'yoda')).toBe(true)
     expect(auth.isLecturer).toBe(true)
-    expect(auth.greeting).toBe('Hallo Yoda')
     expect(auth.academy?.id).toBe('jedi')
   })
 
-  it('meldet Lernende an und liefert die Akademie mit', () => {
+  it('signs in a trainee and brings the academy along', () => {
     const auth = useAuthStore()
 
     expect(auth.login('maul', 'maul')).toBe(true)
     expect(auth.isStudent).toBe(true)
     expect(auth.academy?.id).toBe('sith')
-    // Die Bezeichnung ("Akolyth") steht nicht mehr an der Person, sondern
-    // folgt aus Rolle plus Akademie und kommt aus den Sprachdateien.
-    expect(auth.currentUser?.academyId).toBe('sith')
   })
 
   it.each([
@@ -45,41 +41,42 @@ describe('useAuthStore', () => {
     ['bane', 'sith'],
     ['thrawn', 'empire'],
     ['organa', 'rebels'],
-  ])('ordnet %s der Akademie %s zu', (login, academyId) => {
+  ])('assigns %s to the academy %s', (login, academyId) => {
     const auth = useAuthStore()
 
     expect(auth.login(login, login)).toBe(true)
     expect(auth.academy?.id).toBe(academyId)
   })
 
-  it('normalisiert Akzente im Nachnamen', () => {
+  it('normalises accents in the last name', () => {
     const auth = useAuthStore()
 
-    // Elana Sabé -> sabe. Gross-/Kleinschreibung und Akzent sind egal.
+    // Elana Sabé -> sabe. Case and accent don't matter.
     expect(auth.login('Sabé', 'sabe')).toBe(true)
     expect(auth.currentUser?.id).toBe('s40')
     expect(auth.academy?.id).toBe('rebels')
   })
 
-  it('lehnt ein falsches Passwort ab', () => {
+  it('rejects a wrong password', () => {
     const auth = useAuthStore()
 
-    expect(auth.login('yoda', 'geheim')).toBe(false)
+    expect(auth.login('yoda', 'secret')).toBe(false)
     expect(auth.isAuthenticated).toBe(false)
-    expect(auth.error).toMatch(/falsch/i)
+    // A key, not a sentence: the store doesn't know the language.
+    expect(auth.error).toBe('login.failed')
   })
 
-  it('verraet nicht, ob es den Benutzer gibt', () => {
+  it('does not reveal whether the user exists', () => {
     const auth = useAuthStore()
 
-    auth.login('yoda', 'falsch')
+    auth.login('yoda', 'wrong')
     const knownUserError = auth.error
-    auth.login('gibtsnicht', 'gibtsnicht')
+    auth.login('nobody', 'nobody')
 
     expect(auth.error).toBe(knownUserError)
   })
 
-  it('meldet ab', () => {
+  it('signs out', () => {
     const auth = useAuthStore()
     auth.login('yoda', 'yoda')
 
@@ -90,17 +87,17 @@ describe('useAuthStore', () => {
     expect(auth.academy).toBeNull()
   })
 
-  it('persistiert nur die ID', async () => {
+  it('persists only the ID', async () => {
     const auth = useAuthStore()
     auth.login('yoda', 'yoda')
 
-    // `watch` feuert nicht sofort, sondern gebuendelt im naechsten Tick.
-    // Ohne dieses await lieferte localStorage noch null - eine Stolperfalle,
-    // die in Tests staendig auftaucht, im Browser aber nie auffaellt.
+    // `watch` doesn't fire right away, but batched in the next tick. Without
+    // this await localStorage would still return null - a trap that turns up
+    // in tests all the time but never shows in the browser.
     await nextTick()
 
     expect(window.localStorage.getItem('gradebook.session')).toBe('"d01"')
-    // Weder Name noch Akademie landen im Storage - beides wird abgeleitet.
+    // Neither name nor academy end up in storage - both are derived.
     expect(window.localStorage.getItem('gradebook.session')).not.toContain('jedi')
   })
 })

@@ -5,22 +5,20 @@ import type { Grade } from '@/types/domain'
 
 function mountInput(modelValue: Grade | null = null) {
   return mount(GradeInput, {
-    props: { modelValue, label: 'Note für Testperson' },
+    props: { modelValue, label: 'Grade for a test person' },
   })
 }
 
 describe('GradeInput', () => {
-  it('zeigt den uebergebenen Wert an', () => {
-    const wrapper = mountInput(3)
-
-    expect(wrapper.get('input').element.value).toBe('3')
+  it('shows the value passed in', () => {
+    expect(mountInput(3).get('input').element.value).toBe('3')
   })
 
-  it('zeigt eine fehlende Note als leeres Feld', () => {
+  it('shows a missing grade as an empty field', () => {
     expect(mountInput(null).get('input').element.value).toBe('')
   })
 
-  it('meldet eine gueltige Eingabe nach oben', async () => {
+  it('reports a valid input upward', async () => {
     const wrapper = mountInput(null)
 
     await wrapper.get('input').setValue('2')
@@ -28,7 +26,7 @@ describe('GradeInput', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([2])
   })
 
-  it('meldet ein geleertes Feld als null', async () => {
+  it('reports a cleared field as null', async () => {
     const wrapper = mountInput(4)
 
     await wrapper.get('input').setValue('')
@@ -36,22 +34,22 @@ describe('GradeInput', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([null])
   })
 
-  it('gibt ungueltige Eingaben NICHT nach oben weiter', async () => {
+  it('does NOT pass invalid input upward', async () => {
     const wrapper = mountInput(2)
 
     await wrapper.get('input').setValue('9')
 
-    // Der Fehler wird angezeigt, aber das Modell bleibt gueltig - das ist die
-    // zentrale Zusage dieser Komponente.
+    // The error is shown, but the model stays valid - that's the central
+    // promise of this component.
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
-    expect(wrapper.text()).toContain('nur 1–5')
+    expect(wrapper.text()).toContain('only 1–5')
     expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
   })
 
-  it('uebernimmt Aenderungen von aussen', async () => {
+  it('takes over changes from outside', async () => {
     const wrapper = mountInput(1)
 
-    // Passiert real beim Klick auf "Zufällig ausfüllen" und beim Fachwechsel.
+    // Happens for real on "Fill at random" and when switching subjects.
     await wrapper.setProps({ modelValue: 5 })
 
     expect(wrapper.get('input').element.value).toBe('5')

@@ -1,51 +1,52 @@
 import { GRADES, type Grade } from '@/types/domain'
 
-/** Verteilung: wie oft kommt jede Note vor. */
+/** Distribution: how often each grade occurs. */
 export type GradeDistribution = Record<Grade, number>
 
-/** Neutrale Bezeichnungen - gelten, solange keine Akademie im Spiel ist. */
+/**
+ * Neutral labels for language-free use - `lib/` knows no translator. The app
+ * always passes a translated table: the academy's, or `grades.labels` from the
+ * locale files.
+ */
 const DEFAULT_GRADE_LABELS: Record<Grade, string> = {
-  1: 'sehr gut',
-  2: 'gut',
-  3: 'befriedigend',
-  4: 'ausreichend',
-  5: 'nicht ausreichend',
+  1: 'very good',
+  2: 'good',
+  3: 'satisfactory',
+  4: 'sufficient',
+  5: 'insufficient',
 }
 
 /**
- * Type Guard von `unknown` nach `Grade`.
+ * Type guard from `unknown` to `Grade`.
  *
- * Nach `if (isGrade(x))` behandelt TypeScript `x` im weiteren Verlauf als
- * `Grade` - das ist der einzige saubere Weg, von Laufzeitdaten (Formulareingabe,
- * localStorage, HTTP-Response) in einen engen Typ zu kommen.
+ * After `if (isGrade(x))`, TypeScript treats `x` as a `Grade` - the only clean
+ * way to get from runtime data (form input, localStorage, an HTTP response)
+ * into a narrow type.
  */
 export function isGrade(value: unknown): value is Grade {
   return typeof value === 'number' && GRADES.includes(value as Grade)
 }
 
 /**
- * Parst eine Formulareingabe zu einer Note.
- * Leere Eingabe -> `null` (= nicht benotet). Ungueltige Eingabe -> `undefined`.
+ * Parses form input into a grade.
+ * Empty input -> `null` (= not assessed). Invalid input -> `undefined`.
  *
- * Die Unterscheidung ist wichtig: "Feld geleert" ist eine gueltige Aktion,
- * "Feld enthaelt 7" ist ein Fehler, den die UI melden muss.
+ * The distinction matters: "field cleared" is a valid action, "field contains
+ * 7" is an error the UI has to report.
  */
 export function parseGrade(input: string): Grade | null | undefined {
   const trimmed = input.trim()
   if (trimmed === '') return null
 
-  // Number('') waere 0 - deshalb steht die Leerpruefung vorher.
+  // Number('') would be 0 - that's why the empty check comes first.
   const value = Number(trimmed.replace(',', '.'))
   return isGrade(value) ? value : undefined
 }
 
 /**
- * Die Bezeichnung zu einer Note.
- *
- * Der zweite Parameter kommt aus der Akademie (`academy.gradeLabels`), damit
- * eine 5 bei den Jedi "Von der dunklen Seite versucht" heisst und im Imperium
- * "Nachschulung angeordnet". Die Funktion bleibt trotzdem rein: sie kennt
- * keine Akademie, sie bekommt nur eine Tabelle gereicht.
+ * The label for a grade. The second parameter is optional - chapter 15 passes
+ * in a table per academy. The function stays pure: it knows no academy, it
+ * only gets handed a table.
  */
 export function gradeLabel(
   grade: Grade,
@@ -54,25 +55,25 @@ export function gradeLabel(
   return labels[grade]
 }
 
-/** Anzeige einer moeglicherweise fehlenden Note. */
+/** Display of a possibly missing grade. */
 export function formatGrade(grade: Grade | null): string {
   return grade === null ? '–' : String(grade)
 }
 
-/** Deutsche Notendarstellung mit einer Nachkommastelle: 2.3333 -> "2,3". */
+/** German grade notation with one decimal place: 2.3333 -> "2,3". */
 export function formatAverage(value: number | null): string {
   return value === null ? '–' : value.toFixed(1).replace('.', ',')
 }
 
-/** Eine Note gilt ab 5 als nicht bestanden. */
+/** A 5 counts as failed, everything else as passed. */
 export function isPassing(grade: Grade): boolean {
   return grade <= 4
 }
 
 /**
- * Durchschnitt ueber alle *vergebenen* Noten. `null`-Eintraege zaehlen nicht mit
- * (sie sind nicht 0, sondern schlicht nicht vorhanden).
- * Gibt `null` zurueck, wenn es nichts zu mitteln gibt - kein NaN nach aussen.
+ * Average across all *assigned* grades. `null` entries don't count (they are
+ * not 0, they simply don't exist).
+ * Returns `null` when there is nothing to average - never NaN to the outside.
  */
 export function average(grades: readonly (Grade | null)[]): number | null {
   const given = grades.filter((grade): grade is Grade => grade !== null)
@@ -82,7 +83,7 @@ export function average(grades: readonly (Grade | null)[]): number | null {
   return sum / given.length
 }
 
-/** Zaehlt je Note. Noten ohne Vorkommen stehen mit 0 drin, nicht als Luecke. */
+/** Counts per grade. Grades with no occurrence are in there with 0, not missing. */
 export function distribution(grades: readonly (Grade | null)[]): GradeDistribution {
   const result = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } satisfies GradeDistribution
 
@@ -92,12 +93,12 @@ export function distribution(grades: readonly (Grade | null)[]): GradeDistributi
   return result
 }
 
-/** Anzahl tatsaechlich vergebener Noten. */
+/** Number of grades actually assigned. */
 export function gradedCount(grades: readonly (Grade | null)[]): number {
   return grades.reduce<number>((count, grade) => (grade === null ? count : count + 1), 0)
 }
 
-/** Bestehensquote in Prozent (0-100), `null` ohne vergebene Noten. */
+/** Pass rate in percent (0-100), `null` without assigned grades. */
 export function passRate(grades: readonly (Grade | null)[]): number | null {
   const given = grades.filter((grade): grade is Grade => grade !== null)
   if (given.length === 0) return null

@@ -6,8 +6,8 @@ import { useI18n } from 'vue-i18n'
 import { subjects } from '@/data/seed'
 import { useAuthStore } from '@/stores/auth'
 import { useGradesStore } from '@/stores/grades'
-import { useGradeStats } from '@/composables/useGradeStats'
 import { useAcademyLabels } from '@/composables/useAcademyLabels'
+import { useGradeStats } from '@/composables/useGradeStats'
 import { formatAverage, gradeLabel } from '@/lib/grades'
 import BaseCard from '@/components/base/BaseCard.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
@@ -24,12 +24,12 @@ const { currentUser, academy } = storeToRefs(auth)
 const labels = useAcademyLabels(() => academy.value?.id)
 
 /**
- * Das Fach - aber nur, wenn es zur eigenen Akademie gehoert.
+ * The subject - but only if it belongs to your own academy.
  *
- * `subjects.byId` findet JEDES Fach, auch das einer fremden Akademie. Die
- * subjectId kommt aus der URL und ist damit frei waehlbar; ohne diese Pruefung
- * koennte ein Rekrut per Adresszeile den Sith-Vergleich einsehen. Ein fremdes
- * Fach wird deshalb behandelt wie ein nicht existierendes.
+ * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
+ * comes from the URL and is freely chosen; without this check a recruit could
+ * open the Sith comparison through the address bar. A foreign subject is
+ * therefore treated like one that doesn't exist.
  */
 const subject = computed(() => {
   const found = subjects.byId(props.subjectId)
@@ -38,8 +38,8 @@ const subject = computed(() => {
 })
 
 /**
- * Der Klassenspiegel enthaelt NUR die Noten - keine Namen, keine Zuordnung.
- * Was die View nie erhaelt, kann sie auch nicht versehentlich anzeigen.
+ * The comparison contains ONLY the grades - no names, no attribution.
+ * What the view never receives, it can't display by accident.
  */
 const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
 const stats = useGradeStats(classGrades)
@@ -50,7 +50,7 @@ const ownGrade = computed(() => {
   return gradesStore.gradeOf(props.subjectId, user.id)
 })
 
-/** Wie viele Kursnoten sind besser als die eigene? Ergibt die Platzierung. */
+/** How many cohort grades are better than your own? That gives the rank. */
 const rank = computed(() => {
   const own = ownGrade.value
   if (own === null) return null
@@ -78,12 +78,10 @@ const rank = computed(() => {
   <div v-else class="space-y-6">
     <div>
       <RouterLink :to="{ name: 'student-dashboard' }" class="text-sm text-ink-soft hover:underline">
-        ← {{ t('student.myAssessment') }}en
+        {{ t('student.backToMine') }}
       </RouterLink>
-      <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ t(`subjects.${subject.id}`) }}</h1>
-      <p class="text-sm text-ink-soft">
-        {{ subject.shortName }} · {{ subject.semester }}. Semester · {{ subject.ects }} ECTS
-      </p>
+      <h2 class="mt-1 text-2xl font-semibold">{{ t(`subjects.${subject.id}`) }}</h2>
+      <p class="text-sm text-ink-soft">{{ t('subject.meta', { ...subject }) }}</p>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-4">
@@ -92,11 +90,7 @@ const rank = computed(() => {
           {{ t('student.myAssessment') }}
         </p>
         <div class="mt-2 flex items-center gap-3">
-          <GradeBadge
-            :grade="ownGrade"
-            highlight
-            :label="ownGrade === null ? undefined : labels.gradeLabels.value[ownGrade]"
-          />
+          <GradeBadge :grade="ownGrade" highlight />
           <span class="text-sm text-ink-soft">
             {{
               ownGrade === null
@@ -106,14 +100,16 @@ const rank = computed(() => {
           </span>
         </div>
       </div>
-      <StatTile :label="t('student.cohortAverage')" :value="formatAverage(stats.average.value)" />
+      <StatTile :label="t('grades.average')" :value="formatAverage(stats.average.value)" />
       <StatTile
         :label="t('grades.assessed')"
         :value="`${stats.count.value} / ${stats.total.value}`"
       />
       <StatTile
         :label="t('student.rank')"
-        :value="rank === null ? '–' : `${rank.position}. von ${rank.of}`"
+        :value="
+          rank === null ? '–' : t('student.rankValue', { position: rank.position, total: rank.of })
+        "
         :hint="t('student.rankHint')"
       />
     </div>
@@ -131,7 +127,6 @@ const rank = computed(() => {
         v-else
         :distribution="stats.distribution.value"
         :own-grade="ownGrade"
-        :grade-labels="labels.gradeLabels.value"
       />
     </BaseCard>
   </div>

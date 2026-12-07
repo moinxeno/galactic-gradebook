@@ -1,11 +1,11 @@
-# Mehrstufiger Build: das schwere Node-Image baut, das schlanke nginx-Image liefert aus.
-# Nur die zweite Stufe landet im Ergebnis - node_modules und Quelltext bleiben draussen.
+# A multi-stage build: the heavy Node image builds, the lean nginx image serves.
+# Only the second stage ends up in the result - node_modules and the sources stay out.
 
 FROM docker.io/library/node:24-alpine AS build
 WORKDIR /app
 
-# Erst nur die Manifeste kopieren. Aendert sich nur der Quelltext, bleibt die
-# npm-ci-Schicht im Cache und die Installation wird uebersprungen.
+# Copy the manifests first, on their own. If only the sources change, the
+# npm ci layer stays cached and the install is skipped.
 COPY package.json package-lock.json ./
 RUN npm ci
 

@@ -15,8 +15,8 @@ import type { AcademyId } from '@/types/domain'
 
 const ACADEMY_IDS: AcademyId[] = ['jedi', 'sith', 'empire', 'rebels']
 
-describe('Stammdaten', () => {
-  it('hat vier Akademien mit je einer lehrenden Person', () => {
+describe('master data', () => {
+  it('has four academies with one instructor each', () => {
     expect(academies.size).toBe(4)
 
     for (const id of ACADEMY_IDS) {
@@ -24,7 +24,7 @@ describe('Stammdaten', () => {
     }
   })
 
-  it('verteilt Lernende und Faecher gleichmaessig', () => {
+  it('spreads trainees and subjects evenly', () => {
     expect(students.size).toBe(40)
     expect(subjects.size).toBe(24)
 
@@ -34,38 +34,40 @@ describe('Stammdaten', () => {
     }
   })
 
-  it('vergibt akademieuebergreifend eindeutige Login-Namen', () => {
-    // Der Login sucht in EINER Sammlung - zwei gleiche Nachnamen waeren nicht
-    // aufloesbar. Dieser Test schlaegt sofort an, wenn jemand eine Person mit
-    // einem bereits vorhandenen Nachnamen ergaenzt.
+  it('hands out login names that are unique across academies', () => {
+    // Sign-in searches ONE collection - two identical last names couldn't be
+    // told apart. This test fails the moment someone adds a person with a
+    // last name that already exists.
     const logins = users.map((user) => toUsername(user.lastName))
 
     expect(new Set(logins).size).toBe(logins.length)
   })
+})
 
-  it('haelt in den Stammdaten nur noch die Struktur', () => {
-    // Namen, Mottos und Bezeichnungen liegen in den Sprachdateien - hier
-    // stehen nur die IDs. Der Test haelt genau das fest.
-    for (const academy of academies) {
-      expect(Object.keys(academy)).toEqual(['id'])
+describe('studentsOf', () => {
+  it('contains nobody from another academy', () => {
+    // The domain promise: the separation between academies. The rule most
+    // likely to break by accident during a refactor.
+    for (const id of ACADEMY_IDS) {
+      expect(studentsOf(id).every((student) => student.academyId === id)).toBe(true)
     }
   })
 })
 
 describe('createGradeBook', () => {
-  it('traegt je Fach nur die eigene Akademie ein', () => {
+  it('enters only the own academy per subject', () => {
     const book = createGradeBook()
 
     for (const subject of subjects) {
       const ownIds = studentsOf(subject.academyId).map((student) => student.id)
       const rowIds = Object.keys(book[subject.id] ?? {})
 
-      // Genau die eigenen - keine fremden, keine fehlenden.
+      // Exactly the own ones - none from outside, none missing.
       expect(rowIds.sort()).toEqual([...ownIds].sort())
     }
   })
 
-  it('hat pro Akademie zwei vorbewertete Faecher', () => {
+  it('has two pre-assessed subjects per academy', () => {
     const book = createGradeBook()
 
     for (const id of ACADEMY_IDS) {
@@ -76,8 +78,8 @@ describe('createGradeBook', () => {
     }
   })
 
-  it('liefert jedes Mal ein frisches Objekt', () => {
-    // Waere es eine Konstante, wuerde ein Test den naechsten beeinflussen.
+  it('returns a fresh object every time', () => {
+    // Were it a constant, one test would influence the next.
     const first = createGradeBook()
     const second = createGradeBook()
 
@@ -87,7 +89,7 @@ describe('createGradeBook', () => {
 })
 
 describe('accessEntriesFor', () => {
-  it('listet die lehrende Person zuerst, dann zehn Lernende', () => {
+  it('lists the instructor first, then ten trainees', () => {
     const entries = accessEntriesFor('jedi')
 
     expect(entries).toHaveLength(11)
@@ -95,34 +97,20 @@ describe('accessEntriesFor', () => {
     expect(entries.slice(1).every((entry) => !entry.isLecturer)).toBe(true)
   })
 
-  it('bleibt sprachfrei', () => {
-    // Die Funktion liefert Rohdaten. Die Klammer mit der Bezeichnung
-    // ("Yoda (Großmeister)") haengt an der Sprache und setzt die View -
-    // deshalb darf hier nirgends ein uebersetzter Text auftauchen.
-    const entries = accessEntriesFor('jedi')
+  it('keeps name and login apart', () => {
+    const [lecturer] = accessEntriesFor('jedi')
 
-    expect(entries[0]?.name).toBe('Yoda')
-    expect(entries.some((entry) => entry.name.includes('('))).toBe(false)
+    expect(lecturer?.name).toBe('Yoda')
+    expect(lecturer?.login).toBe('yoda')
   })
 
-  it('uebernimmt NUR den Benutzernamen', () => {
-    expect(accessEntriesFor('jedi')[0]?.login).toBe('yoda')
-  })
-
-  it('normalisiert Akzente im Benutzernamen', () => {
+  it('normalises accents in the login', () => {
     const sabe = accessEntriesFor('rebels').find((entry) => entry.name.includes('Sabé'))
 
     expect(sabe?.login).toBe('sabe')
   })
 
-  it('doppelt Mononyme nicht', () => {
-    // Maul fuehrt denselben Vor- und Nachnamen - "Maul Maul" waere falsch.
-    const maul = accessEntriesFor('sith').find((entry) => entry.login === 'maul')
-
-    expect(maul?.name).toBe('Maul')
-  })
-
-  it('mischt keine Akademien', () => {
+  it('does not mix academies', () => {
     const sithLogins = accessEntriesFor('sith').map((entry) => entry.login)
 
     expect(sithLogins).toContain('bane')

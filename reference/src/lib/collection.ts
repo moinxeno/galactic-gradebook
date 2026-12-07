@@ -1,16 +1,16 @@
 import type { Identifiable } from '@/types/domain'
 
 /**
- * Eine generische, unveraenderliche Sammlung von Objekten mit ID.
+ * A generic, immutable collection of objects with an ID.
  *
- * Das `<T extends Identifiable>` ist eine *Constraint*: T darf alles sein,
- * solange es ein `id: string` hat. Genau deshalb darf `byId()` unten auf
- * `item.id` zugreifen - ohne die Constraint wuesste der Compiler nicht,
- * dass es das Feld gibt.
+ * `<T extends Identifiable>` is a *constraint*: T may be anything as long as
+ * it has an `id: string`. That's exactly why `byId()` below may access
+ * `item.id` - without the constraint the compiler wouldn't know the field
+ * exists.
  *
- * Die Klasse ist bewusst immutable: jede Filter-/Sortier-Operation liefert
- * eine *neue* Collection. Das erspart die Klasse ganzer Fehlerklassen, bei
- * denen sich geteilte Arrays gegenseitig unter den Fuessen wegziehen.
+ * The class is deliberately immutable: every filter/sort operation returns a
+ * *new* collection. That rules out a whole class of bugs where shared arrays
+ * get changed under each other's feet.
  */
 export class Collection<T extends Identifiable> implements Iterable<T> {
   readonly #items: readonly T[]
@@ -25,25 +25,25 @@ export class Collection<T extends Identifiable> implements Iterable<T> {
     return this.#items.length
   }
 
-  /** Alle Elemente als Array - z.B. fuer `v-for`. */
+  /** All elements as an array - e.g. for `v-for`. */
   all(): readonly T[] {
     return this.#items
   }
 
-  /** Lookup in O(1) ueber die interne Map. `undefined`, wenn es die ID nicht gibt. */
+  /** Lookup in O(1) through the internal map. `undefined` if the ID doesn't exist. */
   byId(id: string): T | undefined {
     return this.#byId.get(id)
   }
 
   /**
-   * Wie `byId`, wirft aber statt `undefined` zurueckzugeben.
-   * Nutze das, wo eine fehlende ID ein Programmierfehler waere - dann musst du
-   * im aufrufenden Code nicht gegen `undefined` pruefen.
+   * Like `byId`, but throws instead of returning `undefined`.
+   * Use it where a missing ID would be a programming error - then the calling
+   * code doesn't have to check for `undefined`.
    */
   require(id: string): T {
     const item = this.#byId.get(id)
     if (item === undefined) {
-      throw new Error(`Kein Eintrag mit der ID "${id}" gefunden.`)
+      throw new Error(`No entry with the ID "${id}".`)
     }
     return item
   }
@@ -61,29 +61,29 @@ export class Collection<T extends Identifiable> implements Iterable<T> {
   }
 
   /**
-   * `map` gibt bewusst KEINE Collection zurueck, sondern ein Array:
-   * das Ergebnis (z.B. ein Array von Strings) hat im Allgemeinen kein `id`-Feld
-   * mehr und wuerde die Constraint verletzen. `<R>` ist ein zweiter,
-   * unabhaengiger Typparameter - diesmal nur auf der Methode, nicht auf der Klasse.
+   * `map` deliberately returns an array, NOT a collection: the result (e.g.
+   * an array of strings) generally has no `id` field any more and would break
+   * the constraint. `<R>` is a second, independent type parameter - this time
+   * on the method only, not on the class.
    */
   map<R>(fn: (item: T, index: number) => R): R[] {
     return this.#items.map(fn)
   }
 
-  /** Stabil sortieren nach einem abgeleiteten Schluessel. */
+  /** Stable sort by a derived key. */
   sortBy(select: (item: T) => string | number): Collection<T> {
     const sorted = [...this.#items].sort((a, b) => {
       const left = select(a)
       const right = select(b)
       if (typeof left === 'string' && typeof right === 'string') {
-        return left.localeCompare(right, 'de')
+        return left.localeCompare(right, 'en')
       }
       return Number(left) - Number(right)
     })
     return new Collection(sorted)
   }
 
-  /** Macht `for (const x of collection)` und `[...collection]` moeglich. */
+  /** Makes `for (const x of collection)` and `[...collection]` possible. */
   [Symbol.iterator](): Iterator<T> {
     return this.#items[Symbol.iterator]()
   }

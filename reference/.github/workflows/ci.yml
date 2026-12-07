@@ -1,0 +1,24 @@
+# Runs the same checks as your machine on every push and pull request.
+# GitHub only picks this file up at the repository root - in your own
+# my-gradebook repository, that's exactly where it is.
+name: CI
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          # Caches ~/.npm keyed on package-lock.json - saves half the time.
+          cache: npm
+      - run: npm ci
+      # Fastest first: lint fails in seconds, the build takes longest.
+      - run: npm run lint
+      # `lint` runs with --fix. If that changed anything, the commit wasn't clean.
+      - run: git diff --exit-code
+      - run: npm run type-check
+      - run: npm run test:unit
+      - run: npm run build

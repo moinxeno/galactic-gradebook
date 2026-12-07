@@ -1,12 +1,12 @@
 <script setup lang="ts">
-/** Strenges Radialzeichen - alles gerade, alles gleich verteilt. */
+/** A strict radial sign - everything straight, everything evenly spaced. */
 </script>
 
 <template>
   <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
     <circle cx="32" cy="32" r="26" stroke="currentColor" stroke-width="3" />
     <circle cx="32" cy="32" r="9" fill="currentColor" />
-    <!-- Acht Speichen, exakt gleichmaessig -->
+    <!-- Eight spokes, exactly even -->
     <g stroke="currentColor" stroke-width="4" stroke-linecap="butt">
       <path d="M32 6 L32 20" />
       <path d="M32 44 L32 58" />

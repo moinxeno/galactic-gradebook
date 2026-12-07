@@ -2,13 +2,13 @@
   "_name": "English",
   "app": {
     "name": "Galactic Gradebook",
-    "tagline": "Training records of the galaxy · four academies, one sign-in"
+    "tagline": "Four academies, one sign-in"
   },
   "nav": {
-    "training": "Training",
     "myAssessments": "My assessments",
     "signOut": "Sign out",
-    "language": "Language"
+    "language": "Language",
+    "greeting": "Hello {name}"
   },
   "login": {
     "title": "Sign in",
@@ -18,25 +18,25 @@
     "password": "Password",
     "submit": "Sign in",
     "failed": "Username or password is incorrect.",
-    "greeting": "Hello {name}",
-    "chooseAcademy": "Choose an academy — the look changes right away",
-    "showAccounts": "Show accounts for {academy}",
+    "chooseAcademy": "Choose an academy — the look switches right away",
+    "showAccounts": "Show accounts of {academy}",
     "accountsTitle": "Accounts — {academy}",
-    "accountsHint": "Selecting one fills in username and password. Both are the last name, lowercased.",
+    "accountsHint": "Picking one fills in username and password. Both are the last name, lowercased.",
     "localOnly": "All assessments live in this browser only.",
     "resetData": "Reset demo data",
     "resetConfirm": "All recorded assessments will be restored to their shipped state. Continue?"
   },
   "lecturer": {
-    "openCount": "Open",
-    "openHintNone": "All assessed",
+    "open": "Open",
+    "openHintNone": "all assessed",
     "openHintSome": "not fully assessed yet",
     "overallAverage": "Overall average",
-    "chooseSubject": "Select one to record assessments for your {students}.",
+    "chooseSubject": "Pick one to record assessments.",
     "edit": "Edit",
     "assess": "Assess",
-    "entryTitle": "Record assessments",
-    "entrySubtitle": "Values from 1 to 5. An empty field means not assessed yet.",
+    "backToSubjects": "← All {subjects}",
+    "entryTitle": "Record grades",
+    "entrySubtitle": "Values from 1 to 5. An empty field = not assessed yet.",
     "fillRandom": "Fill at random",
     "clear": "Clear",
     "discard": "Discard",
@@ -47,51 +47,62 @@
     "assessmentFor": "Assessment for {name}"
   },
   "student": {
-    "signedInAs": "{role} · {academy} · record {number}",
-    "average": "Average",
+    "signedInAs": "{role} · {academy}",
     "averageHint": "across all assessed {subjects}",
     "assessedSubjects": "Assessed {subjects}",
     "myTitle": "My assessments",
-    "mySubtitle": "Select one to compare with the other {students}.",
+    "mySubtitle": "Pick one to compare yourself with the other {students}.",
     "emptyTitle": "No assessments yet",
-    "emptyBody": "Once {lecturer} records something, it shows up here.",
+    "emptyBody": "Once your {lecturer} records something, it shows up here.",
     "compare": "Compare",
+    "backToMine": "← My assessments",
     "myAssessment": "My assessment",
-    "cohortAverage": "Average",
-    "rank": "Standing",
+    "rank": "Rank",
     "rankValue": "{position} of {total}",
-    "rankHint": "shared when assessments are equal",
+    "rankHint": "shared on equal grades",
     "compareTitle": "Comparison",
     "compareSubtitle": "Distribution of all assessments among the {students} – anonymous.",
     "compareEmptyTitle": "Nothing assessed here yet",
-    "compareEmptyBody": "The comparison appears once assessments exist.",
-    "ownBarNote": "The outlined bar holds your own assessment. All figures are anonymous."
+    "compareEmptyBody": "The comparison appears once there are assessments.",
+    "ownBarNote": "The outlined bar contains your own grade. Everything here is anonymous.",
+    "barLabel": "Grade {grade} ({label}): {count} of {total}"
   },
   "grades": {
     "notAssessed": "not assessed yet",
+    "notAssessedTitle": "Not assessed yet",
     "assessed": "Assessed",
+    "average": "Average",
     "passed": "Passed",
     "onlyOneToFive": "only 1–5",
-    "notAssessedShort": "Not assessed yet"
+    "labels": {
+      "1": "very good",
+      "2": "good",
+      "3": "satisfactory",
+      "4": "sufficient",
+      "5": "insufficient"
+    }
   },
   "table": {
-    "semester": "Term",
+    "semester": "Semester",
     "progress": "Progress",
-    "value": "Value",
+    "grade": "Grade",
     "rating": "Rating",
-    "matriculation": "Record no.",
+    "matriculation": "Matriculation no.",
     "action": "Action"
+  },
+  "subject": {
+    "meta": "{shortName} · semester {semester} · {ects} ECTS",
+    "metaShort": "{shortName} · {ects} ECTS"
   },
   "common": {
     "close": "Close",
-    "back": "Back",
     "notFoundTitle": "Page not found",
     "notFoundBody": "There is nothing at this address.",
     "toStart": "Go to start",
     "subjectNotFound": "{subject} not found",
     "subjectNotFoundBody": "There is nothing here with the ID «{id}».",
     "toSubjects": "Back to the overview",
-    "toMyAssessments": "Back to my assessments"
+    "toMyAssessments": "To my assessments"
   },
   "academies": {
     "jedi": {

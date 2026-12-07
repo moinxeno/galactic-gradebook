@@ -5,7 +5,7 @@
 Die fertige, lauffähige App zum [Tutorial](../tutorial/README.md). Sie ist als **Nachschlagewerk**
 gedacht: Wenn dein eigener Nachbau klemmt, schaust du hier nach, wie es gelöst ist.
 
-Vue 3 (Composition API) · TypeScript · Vite · Vue Router · Pinia · Tailwind CSS 4 · Vitest.
+Vue 3 (Composition API) · TypeScript · Vite · Vue Router · Pinia · Tailwind CSS 4 · vue-i18n · Vitest.
 Keine Datenbank, kein Backend — die Daten sind fest hinterlegt, Änderungen landen im
 `localStorage`.
 
@@ -132,7 +132,7 @@ src/
   composables/        useLocalStorage<T>, useGradeStats, useRandomGrades, useAcademyTheme,
                       useLocale, useAcademyLabels
   i18n/               Setup mit Glob-Erkennung, locales/de.json, locales/en.json
-  components/base/    generische Bausteine: Button, Card, Dialog, Input, Select, Table, Badge
+  components/base/    generische Bausteine: Button, Card, Dialog, Input, Table, Badge, EmptyState
   components/         fachlich: GradeInput, GradeBadge, Diagramm, Wappen, Kopfband
   router/index.ts     Routen, typisiertes `meta`, Rollen-Guard
   views/              je eine Seite, getrennt nach lecturer/ und student/

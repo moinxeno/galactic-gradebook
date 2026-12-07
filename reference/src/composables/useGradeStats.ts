@@ -3,30 +3,29 @@ import { average, distribution, gradedCount, passRate } from '@/lib/grades'
 import type { Grade } from '@/types/domain'
 
 /**
- * Buendelt die Kennzahlen zu einer Notenliste als `computed`s.
+ * Bundles the metrics for a list of grades as `computed`s.
  *
- * `MaybeRefOrGetter<T>` ist die uebliche Signatur fuer Composable-Eingaben:
- * du darfst einen einfachen Wert, ein `ref` oder eine Funktion uebergeben.
- * `toValue()` packt alle drei Faelle aus. Dadurch bleibt die Reaktivitaet
- * erhalten - haettest du stattdessen `(grades: Grade[])` als Parameter, waere
- * der Wert beim Aufruf eingefroren und die Statistik wuerde nie aktualisiert.
+ * `MaybeRefOrGetter<T>` is the usual signature for composable inputs: you may
+ * pass a plain value, a `ref` or a function. `toValue()` unwraps all three.
+ * That keeps reactivity intact - with `(grades: Grade[])` as the parameter,
+ * the value would be frozen at call time and the stats would never update.
  */
 export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
   const grades = computed(() => toValue(source))
 
   return {
     grades,
-    /** Anzahl tatsaechlich vergebener Noten. */
+    /** Number of grades actually assigned. */
     count: computed(() => gradedCount(grades.value)),
-    /** Gesamtzahl der Plaetze, inklusive noch nicht benoteter. */
+    /** Total number of places, including the ones not assessed yet. */
     total: computed(() => grades.value.length),
-    /** Durchschnitt oder `null`, wenn noch nichts benotet wurde. */
+    /** Average, or `null` when nothing has been assessed yet. */
     average: computed(() => average(grades.value)),
-    /** Haeufigkeit je Note 1..5. */
+    /** How often each grade 1..5 occurs. */
     distribution: computed(() => distribution(grades.value)),
-    /** Bestehensquote in Prozent oder `null`. */
+    /** Pass rate in percent, or `null`. */
     passRate: computed(() => passRate(grades.value)),
-    /** Groesster Balken im Diagramm - Grundlage fuer die Skalierung. */
+    /** Tallest bar in the chart - the basis for scaling. */
     peak: computed(() => Math.max(...Object.values(distribution(grades.value)), 1)),
     isEmpty: computed(() => gradedCount(grades.value) === 0),
     isComplete: computed(

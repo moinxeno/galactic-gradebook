@@ -1,57 +1,56 @@
 <script setup lang="ts">
-import type { AcademyId } from '@/types/domain'
+import type { Academy } from '@/types/domain'
 import { useAcademyLabels } from '@/composables/useAcademyLabels'
 import AcademyEmblem from './AcademyEmblem.vue'
 
 /**
- * Kopfband einer Akademie: Wappen, Name und Motto ueber einer Weltraumaufnahme.
+ * The academy's header band: crest, name and motto over a space photograph.
  *
- * Warum ein Band und kein seitenfuellender Hintergrund: zwei der vier
- * Akademien haben helle Flaechen. Ein dunkles Foto hinter der ganzen Seite
- * wuerde dort mit der Lesbarkeit kaempfen. Als abgegrenztes Band mit
- * Abdunklung funktioniert dasselbe Bild in allen vier Paletten.
+ * Why a band and not a full-page background: two of the four academies have
+ * light surfaces. A dark photo behind the whole page would fight readability
+ * there. As a bounded band with a dark overlay, the same image works in all
+ * four palettes.
  */
-const { academyId, title, subtitle } = defineProps<{
-  academyId: AcademyId
+const { academy, title, subtitle } = defineProps<{
+  academy: Academy
   title?: string
   subtitle?: string
 }>()
 
-const labels = useAcademyLabels(() => academyId)
+const labels = useAcademyLabels(() => academy.id)
 </script>
 
 <template>
   <div class="relative overflow-hidden rounded-card">
     <!--
-      alt="" ist hier richtig und kein Versehen: das Bild ist reine Dekoration.
-      Eine Beschreibung vorzulesen wuerde einen Screenreader nur aufhalten -
-      Name und Motto stehen ohnehin als Text daneben.
+      alt="" is right here, not an oversight: the image is pure decoration.
+      Reading a description aloud would only hold up a screen reader - name
+      and motto are right there as text anyway.
     -->
     <img
-      :src="`/backgrounds/${academyId}.jpg`"
+      :src="`/backgrounds/${academy.id}.jpg`"
       alt=""
       class="h-36 w-full object-cover sm:h-40"
       loading="lazy"
     />
 
-    <!-- Abdunklung: sichert den Kontrast der weissen Schrift ueber jedem Motiv. -->
+    <!-- Dark overlay: keeps the white text readable over any image. -->
     <div class="absolute inset-0 bg-black/55"></div>
 
     <div class="absolute inset-0 flex items-center gap-4 px-5 sm:px-7">
       <span class="hidden h-12 w-12 shrink-0 text-white/90 sm:block">
-        <AcademyEmblem :academy-id="academyId" />
+        <AcademyEmblem :academy-id="academy.id" />
       </span>
       <div class="min-w-0">
         <h1 class="truncate text-xl font-semibold text-white sm:text-2xl">
           {{ title ?? labels.name.value }}
         </h1>
-        <!--
-          <q> statt fester Anfuehrungszeichen: der Browser setzt die
-          landesueblichen Zeichen anhand von <html lang> - deutsch „…",
-          englisch "…". Genau dafuer gibt es das Element.
-        -->
         <p class="mt-0.5 truncate text-sm text-white/80 italic">
           <template v-if="subtitle">{{ subtitle }}</template>
+          <!--
+            <q> instead of hard-coded quotation marks: the browser picks the
+            right ones from <html lang> - “…” in English, „…“ in German.
+          -->
           <q v-else>{{ labels.motto.value }}</q>
         </p>
       </div>
