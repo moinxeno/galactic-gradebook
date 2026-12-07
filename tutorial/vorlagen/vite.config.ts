@@ -1,33 +1,24 @@
-import { fileURLToPath, URL } from 'node:url'
-
-import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
+  plugins: [vue()],
   server: {
-    // Im Container muss Vite auf allen Interfaces lauschen. Der Default 'localhost'
-    // bindet nur auf das Loopback-Interface *des Containers* - vom Mac aus waere
-    // der Dev-Server dann trotz Port-Forwarding nicht erreichbar.
+    // Inside the container Vite has to listen on every interface. The default
+    // 'localhost' binds to the loopback interface *of the container* only - the
+    // dev server would be unreachable from your machine, port forwarding or not.
     host: '0.0.0.0',
     port: 5173,
-    // Ohne strictPort weicht Vite bei belegtem Port still auf 5174 aus.
-    // Das Port-Forwarding des DevContainers zeigt dann ins Leere.
+    // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
+    // The dev container's port forwarding then points at nothing.
     strictPort: true,
     watch: {
-      // Ueber einen Bind-Mount vom Host in den Container (Podman/Docker auf
-      // macOS und Windows) kommen keine inotify-Events an. Ohne Polling merkt
-      // Vite Dateiaenderungen NIE: HMR feuert nicht, und selbst ein harter
-      // Reload liefert weiter die alte Version aus dem Modulgraphen.
-      // Kostet etwas CPU - dafuer funktioniert Speichern-und-Sehen.
+      // No inotify events arrive through a bind mount from the host into the
+      // container (Podman/Docker on macOS and Windows). Without polling Vite
+      // NEVER notices a change: no hot reload, and even a hard reload keeps
+      // serving the old version from its module graph.
+      // Costs a little CPU - in return, save-and-see works.
       usePolling: true,
       interval: 300,
     },
