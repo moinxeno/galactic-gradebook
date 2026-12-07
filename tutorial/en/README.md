@@ -22,14 +22,15 @@ trips people up when they switch, not the basics. Those spots are marked:
 
 ## How to work with this
 
-The repository has **two parts**:
+The repository has **three parts**:
 
 | Folder | Role |
 | --- | --- |
 | `tutorial/` (this one) | the chapters, the concept pages, and the exercises |
-| `reference/` | the finished app |
+| `steps/` | the complete project after each chapter, 00 through 20 — see [steps/README.md](../../steps/README.md) |
+| `reference/` | the finished app, which is also the state after chapter 21 |
 
-Plus **your own project**, which you create on the [Setup](concepts/00-setup.md) page — in a
+Plus **your own project**, which you create in [chapter 00](build/00-scaffold.md) — in a
 *separate* repository next to this one, e.g. `~/projects/nodejs/my-gradebook`. Why separate:
 your rebuild should have its own history, and you should be able to delete it and start over
 without touching this repository.
@@ -39,9 +40,12 @@ yourself first, and when you get stuck or want to know how it could be done more
 there. Every page ends with the relevant file paths — those start with `reference/` and
 always mean the finished app, never your project.
 
-> **A note on the code.** The reference implementation carries **German comments** — it was
-> written by a German speaker for their own use. The code itself, all identifiers and file
-> names, are English. The snippets in this English tutorial have English comments.
+If you want to check an intermediate state rather than the finished app, every chapter ends with
+**Code at the end of this chapter**: the full listing of every file it touched, and a `diff`
+command against the matching snapshot in `steps/`.
+
+> **A note on the code.** Comments in `steps/` and `reference/` are English. The app's UI is
+> English by default, and German is the second language from chapter 21 on.
 
 Every concept page follows the same shape:
 
@@ -59,8 +63,9 @@ for learning and good for looking things up — but it doesn't tell you in what 
 actually build the app. [The instructor view](concepts/10-instructor-view.md) demands draft
 state, watchers, `isDirty`, and an access check all at once by the end.
 
-That's why there's also the **[build track](build/README.md)**: 21 chapters that build the same
-project step by step. Assessments start hardcoded in `App.vue`, then come from a seed, then
+That's why there's also the **[build track](build/README.md)**: 22 chapters (00–21) that build
+the same project step by step, starting from an empty Vue 3 + Vite scaffold and adding each
+tool in the chapter that needs it. Assessments start hardcoded in `App.vue`, then come from a seed, then
 from a store. The sign-in button starts out only navigating and only later checks anything for
 real. And there's just *one* academy for a long stretch.
 
@@ -82,7 +87,9 @@ concept pages stand on their own.
 
 | Page | Topic | Time |
 | --- | --- | --- |
-| [Setup](concepts/00-setup.md) | Dev container on Podman, creating the project, understanding the tools | 45–60 min |
+| [Setup](concepts/00-setup.md) | why a dev container, Podman, what the template does | 30 min |
+| [Project anatomy and npm](concepts/16-project-anatomy.md) | the scaffold's files, `package.json`, lockfile, semver, adding packages | 45 min |
+| [Debugging](concepts/17-debugging.md) | error overlay, console, breakpoints in `.vue`, Vue DevTools, reading `vue-tsc` | 45 min |
 | [JavaScript fundamentals](concepts/01-js-fundamentals.md) | values, objects and arrays, reference semantics, array methods | 2–3 h |
 | [JavaScript, part two](concepts/02-js-advanced.md) | arrow functions, `this`, modules, promises, `async`/`await` | 2–3 h |
 | [TypeScript](concepts/03-typescript.md) | types, unions, narrowing, **generics and generic classes** | 2–3 h |
@@ -92,8 +99,8 @@ that happens in:
 
 | Page | Topic | Time | Chapters |
 | --- | --- | --- | --- |
-| [Vue reactivity](concepts/04-vue-reactivity.md) | SFCs, `ref`, `computed`, `watch`, template syntax | 1.5–2 h | [01](build/01-first-grades.md), [03](build/03-raw-input.md) |
-| [Components](concepts/05-components.md) | props, emits, slots, `v-model` on your own components | 2–3 h | [02](build/02-first-component.md), [16](build/16-base-components.md) |
+| [Vue reactivity](concepts/04-vue-reactivity.md) | SFCs, `ref`, `computed`, `watch`, template syntax, lifecycle, async data | 1.5–2 h | [01](build/01-first-grades.md), [03](build/03-raw-input.md) |
+| [Components](concepts/05-components.md) | props, emits, slots, `v-model` on your own components, `provide`/`inject` | 2–3 h | [02](build/02-first-component.md), [16](build/16-base-components.md) |
 | [Domain model](concepts/06-domain-model.md) | types, fixtures, the four academies, Vue-free domain logic | 2–3 h | [04](build/04-seed-and-types.md), [05](build/05-subject-list.md), [15](build/15-four-academies.md) |
 | [Router](concepts/07-router.md) | routes, params, guards, role protection | 1.5–2 h | [06](build/06-router-two-views.md), [07](build/07-login-mock.md), [09](build/09-router-guards.md) |
 | [Pinia](concepts/08-pinia.md) | sign-in as a store, `storeToRefs` | 1.5–2 h | [08](build/08-auth-store.md), [10](build/10-grades-store-and-draft.md) |
@@ -108,25 +115,25 @@ that happens in:
 
 ## How long does this take?
 
-**Roughly 32–43 hours in total.** The estimates assume you type it yourself, look things up, do
+**Roughly 34–45 hours in total.** The estimates assume you type it yourself, look things up, do
 the exercises — and do **not** copy from the reference.
 
 | Part | Pages | Time |
 | --- | --- | --- |
-| Setup | Setup | ~1 h |
+| Setup | Setup, Project anatomy, Debugging, chapter 00 | ~3 h |
 | Language fundamentals | JavaScript fundamentals through TypeScript | ~6–9 h |
 | Understanding Vue | Vue reactivity, Components | ~3.5–5 h |
 | Domain and structure | Domain model through Composables | ~7–10 h |
 | The two views | Instructor, trainee | ~6–8 h |
 | Polish and shipping | Styling through deployment | ~6–8.5 h |
 | Extension | Internationalisation | ~2–3 h |
-| **Total** | | **~32–43 h** |
+| **Total** | | **~34–45 h** |
 
 At two evenings a week, two hours each, that's about **ten weeks**:
 
 | Week | Chapters | What you have at the end of it |
 | --- | --- | --- |
-| 1 | Setup, 01 | project runs in the container, first screen up |
+| 1 | 00, 01 | project runs in the container, first screen up |
 | 2 | — | playground fully green, TypeScript makes sense |
 | 3 | 02–05 | your own components, subject list from the seed |
 | 4 | 06–09 | routes work, sign-in works |
@@ -184,5 +191,5 @@ must not see Imperial subjects, and the comparison only counts their own cohort.
 teaches you how to put such a separation into the *data structure* rather than into careful
 programming — and how four completely different designs come out of a single HTML attribute.
 
-Start with [Setup](concepts/00-setup.md) — and then with
-[chapter 01](build/01-first-grades.md).
+Start with [chapter 00](build/00-scaffold.md) — the [Setup](concepts/00-setup.md) page explains
+what it does along the way.

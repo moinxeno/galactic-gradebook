@@ -9,12 +9,13 @@ Sith Academy on Korriban, the Imperial Academy on Carida and the Alliance base o
 Instructors record grades from 1 to 5; trainees see their own results and an anonymous
 comparison with their cohort. Each academy has its own look.
 
-The repository holds **two things**:
+The repository holds **three things**:
 
 | Folder | What's inside |
 | --- | --- |
-| [`tutorial/`](tutorial/) | 16 chapters that walk you through building the app **yourself** — plus runnable exercises |
-| [`reference/`](reference/) | the finished app, to look things up when you get stuck |
+| [`tutorial/`](tutorial/) | 22 chapters (00–21) that walk you through building the app **yourself**, concept pages, and runnable exercises |
+| [`steps/`](steps/README.md) | the complete project after every chapter, to compare your code with |
+| [`reference/`](reference/) | the finished app — the state after the last chapter |
 
 Your own rebuild belongs in a **separate repository** next to this one. The reference is a
 place to look things up, not a template to copy.

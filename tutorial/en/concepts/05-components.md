@@ -204,6 +204,43 @@ window sticks to the top-left corner. That happened to me while building the ref
 > **And a note for [Tests](13-tests-vitest.md):** jsdom, the test environment, doesn't know
 > `showModal()`. The test therefore needs a small stand-in — described there.
 
+## `provide` / `inject`: skipping levels
+
+Props go down exactly one level. If a value is needed five levels deep, passing it through
+every component in between ("prop drilling") is tedious, and the middle components have to
+declare props they don't care about.
+
+```ts
+// an ancestor, e.g. a form layout
+import { provide, ref, type InjectionKey, type Ref } from 'vue'
+
+export const DENSE_KEY: InjectionKey<Ref<boolean>> = Symbol('dense')
+
+const dense = ref(false)
+provide(DENSE_KEY, dense)
+```
+
+```ts
+// any descendant, however deep
+import { inject, ref } from 'vue'
+const dense = inject(DENSE_KEY, ref(false))   // second argument: default if nobody provides
+```
+
+The `InjectionKey` gives `inject` its type; a string key would come back as `unknown`.
+
+**When to use what:**
+
+| Need | Tool |
+| --- | --- |
+| parent → direct child | props |
+| a component subtree shares a setting (a form's size, a table's density, a theme for one section) | `provide` / `inject` |
+| unrelated parts of the app share state (signed-in user, grades) | Pinia |
+
+The gradebook doesn't need `provide`/`inject`: the shared state is global (Pinia), and the
+component trees are shallow. You use it without noticing, though — the router (`useRoute`),
+Pinia (`useXStore`) and vue-i18n (`useI18n`) are all built on it. `app.use(plugin)` provides
+something at the very top, and the `use…()` function injects it.
+
 ## Why base components at all
 
 Instead of repeating

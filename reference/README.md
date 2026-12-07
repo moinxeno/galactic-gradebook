@@ -165,6 +165,6 @@ Four decisions that explain the rest:
   On `false` (rootful) there is no user-namespace mapping — the `uid_map` is `0 0 4294967295`,
   and Podman ignores `keep-id`. If your machine runs **rootless** and files created in the
   container aren't owned by you on the host, add `"runArgs": ["--userns=keep-id"]`.
-- A fresh `npm install` of the Vue template can abort with `ERESOLVE` (`oxlint` against
-  `eslint-plugin-oxlint`). Here both are pinned to the same minor version in `package.json`.
-  `npm install --legacy-peer-deps` fixes it too, but then skips the check for **all** packages.
+- `oxlint` and `eslint-plugin-oxlint` are kept on the same minor version in `package.json`.
+  When they drift apart, `npm install` can abort with `ERESOLVE`. `npm install
+  --legacy-peer-deps` gets past it too, but then skips the check for **all** packages.

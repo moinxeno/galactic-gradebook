@@ -28,6 +28,21 @@ A store is state that lives outside the component tree.
 
 Both are the same technique — a store is a composable that Pinia keeps as a singleton for you.
 
+## Installing it
+
+Pinia arrives in [chapter 08](../build/08-auth-store.md), the first time two components need
+the same state:
+
+```bash
+npm install pinia
+```
+
+```ts
+// main.ts
+import { createPinia } from 'pinia'
+app.use(createPinia())   // before app.use(router): a route guard may use a store
+```
+
 ## A setup store
 
 ```ts

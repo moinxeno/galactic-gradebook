@@ -202,15 +202,83 @@ classes.
 
 ## Lifecycle
 
+A component goes through a fixed sequence, and you can hook into it:
+
+| Moment | What exists | Hook |
+| --- | --- | --- |
+| `<script setup>` runs | props, your refs — **no DOM yet** | (the code itself) |
+| first render is in the page | the DOM, template refs | `onMounted` |
+| reactive data changed, DOM updated | the new DOM | `onUpdated` (rarely needed) |
+| component is removed | everything, one last time | `onUnmounted` |
+
 ```ts
 import { onMounted, onUnmounted } from 'vue'
 
-onMounted(() => { /* the DOM is there */ })
-onUnmounted(() => { /* clean up */ })
+function onKey(event: KeyboardEvent) {
+  if (event.key === 'Escape') close()
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 ```
 
-Whatever you register yourself (timers, `addEventListener` on `window`) you have to unregister
-in `onUnmounted`. `watch` and `computed` clean up after themselves.
+Three rules of thumb:
+
+- **Code that doesn't need the DOM goes straight into `<script setup>`**, not into `onMounted`.
+  Initial values, `computed`, `watch` — all of that belongs at the top level.
+- **Whatever you register yourself you unregister yourself.** Timers, `addEventListener` on
+  `window` or `document`, a `ResizeObserver`: each needs its counterpart in `onUnmounted`,
+  otherwise it keeps running after the component is gone — a leak, and often a bug, because the
+  handler touches state nobody displays any more. `watch`, `watchEffect` and `computed` clean up
+  after themselves.
+- **Hooks are called synchronously during setup**, not inside an `if`, a `setTimeout` or after an
+  `await`. Vue ties them to the component that is being set up *right now*.
+
+## Async data
+
+The gradebook has no backend, so it never waits for data. Most real apps do. The pattern is
+always the same: three pieces of state, and the template shows one of them.
+
+```ts
+import { onMounted, ref } from 'vue'
+
+const subjects = ref<Subject[]>([])
+const loading = ref(true)
+const error = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/subjects')
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    subjects.value = await response.json()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+  } finally {
+    loading.value = false
+  }
+})
+```
+
+```vue
+<p v-if="loading">Loading …</p>
+<p v-else-if="error" role="alert">Couldn't load: {{ error }}</p>
+<EmptyState v-else-if="subjects.length === 0" title="No subjects" />
+<ul v-else>…</ul>
+```
+
+- **Four states, not two.** Loading, error, empty and data. The empty case is the one that gets
+  forgotten — and then the page shows a table header with nothing under it.
+- **`fetch` doesn't throw on 404 or 500.** Only network failures reject. Checking
+  `response.ok` is your job.
+- **Data that depends on a prop or route param** belongs in a `watch` with `{ immediate: true }`
+  instead of `onMounted` — otherwise navigating from `/subjects/a` to `/subjects/b` reuses the
+  component and nothing reloads.
+- **`await` at the top level of `<script setup>`** works too, but makes the component *async*:
+  it then only renders inside a `<Suspense>` boundary. For a first app the explicit
+  `loading` ref is easier to follow.
+
+When several components need the same data, the fetch moves into a Pinia store action or a
+composable — the three refs travel with it.
 
 ---
 

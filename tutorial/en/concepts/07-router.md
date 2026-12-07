@@ -22,6 +22,18 @@ rendered inside `<RouterView />` — without the browser reloading.
 /student/grades              -> DashboardView
 ```
 
+## Installing it
+
+The router isn't part of the scaffold; [chapter 06](../build/06-router-two-views.md) adds it:
+
+```bash
+npm install vue-router
+```
+
+It's a regular `dependency` — it ships to the browser. `src/router/index.ts` exports the router
+(below), `main.ts` registers it with `app.use(router)` before `mount`, and `App.vue` gets a
+`<RouterView />` where the current page should appear.
+
 ## Defining routes
 
 ```ts

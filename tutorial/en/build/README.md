@@ -1,4 +1,4 @@
-# The build track — the project in 21 chapters
+# The build track — the project in 22 chapters
 
 The pages in [`concepts/`](../concepts/) are cut by **topic**: one page, one concept. That's
 good for learning and good for looking things up — but it doesn't tell you in what order you
@@ -20,13 +20,24 @@ open a chapter  →  read "What's new"  →  read the linked concept page  →  
 The chapter tells you **what, and in what order**. The concept page explains **why and how**.
 You need both; neither replaces the other.
 
-Chapters only show code where the intermediate state doesn't exist in `reference/` — that is,
-for the simplified versions you couldn't look up anywhere else. Once a chapter reaches the
-state of the reference, only the task and the file path remain. The rule from the
-[tutorial README](../README.md) still applies: try it yourself first.
+## Snapshots: the code after every chapter
+
+For every chapter there is a complete, runnable project in
+[`steps/`](../../../steps/README.md): `steps/00-scaffold/` through `steps/20-build-deployment/`,
+and `reference/` is the state after chapter 21. Each chapter ends with a section **Code at the
+end of this chapter** that lists every new or changed file in full, plus a `diff` command to
+compare your project with the snapshot.
+
+```bash
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/07-login-mock
+```
+
+The listings are generated from the snapshots by `scripts/listings.mjs`, so they can't drift
+apart. The rule from the [tutorial README](../README.md) still applies: try it yourself first,
+and open the listing when you're stuck or done.
 
 > **Two words, two meanings.** *Chapter* in this tutorial always means a page from here — the
-> numbers 01 through 21. The explainer pages in [`concepts/`](../concepts/) have their own
+> numbers 00 through 21. The explainer pages in [`concepts/`](../concepts/) have their own
 > numbers and are therefore referred to by title, never by number.
 
 > **On terminology.** [The instructor view](../concepts/10-instructor-view.md) and
@@ -37,15 +48,15 @@ state of the reference, only the task and the file path remain. The rule from th
 > **Every chapter ends with a commit.** One chapter, one commit: your rebuild gets a history in
 > which you can find every intermediate state — and you can always go back to something that
 > runs, instead of rescuing a half-rebuilt app. A message is suggested each time;
-> [chapter 01](01-first-grades.md) creates the repo.
+> [chapter 00](00-scaffold.md) creates the repo.
 
 ## The chapter map
 
 ```mermaid
 flowchart TD
-  subgraph A["A · One screen (01–03)"]
+  subgraph A["A · One screen (00–03)"]
     direction LR
-    S01["01 first grades"] --> S02["02 first component"] --> S03["03 raw input"]
+    S00["00 scaffold"] --> S01["01 first grades"] --> S02["02 first component"] --> S03["03 raw input"]
   end
   subgraph B["B · Data and structure (04–05)"]
     direction LR
@@ -73,8 +84,9 @@ flowchart TD
 
 | Chapter | What runs at the end | Time | Concepts |
 | --- | --- | --- | --- |
-| [01 — First grades](01-first-grades.md) | a list of assessments with an average, all in `App.vue` | 1–1.5 h | [Vue reactivity](../concepts/04-vue-reactivity.md) |
-| [02 — First component](02-first-component.md) | `GradeBadge` and `StatTile` as their own files | 0.5–1 h | [Components](../concepts/05-components.md) |
+| [00 — Scaffold](00-scaffold.md) | an empty Vue 3 + Vite project with Tailwind, in a dev container | 1–1.5 h | [Setup](../concepts/00-setup.md), [Project anatomy and npm](../concepts/16-project-anatomy.md) |
+| [01 — First grades](01-first-grades.md) | a list of assessments with an average, all in `App.vue`; Vue DevTools | 1–1.5 h | [Vue reactivity](../concepts/04-vue-reactivity.md), [Debugging](../concepts/17-debugging.md) |
+| [02 — First component](02-first-component.md) | `GradeBadge` and `StatTile` as their own files; ESLint and Prettier | 1–1.5 h | [Components](../concepts/05-components.md), [Project anatomy and npm](../concepts/16-project-anatomy.md) |
 | [03 — Raw input](03-raw-input.md) | adding and removing assessments | 0.5–1 h | [Vue reactivity](../concepts/04-vue-reactivity.md), [Components](../concepts/05-components.md) |
 | [04 — Seed and types](04-seed-and-types.md) | real subjects and trainees from `src/data/` | 1.5–2.5 h | [TypeScript](../concepts/03-typescript.md), [Domain model](../concepts/06-domain-model.md) |
 | [05 — Subject list](05-subject-list.md) | a table with progress and average | 1–1.5 h | [Domain model](../concepts/06-domain-model.md) |
@@ -95,19 +107,38 @@ flowchart TD
 | [20 — Build and deployment](20-build-deployment.md) | a production build in a container | 1–1.5 h | [Build and deployment](../concepts/14-build-deployment.md) |
 | [21 — i18n](21-i18n.md) | the app speaks two languages | 2–3 h | [Internationalisation](../concepts/15-i18n.md) |
 
-**Roughly 27–40 hours in total** — the same work the concept pages from *Vue reactivity* to
-*Internationalisation* estimate at 24–35 hours. The difference is the surcharge for touching
+**Roughly 29–42 hours in total** — the same work the concept pages from *Vue reactivity* to
+*Internationalisation* estimate at 24–35 hours, plus the setup. The difference is the surcharge for touching
 some files twice: once simplified, once for real. That's not wasted effort — it's the point of
 the exercise.
 
-Chapters 01–21 need a running project. You create that on the
-[Setup](../concepts/00-setup.md) concept page — there's no chapter of its own for it here.
+[Chapter 00](00-scaffold.md) creates the project; you don't need Node on your machine for it.
+
+## Tools arrive when they're needed
+
+The scaffold is Vue 3 + Vite + TypeScript, nothing else. Every further tool comes in the
+chapter where it solves a problem you've just had, and you install it yourself:
+
+| Chapter | Added |
+| --- | --- |
+| [00](00-scaffold.md) | create-vite `vue-ts` (vue, vite, typescript, vue-tsc), then Tailwind as your first `npm install` |
+| [01](01-first-grades.md) | `vite-plugin-vue-devtools` |
+| [02](02-first-component.md) | Prettier, ESLint with `eslint-plugin-vue`, oxlint, `npm-run-all2`, `.editorconfig` |
+| [04](04-seed-and-types.md) | the `@` alias, in `vite.config.ts` **and** `tsconfig.app.json` |
+| [06](06-router-two-views.md) | `vue-router` |
+| [08](08-auth-store.md) | `pinia` |
+| [17](17-tailwind-layout.md) | no package: design tokens with `@theme` replace the raw palette colours |
+| [19](19-tests-vitest.md) | `vitest`, `@vue/test-utils`, `jsdom`, `@vitest/eslint-plugin` |
+| [20](20-build-deployment.md) | `Containerfile`, `nginx.conf`, a CI workflow |
+| [21](21-i18n.md) | `vue-i18n` |
 
 ## Concepts → Chapter
 
 | Concept page | Chapter |
 | --- | --- |
-| [Setup](../concepts/00-setup.md) | prerequisite for everything |
+| [Setup](../concepts/00-setup.md) | [00](00-scaffold.md) |
+| [Project anatomy and npm](../concepts/16-project-anatomy.md) | [00](00-scaffold.md), [02](02-first-component.md), [06](06-router-two-views.md), and every chapter that installs a package |
+| [Debugging](../concepts/17-debugging.md) | [01](01-first-grades.md), and whenever something doesn't work |
 | [JavaScript fundamentals](../concepts/01-js-fundamentals.md) through [TypeScript](../concepts/03-typescript.md) | none; `playground/` instead of the app |
 | [Vue reactivity](../concepts/04-vue-reactivity.md) | [01](01-first-grades.md), [03](03-raw-input.md) |
 | [Components](../concepts/05-components.md) | [02](02-first-component.md), [03](03-raw-input.md), [16](16-base-components.md) |
@@ -135,13 +166,16 @@ uncomfortable — which is the point: you feel, first-hand, how many places a fo
 resurfaces, and why the concept page would rather have had it in the type system from the
 start.
 
-**Base components and styling move to the back (16–18).** Up to chapter 15 the app deliberately
-looks plain. A few Tailwind classes along the way are fine, but design tokens only pay off once
-you know which components actually exist.
+**Base components and styling move to the back (16–18).** Up to chapter 16 each chapter has a
+short **Polish** section with a handful of Tailwind utilities — typography, spacing, a colour
+accent — using raw palette colours like `bg-slate-100`. Design tokens only pay off once you
+know which components actually exist; chapter 17 then replaces the raw colours with tokens, and
+you see first-hand why that's worth it. The background is in
+[Tailwind basics](../concepts/12-styling-tailwind.md#tailwind-basics).
 
 ## The shape of a chapter
 
-Every file has the same nine sections:
+Every file has the same sections:
 
 | Section | For |
 | --- | --- |
@@ -149,11 +183,13 @@ Every file has the same nine sections:
 | Where you stand | the state after the previous chapter |
 | What's new | one sentence |
 | Diagram | the architecture as it looks after this chapter |
-| The path | the individual steps |
+| The path | the individual steps, each concrete enough to type |
+| Polish (00–16) | two to five Tailwind utilities — part of the snapshot, so type them too |
 | What's still simplified | **the most important section** — with a pointer to the chapter that cleans it up |
 | Review | what has to work in the browser |
 | Commit | the suggested commit for this state |
-| Further reading | concept pages; `reference/` paths only once the chapter reaches the final state |
+| Further reading | concept pages |
+| Code at the end of this chapter | generated listing: snapshot link, `diff` command, file tree, every new or changed file |
 
 In the diagram, anything new is **bold-bordered** and marked with `+`:
 
@@ -164,4 +200,4 @@ flowchart LR
   class New new
 ```
 
-Start with [chapter 01](01-first-grades.md).
+Start with [chapter 00](00-scaffold.md).

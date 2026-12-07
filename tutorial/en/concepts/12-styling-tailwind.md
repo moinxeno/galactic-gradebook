@@ -8,7 +8,79 @@ You understand how Tailwind 4 is configured (in CSS), define your own design tok
 **four completely different appearances that hang off a single HTML attribute**. No component
 needs to know which academy it's being rendered in.
 
+The first section, *Tailwind basics*, is what the Polish sections of chapters 00–16 rely on.
+Everything after it belongs to chapters 17 and 18.
+
 ---
+
+## Tailwind basics
+
+### One class, one CSS declaration
+
+Tailwind is a list of small classes, each of which sets roughly one property:
+
+```vue
+<h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+```
+
+| Class | CSS |
+| --- | --- |
+| `text-3xl` | `font-size: 1.875rem; line-height: …` |
+| `font-bold` | `font-weight: 700` |
+| `text-slate-800` | `color: <slate, shade 800>` |
+
+You style in the template instead of writing a stylesheet. That looks like inline styles at
+first, but there are three differences: the values come from a **fixed scale** (you can't write
+`p-[13px]` by accident without noticing), there are **variants** (`hover:`, `sm:`) that inline
+styles can't express, and the finished CSS contains only the classes you actually use.
+
+### The spacing scale
+
+Spacing utilities take a number, and one step is `0.25rem` (4 px at the default font size):
+
+| Class | Meaning |
+| --- | --- |
+| `p-4` / `px-4` / `py-2` | padding all round / left+right / top+bottom: 1 rem, 1 rem, 0.5 rem |
+| `m-auto`, `mx-auto` | margin auto — `mx-auto` centres a block with a `max-w-*` |
+| `gap-2` | space between children of a `flex` or `grid` container |
+| `space-y-6` | vertical space between all direct children, without a margin on each |
+
+If you stick to a few steps (2, 3, 4, 6, 8), the page gets a rhythm without you thinking about
+it.
+
+### Typography and colour
+
+- Size: `text-xs`, `text-sm`, `text-base`, `text-lg` … `text-3xl`
+- Weight: `font-medium`, `font-semibold`, `font-bold`
+- Numbers: `tabular-nums` gives every digit the same width, so columns of numbers don't jitter
+- Colour: `text-<palette>-<shade>`, `bg-…`, `border-…` — `slate-500` for secondary text,
+  `slate-800` for headings. Shades run from 50 (almost white) to 950 (almost black).
+- Opacity: a slash after the colour — `bg-emerald-500/15` is 15 % opaque
+
+Chapters 01–16 use these **raw palette colours** on purpose. Chapter 17 shows why that stops
+scaling and replaces them with tokens like `text-ink-soft`.
+
+### Borders and dividers
+
+`border`, `border-b`, `rounded`, `rounded-lg`, `ring-1`; on a list or table body `divide-y`
+draws a line *between* the children — no `:not(:last-child)` needed.
+
+### Variants: the prefix applies a condition
+
+```vue
+<button class="bg-slate-800 hover:bg-slate-700 focus-visible:ring-2 disabled:opacity-50">
+```
+
+A prefix means "only when …": `hover:` while the pointer is over it, `focus-visible:` on keyboard
+focus, `disabled:` on a disabled element, `sm:` from 640 px of screen width upwards. They
+combine: `sm:hover:underline`.
+
+### Reading a long class list
+
+Read it in groups — layout, spacing, typography, colour, state — and Prettier keeps the classes
+in a stable order if you add `prettier-plugin-tailwindcss` (optional, not used here). When the
+same list shows up in three places, that's the signal for a component, not for `@apply`; see
+*Utilities or components?* below.
 
 ## Tailwind 4 is different from every tutorial you'll find
 
@@ -25,7 +97,7 @@ Version 4 moved configuration out of JavaScript and into CSS.
 `tailwind.config.js` any more.
 
 ```ts
-// vite.config.ts
+// vite.config.ts — set up in chapter 00
 import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({ plugins: [vue(), tailwindcss()] })
 ```

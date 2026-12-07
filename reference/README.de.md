@@ -170,7 +170,6 @@ Vier Entscheidungen, die den Rest erklären:
   `0 0 4294967295`, und Podman ignoriert `keep-id`. Läuft deine Maschine **rootless** und
   gehören dir die im Container angelegten Dateien auf dem Host nicht, ergänze
   `"runArgs": ["--userns=keep-id"]`.
-- Bei einem frischen `npm install` kann die Vue-Vorlage mit `ERESOLVE` abbrechen
-  (`oxlint` gegen `eslint-plugin-oxlint`). Hier sind beide in der `package.json` auf dieselbe
-  Nebenversion gesetzt. `npm install --legacy-peer-deps` löst es ebenfalls, übergeht die
+- `oxlint` und `eslint-plugin-oxlint` stehen in der `package.json` auf derselben
+  Nebenversion. Laufen sie auseinander, kann `npm install` mit `ERESOLVE` abbrechen. `npm install --legacy-peer-deps` löst es ebenfalls, übergeht die
   Prüfung dann aber für **alle** Pakete.

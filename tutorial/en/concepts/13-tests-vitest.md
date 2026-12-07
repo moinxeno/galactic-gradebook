@@ -28,12 +28,30 @@ Not everything. Prioritise by **effort per bug found**:
 
 ## Vitest
 
-Comes with `npm create vue@latest`. No extra setup.
+Vitest is Vite's test runner: it reads the same plugins and the same `@` alias, so a test
+imports `@/lib/grades` exactly like the app does. [Chapter 19](../build/19-tests-vitest.md)
+installs it together with four helpers:
+
+| Package | Job |
+| --- | --- |
+| `vitest` | the runner, `describe`/`it`/`expect` |
+| `@vue/test-utils` | `mount()` a component and talk to it |
+| `jsdom` (+ `@types/jsdom`) | a simulated browser DOM in Node |
+| `@vitest/eslint-plugin` | lint rules for test files |
+
+and three pieces of configuration:
+
+- **`vitest.config.ts`** — `mergeConfig(viteConfig, { test: { environment: 'jsdom', setupFiles } })`.
+  Merging instead of a second, hand-written config keeps the two from drifting apart.
+- **`tsconfig.vitest.json`** — tests get their own TypeScript project with Node and jsdom
+  types, and `tsconfig.app.json` excludes `__tests__`. Otherwise test-only globals would leak
+  into the app's types.
+- **`vitest.setup.ts`** — runs before every test file: polyfills for what jsdom lacks, and
+  plugins every mounted component needs (vue-i18n from chapter 21 on).
 
 ```bash
 npm run test:unit             # run once
 npm run test:watch            # keeps running
-npm run test:unit -- --coverage
 npm run test:unit -- grades   # only matching files
 ```
 
@@ -263,7 +281,7 @@ Write at least one test per layer:
 2. **`src/lib/__tests__/strings.spec.ts`** — `toUsername` with `Müller`, `Groß`, a name with an
    accent and one with an apostrophe.
 3. **`src/lib/__tests__/collection.spec.ts`** — `byId`, `require` throws, `filter` leaves the
-   original alone, `sortBy` sorts umlauts the German way.
+   original alone, `sortBy` sorts strings alphabetically and numbers numerically.
 4. **`src/stores/__tests__/auth.spec.ts`** — sign-in right and wrong, accent spellings, signing
    out, persistence (with `await nextTick()`), and the right academy per user. For the four
    academies `it.each` pays off:
