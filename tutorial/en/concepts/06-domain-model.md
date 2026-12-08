@@ -78,8 +78,8 @@ export function studentsOf(academyId: AcademyId): readonly Student[] {
 export function subjectsOf(academyId: AcademyId): readonly Subject[] { … }
 ```
 
-`filter` and `sortBy` are your own methods on `Collection<T>` — you built them in
-[TypeScript](03-typescript.md) and need no new infrastructure code here. That's exactly what a
+`filter` and `sortBy` are the app's own methods on `Collection<T>`, a generic class (see
+[TypeScript](03-typescript.md)), so no new infrastructure code is needed here. That's exactly what a
 small, well-cut class is for.
 
 ### Everything language-shaped in one place
@@ -168,8 +168,8 @@ Master") follows from role plus academy — never from the first name. You can't
 a name, so it isn't attempted.
 
 > **Looking ahead to [Internationalisation](15-i18n.md):** in the finished reference these labels
-> live in the locale files, because a "Großmeister" is a "Grand Master" in English. Build them as
-> a field for now — the principle stays the same, only the location changes later.
+> live in the locale files, because a "Großmeister" is a "Grand Master" in English. Until
+> chapter 21 they are fields — the principle stays the same, only the location changes later.
 
 **`User` is a discriminated union.** After `if (user.role === 'student')` the compiler knows
 `matriculationNumber` exists.
