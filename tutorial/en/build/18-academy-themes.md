@@ -150,6 +150,12 @@ Before you continue, check that your app behaves as follows.
 - [ ] In the dark themes, scrollbars and form controls are dark too.
 - [ ] A reload does not flash an unthemed page.
 - [ ] No component checks the academy in order to choose colours.
+- [ ] Signing in as `yoda`, `bane`, `thrawn` and `organa` shows four clearly different looks.
+- [ ] Before you sign in, the sign-in screen shows the Jedi design, not the neutral palette.
+- [ ] Every text colour reaches a contrast of 4.5:1 in all four academies, measured rather than
+      guessed.
+- [ ] You can explain why `previewAcademyId` sits outside the composable function, while
+      `useGradeStats` creates its state inside.
 
 ## Commit
 
@@ -166,6 +172,7 @@ git add -A && git commit -m "feat: four academy themes via data-academy"
 - `reference/src/assets/main.css` and `reference/src/composables/useAcademyTheme.ts` show the finished
   versions.
 - `reference/src/components/emblems/` contains the four crests.
+- [How-to: Add an academy theme](../how-to/add-an-academy-theme.md).
 
 ## Code at the end of this chapter
 

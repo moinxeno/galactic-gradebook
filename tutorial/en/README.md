@@ -60,7 +60,7 @@ Every concept page follows the same shape:
 
 The pages in [`concepts/`](concepts/) are cut by **topic**: one page, one concept. That's good
 for learning and good for looking things up — but it doesn't tell you in what order you
-actually build the app. [The instructor view](concepts/10-instructor-view.md) demands draft
+actually build the app. [Drafts and derived state](concepts/10-drafts-and-derived-state.md) demands draft
 state, watchers, `isDirty`, and an access check all at once by the end.
 
 That's why there's also the **[build track](build/README.md)**: 22 chapters (00–21) that build
@@ -105,8 +105,8 @@ that happens in:
 | [Router](concepts/07-router.md) | routes, params, guards, role protection | 1.5–2 h | [06](build/06-router-two-views.md), [07](build/07-login-mock.md), [09](build/09-router-guards.md) |
 | [Pinia](concepts/08-pinia.md) | sign-in as a store, `storeToRefs` | 1.5–2 h | [08](build/08-auth-store.md), [10](build/10-grades-store-and-draft.md) |
 | [Composables](concepts/09-composables.md) | your own composables, generic `useLocalStorage<T>` | 2–3 h | [12](build/12-localstorage-composable.md), [14](build/14-cohort-comparison-chart.md) |
-| [The instructor view](concepts/10-instructor-view.md) | assessment table, draft vs. saved, random fill | 3–4 h | [10](build/10-grades-store-and-draft.md), [11](build/11-grade-input.md) |
-| [The trainee view](concepts/11-trainee-view.md) | own assessments, comparison, bar chart | 3–4 h | [13](build/13-trainee-dashboard.md), [14](build/14-cohort-comparison-chart.md) |
+| [Drafts and derived state](concepts/10-drafts-and-derived-state.md) | assessment table, draft vs. saved, random fill | 3–4 h | [10](build/10-grades-store-and-draft.md), [11](build/11-grade-input.md) |
+| [Derived data and empty states](concepts/11-derived-data-and-empty-states.md) | own assessments, comparison, bar chart | 3–4 h | [13](build/13-trainee-dashboard.md), [14](build/14-cohort-comparison-chart.md) |
 | [Styling and theming](concepts/12-styling-tailwind.md) | Tailwind 4, design tokens, **four academies in one attribute** | 3–4 h | [17](build/17-tailwind-layout.md), [18](build/18-academy-themes.md) |
 | [Tests](concepts/13-tests-vitest.md) | Vitest, store tests, component tests | 2–3 h | [19](build/19-tests-vitest.md) |
 | [Build and deployment](concepts/14-build-deployment.md) | production build, Containerfile, nginx, CI | 1–1.5 h | [20](build/20-build-deployment.md) |

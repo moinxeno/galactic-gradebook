@@ -141,6 +141,7 @@ git add -A && git commit -m "feat: sign-in screen with no validation"
 - [Concepts: Router](../concepts/07-router.md) explains how to navigate from code and why we use
   named routes.
 - [Concepts: Components](../concepts/05-components.md) has more on forms and events.
+- [How-to: Compare with a snapshot](../how-to/compare-with-a-snapshot.md), if your project behaves differently.
 
 ## Code at the end of this chapter
 

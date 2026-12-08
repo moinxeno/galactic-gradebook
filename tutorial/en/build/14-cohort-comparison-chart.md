@@ -2,7 +2,7 @@
 
 > **Time:** about 1.5–2 h
 > **Concepts:** [Composables](../concepts/09-composables.md),
-> [The trainee view](../concepts/11-trainee-view.md)
+> [Derived data and empty states](../concepts/11-derived-data-and-empty-states.md)
 
 ## Where you stand
 
@@ -137,6 +137,9 @@ Before you continue, check that your app behaves as follows.
 - [ ] A subject without grades shows an empty state instead of five zeros.
 - [ ] In the assessment form, the key figures change **while you type**, not only after saving.
 - [ ] Neither names nor matriculation numbers appear in the DOM of the chart.
+- [ ] The bars add up to the number of grades given, and the percentages to roughly 100.
+- [ ] Your own grade also appears as a key figure above the chart.
+- [ ] `/student/grades/f99` shows a message instead of crashing.
 
 ## Commit
 
@@ -149,7 +152,8 @@ git add -A && git commit -m "feat: cohort comparison with grade distribution"
 ## Further reading
 
 - [Concepts: Composables](../concepts/09-composables.md) explains `MaybeRefOrGetter` and `toValue`.
-- [Concepts: The trainee view](../concepts/11-trainee-view.md) discusses the comparison and the chart.
+- [Concepts: Derived data and empty states](../concepts/11-derived-data-and-empty-states.md) discusses the comparison and
+  the chart.
 - `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` contains the chart with
   explanatory comments.
 

@@ -2,7 +2,7 @@
 
 > **Time:** about 1.5–2 h
 > **Concepts:** [Pinia](../concepts/08-pinia.md),
-> [The instructor view](../concepts/10-instructor-view.md)
+> [Drafts and derived state](../concepts/10-drafts-and-derived-state.md)
 
 ## Where you stand
 
@@ -177,7 +177,7 @@ git add -A && git commit -m "feat: save grades in the store, draft in the form"
 
 ## Further reading
 
-- [Concepts: The instructor view](../concepts/10-instructor-view.md) discusses the difference between
+- [Concepts: Drafts and derived state](../concepts/10-drafts-and-derived-state.md) discusses the difference between
   the draft and the saved state and explains the watcher in detail.
 - [Concepts: Pinia](../concepts/08-pinia.md) explains setup stores.
 - `reference/src/stores/grades.ts` contains the same functions, extended by `rosterFor` for the

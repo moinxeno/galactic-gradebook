@@ -1,7 +1,7 @@
 # Chapter 13 — The trainee's view
 
 > **Time:** about 1–1.5 h
-> **Concepts:** [The trainee view](../concepts/11-trainee-view.md)
+> **Concepts:** [Derived data and empty states](../concepts/11-derived-data-and-empty-states.md)
 
 ## Where you stand
 
@@ -122,8 +122,8 @@ git add -A && git commit -m "feat: dashboard with your own grades"
 
 ## Further reading
 
-- [Concepts: The trainee view](../concepts/11-trainee-view.md) looks at the application from the
-  trainee's side.
+- [Concepts: Derived data and empty states](../concepts/11-derived-data-and-empty-states.md) explains how the trainee's
+  screens are computed from the grade book.
 - `reference/src/views/student/DashboardView.vue` shows the finished dashboard.
 
 ## Code at the end of this chapter

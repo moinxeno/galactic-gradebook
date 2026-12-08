@@ -2,7 +2,7 @@
 
 The pages in [`concepts/`](../concepts/) are cut by **topic**: one page, one concept. That's
 good for learning and good for looking things up — but it doesn't tell you in what order you
-actually build the app. Open [The instructor view](../concepts/10-instructor-view.md) and
+actually build the app. Open [Drafts and derived state](../concepts/10-drafts-and-derived-state.md) and
 you're facing draft state, watchers, `isDirty`, and an access check all at once.
 
 The chapters here do the opposite: they cut **work**, not topics. Every chapter is a state you
@@ -89,11 +89,11 @@ flowchart TD
 | [07 — Login mock](07-login-mock.md) | a sign-in screen that checks nothing yet | 0.5–1 h | [Router](../concepts/07-router.md) |
 | [08 — Auth store](08-auth-store.md) | a real sign-in against the master data, with Pinia | 1–1.5 h | [Pinia](../concepts/08-pinia.md) |
 | [09 — Guards](09-router-guards.md) | protected routes, roles, sign-out | 1–1.5 h | [Router](../concepts/07-router.md), [Pinia](../concepts/08-pinia.md) |
-| [10 — Grades store and draft](10-grades-store-and-draft.md) | recording, saving, discarding assessments | 1.5–2 h | [Pinia](../concepts/08-pinia.md), [The instructor view](../concepts/10-instructor-view.md) |
-| [11 — GradeInput](11-grade-input.md) | robust input, random fill, a leave-page confirmation | 1.5–2 h | [The instructor view](../concepts/10-instructor-view.md) |
+| [10 — Grades store and draft](10-grades-store-and-draft.md) | recording, saving, discarding assessments | 1.5–2 h | [Pinia](../concepts/08-pinia.md), [Drafts and derived state](../concepts/10-drafts-and-derived-state.md) |
+| [11 — GradeInput](11-grade-input.md) | robust input, random fill, a leave-page confirmation | 1.5–2 h | [Drafts and derived state](../concepts/10-drafts-and-derived-state.md) |
 | [12 — localStorage](12-localstorage-composable.md) | everything survives a reload | 1–1.5 h | [Composables](../concepts/09-composables.md) |
-| [13 — Trainee dashboard](13-trainee-dashboard.md) | your own assessments across every subject | 1–1.5 h | [The trainee view](../concepts/11-trainee-view.md) |
-| [14 — Cohort comparison](14-cohort-comparison-chart.md) | an anonymous comparison with a bar chart | 1.5–2 h | [Composables](../concepts/09-composables.md), [The trainee view](../concepts/11-trainee-view.md) |
+| [13 — Trainee dashboard](13-trainee-dashboard.md) | your own assessments across every subject | 1–1.5 h | [Derived data and empty states](../concepts/11-derived-data-and-empty-states.md) |
+| [14 — Cohort comparison](14-cohort-comparison-chart.md) | an anonymous comparison with a bar chart | 1.5–2 h | [Composables](../concepts/09-composables.md), [Derived data and empty states](../concepts/11-derived-data-and-empty-states.md) |
 | [15 — Four academies](15-four-academies.md) | the academy as a dimension in the data model | 2–3 h | [Domain model](../concepts/06-domain-model.md) |
 | [16 — Base components](16-base-components.md) | `components/base/`, slots, a generic table | 2–3 h | [Components](../concepts/05-components.md) |
 | [17 — Tailwind layout](17-tailwind-layout.md) | design tokens, navigation, banner | 1.5–2.5 h | [Styling and theming](../concepts/12-styling-tailwind.md) |
@@ -129,8 +129,8 @@ where it solves a problem you've just had, and you install it yourself. The full
 | [Router](../concepts/07-router.md) | [06](06-router-two-views.md), [07](07-login-mock.md), [09](09-router-guards.md) |
 | [Pinia](../concepts/08-pinia.md) | [08](08-auth-store.md), [09](09-router-guards.md), [10](10-grades-store-and-draft.md) |
 | [Composables](../concepts/09-composables.md) | [12](12-localstorage-composable.md), [14](14-cohort-comparison-chart.md) |
-| [The instructor view](../concepts/10-instructor-view.md) | [10](10-grades-store-and-draft.md), [11](11-grade-input.md) |
-| [The trainee view](../concepts/11-trainee-view.md) | [13](13-trainee-dashboard.md), [14](14-cohort-comparison-chart.md) |
+| [Drafts and derived state](../concepts/10-drafts-and-derived-state.md) | [10](10-grades-store-and-draft.md), [11](11-grade-input.md) |
+| [Derived data and empty states](../concepts/11-derived-data-and-empty-states.md) | [13](13-trainee-dashboard.md), [14](14-cohort-comparison-chart.md) |
 | [Styling and theming](../concepts/12-styling-tailwind.md) | [17](17-tailwind-layout.md), [18](18-academy-themes.md) |
 | [Tests](../concepts/13-tests-vitest.md) | [19](19-tests-vitest.md) |
 | [Build and deployment](../concepts/14-build-deployment.md) | [20](20-build-deployment.md) |

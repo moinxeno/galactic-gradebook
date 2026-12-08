@@ -109,6 +109,10 @@ Before you continue, check that your build behaves as follows.
 - [ ] Reloading on such a deep address works.
 - [ ] According to the response headers, `index.html` is **not** cached for a long time.
 - [ ] The CI pipeline fails when you break a test.
+- [ ] `npm run build` runs without warnings, and its CSS is a few dozen kilobytes, not several
+      hundred.
+- [ ] The image is smaller than 100 MB and contains no `node_modules`.
+- [ ] The files under `/assets/` answer with `max-age=31536000, immutable`.
 
 ## Commit
 
@@ -123,6 +127,7 @@ git add -A && git commit -m "build: production build and container with nginx"
 - [Concepts: Build and deployment](../concepts/14-build-deployment.md) covers the build, the
   Containerfile, nginx and CI.
 - `reference/Containerfile` and `reference/nginx.conf` show the finished files.
+- [How-to: Run the production image](../how-to/run-the-production-image.md) and [Set up CI](../how-to/set-up-ci.md).
 
 ## Code at the end of this chapter
 

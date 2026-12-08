@@ -121,6 +121,7 @@ Before you continue, check that your tests behave as follows.
 - [ ] If you move a trainee in `students.ts` to another academy, a test of the separation fails.
 - [ ] The tests pass in any order, and each also passes on its own (with `-t`).
 - [ ] No test uses `localStorage` without clearing it first.
+- [ ] `npm run build` still completes.
 
 ## Commit
 
@@ -135,6 +136,7 @@ git add -A && git commit -m "test: Vitest for lib, stores, and components"
 - [Concepts: Tests](../concepts/13-tests-vitest.md) covers Vitest, store tests and component tests.
 - The listing below contains all ten test files. Read them for their comments as well as their
   assertions.
+- [How-to: Test a routed view](../how-to/test-a-routed-view.md) explains the test for unsaved grades.
 
 ## Code at the end of this chapter
 

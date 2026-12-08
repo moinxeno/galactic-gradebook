@@ -159,6 +159,8 @@ Before you move on, check that your app behaves as follows.
 - [ ] After a reload on the list, the network tab shows that `GradeEntryView.vue` is requested only
       when you first open a subject.
 - [ ] `vue-router` is listed under `dependencies` in `package.json`, not under `devDependencies`.
+- [ ] After installing a package you look at the diff of `package.json` and know what each new line
+      means.
 
 ## Commit
 
@@ -174,6 +176,7 @@ git add -A && git commit -m "feat: router with subject list and assessment form"
   loading in more depth.
 - [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) explains the difference
   between `dependencies` and `devDependencies`.
+- [How-to: Add a package](../how-to/add-a-package.md), including what to do on `ERESOLVE`.
 
 ## Code at the end of this chapter
 

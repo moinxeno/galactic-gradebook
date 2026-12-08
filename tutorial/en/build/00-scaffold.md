@@ -175,6 +175,12 @@ Before you continue, check that your project behaves as follows.
 - [ ] Both `npm run type-check` and `npm run build` finish without errors.
 - [ ] A file that you create inside the container belongs to your user on the host (check with
       `ls -l`).
+- [ ] `lsof -nP -iTCP:5173 -sTCP:LISTEN` on your machine shows exactly **one** line.
+- [ ] You can explain why the project is scaffolded inside the container, and why the script copies
+      with `cp -n` rather than `cp`.
+- [ ] You can say what breaks if `host: '0.0.0.0'` or `usePolling` is missing from `vite.config.ts`.
+- [ ] You can trace the way from `/` to `index.html`, `main.ts` and `App.vue`, and say why there are
+      three `tsconfig` files and which one checks `vite.config.ts`.
 
 ## Commit
 
@@ -187,6 +193,7 @@ You already made this chapter's commit in step 10, and it is the first one in yo
 - [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) explains what each file of
   the scaffold does, how `dependencies` differ from `devDependencies`, what the lockfile is for and
   how version ranges work.
+- [How-to: Use the dev container](../how-to/use-the-dev-container.md) covers rebuilding and resetting it.
 
 ## Code at the end of this chapter
 

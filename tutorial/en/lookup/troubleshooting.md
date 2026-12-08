@@ -115,8 +115,8 @@ Explained in [Composables](../concepts/09-composables.md).
 
 ## Forms, drafts and charts
 
-Explained in [The instructor view](../concepts/10-instructor-view.md) and
-[The trainee view](../concepts/11-trainee-view.md).
+Explained in [Drafts and derived state](../concepts/10-drafts-and-derived-state.md) and
+[Derived data and empty states](../concepts/11-derived-data-and-empty-states.md).
 
 | Symptom | Cause |
 | --- | --- |

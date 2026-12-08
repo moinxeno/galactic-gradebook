@@ -153,6 +153,9 @@ Before you continue, check that your app behaves as follows.
 - [ ] Visiting `/login` while signed in forwards you straight to your own start page.
 - [ ] `/does-not-exist` shows the 404 page, even if you are not signed in.
 - [ ] After signing out, the back button does not bring you back into the protected view.
+- [ ] After signing in, the navigation shows your name immediately. If it appears only after a
+      reload, `storeToRefs` is missing.
+- [ ] After signing out, opening `/lecturer/subjects` is locked again.
 
 ## Commit
 

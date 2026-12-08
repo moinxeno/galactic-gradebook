@@ -178,6 +178,8 @@ Before you continue, check that your app behaves as follows.
 - [ ] `<GradeBadge :grade="null" />` shows `–`.
 - [ ] A missing required prop is reported by `npm run type-check`, and not only by the browser.
 - [ ] `npm run lint` reports nothing, and running `npm run format` a second time changes nothing.
+- [ ] You can say what `^` and `~` accept for a given version, and when to use `npm ci` instead of
+      `npm install`.
 
 ## Commit
 

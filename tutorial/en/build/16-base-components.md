@@ -106,6 +106,11 @@ Before you continue, check that your project meets these points.
       element that opened it.
 - [ ] Every `BaseInput` has a connected `<label>`, which you can check in the accessibility view.
 - [ ] `npm run type-check` and `npm run lint` finish without errors.
+- [ ] `BaseButton` looks different in each of its variants.
+- [ ] `v-model` on `BaseInput` works in both directions, and with two of them on a page, clicking a
+      label focuses the right field.
+- [ ] A `BaseCard` without a title or `header` slot shows no empty card header.
+- [ ] `BaseDialog` opens centred, and after Escape it can be opened again.
 
 ## Commit
 

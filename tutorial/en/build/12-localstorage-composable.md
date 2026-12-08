@@ -113,6 +113,7 @@ Before you continue, check that your app behaves as follows.
       is unchanged.
 - [ ] If you set a grade to `9` by hand and reload, it becomes `null`, and nothing crashes.
 - [ ] The reset link brings you back to the state the app was delivered with.
+- [ ] Local storage holds only the user's **ID**, not their name or role.
 
 ## Commit
 

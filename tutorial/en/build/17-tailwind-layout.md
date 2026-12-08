@@ -112,6 +112,7 @@ Before you continue, check that your project meets these points.
 - [ ] Nothing scrolls sideways at a width of 375 px.
 - [ ] When you move through the page with Tab, the focus is visible at every step.
 - [ ] A search for `` `bg-grade-${ `` finds nothing.
+- [ ] `bg-brand-600` and `bg-grade-3` take effect.
 
 ## Commit
 

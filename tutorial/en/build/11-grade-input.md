@@ -1,7 +1,7 @@
 # Chapter 11 — An input you can't break
 
 > **Time:** about 1.5–2 h
-> **Concepts:** [The instructor view](../concepts/10-instructor-view.md)
+> **Concepts:** [Drafts and derived state](../concepts/10-drafts-and-derived-state.md)
 
 ## Where you stand
 
@@ -218,6 +218,7 @@ Before you continue, check that your app behaves as follows.
 - [ ] Open one subject, then another through the overview, and change a grade there. Run
       `history.go(-2)` in the browser console. You are asked before the first subject appears.
 - [ ] A screen reader, or the accessibility view of the DevTools, reads the name of every field.
+- [ ] `parseGrade('')`, `parseGrade('7')` and `parseGrade('3')` return three different things.
 
 ## Commit
 
@@ -229,8 +230,8 @@ git add -A && git commit -m "feat: GradeInput with validation and random fill"
 
 ## Further reading
 
-- [Concepts: The instructor view](../concepts/10-instructor-view.md) walks through `GradeInput` line by
-  line.
+- [Concepts: Drafts and derived state](../concepts/10-drafts-and-derived-state.md) explains how `GradeInput`
+  translates between text and grade.
 - `reference/src/components/GradeInput.vue` shows the finished component.
 - `reference/src/composables/useRandomGrades.ts` shows the weighted draw.
 

@@ -191,6 +191,8 @@ Before you continue, check that your app behaves as follows.
 - [ ] The Vue DevTools show the `auth` store with its `currentUserId`.
 - [ ] `npm run type-check` finishes without errors. The `User` union will make you distinguish the two
       roles in one or two places, and that is intended.
+- [ ] `toUsername('Müller')` returns `'mueller'`.
+- [ ] Pressing Enter in the password field signs you in.
 
 ## Commit
 

@@ -247,6 +247,10 @@ Before you continue, check that your code behaves as follows.
 - [ ] `formatAverage(2.3333)` returns `'2,3'`.
 - [ ] Neither `src/lib/` nor `src/data/` contains an import from `'vue'`.
 - [ ] An import that starts with `@/` works in the browser **and** in `npm run type-check`.
+- [ ] `average([1, 2, null])` returns `1.5`, not `1`.
+- [ ] Calling `createGradeBook()` twice gives two independent objects.
+- [ ] `src/types/` imports nothing from `'vue'` either.
+- [ ] Given a `vue-tsc` error, you can say which line is the actual mismatch.
 
 ## Commit
 

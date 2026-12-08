@@ -177,6 +177,10 @@ Before you move on, check that your app behaves as follows.
       `NaN`.
 - [ ] The Vue DevTools show `grades` inside the `App` component.
 - [ ] `npm run type-check` finishes without errors.
+- [ ] You can explain when `computed` is right and when `watch` is.
+- [ ] You have set a breakpoint in a `.vue` file and stepped through a function.
+- [ ] You have changed a `ref` in the Vue DevTools and watched the page follow, and you can find the
+      component that renders a given element.
 
 ## Commit
 
@@ -196,6 +200,7 @@ git add -A && git commit -m "feat: grade list with average and distribution"
 
 If you remember only one thing from this chapter, let it be this rule: *if a value can be derived,
 derive it.*
+- [How-to: Track down a bug](../how-to/track-down-a-bug.md), for when something doesn't work.
 
 ## Code at the end of this chapter
 

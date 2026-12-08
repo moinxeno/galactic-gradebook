@@ -192,6 +192,12 @@ Before you continue, check that your app behaves as follows.
       `f99`.
 - [ ] The same is true for `/student/grades/f07` when you are signed in as a Jedi trainee.
 - [ ] `npm run type-check` finishes without errors, and you have not used `as` anywhere to force it.
+- [ ] `studentsOf('jedi')` returns 10 people and `subjectsOf('sith')` 6 subjects, and all last names
+      are unique.
+- [ ] `createGradeBook()['f13']`, an Imperial subject, contains **no** Jedi key.
+- [ ] `Sabé`, `sabé` and `sabe` all sign in.
+- [ ] `auth.academy?.id` is `'sith'` for `bane` and `'empire'` for `thrawn`.
+- [ ] A Jedi trainee sees only the six Jedi subjects.
 
 ## Commit
 
