@@ -65,6 +65,7 @@ flowchart TD
 
 3. **Teste dann die Stores.** Pinia braucht vor jedem Test eine frische Instanz:
 
+   <!-- example -->
    ```ts
    beforeEach(() => setActivePinia(createPinia()))
    ```

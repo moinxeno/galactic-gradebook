@@ -29,6 +29,7 @@ flowchart TD
    gleich bleibt, wenn sich die Liste ändert. Statt einer Liste schlichter Zahlen führst du nun eine
    Liste von Objekten:
 
+   <!-- from: steps/03-raw-input/src/App.vue -->
    ```ts
    type Entry = { id: number; grade: number }
 
@@ -49,6 +50,7 @@ flowchart TD
    beide Richtungen synchron: Was die Nutzenden tippen, landet in der Variable, und eine Änderung der
    Variable erscheint im Feld.
 
+   <!-- from: steps/03-raw-input/src/App.vue -->
    ```vue
    <script setup lang="ts">
    const input = ref('')
@@ -67,7 +69,7 @@ flowchart TD
 
    <template>
      <form @submit.prevent="addGrade">
-       <input v-model="input" type="number" min="1" max="5" />
+       <input v-model="input" type="number" min="1" max="5" aria-label="New grade" />
        <button type="submit">Add</button>
      </form>
    </template>
@@ -81,6 +83,7 @@ flowchart TD
 3. **Entferne Einträge mit einem Emit.** Gib `GradeBadge` einen Button und lass die Komponente beim
    Klick ein Ereignis `remove` melden. Das ist die kleinste sinnvolle Übung für Emits:
 
+   <!-- from: steps/03-raw-input/src/components/GradeBadge.vue -->
    ```ts
    const emit = defineEmits<{
      remove: []
@@ -99,6 +102,7 @@ flowchart TD
    arbeiten alle mit einer Liste schlichter Zahlen. Statt sie umzuschreiben, leitest du eine solche Liste
    aus deinen Einträgen ab:
 
+   <!-- example -->
    ```ts
    const grades = computed(() => entries.value.map((entry) => entry.grade))
    ```

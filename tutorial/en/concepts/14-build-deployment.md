@@ -59,6 +59,7 @@ for `/lecturer/subjects/f03`, and it finds nothing.
 
 The fix: send everything unknown to `index.html`.
 
+<!-- from: reference/nginx.conf -->
 ```nginx
 location / {
     try_files $uri $uri/ /index.html;
@@ -78,6 +79,7 @@ server configuration, but looks worse and is bad for search engines. Take the fa
 
 ## The Containerfile
 
+<!-- from: reference/Containerfile -->
 ```dockerfile
 FROM docker.io/library/node:24-alpine AS build
 WORKDIR /app
@@ -138,6 +140,7 @@ a shell and your source code.
 
 ## Configuration at build time
 
+<!-- example -->
 ```ts
 const base = import.meta.env.VITE_API_BASE
 if (import.meta.env.PROD) { ... }
@@ -155,6 +158,7 @@ Only variables with the `VITE_` prefix end up in the result.
 
 ## A pipeline
 
+<!-- from: reference/.github/workflows/ci.yml -->
 ```yaml
 # .github/workflows/ci.yml — a sketch, not a template
 name: CI

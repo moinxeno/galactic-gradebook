@@ -19,6 +19,7 @@ Reload.
 Eine Funktion, die mit `use` beginnt und **reaktiven Zustand** zurückgibt. Mehr nicht — kein
 Framework-Konstrukt, keine Registrierung, keine Basisklasse.
 
+<!-- example -->
 ```ts
 export function useZaehler(start = 0) {
   const stand = ref(start)
@@ -52,6 +53,7 @@ Jeder Aufruf von `useZaehler()` erzeugt einen eigenen, unabhängigen Stand.
 
 Der wichtigste Kniff, damit ein Composable reaktiv bleibt:
 
+<!-- from: reference/src/composables/useGradeStats.ts -->
 ```ts
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
@@ -62,8 +64,8 @@ export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]
     count: computed(() => gradedCount(grades.value)),
     average: computed(() => average(grades.value)),
     distribution: computed(() => distribution(grades.value)),
-    isEmpty: computed(() => gradedCount(grades.value) === 0),
     peak: computed(() => Math.max(...Object.values(distribution(grades.value)), 1)),
+    isEmpty: computed(() => gradedCount(grades.value) === 0),
   }
 }
 ```
@@ -71,6 +73,7 @@ export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]
 `MaybeRefOrGetter<T>` heißt: du darfst einen einfachen Wert, ein `ref` **oder eine Funktion**
 übergeben. `toValue()` packt alle drei Fälle aus.
 
+<!-- example -->
 ```ts
 useGradeStats([1, 2, 3])              // fester Wert
 useGradeStats(notenRef)               // ref
@@ -84,6 +87,7 @@ Vue-Problem, ist aber ein gewöhnlicher Wertübergabe-Fehler.
 
 Der Test dazu bringt es auf den Punkt:
 
+<!-- from: reference/src/composables/__tests__/useGradeStats.spec.ts -->
 ```ts
 const grades = ref<(Grade | null)[]>([5, 5])
 const stats = useGradeStats(grades)
@@ -98,6 +102,7 @@ expect(stats.average.value).toBe(1)   // ohne toValue bliebe es 5
 Das ist die Unterscheidung, an der man beim zweiten eigenen Composable hängenbleibt — und sie
 hängt an genau einer Zeile: **wo der `ref` steht.**
 
+<!-- example -->
 ```ts
 // A) INNERHALB der Funktion -> jeder Aufruf bekommt seinen eigenen
 export function useGradeStats(source) {
@@ -132,6 +137,7 @@ dich bei jedem `ref` außerhalb einer Funktion, ob genau das gewollt ist.
 
 ## Ein generisches Composable
 
+<!-- from: reference/src/composables/useLocalStorage.ts -->
 ```ts
 export function useLocalStorage<T>(
   key: string,
@@ -190,6 +196,7 @@ Ansicht liefe auf einen Fehler.
 
 ### Die Zusammenführung im Noten-Store
 
+<!-- example -->
 ```ts
 const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
 ```
@@ -197,12 +204,13 @@ const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWith
 `mergeWithSeed` nimmt die **Struktur** aus dem Seed (welche Fächer, welche Personen) und die
 **Werte** aus dem gespeicherten Stand — aber nur gültige. Der Kernpunkt:
 
+<!-- from: reference/src/stores/grades.ts -->
 ```ts
 if (!Object.hasOwn(storedRow, studentId)) {
   row[studentId] = seedRow[studentId] ?? null   // Person ist neu -> Seed
   continue
 }
-const value = storedRow[studentId]
+const value = (storedRow as Record<string, unknown>)[studentId]
 row[studentId] = isGrade(value) ? value : null  // bewusst geleert -> bleibt leer
 ```
 
@@ -212,6 +220,7 @@ erst Tage später bemerkt.
 
 ## Ein kleines Composable ohne Zustand
 
+<!-- from: reference/src/composables/useRandomGrades.ts -->
 ```ts
 const WEIGHTS: Record<Grade, number> = { 1: 0.15, 2: 0.3, 3: 0.3, 4: 0.17, 5: 0.08 }
 
@@ -225,7 +234,7 @@ export function randomGrade(): Grade {
 }
 
 export function useRandomGrades() {
-  function randomGradesFor(studentIds: readonly string[]): Record<string, Grade> {
+  function randomGradesFor(studentIds: readonly StudentId[]): Record<StudentId, Grade> {
     return Object.fromEntries(studentIds.map((id) => [id, randomGrade()]))
   }
   return { randomGrade, randomGradesFor }

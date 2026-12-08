@@ -20,6 +20,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `vue-i18n` in the reference: English by default, German as the second language, real plural
   forms, a language selector before sign-in, and a test that keeps the locale files complete.
 - `steps/README.md`, `CLAUDE.md`.
+- `scripts/check-docs.mjs`: checks that quoted code, paths and links in the tutorial still match
+  `reference/` and the snapshots. Every code block says where it comes from, or that it is an
+  example. `scripts/verify-steps.sh` runs it together with the listing check.
 - German translation of everything above: chapter 00 (`00-projekt-anlegen.md`), chapters
   01–21, the concept pages *Projektanatomie und npm* and *Debugging*, the new concept sections
   and the READMEs. `scripts/listings.mjs` writes German labels into the German listings.
@@ -62,6 +65,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Chapter 09 and the Router concept page overstated the open-redirect risk: `router.push` never
   leaves the site. Explanation, code comment and review step are corrected.
 - Tests for the four behaviour fixes (chapter 19 on).
+- Code quoted in the concept pages and some chapters had drifted from the code, in both
+  languages: among others the `Academy` type, the auth and grades stores, sign-out, the router
+  leave guards, the bar chart and several test examples. The German grades store example saved
+  every trainee instead of only the subject's own.
 - The previous 17 topic-based tutorial pages now live under `tutorial/de/konzepte/` and
   `tutorial/en/concepts/`, to make room for the build track.
 - Reference app routes translated to English: `/dozent/faecher` → `/lecturer/subjects`,

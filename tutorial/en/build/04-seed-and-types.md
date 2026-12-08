@@ -37,6 +37,7 @@ flowchart TD
    have to declare it in two places, because two different tools read your imports. The first is
    `vite.config.ts`, since Vite resolves the imports when it serves and bundles your code:
 
+     <!-- from: steps/04-seed-and-types/vite.config.ts -->
      ```ts
      import { fileURLToPath, URL } from 'node:url'
      // …
@@ -50,6 +51,7 @@ flowchart TD
    The second is `tsconfig.app.json`, since TypeScript checks the imports and knows nothing about
    Vite's settings:
 
+     <!-- from: steps/04-seed-and-types/tsconfig.app.json -->
      ```jsonc
      "paths": {
        "@/*": ["./src/*"]
@@ -65,15 +67,16 @@ flowchart TD
 2. **Describe the data in `src/types/domain.ts`.** These types are the core of the application. They
    do **not** include an academy yet:
 
+   <!-- from: steps/04-seed-and-types/src/types/domain.ts -->
    ```ts
+   export interface Identifiable {
+     readonly id: string
+   }
+
    export type Grade = 1 | 2 | 3 | 4 | 5
 
    /** The same values at runtime - for loops and charts. */
    export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
-
-   export interface Identifiable {
-     readonly id: string
-   }
 
    export interface Student extends Identifiable {
      readonly firstName: string
@@ -108,6 +111,7 @@ flowchart TD
    inventing them yourself would teach you nothing. The matriculation number is generated from the
    position in the list:
 
+   <!-- from: steps/04-seed-and-types/src/data/students.ts -->
    ```ts
    const ROSTER = [
      { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
@@ -133,6 +137,7 @@ flowchart TD
    Other parts of the app import from here, so they do not need to know how the data is organised
    behind it:
 
+   <!-- from: steps/04-seed-and-types/src/data/seed.ts -->
    ```ts
    import type { Grade, GradeBook } from '@/types/domain'
    import { STUDENTS } from './students'
@@ -197,6 +202,7 @@ flowchart TD
 
    One line in the template shows `noUncheckedIndexedAccess` at work:
 
+   <!-- example -->
    ```vue
    <GradeBadge :grade="grades[index] ?? null" />
    ```

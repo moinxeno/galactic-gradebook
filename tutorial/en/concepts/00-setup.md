@@ -42,6 +42,7 @@ containerise build jobs. And you don't need Node on your machine at all.
 The template in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/) is what
 [chapter 00](../build/00-scaffold.md) copies into your project. Here it is piece by piece.
 
+<!-- from: tutorial/vorlagen/.devcontainer/devcontainer.json -->
 ```jsonc
 {
   "name": "Galactic Gradebook (my rebuild)",
@@ -51,6 +52,7 @@ The template in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/) is wh
 The official dev container image brings Node, npm, git and a few conveniences. `24` is the
 Node major version, `bookworm` the Debian base.
 
+<!-- example -->
 ```jsonc
   // NOT present in this template
   "runArgs": ["--userns=keep-id"],
@@ -84,6 +86,7 @@ ignores `keep-id` in this mode.
 > for a different mode of operation. Two lines of `podman info` tell you whether it applies to
 > you.
 
+<!-- from: tutorial/vorlagen/.devcontainer/devcontainer.json -->
 ```jsonc
   "mounts": [
     "source=my-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
@@ -110,6 +113,7 @@ don't run in the Linux container — and vice versa.
 The named volume puts `node_modules` beside the mount: visible in the container, not on the
 host.
 
+<!-- example -->
 ```jsonc
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 ```
@@ -153,6 +157,7 @@ If you start the container through the **CLI** instead of VS Code there is no au
 forwarding; then you do need `appPort` — and must not open the project in VS Code at the same
 time.
 
+<!-- example -->
 ```jsonc
   "remoteUser": "node",
   "customizations": { "vscode": { "extensions": [ ... ] } }
@@ -196,6 +201,7 @@ where it solves a problem you've just had — ESLint in chapter 02, the router i
 
 Once, in your user settings (`settings.json`):
 
+<!-- example -->
 ```json
 "dev.containers.dockerPath": "podman"
 ```
@@ -212,6 +218,7 @@ npx @devcontainers/cli up --workspace-folder . --docker-path podman
 The template brings its own `vite.config.ts`, and `cp -n` keeps it. Next to the `vue()` plugin
 it has exactly one addition — the `server` block:
 
+<!-- from: reference/vite.config.ts -->
 ```ts
 server: {
   host: '0.0.0.0',

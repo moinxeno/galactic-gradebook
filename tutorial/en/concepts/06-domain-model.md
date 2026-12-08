@@ -37,6 +37,7 @@ That's the bad answer: you forget exactly one place, and foreign data leaks thro
 
 The better answer: **put the separation into the data structure.**
 
+<!-- example -->
 ```ts
 export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
 ```
@@ -47,6 +48,7 @@ This ID goes on two things: on every **person** and on every **subject**. Nothin
 
 You might be tempted to add a level to `GradeBook`:
 
+<!-- example -->
 ```ts
 // NOT like this
 type GradeBook = Record<AcademyId, Record<SubjectId, Record<StudentId, Grade | null>>>
@@ -58,6 +60,7 @@ become contradictory: what holds if `book['jedi']['f13']` (an Imperial subject) 
 
 So it stays:
 
+<!-- example -->
 ```ts
 export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 ```
@@ -69,6 +72,7 @@ export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 
 The actual separation is two functions in `src/data/seed.ts`:
 
+<!-- from: reference/src/data/seed.ts -->
 ```ts
 export function studentsOf(academyId: AcademyId): readonly Student[] {
   return students
@@ -88,8 +92,9 @@ small, well-cut class is for.
 
 At the Jedi temple, trainees are called "Padawan"; in the Empire, "Cadet". A 5 is "Tempted by
 the dark side" for the Jedi and "Retraining ordered" for the Empire. Those are **data**, not
-case distinctions:
+case distinctions. This is the type as it stands up to chapter 20:
 
+<!-- from: steps/20-build-deployment/src/types/domain.ts -->
 ```ts
 export interface Academy extends Identifiable {
   readonly id: AcademyId
@@ -104,25 +109,31 @@ export interface Academy extends Identifiable {
 ```
 
 The test for it: **adding a fifth academy must not touch a single component.** One entry in
-`academies.ts`, fixtures, a colour palette — done. If you find yourself writing
+`academies.ts`, its texts, fixtures, a colour palette — done. If you find yourself writing
 `if (academy === 'sith')` somewhere, that value belongs in the academy instead.
 
-Once several languages arrive, exactly these fields move into the locale files
-([Internationalisation](15-i18n.md)) — the principle stays, the location gets more precise.
+Once several languages arrive (chapter 21), exactly these fields move into the locale files
+([Internationalisation](15-i18n.md)). In the finished app `Academy` keeps only its `id`, and the
+texts live under `academies.<id>` — the principle stays, the location gets more precise.
 
 `Record<Grade, string>` is more than convenience here: because `Grade` is a union of five
 literals, the compiler **demands** all five keys. A forgotten 4 is a compile error.
 
 ## The types
 
-`src/types/domain.ts`:
+`src/types/domain.ts`, again as it stands up to chapter 20 (chapter 21 moves a subject's `name`
+into the locale files):
 
+<!-- from: steps/20-build-deployment/src/types/domain.ts -->
 ```ts
 export type Role = 'lecturer' | 'student'
 
 export interface Identifiable {
   readonly id: string
 }
+
+export type Grade = 1 | 2 | 3 | 4 | 5
+export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 
 export interface Person extends Identifiable {
   readonly firstName: string
@@ -150,10 +161,7 @@ export interface Subject extends Identifiable {
   readonly academyId: AcademyId    // from this follows who may see the subject
 }
 
-export type Grade = 1 | 2 | 3 | 4 | 5
-export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
-
-export type GradeBook = Record<string, Record<string, Grade | null>>
+export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 ```
 
 Four decisions that shape the rest of the app:
@@ -177,6 +185,7 @@ a name, so it isn't attempted.
 
 Plus two type guards:
 
+<!-- from: reference/src/types/domain.ts -->
 ```ts
 export function isStudent(user: User): user is Student {
   return user.role === 'student'
@@ -191,10 +200,13 @@ export function isStudent(user: User): user is Student {
 
 Two points that make the difference:
 
+<!-- from: reference/src/lib/collection.ts -->
 ```ts
 require(id: string): T {
   const item = this.#byId.get(id)
-  if (item === undefined) throw new Error(`No entry with the ID "${id}".`)
+  if (item === undefined) {
+    throw new Error(`No entry with the ID "${id}".`)
+  }
   return item
 }
 ```
@@ -203,9 +215,10 @@ require(id: string): T {
 `require` where a missing ID would be a programming error, and `byId` where it comes from a URL
 and can genuinely be wrong.
 
+<!-- from: reference/src/lib/collection.ts -->
 ```ts
 sortBy(select: (item: T) => string | number): Collection<T> {
-  const sorted = [...this.#items].sort(...)
+  const sorted = [...this.#items].sort((a, b) => { … })
   return new Collection(sorted)
 }
 ```
@@ -230,6 +243,7 @@ shows a different order without anyone having changed anything.
 action; a 7 is an error. If both were `null`, the form couldn't tell them apart and would
 silently delete the grade on every typo.
 
+<!-- from: reference/src/lib/grades.ts -->
 ```ts
 export function parseGrade(input: string): Grade | null | undefined {
   const trimmed = input.trim()
@@ -242,12 +256,14 @@ export function parseGrade(input: string): Grade | null | undefined {
 
 And how `null` is handled in arithmetic:
 
+<!-- from: reference/src/lib/grades.ts -->
 ```ts
 export function average(grades: readonly (Grade | null)[]): number | null {
   const given = grades.filter((grade): grade is Grade => grade !== null)
   if (given.length === 0) return null       // don't let NaN escape
 
-  return given.reduce((total, grade) => total + grade, 0) / given.length
+  const sum = given.reduce((total, grade) => total + grade, 0)
+  return sum / given.length
 }
 ```
 
@@ -255,6 +271,7 @@ export function average(grades: readonly (Grade | null)[]): number | null {
 
 `src/data/` — one file per kind, plus `seed.ts` that assembles everything.
 
+<!-- from: reference/src/data/lecturers.ts -->
 ```ts
 export const LECTURERS = [
   { id: 'd01', firstName: 'Yoda', lastName: 'Yoda', academicTitle: 'Grand Master of the Order',
@@ -274,6 +291,7 @@ Sign-in searches *one* collection over all people — two people with the same l
 be resolved. The reference has a dedicated test that fires immediately if someone adds a
 duplicate:
 
+<!-- from: reference/src/data/__tests__/academies.spec.ts -->
 ```ts
 const logins = users.map((user) => toUsername(user.lastName))
 expect(new Set(logins).size).toBe(logins.length)
@@ -281,6 +299,7 @@ expect(new Set(logins).size).toBe(logins.length)
 
 ### The grade book as a function, not a constant
 
+<!-- from: reference/src/data/seed.ts -->
 ```ts
 export function createGradeBook(): GradeBook {
   const book: GradeBook = {}
@@ -318,6 +337,7 @@ everywhere.
 
 ## The login name
 
+<!-- from: reference/src/lib/strings.ts -->
 ```ts
 const GERMAN_REPLACEMENTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
 

@@ -50,6 +50,7 @@ flowchart LR
    installieren genügt aber nicht, denn deine App muss den Router auch kennen. Registriere ihn in
    `main.ts`, bevor die App eingehängt wird:
 
+   <!-- from: steps/06-router-two-views/src/main.ts -->
    ```ts
    import router from './router'
 
@@ -69,6 +70,7 @@ flowchart LR
    von `/` auf die Fächerliste, damit Besuchende der Startseite nicht vor einem leeren Bildschirm stehen,
    und die beiden Routen. Die zweite Route verdient einen genaueren Blick:
 
+   <!-- from: steps/06-router-two-views/src/router/index.ts -->
    ```ts
    {
      path: '/lecturer/subjects/:subjectId',

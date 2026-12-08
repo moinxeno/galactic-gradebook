@@ -37,6 +37,7 @@ the same state:
 npm install pinia
 ```
 
+<!-- from: reference/src/main.ts -->
 ```ts
 // main.ts
 import { createPinia } from 'pinia'
@@ -45,34 +46,31 @@ app.use(createPinia())   // before app.use(router): a route guard may use a stor
 
 ## A setup store
 
+<!-- from: steps/08-auth-store/src/stores/auth.ts -->
 ```ts
 // src/stores/auth.ts
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+…
 
 export const useAuthStore = defineStore('auth', () => {
   const currentUserId = ref<string | null>(null)   // state
   const error = ref<string | null>(null)
 
-  const currentUser = computed(() =>                // getter
-    currentUserId.value === null ? null : (users.byId(currentUserId.value) ?? null),
-  )
-  const isLecturer = computed(() => currentUser.value?.role === 'lecturer')
-
-  /**
-   * The pivot of the whole app: from this follows which subjects are visible,
-   * what trainees are called, how assessments are named and which design
-   * applies. Derived, not stored - one source of truth.
-   */
-  const academy = computed(() =>
-    currentUser.value === null ? null : (academies.byId(currentUser.value.academyId) ?? null),
-  )
+  const currentUser = computed<User | null>(() => {   // getter
+    if (currentUserId.value === null) return null
+    return users.find((user) => user.id === currentUserId.value) ?? null
+  })
+  …
+  const isLecturer = computed(() => role.value === 'lecturer')
+  …
 
   function login(username: string, password: string): boolean {   // action
-    // …
+    …
   }
+  …
 
-  return { currentUserId, currentUser, error, isLecturer, login }
+  return { currentUserId, currentUser, error, isLecturer, login, … }
 })
 ```
 
@@ -89,6 +87,7 @@ The first parameter (`'auth'`) is the store's ID; it has to be unique.
 
 ## `storeToRefs` — the most important trap
 
+<!-- example -->
 ```ts
 const auth = useAuthStore()
 
@@ -111,6 +110,7 @@ always stays reactive.
 
 ## This app's auth store
 
+<!-- from: reference/src/stores/auth.ts -->
 ```ts
 function login(username: string, password: string): boolean {
   const normalized = toUsername(username)
@@ -119,7 +119,7 @@ function login(username: string, password: string): boolean {
   const match = users.find((user) => toUsername(user.lastName) === normalized)
 
   if (match === undefined || toUsername(password) !== normalized) {
-    error.value = 'Username or password is incorrect.'
+    error.value = 'login.failed'
     return false
   }
 
@@ -129,7 +129,7 @@ function login(username: string, password: string): boolean {
 }
 ```
 
-Four points:
+Five points:
 
 **`toUsername` on both sides.** That makes `Sabé`, `sabé` and `sabe` all work.
 
@@ -140,8 +140,13 @@ exceptional situation. Exceptions are for things the caller can't anticipate.
 accounts exist. It doesn't matter here, but in real sign-ins it's a basic principle — and it
 costs nothing to make it a habit.
 
-**Only the ID in state.** The user object *and* the academy are derived fresh from the master
-data on every access. Persisting them would give you three sources of truth that drift apart
+**A message key, not a sentence.** The store stays free of any one language; the view
+translates the key with `t(error)` (see [Internationalisation](15-i18n.md)). Until chapter 21 it
+holds the English sentence itself.
+
+**Only the ID in state.** The user object *and* the academy — the pivot of the whole app, which
+decides what is visible, what things are called and which design applies — are derived fresh from
+the master data on every access. Persisting them would give you three sources of truth that drift apart
 after every data change.
 
 > This is **not** authentication. Username and password are identical, and it's checked in the
@@ -151,39 +156,43 @@ after every data change.
 
 ## The grades store
 
+<!-- from: reference/src/stores/grades.ts -->
 ```ts
 export const useGradesStore = defineStore('grades', () => {
-  const book = ref<GradeBook>(createGradeBook())
+  const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
 
   /**
    * The trainees belonging to a subject. Exactly ONE place where
    * "which subject belongs to which academy" lives.
    */
-  function rosterFor(subjectId: string): readonly Student[] {
+  function rosterFor(subjectId: SubjectId): readonly Student[] {
     const subject = subjects.byId(subjectId)
     return subject === undefined ? [] : studentsOf(subject.academyId)
   }
 
-  function gradesForSubject(subjectId: string): (Grade | null)[] {
+  function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
     const row = book.value[subjectId] ?? {}
     return rosterFor(subjectId).map((student) => row[student.id] ?? null)
   }
+  …
 
-  function saveSubject(subjectId: string, draft: Record<string, Grade | null>): void {
-    const row: Record<string, Grade | null> = {}
+  function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
+    const row: Record<StudentId, Grade | null> = {}
     for (const student of rosterFor(subjectId)) {
       const value = draft[student.id]
       row[student.id] = isGrade(value) ? value : null
     }
     book.value = { ...book.value, [subjectId]: row }
   }
-
-  return { book, gradesForSubject, saveSubject /* … */ }
+  …
 })
 ```
 
-**`rosterFor` in exactly one place.** All four access functions of the store go through it. If
-the subject → academy mapping lived in four places, the one you forget would be the security
+**`useLocalStorage` is a `ref` that survives a reload** ([Composables](09-composables.md)). Up to
+chapter 11 this line is a plain `ref(createGradeBook())`.
+
+**`rosterFor` in exactly one place.** Every function of the store that needs the trainees of a
+subject goes through it. If the subject → academy mapping lived in four places, the one you forget would be the security
 hole.
 
 **One call for a whole subject**, not ten individual setters. The form works on a local draft
@@ -199,22 +208,32 @@ plays well with the `watch` that handles persistence in [Composables](09-composa
 
 ## A store in a component
 
+The navigation reads from the store and signs out through the router. `signOut` leaves the page
+first and ends the session second, so a view with unsaved work can still ask (see
+[Router](07-router.md)).
+
+<!-- from: reference/src/components/AppNav.vue -->
 ```vue
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
+…
+import { signOut } from '@/router'
 import { useAuthStore } from '@/stores/auth'
+…
 
 const auth = useAuthStore()
-const { currentUser } = storeToRefs(auth)
-
-function signOut() {
-  auth.logout()
-  router.push({ name: 'login' })
-}
+const { currentUser, academy, isLecturer } = storeToRefs(auth)
+…
 </script>
 
 <template>
-  <span>Hello {{ currentUser?.firstName }}</span>
+  …
+  {{ t('nav.greeting', { name: currentUser.firstName }) }}
+  …
+  <BaseButton v-if="currentUser" variant="ghost" @click="signOut">
+    {{ t('nav.signOut') }}
+  </BaseButton>
+  …
 </template>
 ```
 

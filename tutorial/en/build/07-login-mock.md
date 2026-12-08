@@ -29,6 +29,7 @@ flowchart TD
 1. **Create `src/session.ts`.** The app needs to remember whether someone is signed in, and more than
    one component needs to know it. For now, a single `ref` outside any component does the job:
 
+   <!-- from: steps/07-login-mock/src/session.ts -->
    ```ts
    import { ref } from 'vue'
 
@@ -48,6 +49,7 @@ flowchart TD
    button. The following shows the script and the bare structure; the complete file with its classes
    is in the listing:
 
+   <!-- from: steps/07-login-mock/src/views/LoginView.vue -->
    ```vue
    <script setup lang="ts">
    import { ref } from 'vue'

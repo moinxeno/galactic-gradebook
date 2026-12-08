@@ -64,8 +64,9 @@ flowchart LR
 
 2. **Create the draft in `GradeEntryView`:**
 
+   <!-- from: steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
-   const draft = ref<Record<string, Grade | null>>({})
+   const draft = ref<Record<StudentId, Grade | null>>({})
    const savedAt = ref<Date | null>(null)
 
    function loadDraft() {
@@ -76,6 +77,7 @@ flowchart LR
 
 3. **Add the watcher that reloads the draft.** Without it, the view is broken:
 
+   <!-- example -->
    ```ts
    watch(() => props.subjectId, loadDraft, { immediate: true })
    ```
@@ -94,6 +96,7 @@ flowchart LR
 4. **Derive `isDirty` instead of maintaining it.** The view needs to know whether there are unsaved
    changes. Rather than setting a flag by hand, compare the draft with the store:
 
+   <!-- example -->
    ```ts
    const isDirty = computed(() =>
      students.some((s) => draft.value[s.id] !== gradesStore.gradeOf(props.subjectId, s.id)),
@@ -111,6 +114,7 @@ flowchart LR
 6. **Add the input fields.** For now they are plain number inputs, one per row, bound directly to the
    draft:
 
+   <!-- example -->
    ```vue
    <input v-model.number="draft[student.id]" type="number" min="1" max="5" />
    ```

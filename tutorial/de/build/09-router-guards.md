@@ -46,6 +46,7 @@ flowchart TD
    das Interface der Bibliothek erweitern, sodass aus einem Tippfehler wie `meta: { rolle: 'x' }` ein
    Compilerfehler wird statt ein stiller Bug:
 
+   <!-- from: steps/09-router-guards/src/router/index.ts -->
    ```ts
    declare module 'vue-router' {
      interface RouteMeta {
@@ -62,6 +63,7 @@ flowchart TD
    Die Regel gilt für alles, und würdest du sie für jede Route wiederholen, bliebe die vergessene
    ungeschützt.
 
+   <!-- from: steps/09-router-guards/src/router/index.ts -->
    ```ts
    router.beforeEach((to) => {
      // The store may only be fetched *inside* the guard - when this module
@@ -89,6 +91,7 @@ flowchart TD
    also kann ihn jeder beliebig setzen, zum Beispiel in einem Link, den er jemand anderem schickt.
    Akzeptiere nur Pfade innerhalb deiner eigenen App:
 
+   <!-- from: steps/09-router-guards/src/views/LoginView.vue -->
    ```ts
    const redirect = route.query.redirect
    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {

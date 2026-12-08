@@ -11,6 +11,7 @@ markup (slots). At the end your reusable building blocks live in `src/components
 
 ## Props: data in
 
+<!-- from: reference/src/components/StatTile.vue -->
 ```vue
 <!-- StatTile.vue -->
 <script setup lang="ts">
@@ -30,6 +31,7 @@ defineProps<{
 </template>
 ```
 
+<!-- example -->
 ```vue
 <StatTile label="Average" :value="formatAverage(average)" />
 ```
@@ -42,6 +44,7 @@ appear directly inside `<script setup>`.
 
 ### Default values
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 const { variant = 'primary', disabled = false } = defineProps<{
@@ -61,6 +64,7 @@ current convention.
 
 ## Emits: events out
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 const emit = defineEmits<{
@@ -74,6 +78,7 @@ function save() {
 </script>
 ```
 
+<!-- example -->
 ```vue
 <GradeForm @save="handleSave" @cancel="goBack" />
 ```
@@ -82,6 +87,7 @@ function save() {
 
 `v-model` is just sugar for "prop in, event out":
 
+<!-- example -->
 ```vue
 <BaseInput v-model="name" />
 
@@ -91,6 +97,7 @@ function save() {
 
 With `defineModel()` you write that in the child in one line:
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 const model = defineModel<string>({ required: true })
@@ -111,12 +118,13 @@ view](10-instructor-view.md), because there you have to normalise the value on t
 
 Props pass data. Slots pass **markup**.
 
+<!-- from: reference/src/components/base/BaseCard.vue -->
 ```vue
 <!-- BaseCard.vue -->
 <template>
-  <section>
-    <header v-if="title || $slots.header">
-      <h2 v-if="title">{{ title }}</h2>
+  <section …>
+    <header v-if="title || $slots.header" …>
+      <h2 v-if="title" …>{{ title }}</h2>
       <slot name="header" />        <!-- named slot -->
     </header>
     <div class="p-5">
@@ -126,6 +134,7 @@ Props pass data. Slots pass **markup**.
 </template>
 ```
 
+<!-- example -->
 ```vue
 <BaseCard title="Record assessments">
   <template #header>
@@ -142,6 +151,7 @@ using and one they route around.
 
 ## Fall-through attributes
 
+<!-- example -->
 ```vue
 <BaseButton variant="ghost" @click="signOut" class="ml-2" />
 ```
@@ -158,6 +168,7 @@ This assumes **one** root element. With several you have to set `inheritAttrs: f
 For "a window opens, the background dims" people reach for a library by reflex. You don't need
 one — the browser has done this for years:
 
+<!-- from: reference/src/components/base/BaseDialog.vue -->
 ```vue
 <script setup lang="ts">
 const open = defineModel<boolean>({ required: true })
@@ -167,13 +178,21 @@ watch(open, (isOpen) => {
   const element = dialog.value
   if (element === null) return
 
-  if (isOpen) element.showModal()
-  else if (element.open) element.close()
+  if (isOpen) {
+    element.showModal()
+  } else if (element.open) {
+    element.close()
+  }
 })
 </script>
 
 <template>
-  <dialog ref="dialog" @close="open = false" @click.self="open = false">
+  <dialog
+    ref="dialog"
+    …
+    @close="open = false"
+    @click.self="open = false"
+  >
     <slot />
   </dialog>
 </template>
@@ -210,6 +229,7 @@ Props go down exactly one level. If a value is needed five levels deep, passing 
 every component in between ("prop drilling") is tedious, and the middle components have to
 declare props they don't care about.
 
+<!-- example -->
 ```ts
 // an ancestor, e.g. a form layout
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
@@ -220,6 +240,7 @@ const dense = ref(false)
 provide(DENSE_KEY, dense)
 ```
 
+<!-- example -->
 ```ts
 // any descendant, however deep
 import { inject, ref } from 'vue'
@@ -245,12 +266,14 @@ something at the very top, and the `use…()` function injects it.
 
 Instead of repeating
 
+<!-- example -->
 ```vue
 <button class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm ...">
 ```
 
 forty times across the project:
 
+<!-- example -->
 ```vue
 <BaseButton>Save</BaseButton>
 ```
@@ -268,6 +291,7 @@ Where the line runs:
 
 ## A generic component
 
+<!-- example -->
 ```vue
 <script setup lang="ts" generic="T extends string">
 defineProps<{
@@ -285,6 +309,7 @@ value fits into.
 
 ## Unique IDs
 
+<!-- from: reference/src/components/base/BaseInput.vue -->
 ```ts
 import { useId } from 'vue'
 const inputId = useId()

@@ -179,6 +179,7 @@ yourself — reading feels like understanding, but it isn't.
 
 - **Podman** (tested with 6.0) and a running machine: `podman machine start`
 - **VS Code** with the *Dev Containers* extension — plus this, once, in your user settings:
+  <!-- example -->
   ```json
   "dev.containers.dockerPath": "podman"
   ```

@@ -30,10 +30,11 @@ flowchart TD
    Fortschritt und seinen Durchschnitt. Berechne diese Werte einmal in einem `computed` und nicht im
    Template, wo die Berechnung bei jedem Neuzeichnen der Seite erneut liefe:
 
+   <!-- from: steps/05-subject-list/src/App.vue -->
    ```ts
    const rows = computed(() =>
      subjects.map((subject) => {
-       const grades = students.map((student) => book.value[subject.id]?.[student.id] ?? null)
+       const grades = gradesOf(subject.id)
        const graded = gradedCount(grades)
 
        return {
@@ -68,6 +69,7 @@ flowchart TD
    `seed.ts` und nicht in die View. Statt eines zweistufigen Vergleichs genügt ein einziger
    Sortierschlüssel:
 
+   <!-- from: steps/05-subject-list/src/data/seed.ts -->
    ```ts
    export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
 

@@ -36,6 +36,7 @@ It's a regular `dependency` — it ships to the browser. `src/router/index.ts` e
 
 ## Defining routes
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 // src/router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
@@ -76,6 +77,7 @@ every view into its own chunk, loaded only when someone visits the route. You'll
 
 **`name`** — always link by name, never by path:
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: subject.id } }">
 ```
@@ -85,6 +87,7 @@ If the path changes later, you touch exactly one place. With
 
 **`props: true`** passes the route params into the component as props:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```vue
 <script setup lang="ts">
 const props = defineProps<{ subjectId: string }>()
@@ -101,6 +104,7 @@ ordinary component with a prop.
 
 By default `meta` is an arbitrary object — typos go unnoticed. That can be fixed:
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 declare module 'vue-router' {
   interface RouteMeta {
@@ -116,6 +120,7 @@ that only shows up when somebody walks in where they shouldn't.
 
 ## Navigation guards
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 router.beforeEach((to) => {
   const auth = useAuthStore()
@@ -151,6 +156,7 @@ it to would be unprotected — and you'd never notice while testing the routes y
 
 The `redirect` parameter remembers the original destination:
 
+<!-- from: reference/src/views/LoginView.vue -->
 ```ts
 const redirect = route.query.redirect
 if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -166,11 +172,13 @@ with `/` and still names another host.
 
 ## Navigating
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'student-dashboard' }">My assessments</RouterLink>
 <RouterLink :to="..." active-class="font-medium">…</RouterLink>
 ```
 
+<!-- example -->
 ```ts
 const router = useRouter()   // to navigate
 const route = useRoute()     // to read the current route
@@ -188,13 +196,17 @@ callback.
 
 ## Guards on a component
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, onBeforeRouteUpdate, … } from 'vue-router'
 
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
-  return window.confirm('There are unsaved assessments. Leave the page anyway?')
-})
+  return window.confirm(t('lecturer.leaveConfirm'))
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 ```
 
 You'll need this in [The instructor view](10-instructor-view.md): someone who entered ten
@@ -208,6 +220,7 @@ asked when the user is already gone.
 
 ## The shell
 
+<!-- from: reference/src/App.vue -->
 ```vue
 <!-- App.vue -->
 <script setup lang="ts">

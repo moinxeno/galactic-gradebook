@@ -63,8 +63,9 @@ flowchart LR
 
 2. **Lege den Draft in `GradeEntryView` an:**
 
+   <!-- from: steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
-   const draft = ref<Record<string, Grade | null>>({})
+   const draft = ref<Record<StudentId, Grade | null>>({})
    const savedAt = ref<Date | null>(null)
 
    function loadDraft() {
@@ -75,6 +76,7 @@ flowchart LR
 
 3. **Ergänze den Watcher, der den Draft neu lädt.** Ohne ihn ist die View fehlerhaft:
 
+   <!-- example -->
    ```ts
    watch(() => props.subjectId, loadDraft, { immediate: true })
    ```
@@ -94,6 +96,7 @@ flowchart LR
 4. **Leite `isDirty` ab, statt es zu pflegen.** Die View muss wissen, ob es ungespeicherte Änderungen
    gibt. Statt ein Flag von Hand zu setzen, vergleichst du den Draft mit dem Store:
 
+   <!-- example -->
    ```ts
    const isDirty = computed(() =>
      students.some((s) => draft.value[s.id] !== gradesStore.gradeOf(props.subjectId, s.id)),
@@ -111,6 +114,7 @@ flowchart LR
 6. **Ergänze die Eingabefelder.** Vorerst sind es schlichte Zahlenfelder, eines je Zeile, direkt an den
    Draft gebunden:
 
+   <!-- example -->
    ```vue
    <input v-model.number="draft[student.id]" type="number" min="1" max="5" />
    ```

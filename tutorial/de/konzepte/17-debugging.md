@@ -37,6 +37,7 @@ auf — Vite entfernt Typen, ohne sie zu prüfen (siehe
 `console.log` ist für einen schnellen Blick in Ordnung. Zwei Varianten sind nützlicher, als man
 denkt:
 
+<!-- example -->
 ```ts
 console.log({ grades: grades.value, average: average.value })   // labels for free
 console.table(rows)                                             // arrays of objects as a table
@@ -60,6 +61,7 @@ kannst jede Variable im Gültigkeitsbereich ansehen und Zeile für Zeile weiterg
 
 Schneller als Herumklicken: Schreib
 
+<!-- example -->
 ```ts
 function save() {
   debugger

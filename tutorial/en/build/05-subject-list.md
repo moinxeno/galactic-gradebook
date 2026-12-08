@@ -30,10 +30,11 @@ flowchart TD
    and its average. Calculate these values once in a `computed` instead of in the template, where the
    calculation would run again every time the page is drawn:
 
+   <!-- from: steps/05-subject-list/src/App.vue -->
    ```ts
    const rows = computed(() =>
      subjects.map((subject) => {
-       const grades = students.map((student) => book.value[subject.id]?.[student.id] ?? null)
+       const grades = gradesOf(subject.id)
        const graded = gradedCount(grades)
 
        return {
@@ -67,6 +68,7 @@ flowchart TD
    their number. Sorting is a property of the data, so it belongs in `seed.ts` and not in the view.
    Instead of writing a comparison with two stages, you can build a single sort key:
 
+   <!-- from: steps/05-subject-list/src/data/seed.ts -->
    ```ts
    export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
 

@@ -63,6 +63,7 @@ Server nach `/lecturer/subjects/f03`, und der findet nichts.
 
 Die Lösung: alles Unbekannte auf `index.html` umleiten.
 
+<!-- from: reference/nginx.conf -->
 ```nginx
 location / {
     try_files $uri $uri/ /index.html;
@@ -83,6 +84,7 @@ Fallback.
 
 ## Das Containerfile
 
+<!-- from: reference/Containerfile -->
 ```dockerfile
 FROM docker.io/library/node:24-alpine AS build
 WORKDIR /app
@@ -143,6 +145,7 @@ einen Compiler, eine Shell und deinen Quelltext mit aus.
 
 ## Konfiguration zur Bauzeit
 
+<!-- example -->
 ```ts
 const base = import.meta.env.VITE_API_BASE
 if (import.meta.env.PROD) { ... }
@@ -161,6 +164,7 @@ Nur Variablen mit dem Präfix `VITE_` landen im Ergebnis.
 
 ## Eine Pipeline
 
+<!-- from: reference/.github/workflows/ci.yml -->
 ```yaml
 # .github/workflows/ci.yml — als Skizze, nicht als Vorlage
 name: CI

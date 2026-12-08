@@ -22,6 +22,7 @@ When the state changes, Vue updates the affected parts of the DOM.
 
 ## The single-file component
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue'
@@ -56,11 +57,13 @@ elements for that. (In this project we mostly use Tailwind instead of `scoped`, 
 
 ## `ref` — mutable state
 
+<!-- example -->
 ```ts
 const counter = ref(0)
 counter.value += 1          // in the script: .value
 ```
 
+<!-- example -->
 ```vue
 <p>{{ counter }}</p>        <!-- in the template: without .value -->
 ```
@@ -74,6 +77,7 @@ reading or writing it — a plain variable couldn't be observed.
 
 ### `ref` or `reactive`?
 
+<!-- example -->
 ```ts
 const a = ref({ name: 'Weber' })      // a.value.name
 const b = reactive({ name: 'Weber' }) // b.name
@@ -86,6 +90,7 @@ script" spares you an entire class of bugs.
 
 ## `computed` — derived state
 
+<!-- example -->
 ```ts
 const grades = ref<Grade[]>([1, 2, 3])
 const average = computed(() => grades.value.reduce((a, b) => a + b, 0) / grades.value.length)
@@ -96,6 +101,7 @@ A `computed` is **read-only**, **cached**, and recomputes only when one of its s
 Rule of thumb: **if a value can be derived from other state, derive it.** Keeping it in a
 separate `ref` as well and updating it by hand is the second big source of bugs in Vue apps.
 
+<!-- example -->
 ```ts
 // Wrong: two sources of truth
 const grades = ref([1, 2])
@@ -113,6 +119,7 @@ a `computed` — in the template it would run on **every** render.
 `computed` is for *values*. `watch` is for *side effects*: saving something, reloading
 something, resetting something.
 
+<!-- example -->
 ```ts
 watch(searchText, (next, previous) => { ... })
 
@@ -141,6 +148,7 @@ but less explicit; to begin with, `watch` is the better choice.
 
 ## Template syntax
 
+<!-- example -->
 ```vue
 {{ expression }}                          <!-- text -->
 <img :src="path" :alt="description">      <!-- bind an attribute (v-bind) -->
@@ -152,6 +160,7 @@ but less explicit; to begin with, `watch` is the better choice.
 
 ### Conditions
 
+<!-- example -->
 ```vue
 <p v-if="isLoading">Loading …</p>
 <p v-else-if="error">{{ error }}</p>
@@ -165,6 +174,7 @@ changes often, `v-show` is cheaper; otherwise `v-if`.
 
 ### Lists
 
+<!-- example -->
 ```vue
 <li v-for="subject in subjects" :key="subject.id">{{ subject.name }}</li>
 <li v-for="(subject, index) in subjects" :key="subject.id">{{ index }}: {{ subject.name }}</li>
@@ -177,12 +187,14 @@ the wrong row. You'd notice exactly that in the assessment table immediately.
 
 Never put `v-if` and `v-for` on the same element. Filter in a `computed` instead:
 
+<!-- example -->
 ```ts
 const open = computed(() => subjects.value.filter((s) => !s.done))
 ```
 
 ### Classes and styles
 
+<!-- example -->
 ```vue
 <div :class="['always', active && 'active', error ? 'red' : 'grey']">
 <div :class="{ active: isActive, error: hasError }">
@@ -194,6 +206,7 @@ classes.
 
 ### Event modifiers
 
+<!-- example -->
 ```vue
 <form @submit.prevent="submit">   <!-- no event.preventDefault() needed -->
 <div @click.stop="…">             <!-- stopPropagation -->
@@ -211,6 +224,7 @@ A component goes through a fixed sequence, and you can hook into it:
 | reactive data changed, DOM updated | the new DOM | `onUpdated` (rarely needed) |
 | component is removed | everything, one last time | `onUnmounted` |
 
+<!-- example -->
 ```ts
 import { onMounted, onUnmounted } from 'vue'
 
@@ -239,6 +253,7 @@ Three rules of thumb:
 The gradebook has no backend, so it never waits for data. Most real apps do. The pattern is
 always the same: three pieces of state, and the template shows one of them.
 
+<!-- example -->
 ```ts
 import { onMounted, ref } from 'vue'
 
@@ -259,6 +274,7 @@ onMounted(async () => {
 })
 ```
 
+<!-- example -->
 ```vue
 <p v-if="loading">Loading …</p>
 <p v-else-if="error" role="alert">Couldn't load: {{ error }}</p>

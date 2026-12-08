@@ -31,6 +31,7 @@ flowchart TD
    `types/domain.ts`. Die Felder, die jede Person hat, `firstName` und `lastName`, wandern in einen
    gemeinsamen Typ `Person`:
 
+   <!-- from: steps/08-auth-store/src/types/domain.ts -->
    ```ts
    export type Role = 'lecturer' | 'student'
 
@@ -74,6 +75,7 @@ flowchart TD
    ein Block `<script setup>` liest: Ein `ref` hält Zustand, ein `computed` leitet daraus einen Wert ab,
    und eine gewöhnliche Funktion ändert ihn.
 
+   <!-- from: steps/08-auth-store/src/stores/auth.ts -->
    ```ts
    export const useAuthStore = defineStore('auth', () => {
      /** Only the ID, not the whole user object. */
@@ -81,11 +83,10 @@ flowchart TD
      const error = ref<string | null>(null)
 
      /** Read fresh from the master data every time - a single source of truth. */
-     const currentUser = computed<User | null>(() =>
-       currentUserId.value === null
-         ? null
-         : (users.find((u) => u.id === currentUserId.value) ?? null),
-     )
+     const currentUser = computed<User | null>(() => {
+       if (currentUserId.value === null) return null
+       return users.find((user) => user.id === currentUserId.value) ?? null
+     })
 
      const isAuthenticated = computed(() => currentUser.value !== null)
      const role = computed(() => currentUser.value?.role ?? null)
@@ -110,7 +111,18 @@ flowchart TD
        error.value = null
      }
 
-     return { currentUserId, currentUser, error, isAuthenticated, role, login, logout }
+     return {
+       currentUserId,
+       currentUser,
+       error,
+       isAuthenticated,
+       role,
+       isLecturer,
+       isStudent,
+       login,
+       logout,
+       clearError,
+     }
    })
    ```
 

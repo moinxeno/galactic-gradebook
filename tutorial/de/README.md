@@ -178,6 +178,7 @@ Lesen fühlt sich nach Verstehen an, ist es aber nicht.
 
 - **Podman** (getestet mit 6.0) und eine laufende Maschine: `podman machine start`
 - **VS Code** mit der Erweiterung *Dev Containers* — plus einmalig in den User-Settings:
+  <!-- example -->
   ```json
   "dev.containers.dockerPath": "podman"
   ```

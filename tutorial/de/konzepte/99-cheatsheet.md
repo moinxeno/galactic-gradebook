@@ -6,6 +6,7 @@ Nachschlagen, nicht lesen.
 
 ## JavaScript
 
+<!-- example -->
 ```js
 const x = 1                  // Standard. Bindung fest, Objektinhalt trotzdem änderbar
 let y = 2                    // nur wenn du neu zuweist
@@ -29,6 +30,7 @@ Falsch in `if`: `false 0 -0 '' null undefined NaN`. **`[]` und `{}` sind wahr.**
 
 ### Arrays
 
+<!-- example -->
 ```js
 arr.map(x => …)              arr.filter(x => …)          arr.find(x => …)
 arr.findIndex(x => …)        arr.some(x => …)            arr.every(x => …)
@@ -42,6 +44,7 @@ arr.reduce((acc, x) => …, startwert)      // Startwert nicht vergessen
 
 ### Objekte
 
+<!-- example -->
 ```js
 Object.keys/values/entries(obj)
 Object.fromEntries(paare)
@@ -51,6 +54,7 @@ Object.fromEntries(liste.map(x => [x.id, x]))    // Index bauen
 
 ### Funktionen und async
 
+<!-- example -->
 ```js
 const f = (x) => x * 2
 const g = (x) => ({ wert: x })     // Objekt: Klammern drum!
@@ -66,6 +70,7 @@ for (const id of ids) await laden(id)          // nacheinander — meist falsch
 
 ## TypeScript
 
+<!-- example -->
 ```ts
 type Grade = 1 | 2 | 3 | 4 | 5
 type Role = 'lecturer' | 'student'
@@ -98,6 +103,7 @@ class Register<T extends MitId> {
 
 ## Vue
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 import { ref, computed, watch, useId, onMounted } from 'vue'
@@ -118,6 +124,7 @@ const id = useId()
 
 `ref` statt `reactive`. Ableiten statt mitpflegen.
 
+<!-- example -->
 ```vue
 {{ ausdruck }}
 :attribut="wert"        @klick="fn"        v-model="x"
@@ -131,12 +138,14 @@ v-for="f in liste" :key="f.id"   <!-- key = ID, nie der Index -->
 
 `v-model` ausgeschrieben:
 
+<!-- example -->
 ```vue
 <Komp :model-value="x" @update:model-value="v => x = v" />
 ```
 
 ### Modal ohne Bibliothek
 
+<!-- example -->
 ```vue
 <dialog ref="d" @close="open = false" @click.self="open = false" class="m-auto backdrop:bg-black/60">
 ```
@@ -146,6 +155,7 @@ Ersatz in `vitest.setup.ts`.
 
 ### Zustand im Composable: eigener oder geteilter?
 
+<!-- example -->
 ```ts
 export function useX() { const s = ref(0); … }   // ref DRINNEN  -> je Aufruf eigener
 const shared = ref(0)                            // ref DRAUSSEN -> alle teilen ihn
@@ -154,6 +164,7 @@ export function useY() { return { shared } }
 
 ## Router
 
+<!-- example -->
 ```ts
 { path: '/f/:id', name: 'f', props: true, component: () => import('…'), meta: { role: 'lecturer' } }
 { path: '/:pathMatch(.*)*', name: 'not-found' }    // zuletzt
@@ -170,6 +181,7 @@ router.beforeEach((to) => {
 })
 ```
 
+<!-- example -->
 ```ts
 const router = useRouter()   // navigieren
 const route = useRoute()     // lesen
@@ -177,6 +189,7 @@ router.push({ name: 'x', params: { id } })
 onBeforeRouteLeave(() => isDirty.value ? confirm('Wirklich?') : true)
 ```
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'x', params: { id } }" active-class="font-medium">
 <RouterView />
@@ -184,6 +197,7 @@ onBeforeRouteLeave(() => isDirty.value ? confirm('Wirklich?') : true)
 
 ## Pinia
 
+<!-- example -->
 ```ts
 export const useAuthStore = defineStore('auth', () => {
   const id = ref<string | null>(null)                  // state
@@ -193,6 +207,7 @@ export const useAuthStore = defineStore('auth', () => {
 })
 ```
 
+<!-- example -->
 ```ts
 const auth = useAuthStore()
 const { user, isLecturer } = storeToRefs(auth)   // Werte: IMMER storeToRefs
@@ -201,6 +216,7 @@ const { login, logout } = auth                   // Funktionen: direkt
 
 ## Composables
 
+<!-- example -->
 ```ts
 export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade|null)[]>) {
   const grades = computed(() => toValue(source))   // toValue = Wert/ref/Getter
@@ -218,6 +234,7 @@ Auf oberster Ebene aufrufen. `MaybeRefOrGetter` + `toValue`, sonst friert der We
 
 ## Tailwind 4
 
+<!-- example -->
 ```css
 @import 'tailwindcss';
 
@@ -228,9 +245,11 @@ Auf oberster Ebene aufrufen. `MaybeRefOrGetter` + `toValue`, sonst friert der We
 
 Themes über ein Attribut, ohne eine Komponente anzufassen:
 
+<!-- example -->
 ```css
 [data-academy='sith'] { --color-brand-600: …; --radius-card: 0.125rem; }
 ```
+<!-- example -->
 ```ts
 document.documentElement.dataset.academy = 'sith'
 ```
@@ -247,14 +266,17 @@ bg-surface text-ink        overflow-x-auto               tabular-nums    sr-only
 
 ## Mehrsprachigkeit (vue-i18n)
 
+<!-- example -->
 ```ts
 // Dateien finden, nicht aufzaehlen - eine neue Sprache ist EINE Datei
 const modules = import.meta.glob('./locales/*.json', { eager: true })
 ```
+<!-- example -->
 ```jsonc
 { "_name": "Deutsch",                        // Anzeigename IN der Datei
   "academies": { "sith": { "subjectLabel": "Lehre | Lehren" } } }
 ```
+<!-- example -->
 ```ts
 t('academies.sith.subjectLabel', 6)   // "Lehren" - Pluralregel je Sprache
 document.documentElement.lang = 'de'  // Screenreader-Aussprache
@@ -264,6 +286,7 @@ aller Sprachdateien und nennt fehlende beim Namen.
 
 ## Vitest
 
+<!-- example -->
 ```ts
 import { describe, expect, it, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'

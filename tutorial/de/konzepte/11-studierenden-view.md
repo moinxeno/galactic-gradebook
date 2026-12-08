@@ -15,6 +15,7 @@ als Balkendiagramm, die eigene Note hervorgehoben. Ohne Chart-Bibliothek.
 
 ## Das Dashboard
 
+<!-- from: reference/src/views/student/DashboardView.vue -->
 ```ts
 const rows = computed(() => {
   const user = currentUser.value
@@ -35,6 +36,7 @@ zurückzugeben ist billiger als jede Diskussion darüber.
 
 Ein Detail beim Zugriff auf rollenspezifische Felder:
 
+<!-- example -->
 ```vue
 {{ currentUser && 'matriculationNumber' in currentUser ? currentUser.matriculationNumber : '–' }}
 ```
@@ -46,6 +48,7 @@ Narrowing aus [TypeScript](03-typescript.md) an einer Stelle, an der es wirklich
 
 ### Nur Noten, keine Namen
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```ts
 const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
 const stats = useGradeStats(classGrades)
@@ -59,15 +62,18 @@ Datenstruktur.
 
 Die eigene Note kommt getrennt dazu:
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```ts
 const ownGrade = computed(() => {
   const user = currentUser.value
-  return user === null ? null : gradesStore.gradeOf(props.subjectId, user.id)
+  if (user === null) return null
+  return gradesStore.gradeOf(props.subjectId, user.id)
 })
 ```
 
 ### Platzierung
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```ts
 const rank = computed(() => {
   const own = ownGrade.value
@@ -87,6 +93,7 @@ durchzunummerieren erzeugt eine Rangfolge, die es nicht gibt.
 Fünf Balken, deren Höhe ein Prozentwert ist. Eine Chart-Bibliothek wären ~100 kB für etwas,
 das mit Flexbox in zwanzig Zeilen erledigt ist.
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```ts
 const peak = computed(() => Math.max(...Object.values(distribution), 1))
 
@@ -107,6 +114,7 @@ gleichmäßigen Verteilung jeder Balken nur ein Fünftel hoch und das Diagramm w
 
 ### Die Falle, die dich garantiert erwischt
 
+<!-- example -->
 ```vue
 <!-- SO GEHT ES NICHT -->
 <div class="flex h-44 items-end">
@@ -128,21 +136,22 @@ nicht auflösen und behandelt sie wie `auto` — also 0.
 
 Richtig ist eine eigene „Schiene“ mit fester Höhe:
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```vue
-<div class="flex items-end gap-2">
+<div class="flex items-end gap-2 sm:gap-4">
   <div v-for="bar in bars" :key="bar.grade" class="flex flex-1 flex-col items-center gap-2">
-    <span>{{ bar.count }}</span>
+    <span …>{{ bar.count }}</span>
 
-    <div class="flex h-36 w-full items-end">      <!-- feste Höhe = Bezugswert -->
+    <div class="flex h-36 w-full items-end">      <!-- feste Höhe = Bezugsgröße -->
       <div
         class="w-full rounded-t-md transition-[height] duration-300"
-        :class="[BAR_CLASSES[bar.grade], bar.isOwn && 'ring-2 ring-slate-900']"
+        :class="[BAR_CLASSES[bar.grade], …, bar.isOwn && 'ring-2 ring-ink']"
         :style="{ height: `${Math.max(bar.heightPercent, 2)}%` }"
       />
     </div>
 
-    <span>{{ bar.grade }}</span>
-    <span>{{ bar.share }} %</span>
+    <span …>{{ bar.grade }}</span>
+    <span …>{{ bar.share }} %</span>
   </div>
 </div>
 ```
@@ -154,6 +163,7 @@ Bezugshöhe mit, und 100 % würden überlaufen.
 
 ### Farben: keine zusammengebauten Klassennamen
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```ts
 const BAR_CLASSES: Record<Grade, string> = {
   1: 'bg-grade-1', 2: 'bg-grade-2', 3: 'bg-grade-3', 4: 'bg-grade-4', 5: 'bg-grade-5',
@@ -166,10 +176,18 @@ landet nicht im CSS. Mehr dazu in [Styling mit Tailwind](12-styling-tailwind.md)
 
 ### Zugänglichkeit
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```vue
 <div
   role="img"
-  :aria-label="`Note ${bar.grade} (${gradeLabel(bar.grade)}): ${bar.count} von ${total}`"
+  :aria-label="
+    t('student.barLabel', {
+      grade: bar.grade,
+      label: t(`grades.labels.${bar.grade}`),
+      count: bar.count,
+      total,
+    })
+  "
 />
 ```
 
@@ -182,11 +200,12 @@ darüber. Information nie allein über Farbe oder Form transportieren.
 
 Vier von sechs Fächern sind unbewertet. Das ist der Normalfall, nicht die Ausnahme:
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```vue
 <EmptyState
   v-if="stats.isEmpty.value"
-  title="Noch keine Noten in diesem Fach"
-  description="Der Klassenspiegel erscheint, sobald benotet wurde."
+  :title="t('student.compareEmptyTitle')"
+  :description="t('student.compareEmptyBody')"
 />
 <GradeDistributionChart v-else :distribution="stats.distribution.value" :own-grade="ownGrade" />
 ```

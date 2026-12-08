@@ -32,6 +32,7 @@ flowchart TD
 2. **Create `src/components/GradeBadge.vue`.** A component is a piece of the page with its own
    template, script and styles. This one receives a grade from its parent and displays it:
 
+   <!-- from: steps/02-first-component/src/components/GradeBadge.vue -->
    ```vue
    <script setup lang="ts">
    defineProps<{
@@ -68,6 +69,7 @@ flowchart TD
 3. **Create `src/components/StatTile.vue`.** The second component takes a `label`, a `value` and an
    optional `hint`:
 
+   <!-- from: steps/02-first-component/src/components/StatTile.vue -->
    ```vue
    <script setup lang="ts">
    defineProps<{
@@ -128,6 +130,7 @@ flowchart TD
 
    Finally, add four scripts to `package.json`:
 
+   <!-- from: steps/02-first-component/package.json -->
    ```json
    "lint": "run-s \"lint:*\"",
    "lint:oxlint": "oxlint . --fix",

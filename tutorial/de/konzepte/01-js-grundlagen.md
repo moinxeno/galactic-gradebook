@@ -14,6 +14,7 @@ Dieses Kapitel erklärt keine Grundlagen des Programmierens. Es erklärt **Unter
 
 ## Variablen: `const` als Normalfall
 
+<!-- example -->
 ```js
 const name = 'Weber'     // Bindung kann nicht neu zugewiesen werden
 let zaehler = 0          // kann neu zugewiesen werden
@@ -26,6 +27,7 @@ Schreib `const`, bis der Compiler sich beschwert.
 > **Anders als du es kennst**
 > `const` heißt **nicht** unveränderlich. Es heißt: die Variable zeigt weiter auf dasselbe
 > Objekt. Das Objekt selbst darf sich ändern.
+> <!-- example -->
 > ```js
 > const noten = [1, 2]
 > noten.push(3)      // erlaubt, noten ist jetzt [1,2,3]
@@ -45,6 +47,7 @@ versehentlich rechnen).
 
 ## Gleichheit: immer `===`
 
+<!-- example -->
 ```js
 1 == '1'        // true   — konvertiert vorher
 1 === '1'       // false  — vergleicht auch den Typ
@@ -61,6 +64,7 @@ deutlicher.
 `if (wert)` behandelt diese Werte als falsch: `false`, `0`, `-0`, `''`, `null`, `undefined`,
 `NaN`. Alles andere ist wahr — auch `[]` und `{}`.
 
+<!-- example -->
 ```js
 if ([]) console.log('läuft')   // läuft! Ein leeres Array ist truthy.
 ```
@@ -71,6 +75,7 @@ if ([]) console.log('läuft')   // läuft! Ein leeres Array ist truthy.
 
 Daraus folgt der wichtigste Operator-Unterschied überhaupt:
 
+<!-- example -->
 ```js
 const anzeige = wert || 'unbekannt'   // greift auch bei 0 und ''  ← meist ein Bug
 const anzeige = wert ?? 'unbekannt'   // greift NUR bei null/undefined  ← meist gemeint
@@ -84,6 +89,7 @@ bringt dich anderswo um.
 
 Das ist der Punkt, an dem die meisten Fehler entstehen.
 
+<!-- example -->
 ```js
 const a = { name: 'Weber' }
 const b = a
@@ -93,6 +99,7 @@ console.log(a.name)   // 'Müller' — a und b sind dasselbe Objekt
 
 Kopieren geht mit **Spread**:
 
+<!-- example -->
 ```js
 const kopie = { ...a }              // flache Kopie
 const geaendert = { ...a, name: 'X' }   // Kopie mit einem geänderten Feld
@@ -101,6 +108,7 @@ const arrayKopie = [...noten]
 
 > **Anders als du es kennst**
 > `{ ...a }` ist **flach**. Verschachtelte Objekte werden weiterhin geteilt:
+> <!-- example -->
 > ```js
 > const fach = { name: 'DB', dozent: { name: 'Weber' } }
 > const kopie = { ...fach }
@@ -114,6 +122,7 @@ zuverlässiger, wenn du ein neues Objekt zuweist, statt in einem bestehenden her
 
 ## Destructuring
 
+<!-- example -->
 ```js
 const { name, ects } = fach              // zwei Felder herausziehen
 const { name, ...rest } = fach           // name einzeln, Rest als Objekt
@@ -124,6 +133,7 @@ const { dozent: verantwortlich } = fach  // beim Herausziehen umbenennen
 
 Genauso in Parameterlisten:
 
+<!-- example -->
 ```js
 function anzeige({ name, ects }) {
   return `${name} (${ects} ECTS)`
@@ -136,6 +146,7 @@ function anzeige({ name, ects }) {
 
 ## Optionales Verketten
 
+<!-- example -->
 ```js
 fach.dozent?.email          // undefined statt Absturz, wenn dozent fehlt
 fach.dozent?.email ?? null  // und ein sauberer Ersatzwert
@@ -148,6 +159,7 @@ callback?.()                // und für Funktionen
 Das ist die eigentliche Umstellung. In Vue-Templates und in `computed` schreibst du fast
 ausschließlich so:
 
+<!-- example -->
 ```js
 noten.map(n => n * 2)                 // umformen        -> neues Array
 noten.filter(n => n <= 3)             // aussieben       -> neues Array
@@ -164,6 +176,7 @@ noten.at(-1)                          // letztes Element
 Zu `reduce`: der zweite Parameter ist der **Startwert**. Ohne ihn wirft `reduce` bei einem
 leeren Array. Schreib ihn immer hin.
 
+<!-- example -->
 ```js
 // Verteilung zählen — Startwert ist ein vollständiges Objekt,
 // damit hinterher keine Schlüssel fehlen.
@@ -175,6 +188,7 @@ noten.reduce((acc, note) => {
 
 ### `sort` verändert das Original
 
+<!-- example -->
 ```js
 const sortiert = [...alle].sort((a, b) => a.wert - b.wert)
 ```
@@ -190,6 +204,7 @@ const sortiert = [...alle].sort((a, b) => a.wert - b.wert)
 
 ## Objekte als Nachschlagewerk
 
+<!-- example -->
 ```js
 Object.keys(obj)      // ['id', 'name']
 Object.values(obj)
@@ -207,6 +222,7 @@ einen Index zu bauen — das brauchst du beim [Domänenmodell](06-domaenenmodell
 
 ## Template-Literale
 
+<!-- example -->
 ```js
 `Hallo ${vorname}, du hast ${noten.length} Noten`
 ```

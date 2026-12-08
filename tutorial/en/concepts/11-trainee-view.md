@@ -12,6 +12,7 @@ strictly limited to your own academy.
 
 ## The dashboard
 
+<!-- from: reference/src/views/student/DashboardView.vue -->
 ```ts
 const rows = computed(() => {
   const user = currentUser.value
@@ -32,6 +33,7 @@ it.
 
 A detail when accessing role-specific fields:
 
+<!-- example -->
 ```vue
 {{ currentUser && 'matriculationNumber' in currentUser ? currentUser.matriculationNumber : '–' }}
 ```
@@ -43,6 +45,7 @@ narrowing from [TypeScript](03-typescript.md) in a place where it genuinely help
 
 ### Only assessments, no names
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```ts
 const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
 const stats = useGradeStats(classGrades)
@@ -55,15 +58,18 @@ be a matter of care — this way it's a property of the data structure.
 
 The own assessment comes separately:
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```ts
 const ownGrade = computed(() => {
   const user = currentUser.value
-  return user === null ? null : gradesStore.gradeOf(props.subjectId, user.id)
+  if (user === null) return null
+  return gradesStore.gradeOf(props.subjectId, user.id)
 })
 ```
 
 ### Standing
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```ts
 const rank = computed(() => {
   const own = ownGrade.value
@@ -82,6 +88,7 @@ ten people by assessment and numbering them creates a ranking that doesn't exist
 Five bars whose height is a percentage. A chart library would be ~100 kB for something Flexbox
 does in twenty lines.
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```ts
 const peak = computed(() => Math.max(...Object.values(distribution), 1))
 
@@ -102,6 +109,7 @@ guards against division by zero.
 
 ### The trap that will definitely catch you
 
+<!-- example -->
 ```vue
 <!-- THIS DOES NOT WORK -->
 <div class="flex h-44 items-end">
@@ -123,21 +131,22 @@ zero.
 
 The right way is a dedicated "track" with a fixed height:
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```vue
-<div class="flex items-end gap-2">
+<div class="flex items-end gap-2 sm:gap-4">
   <div v-for="bar in bars" :key="bar.grade" class="flex flex-1 flex-col items-center gap-2">
-    <span>{{ bar.count }}</span>
+    <span …>{{ bar.count }}</span>
 
     <div class="flex h-36 w-full items-end">      <!-- fixed height = reference -->
       <div
         class="w-full rounded-t-md transition-[height] duration-300"
-        :class="[BAR_CLASSES[bar.grade], bar.isOwn && 'ring-2 ring-ink']"
+        :class="[BAR_CLASSES[bar.grade], …, bar.isOwn && 'ring-2 ring-ink']"
         :style="{ height: `${Math.max(bar.heightPercent, 2)}%` }"
       />
     </div>
 
-    <span>{{ bar.grade }}</span>
-    <span>{{ bar.share }} %</span>
+    <span …>{{ bar.grade }}</span>
+    <span …>{{ bar.share }} %</span>
   </div>
 </div>
 ```
@@ -149,6 +158,7 @@ The labels sit **outside** the track. Inside it they'd count towards the referen
 
 ### Colours: no assembled class names
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```ts
 const BAR_CLASSES: Record<Grade, string> = {
   1: 'bg-grade-1', 2: 'bg-grade-2', 3: 'bg-grade-3', 4: 'bg-grade-4', 5: 'bg-grade-5',
@@ -161,10 +171,18 @@ on that in [Styling and theming](12-styling-tailwind.md).
 
 ### Accessibility
 
+<!-- from: reference/src/components/GradeDistributionChart.vue -->
 ```vue
 <div
   role="img"
-  :aria-label="`${bar.grade} — ${gradeLabels[bar.grade]}: ${bar.count} / ${total}`"
+  :aria-label="
+    t('student.barLabel', {
+      grade: bar.grade,
+      label: t(`grades.labels.${bar.grade}`),
+      count: bar.count,
+      total,
+    })
+  "
 />
 ```
 
@@ -177,6 +195,7 @@ shape alone.
 
 Four of six subjects are unassessed. That's the normal case, not the exception:
 
+<!-- from: reference/src/views/student/SubjectMirrorView.vue -->
 ```vue
 <EmptyState
   v-if="stats.isEmpty.value"

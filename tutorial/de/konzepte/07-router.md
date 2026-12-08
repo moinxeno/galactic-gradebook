@@ -41,6 +41,7 @@ exportiert den Router (unten), `main.ts` registriert ihn mit `app.use(router)` v
 
 ## Routen definieren
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 // src/router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
@@ -81,6 +82,7 @@ aufruft. Beim `npm run build` siehst du das an den vielen kleinen Dateien in `di
 
 **`name`** — verlinke immer über den Namen, nie über den Pfad:
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: fach.id } }">
 ```
@@ -90,6 +92,7 @@ aufruft. Beim `npm run build` siehst du das an den vielen kleinen Dateien in `di
 
 **`props: true`** reicht die Route-Parameter als Props in die Komponente:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```vue
 <script setup lang="ts">
 const props = defineProps<{ subjectId: string }>()
@@ -107,6 +110,7 @@ ist sie eine gewöhnliche Komponente mit einer Prop.
 `meta` ist standardmäßig ein beliebiges Objekt — Tippfehler fallen nicht auf. Das lässt sich
 reparieren:
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 declare module 'vue-router' {
   interface RouteMeta {
@@ -122,6 +126,7 @@ Bugs, der erst auffällt, wenn jemand an der falschen Stelle hereinspaziert.
 
 ## Navigation Guards
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 router.beforeEach((to) => {
   const auth = useAuthStore()
@@ -158,6 +163,7 @@ ergänzt hast.
 
 Der `redirect`-Parameter merkt sich das ursprüngliche Ziel:
 
+<!-- from: reference/src/views/LoginView.vue -->
 ```ts
 const redirect = route.query.redirect
 if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -174,11 +180,13 @@ trotzdem einen anderen Host nennt.
 
 ## Navigieren
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'student-dashboard' }">Meine Noten</RouterLink>
 <RouterLink :to="..." active-class="font-medium">…</RouterLink>
 ```
 
+<!-- example -->
 ```ts
 const router = useRouter()   // navigieren
 const route = useRoute()     // aktuelle Route lesen
@@ -196,13 +204,17 @@ einem Callback.
 
 ## Guards an einer Komponente
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, onBeforeRouteUpdate, … } from 'vue-router'
 
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
-  return window.confirm('Es gibt ungespeicherte Noten. Seite trotzdem verlassen?')
-})
+  return window.confirm(t('lecturer.leaveConfirm'))
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 ```
 
 Das brauchst du in [Ansicht der Lehrenden](10-dozenten-view.md): wer 15 Noten eingetragen und
@@ -217,6 +229,7 @@ ist.
 
 ## Der Rahmen
 
+<!-- from: reference/src/App.vue -->
 ```vue
 <!-- App.vue -->
 <script setup lang="ts">

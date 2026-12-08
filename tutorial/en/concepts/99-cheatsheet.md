@@ -6,6 +6,7 @@ For looking things up, not for reading.
 
 ## JavaScript
 
+<!-- example -->
 ```js
 const x = 1                  // the default. Binding fixed, object contents still mutable
 let y = 2                    // only when you reassign
@@ -29,6 +30,7 @@ Falsy in `if`: `false 0 -0 '' null undefined NaN`. **`[]` and `{}` are truthy.**
 
 ### Arrays
 
+<!-- example -->
 ```js
 arr.map(x => …)              arr.filter(x => …)          arr.find(x => …)
 arr.findIndex(x => …)        arr.some(x => …)            arr.every(x => …)
@@ -42,6 +44,7 @@ arr.reduce((acc, x) => …, initialValue)   // don't forget the initial value
 
 ### Objects
 
+<!-- example -->
 ```js
 Object.keys/values/entries(obj)
 Object.fromEntries(pairs)
@@ -51,6 +54,7 @@ Object.fromEntries(list.map(x => [x.id, x]))    // build an index
 
 ### Functions and async
 
+<!-- example -->
 ```js
 const f = (x) => x * 2
 const g = (x) => ({ value: x })    // object: wrap in parentheses!
@@ -66,6 +70,7 @@ for (const id of ids) await load(id)           // sequential — usually wrong
 
 ## TypeScript
 
+<!-- example -->
 ```ts
 type Grade = 1 | 2 | 3 | 4 | 5
 type Role = 'lecturer' | 'student'
@@ -98,6 +103,7 @@ class Registry<T extends WithId> {
 
 ## Vue
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 import { ref, computed, watch, useId, onMounted } from 'vue'
@@ -118,6 +124,7 @@ const id = useId()
 
 `ref` rather than `reactive`. Derive instead of maintaining.
 
+<!-- example -->
 ```vue
 {{ expression }}
 :attribute="value"      @click="fn"        v-model="x"
@@ -131,12 +138,14 @@ v-for="s in list" :key="s.id"    <!-- key = ID, never the index -->
 
 `v-model` spelled out:
 
+<!-- example -->
 ```vue
 <Comp :model-value="x" @update:model-value="v => x = v" />
 ```
 
 ### Modal without a library
 
+<!-- example -->
 ```vue
 <dialog ref="d" @close="open = false" @click.self="open = false" class="m-auto backdrop:bg-black/60">
 ```
@@ -146,6 +155,7 @@ closes natively), `m-auto` too (preflight kills the UA centring). jsdom doesn't 
 
 ### State in a composable: own or shared?
 
+<!-- example -->
 ```ts
 export function useX() { const s = ref(0); … }   // ref INSIDE  -> own per call
 const shared = ref(0)                            // ref OUTSIDE -> everyone shares it
@@ -154,6 +164,7 @@ export function useY() { return { shared } }
 
 ## Router
 
+<!-- example -->
 ```ts
 { path: '/s/:id', name: 's', props: true, component: () => import('…'), meta: { role: 'lecturer' } }
 { path: '/:pathMatch(.*)*', name: 'not-found' }    // last
@@ -170,6 +181,7 @@ router.beforeEach((to) => {
 })
 ```
 
+<!-- example -->
 ```ts
 const router = useRouter()   // to navigate
 const route = useRoute()     // to read
@@ -177,6 +189,7 @@ router.push({ name: 'x', params: { id } })
 onBeforeRouteLeave(() => isDirty.value ? confirm('Really?') : true)
 ```
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'x', params: { id } }" active-class="font-medium">
 <RouterView />
@@ -184,6 +197,7 @@ onBeforeRouteLeave(() => isDirty.value ? confirm('Really?') : true)
 
 ## Pinia
 
+<!-- example -->
 ```ts
 export const useAuthStore = defineStore('auth', () => {
   const id = ref<string | null>(null)                  // state
@@ -193,6 +207,7 @@ export const useAuthStore = defineStore('auth', () => {
 })
 ```
 
+<!-- example -->
 ```ts
 const auth = useAuthStore()
 const { user, isLecturer } = storeToRefs(auth)   // values: ALWAYS storeToRefs
@@ -201,6 +216,7 @@ const { login, logout } = auth                   // functions: directly
 
 ## Composables
 
+<!-- example -->
 ```ts
 export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade|null)[]>) {
   const grades = computed(() => toValue(source))   // toValue = value/ref/getter
@@ -218,6 +234,7 @@ Call at the top level. `MaybeRefOrGetter` + `toValue`, otherwise the value freez
 
 ## Tailwind 4
 
+<!-- example -->
 ```css
 @import 'tailwindcss';
 
@@ -228,9 +245,11 @@ Call at the top level. `MaybeRefOrGetter` + `toValue`, otherwise the value freez
 
 Themes through one attribute, without touching a component:
 
+<!-- example -->
 ```css
 [data-academy='sith'] { --color-brand-600: …; --radius-card: 0.125rem; }
 ```
+<!-- example -->
 ```ts
 document.documentElement.dataset.academy = 'sith'
 ```
@@ -247,14 +266,17 @@ bg-surface text-ink        overflow-x-auto               tabular-nums    sr-only
 
 ## Internationalisation (vue-i18n)
 
+<!-- example -->
 ```ts
 // Find files, don't list them - a new language is ONE file
 const modules = import.meta.glob('./locales/*.json', { eager: true })
 ```
+<!-- example -->
 ```jsonc
 { "_name": "English",                        // display name IN the file
   "academies": { "sith": { "subjectLabel": "Teaching | Teachings" } } }
 ```
+<!-- example -->
 ```ts
 t('academies.sith.subjectLabel', 6)   // "Teachings" - plural rule per language
 document.documentElement.lang = 'en'  // screen-reader pronunciation
@@ -264,6 +286,7 @@ all locale files and names the missing ones.
 
 ## Vitest
 
+<!-- example -->
 ```ts
 import { describe, expect, it, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'

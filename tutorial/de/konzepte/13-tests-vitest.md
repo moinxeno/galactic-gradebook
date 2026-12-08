@@ -64,25 +64,25 @@ wird eher mitgepflegt.
 
 ## Reine Funktionen
 
+<!-- from: reference/src/lib/__tests__/grades.spec.ts -->
 ```ts
 import { describe, expect, it } from 'vitest'
-import { average, parseGrade } from '@/lib/grades'
+import { average, parseGrade, … } from '@/lib/grades'
 
 describe('parseGrade', () => {
-  it('unterscheidet leer von ungültig', () => {
+  it('tells empty apart from invalid', () => {
     expect(parseGrade('')).toBeNull()
-    expect(parseGrade('7')).toBeUndefined()
-    expect(parseGrade('3')).toBe(3)
+    expect(parseGrade('9')).toBeUndefined()
   })
 })
 
 describe('average', () => {
-  it('mittelt nur vergebene Noten', () => {
+  it('averages assigned grades only', () => {
     // null darf nicht als 0 mitgerechnet werden - sonst wäre das Ergebnis 1.5.
     expect(average([1, 2, null, 3])).toBe(2)
   })
 
-  it('gibt null statt NaN zurück', () => {
+  it('returns null instead of NaN when nothing is assessed', () => {
     expect(average([])).toBeNull()
   })
 })
@@ -96,6 +96,7 @@ sagt etwas; „testet parseGrade“ sagt nichts.
 
 ## Stores
 
+<!-- from: reference/src/stores/__tests__/auth.spec.ts -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -108,7 +109,7 @@ describe('useAuthStore', () => {
     setActivePinia(createPinia())
   })
 
-  it('meldet eine lehrende Person an', () => {
+  it('signs in an instructor', () => {
     const auth = useAuthStore()
 
     expect(auth.login('yoda', 'yoda')).toBe(true)
@@ -116,14 +117,14 @@ describe('useAuthStore', () => {
     expect(auth.academy?.id).toBe('jedi')
   })
 
-  it('verrät nicht, ob es den Benutzer gibt', () => {
+  it('does not reveal whether the user exists', () => {
     const auth = useAuthStore()
 
-    auth.login('yoda', 'falsch')
-    const bekannt = auth.error
-    auth.login('gibtsnicht', 'gibtsnicht')
+    auth.login('yoda', 'wrong')
+    const knownUserError = auth.error
+    auth.login('nobody', 'nobody')
 
-    expect(auth.error).toBe(bekannt)
+    expect(auth.error).toBe(knownUserError)
   })
 })
 ```
@@ -138,8 +139,9 @@ dich aus.
 
 ### Die Falle mit `watch`
 
+<!-- from: reference/src/stores/__tests__/auth.spec.ts -->
 ```ts
-it('persistiert nur die ID', async () => {
+it('persists only the ID', async () => {
   const auth = useAuthStore()
   auth.login('yoda', 'yoda')
 
@@ -154,8 +156,9 @@ im Test schon — und man sucht den Fehler zunächst im Composable statt im Test
 
 ## Composables
 
+<!-- from: reference/src/composables/__tests__/useGradeStats.spec.ts -->
 ```ts
-it('reagiert auf Änderungen an einem ref', () => {
+it('follows changes to a ref', () => {
   const grades = ref<(Grade | null)[]>([5, 5])
   const stats = useGradeStats(grades)
 
@@ -174,25 +177,28 @@ Array-Parameter um, wird er rot — und das ist der einzige Weg, wie das auffäl
 
 ## Komponenten
 
+<!-- from: reference/src/components/__tests__/GradeInput.spec.ts -->
 ```ts
 import { mount } from '@vue/test-utils'
 import GradeInput from '@/components/GradeInput.vue'
 
 function mountInput(modelValue: Grade | null = null) {
-  return mount(GradeInput, { props: { modelValue, label: 'Note für Testperson' } })
+  return mount(GradeInput, {
+    props: { modelValue, label: 'Grade for a test person' },
+  })
 }
 
-it('gibt ungültige Eingaben NICHT nach oben weiter', async () => {
+it('does NOT pass invalid input upward', async () => {
   const wrapper = mountInput(2)
 
   await wrapper.get('input').setValue('9')
 
   expect(wrapper.emitted('update:modelValue')).toBeUndefined()
-  expect(wrapper.text()).toContain('nur 1–5')
+  expect(wrapper.text()).toContain('only 1–5')
   expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
 })
 
-it('übernimmt Änderungen von außen', async () => {
+it('takes over changes from outside', async () => {
   const wrapper = mountInput(1)
 
   await wrapper.setProps({ modelValue: 5 })     // wie "Zufällig ausfüllen"
@@ -203,6 +209,7 @@ it('übernimmt Änderungen von außen', async () => {
 
 Das Werkzeug:
 
+<!-- example -->
 ```ts
 wrapper.get('input')                  // wirft, wenn nichts gefunden wird
 wrapper.find('.klasse')               // gibt einen leeren Wrapper zurück
@@ -223,9 +230,10 @@ oben“ überlebt einen Umbau; „hat ein `<div>` mit der Klasse `wrapper`“ ni
 jsdom ist kein Browser. Es bildet das DOM sehr weitgehend nach — aber nicht vollständig. Das
 native `<dialog>` gehört zu den Lücken:
 
+<!-- example -->
 ```ts
 const d = document.createElement('dialog')
-typeof d.showModal   // 'undefined'  (jsdom 29)
+typeof d.showModal   // 'undefined'  (jsdom 31)
 ```
 
 Der Komponententest zu `BaseDialog` läuft damit sofort auf einen `TypeError`. Die Versuchung
@@ -235,14 +243,16 @@ im Test existiert, und jeder Leser fragt sich später, welchen Browser das betri
 
 Repariert wird, wo der Fehler herkommt: in der Testumgebung.
 
+<!-- from: reference/vitest.setup.ts -->
 ```ts
 // vitest.setup.ts
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function () {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.open = true
   }
-  HTMLDialogElement.prototype.close = function () {
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement, returnValue?: string) {
     this.open = false
+    …
     // Das echte <dialog> feuert `close` - ohne dieses Ereignis liesse sich
     // nicht testen, dass die Komponente den Zustand zurueckmeldet.
     this.dispatchEvent(new Event('close'))
@@ -252,6 +262,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 
 Registriert wird die Datei in `vitest.config.ts`:
 
+<!-- from: reference/vitest.config.ts -->
 ```ts
 test: {
   environment: 'jsdom',
@@ -290,6 +301,7 @@ Schreib mindestens je einen Test pro Schicht:
    Abmelden, Persistenz (mit `await nextTick()`), und je Akademie die richtige Zuordnung.
    Für die vier Akademien lohnt sich `it.each`:
 
+   <!-- example -->
    ```ts
    it.each([['yoda','jedi'], ['bane','sith'], ['thrawn','empire'], ['organa','rebels']])(
      'ordnet %s der Akademie %s zu',
@@ -307,9 +319,10 @@ Schreib mindestens je einen Test pro Schicht:
    `createGradeBook()` je Fach **genau** die Lernenden der eigenen Akademie enthält, keine
    fremden und keine fehlenden. Dazu die Eindeutigkeit der Login-Namen.
 
+   <!-- from: reference/src/data/__tests__/academies.spec.ts -->
    ```ts
    for (const subject of subjects) {
-     const ownIds = studentsOf(subject.academyId).map((s) => s.id)
+     const ownIds = studentsOf(subject.academyId).map((student) => student.id)
      const rowIds = Object.keys(book[subject.id] ?? {})
      expect(rowIds.sort()).toEqual([...ownIds].sort())
    }

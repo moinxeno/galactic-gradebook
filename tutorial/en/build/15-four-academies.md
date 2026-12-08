@@ -45,6 +45,7 @@ flowchart LR
 
 1. **Define `AcademyId` as a union type, not as a `string`:**
 
+   <!-- example -->
    ```ts
    export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
    ```
@@ -69,6 +70,7 @@ flowchart LR
 4. **Draw the dividing line in one place** with two functions in `seed.ts` that everything else goes
    through:
 
+   <!-- example -->
    ```ts
    export function studentsOf(academyId: AcademyId): readonly Student[]
    export function subjectsOf(academyId: AcademyId): readonly Subject[]
@@ -85,6 +87,7 @@ flowchart LR
    `.filter().sort()` by hand wherever you needed it. With four academies this becomes a recurring
    pattern:
 
+   <!-- example -->
    ```ts
    students.filter((s) => s.academyId === id).sortBy((s) => s.lastName).all()
    ```
@@ -97,8 +100,9 @@ flowchart LR
 
 7. **Add `academy` to the `auth` store,** derived and never stored:
 
+   <!-- from: steps/15-four-academies/src/stores/auth.ts -->
    ```ts
-   const academy = computed(() => {
+   const academy = computed<Academy | null>(() => {
      const user = currentUser.value
      return user === null ? null : (academies.byId(user.academyId) ?? null)
    })
@@ -115,6 +119,7 @@ flowchart LR
 
 9. **Check access. This is the most important point of the chapter.** Both detail views need it:
 
+   <!-- from: steps/15-four-academies/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    const subject = computed(() => {
      const found = subjects.byId(props.subjectId)

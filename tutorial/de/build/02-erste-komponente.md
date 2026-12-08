@@ -33,6 +33,7 @@ flowchart TD
    Template, Skript und eigenen Styles. Diese bekommt von ihrer Elternkomponente eine Note und zeigt sie
    an:
 
+   <!-- from: steps/02-first-component/src/components/GradeBadge.vue -->
    ```vue
    <script setup lang="ts">
    defineProps<{
@@ -69,6 +70,7 @@ flowchart TD
 3. **Lege `src/components/StatTile.vue` an.** Die zweite Komponente bekommt ein `label`, einen `value`
    und einen optionalen `hint`:
 
+   <!-- from: steps/02-first-component/src/components/StatTile.vue -->
    ```vue
    <script setup lang="ts">
    defineProps<{
@@ -129,6 +131,7 @@ flowchart TD
 
    Füge zum Schluss vier Skripte zur `package.json` hinzu:
 
+   <!-- from: steps/02-first-component/package.json -->
    ```json
    "lint": "run-s \"lint:*\"",
    "lint:oxlint": "oxlint . --fix",

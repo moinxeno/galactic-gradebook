@@ -106,6 +106,7 @@ flowchart TD
    Verlauf des Tutorials willst du diese Prüfung auch allein ausführen können, ohne gleich einen Build
    zu erzeugen. Füge deshalb im Abschnitt `scripts` der `package.json` eine Zeile hinzu:
 
+   <!-- example -->
    ```json
    "type-check": "vue-tsc --build"
    ```

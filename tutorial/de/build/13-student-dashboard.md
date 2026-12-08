@@ -29,6 +29,7 @@ flowchart TD
 1. **Ergänze `gradesForStudent(studentId)` im Store.** Die Funktion liefert jedes Fach zusammen mit der
    Note dieser Person. Gib dem Ergebnis einen benannten Typ:
 
+   <!-- from: steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
    export interface StudentGradeRow {
      subject: Subject
@@ -44,6 +45,7 @@ flowchart TD
    [Kapitel 09](09-router-guards.md) Lernende auf die Seite für unbekannte Adressen geschickt. Nun kann sie
    für beide Rollen ein sinnvolles Ziel liefern:
 
+   <!-- example -->
    ```ts
    return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
    ```
@@ -51,6 +53,7 @@ flowchart TD
 3. **Nimm die Person aus dem Store, nicht aus der URL.** Das ist die wichtigste Entscheidung des
    Kapitels:
 
+   <!-- from: steps/13-trainee-dashboard/src/views/student/DashboardView.vue -->
    ```ts
    const rows = computed(() => {
      const user = currentUser.value

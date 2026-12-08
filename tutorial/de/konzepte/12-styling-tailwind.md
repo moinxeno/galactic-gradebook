@@ -24,6 +24,7 @@ Kapitel 00–16 aufbauen. Alles danach gehört zu den Kapiteln 17 und 18.
 
 Tailwind ist eine Liste kleiner Klassen, von denen jede ungefähr eine Eigenschaft setzt:
 
+<!-- example -->
 ```vue
 <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
 ```
@@ -74,6 +75,7 @@ zeichnet `divide-y` eine Linie *zwischen* den Kindern — ohne `:not(:last-child
 
 ### Varianten: Das Präfix setzt eine Bedingung
 
+<!-- example -->
 ```vue
 <button class="bg-slate-800 hover:bg-slate-700 focus-visible:ring-2 disabled:opacity-50">
 ```
@@ -103,12 +105,14 @@ Version 4 hat die Konfiguration von JavaScript nach CSS verlegt.
 **Findest du ein Tutorial, das `npx tailwindcss init` ausführt, ist es für Version 3.** Es gibt
 keine `tailwind.config.js` mehr.
 
+<!-- example -->
 ```ts
 // vite.config.ts — eingerichtet in Kapitel 00
 import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({ plugins: [vue(), tailwindcss()] })
 ```
 
+<!-- example -->
 ```css
 /* src/assets/main.css */
 @import 'tailwindcss';
@@ -118,18 +122,21 @@ Das war das ganze Setup.
 
 ## Design-Tokens mit `@theme`
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 @theme {
-  --color-brand-500: oklch(0.58 0.16 255);
-  --color-brand-600: oklch(0.51 0.16 255);
+  --color-brand-500: oklch(0.6 0.1 250);
+  --color-brand-600: oklch(0.52 0.1 250);
+  …
 
   --color-grade-1: oklch(0.65 0.16 155);
   --color-grade-2: oklch(0.72 0.16 130);
   --color-grade-3: oklch(0.78 0.15 85);
   --color-grade-4: oklch(0.7 0.16 55);
   --color-grade-5: oklch(0.62 0.19 25);
+  …
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 ```
 
@@ -154,6 +161,7 @@ zwar nicht nur die Farbe — auch Eckenradius und Schriftcharakter.
 Sieh dir an, was Tailwind aus `bg-brand-600` tatsächlich macht. Nach `npm run build` im
 erzeugten CSS nachschauen:
 
+<!-- example -->
 ```css
 .bg-brand-600 { background-color: var(--color-brand-600) }
 .rounded-card { border-radius: var(--radius-card) }
@@ -172,6 +180,7 @@ anzufassen.
 
 ### Der Aufbau
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 @theme {
   /* neutral - gilt auf dem Anmeldebildschirm */
@@ -190,9 +199,10 @@ anzufassen.
 
 Umgeschaltet wird in einem Composable:
 
+<!-- from: reference/src/composables/useAcademyTheme.ts -->
 ```ts
 // Modulweit: EIN Wert fuer die ganze App (siehe Composables).
-const previewAcademyId = ref<AcademyId>('jedi')
+const previewAcademyId = ref<AcademyId>(DEFAULT_ACADEMY)
 
 export function useAcademyPreview() {
   return { previewAcademyId }
@@ -233,6 +243,7 @@ denen gilt die neutrale Palette — es blitzt kurz auf.
 
 Die Lösung steht nicht in JavaScript, sondern im HTML:
 
+<!-- example -->
 ```html
 <html lang="de" data-academy="jedi">
 ```
@@ -244,12 +255,14 @@ benutzen Seiten mit Dark Mode, um genau dieses Flackern zu vermeiden.
 
 Damit das trägt, dürfen die Komponenten **keine konkreten Farben** mehr nennen. Statt
 
+<!-- example -->
 ```html
 <div class="bg-white ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
 ```
 
 heißt es
 
+<!-- example -->
 ```html
 <div class="bg-surface ring-line">
 ```
@@ -282,6 +295,7 @@ Gefordert sind 4,5:1. Mit einem eigenen, deutlich helleren `--color-link` sind e
 
 Mess das nach, statt es zu schätzen. In der Konsole der Entwicklerwerkzeuge:
 
+<!-- example -->
 ```js
 const cv = document.createElement('canvas'); cv.width = cv.height = 1
 const ctx = cv.getContext('2d', { willReadFrequently: true })
@@ -318,6 +332,7 @@ umsonst. Farbe allein reicht dafür nicht — es braucht mehrere Ebenen gleichze
 
 Die Versalien kommen aus dem CSS, nicht aus den Komponenten:
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 [data-academy='empire'] h1,
 [data-academy='empire'] h2 { text-transform: uppercase; }
@@ -325,6 +340,7 @@ Die Versalien kommen aus dem CSS, nicht aus den Komponenten:
 
 ### `color-scheme` nicht vergessen
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 html { color-scheme: light; }
 html[data-academy='sith'],
@@ -337,6 +353,7 @@ Ohne das bleiben Scrollbalken und Browser-Formularelemente hell, während der Re
 
 Tailwind schreibt Stil direkt ins Markup:
 
+<!-- example -->
 ```vue
 <button class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium">
 ```
@@ -344,6 +361,7 @@ Tailwind schreibt Stil direkt ins Markup:
 Das ist gewöhnungsbedürftig und funktioniert trotzdem, weil du es **nicht wiederholst**. Die
 Wiederverwendung passiert auf Komponentenebene, nicht auf CSS-Ebene:
 
+<!-- example -->
 ```vue
 <BaseButton variant="primary">Speichern</BaseButton>
 ```
@@ -356,6 +374,7 @@ Wiederverwendung passiert auf Komponentenebene, nicht auf CSS-Ebene:
 
 ## Klassennamen dürfen nicht zusammengebaut werden
 
+<!-- example -->
 ```vue
 <!-- FUNKTIONIERT NICHT -->
 <span :class="`bg-grade-${note}`">
@@ -368,11 +387,12 @@ nur eine farblose Fläche.
 
 Richtig ist eine ausgeschriebene Zuordnung:
 
+<!-- from: reference/src/components/GradeBadge.vue -->
 ```ts
 const GRADE_CLASSES: Record<Grade, string> = {
   1: 'bg-grade-1 text-white',
   2: 'bg-grade-2 text-white',
-  3: 'bg-grade-3 text-slate-900',
+  3: 'bg-grade-3 text-ink',
   4: 'bg-grade-4 text-white',
   5: 'bg-grade-5 text-white',
 }
@@ -383,6 +403,7 @@ funktioniert.
 
 ## `:class` in Vue
 
+<!-- example -->
 ```vue
 <div :class="['immer-da', aktiv && 'aktiv', fehler ? 'rot' : 'grau']">
 <div :class="{ aktiv: istAktiv }">
@@ -409,6 +430,7 @@ Lernanwendung ist das den Aufwand nicht wert.
 Für ein Projekt, in dem du beides brauchst, ginge es so — der `dark:`-Präfix belegt dieselben
 Tokens noch einmal:
 
+<!-- example -->
 ```css
 @media (prefers-color-scheme: dark) {
   :root:not([data-academy]) { --color-surface: …; --color-ink: …; }
@@ -420,6 +442,7 @@ Rendering → *Emulate CSS prefers-color-scheme*.
 
 ## Zugänglichkeit im Vorbeigehen
 
+<!-- example -->
 ```css
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-brand-500;
@@ -442,6 +465,7 @@ Weiteres, das hier gebraucht wird:
 Jede Akademie hat ein Wappen. Naheliegend wäre eine Icon-Bibliothek oder eine PNG-Datei — beides
 ist hier die schlechtere Wahl:
 
+<!-- from: reference/src/components/emblems/JediEmblem.vue -->
 ```vue
 <template>
   <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -459,6 +483,7 @@ ist hier die schlechtere Wahl:
 
 Die Auswahl läuft über ein `Record`, nicht über eine `v-if`-Kette:
 
+<!-- from: reference/src/components/AcademyEmblem.vue -->
 ```ts
 const EMBLEMS = {
   jedi: JediEmblem, sith: SithEmblem, empire: EmpireEmblem, rebels: RebelEmblem,
@@ -478,6 +503,7 @@ funktioniert dasselbe Motiv in allen vier Paletten.
 
 **Eine Abdunklung darüber**, damit weiße Schrift immer trägt:
 
+<!-- example -->
 ```html
 <img :src="`/backgrounds/${academy.id}.jpg`" alt="" class="h-40 w-full object-cover" />
 <div class="absolute inset-0 bg-black/55"></div>
@@ -509,6 +535,7 @@ unverändert kopiert — die Optimierung ist deine Aufgabe.
 
 ## Layout: die drei Werkzeuge, die reichen
 
+<!-- example -->
 ```vue
 <div class="mx-auto max-w-5xl px-4 py-8">        <!-- zentrierter Inhaltsbereich -->
 <div class="grid gap-4 sm:grid-cols-3">          <!-- Karten, mobil untereinander -->
@@ -520,6 +547,7 @@ ist mobile-first — der Standard gilt für kleine Bildschirme.
 
 Für die Notentabelle:
 
+<!-- example -->
 ```vue
 <div class="-mx-5 overflow-x-auto px-5">
   <table class="w-full min-w-lg">

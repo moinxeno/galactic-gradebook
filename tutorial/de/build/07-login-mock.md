@@ -29,6 +29,7 @@ flowchart TD
 1. **Lege `src/session.ts` an.** Die App muss sich merken, ob jemand angemeldet ist, und mehr als eine
    Komponente muss das wissen. Vorerst erledigt das ein einzelner `ref` außerhalb jeder Komponente:
 
+   <!-- from: steps/07-login-mock/src/session.ts -->
    ```ts
    import { ref } from 'vue'
 
@@ -48,6 +49,7 @@ flowchart TD
    Submit-Button. Das Folgende zeigt das Skript und das nackte Gerüst; die vollständige Datei mit ihren
    Klassen steht im Listing:
 
+   <!-- from: steps/07-login-mock/src/views/LoginView.vue -->
    ```vue
    <script setup lang="ts">
    import { ref } from 'vue'

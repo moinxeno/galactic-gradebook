@@ -26,6 +26,7 @@ flowchart LR
 1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
    the types and then builds, one after the other. Replace it with two scripts:
 
+   <!-- from: steps/20-build-deployment/package.json -->
    ```json
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
@@ -49,6 +50,7 @@ flowchart LR
 
 4. **Configure `nginx.conf`, including the rule without which a single-page app is broken:**
 
+   <!-- from: steps/20-build-deployment/nginx.conf -->
    ```nginx
    location / {
      try_files $uri $uri/ /index.html;

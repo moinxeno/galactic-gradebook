@@ -60,25 +60,25 @@ is more likely to be maintained.
 
 ## Pure functions
 
+<!-- from: reference/src/lib/__tests__/grades.spec.ts -->
 ```ts
 import { describe, expect, it } from 'vitest'
-import { average, parseGrade } from '@/lib/grades'
+import { average, parseGrade, … } from '@/lib/grades'
 
 describe('parseGrade', () => {
-  it('distinguishes empty from invalid', () => {
+  it('tells empty apart from invalid', () => {
     expect(parseGrade('')).toBeNull()
-    expect(parseGrade('7')).toBeUndefined()
-    expect(parseGrade('3')).toBe(3)
+    expect(parseGrade('9')).toBeUndefined()
   })
 })
 
 describe('average', () => {
-  it('averages only the assessments given', () => {
+  it('averages assigned grades only', () => {
     // null must not count as 0 - otherwise the result would be 1.5.
     expect(average([1, 2, null, 3])).toBe(2)
   })
 
-  it('returns null instead of NaN', () => {
+  it('returns null instead of NaN when nothing is assessed', () => {
     expect(average([])).toBeNull()
   })
 })
@@ -92,6 +92,7 @@ something; "tests parseGrade" says nothing.
 
 ## Stores
 
+<!-- from: reference/src/stores/__tests__/auth.spec.ts -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -112,7 +113,7 @@ describe('useAuthStore', () => {
     expect(auth.academy?.id).toBe('jedi')
   })
 
-  it("doesn't reveal whether the user exists", () => {
+  it('does not reveal whether the user exists', () => {
     const auth = useAuthStore()
 
     auth.login('yoda', 'wrong')
@@ -134,6 +135,7 @@ you.
 
 ### The `watch` trap
 
+<!-- from: reference/src/stores/__tests__/auth.spec.ts -->
 ```ts
 it('persists only the ID', async () => {
   const auth = useAuthStore()
@@ -150,8 +152,9 @@ in a test you do — and you go looking for the fault in the composable rather t
 
 ## Composables
 
+<!-- from: reference/src/composables/__tests__/useGradeStats.spec.ts -->
 ```ts
-it('reacts to changes on a ref', () => {
+it('follows changes to a ref', () => {
   const grades = ref<(Grade | null)[]>([5, 5])
   const stats = useGradeStats(grades)
 
@@ -170,15 +173,18 @@ array parameter, it goes red — and that's the only way it would be noticed.
 
 ## Components
 
+<!-- from: reference/src/components/__tests__/GradeInput.spec.ts -->
 ```ts
 import { mount } from '@vue/test-utils'
 import GradeInput from '@/components/GradeInput.vue'
 
 function mountInput(modelValue: Grade | null = null) {
-  return mount(GradeInput, { props: { modelValue, label: 'Assessment for test person' } })
+  return mount(GradeInput, {
+    props: { modelValue, label: 'Grade for a test person' },
+  })
 }
 
-it('does NOT report invalid input upwards', async () => {
+it('does NOT pass invalid input upward', async () => {
   const wrapper = mountInput(2)
 
   await wrapper.get('input').setValue('9')
@@ -188,7 +194,7 @@ it('does NOT report invalid input upwards', async () => {
   expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
 })
 
-it('takes changes from outside', async () => {
+it('takes over changes from outside', async () => {
   const wrapper = mountInput(1)
 
   await wrapper.setProps({ modelValue: 5 })     // like "Fill at random"
@@ -199,6 +205,7 @@ it('takes changes from outside', async () => {
 
 The tools:
 
+<!-- example -->
 ```ts
 wrapper.get('input')                  // throws when nothing is found
 wrapper.find('.class')                // returns an empty wrapper
@@ -219,9 +226,10 @@ survives a refactor; "has a `<div>` with class `wrapper`" doesn't.
 jsdom is not a browser. It reproduces the DOM very thoroughly — but not completely. The native
 `<dialog>` is one of the gaps:
 
+<!-- example -->
 ```ts
 const d = document.createElement('dialog')
-typeof d.showModal   // 'undefined'  (jsdom 29)
+typeof d.showModal   // 'undefined'  (jsdom 31)
 ```
 
 The component test for `BaseDialog` therefore runs straight into a `TypeError`. The temptation
@@ -231,14 +239,16 @@ in tests, and every later reader wonders which browser it's about.
 
 Fix it where the fault comes from: in the test environment.
 
+<!-- from: reference/vitest.setup.ts -->
 ```ts
 // vitest.setup.ts
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function () {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.open = true
   }
-  HTMLDialogElement.prototype.close = function () {
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement, returnValue?: string) {
     this.open = false
+    …
     // The real <dialog> fires `close` - without that event you couldn't test
     // that the component reports the state back.
     this.dispatchEvent(new Event('close'))
@@ -248,6 +258,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 
 Register the file in `vitest.config.ts`:
 
+<!-- from: reference/vitest.config.ts -->
 ```ts
 test: {
   environment: 'jsdom',
@@ -286,6 +297,7 @@ Write at least one test per layer:
    out, persistence (with `await nextTick()`), and the right academy per user. For the four
    academies `it.each` pays off:
 
+   <!-- example -->
    ```ts
    it.each([['yoda','jedi'], ['bane','sith'], ['thrawn','empire'], ['organa','rebels']])(
      'maps %s to academy %s',
@@ -303,9 +315,10 @@ Write at least one test per layer:
    `createGradeBook()` contains **exactly** the trainees of the subject's own academy per
    subject, none foreign and none missing. Plus the uniqueness of the login names.
 
+   <!-- from: reference/src/data/__tests__/academies.spec.ts -->
    ```ts
    for (const subject of subjects) {
-     const ownIds = studentsOf(subject.academyId).map((s) => s.id)
+     const ownIds = studentsOf(subject.academyId).map((student) => student.id)
      const rowIds = Object.keys(book[subject.id] ?? {})
      expect(rowIds.sort()).toEqual([...ownIds].sort())
    }

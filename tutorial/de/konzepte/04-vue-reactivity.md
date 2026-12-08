@@ -26,6 +26,7 @@ aussehen soll. Ändert sich der Zustand, aktualisiert Vue die betroffenen Stelle
 
 ## Die Single-File-Komponente
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue'
@@ -60,11 +61,13 @@ siehe [Styling mit Tailwind](12-styling-tailwind.md).)
 
 ## `ref` — veränderlicher Zustand
 
+<!-- example -->
 ```ts
 const zaehler = ref(0)
 zaehler.value += 1          // im Skript: .value
 ```
 
+<!-- example -->
 ```vue
 <p>{{ zaehler }}</p>        <!-- im Template: ohne .value -->
 ```
@@ -78,6 +81,7 @@ dass du ihn liest oder schreibst — eine einfache Variable ließe sich nicht ü
 
 ### `ref` oder `reactive`?
 
+<!-- example -->
 ```ts
 const a = ref({ name: 'Weber' })      // a.value.name
 const b = reactive({ name: 'Weber' }) // b.name
@@ -90,6 +94,7 @@ Regel „alles ist ein `ref`, im Skript mit `.value`" erspart dir eine ganze Feh
 
 ## `computed` — abgeleiteter Zustand
 
+<!-- example -->
 ```ts
 const noten = ref<Grade[]>([1, 2, 3])
 const durchschnitt = computed(() => noten.value.reduce((a, b) => a + b, 0) / noten.value.length)
@@ -102,6 +107,7 @@ Faustregel: **Ist ein Wert aus anderem Zustand ableitbar, dann leite ihn ab.** I
 in einem eigenen `ref` zu halten und von Hand aktuell zu halten, ist die zweite große
 Fehlerquelle in Vue-Apps.
 
+<!-- example -->
 ```ts
 // Falsch: zwei Quellen der Wahrheit
 const noten = ref([1, 2])
@@ -119,6 +125,7 @@ ein `computed` — im Template liefe es bei **jedem** Rendern erneut.
 `computed` ist für *Werte*. `watch` ist für *Nebenwirkungen*: etwas speichern, etwas neu
 laden, etwas zurücksetzen.
 
+<!-- example -->
 ```ts
 watch(suchtext, (neu, alt) => { ... })
 
@@ -147,6 +154,7 @@ aber weniger explizit; für den Anfang ist `watch` die bessere Wahl.
 
 ## Template-Syntax
 
+<!-- example -->
 ```vue
 {{ ausdruck }}                          <!-- Text -->
 <img :src="pfad" :alt="beschreibung">   <!-- Attribut binden (v-bind) -->
@@ -158,6 +166,7 @@ aber weniger explizit; für den Anfang ist `watch` die bessere Wahl.
 
 ### Bedingungen
 
+<!-- example -->
 ```vue
 <p v-if="laedt">Lädt …</p>
 <p v-else-if="fehler">{{ fehler }}</p>
@@ -171,6 +180,7 @@ häufig, ist `v-show` günstiger; sonst `v-if`.
 
 ### Listen
 
+<!-- example -->
 ```vue
 <li v-for="fach in faecher" :key="fach.id">{{ fach.name }}</li>
 <li v-for="(fach, index) in faecher" :key="fach.id">{{ index }}: {{ fach.name }}</li>
@@ -183,12 +193,14 @@ behalten Werte der falschen Zeile. Genau das würdest du in der Notentabelle sof
 
 `v-if` und `v-for` nie am selben Element. Filtere stattdessen im `computed`:
 
+<!-- example -->
 ```ts
 const offene = computed(() => faecher.value.filter((f) => !f.fertig))
 ```
 
 ### Klassen und Stile
 
+<!-- example -->
 ```vue
 <div :class="['immer', aktiv && 'aktiv', fehler ? 'rot' : 'grau']">
 <div :class="{ aktiv: istAktiv, fehler: hatFehler }">
@@ -200,6 +212,7 @@ alles andere: Klassen.
 
 ### Ereignis-Modifikatoren
 
+<!-- example -->
 ```vue
 <form @submit.prevent="absenden">   <!-- kein event.preventDefault() nötig -->
 <div @click.stop="…">               <!-- stopPropagation -->
@@ -217,6 +230,7 @@ Eine Komponente durchläuft eine feste Abfolge, und du kannst dich einklinken:
 | reaktive Daten geändert, DOM aktualisiert | das neue DOM | `onUpdated` (selten nötig) |
 | die Komponente wird entfernt | alles, ein letztes Mal | `onUnmounted` |
 
+<!-- example -->
 ```ts
 import { onMounted, onUnmounted } from 'vue'
 
@@ -245,6 +259,7 @@ Drei Faustregeln:
 Das Gradebook hat kein Backend, also wartet es nie auf Daten. Die meisten echten Apps tun das.
 Das Muster ist immer dasselbe: drei Stücke State, und das Template zeigt eines davon.
 
+<!-- example -->
 ```ts
 import { onMounted, ref } from 'vue'
 
@@ -265,6 +280,7 @@ onMounted(async () => {
 })
 ```
 
+<!-- example -->
 ```vue
 <p v-if="loading">Lädt …</p>
 <p v-else-if="error" role="alert">Konnte nicht laden: {{ error }}</p>

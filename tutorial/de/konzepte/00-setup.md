@@ -44,6 +44,7 @@ Die Vorlage in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/) ist da
 [Kapitel 00](../build/00-projekt-anlegen.md) in dein Projekt kopiert. Hier ist sie Stück für
 Stück.
 
+<!-- from: tutorial/vorlagen/.devcontainer/devcontainer.json -->
 ```jsonc
 {
   "name": "Galactic Gradebook (my rebuild)",
@@ -53,6 +54,7 @@ Stück.
 Das offizielle DevContainer-Image bringt Node, npm, git und ein paar Bequemlichkeiten mit.
 `24` ist die Node-Hauptversion, `bookworm` die Debian-Basis.
 
+<!-- example -->
 ```jsonc
   // NOT present in this template
   "runArgs": ["--userns=keep-id"],
@@ -86,6 +88,7 @@ ignoriert `keep-id` in diesem Modus.
 > sein — für eine andere Betriebsart. Zwei Zeilen `podman info` beantworten, ob sie auf dich
 > zutrifft.
 
+<!-- from: tutorial/vorlagen/.devcontainer/devcontainer.json -->
 ```jsonc
   "mounts": [
     "source=my-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
@@ -111,6 +114,7 @@ rollup ab, die im Linux-Container nicht laufen — und umgekehrt.
 
 Das Named Volume legt `node_modules` daneben: im Container sichtbar, auf dem Host nicht.
 
+<!-- example -->
 ```jsonc
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 ```
@@ -155,6 +159,7 @@ Startest du den Container über die **CLI** statt in VS Code, gibt es keine auto
 Weiterleitung; dann brauchst du `appPort` — und darfst das Projekt währenddessen nicht
 zusätzlich in VS Code öffnen.
 
+<!-- example -->
 ```jsonc
   "remoteUser": "node",
   "customizations": { "vscode": { "extensions": [ ... ] } }
@@ -198,6 +203,7 @@ Tabelle in der [README der Build-Spur](../build/README.md) zeigt, welches Kapite
 
 Einmalig, in deinen Benutzereinstellungen (`settings.json`):
 
+<!-- example -->
 ```json
 "dev.containers.dockerPath": "podman"
 ```
@@ -214,6 +220,7 @@ npx @devcontainers/cli up --workspace-folder . --docker-path podman
 Die Vorlage bringt ihre eigene `vite.config.ts` mit, und `cp -n` behält sie. Neben dem Plugin
 `vue()` hat sie genau eine Ergänzung — den Block `server`:
 
+<!-- from: reference/vite.config.ts -->
 ```ts
 server: {
   host: '0.0.0.0',

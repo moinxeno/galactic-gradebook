@@ -22,6 +22,7 @@ weg**. Zur Laufzeit läuft reines JavaScript; es gibt keine Typprüfung zur Lauf
 
 ## Grundtypen
 
+<!-- example -->
 ```ts
 const name: string = 'Weber'
 const alter: number = 42          // eine Zahlenart für alles
@@ -35,6 +36,7 @@ function tutNichts(): void {}
 
 Meist brauchst du gar keine Annotation — TypeScript leitet ab:
 
+<!-- example -->
 ```ts
 const name = 'Weber'        // string
 const noten = [1, 2, 3]     // number[]
@@ -48,6 +50,7 @@ Datenstrukturen. Nicht an jede lokale Variable.
 
 ## `interface` und `type`
 
+<!-- example -->
 ```ts
 interface Fach {
   id: string
@@ -68,6 +71,7 @@ der Router in [Vue Router](07-router.md), um `meta` zu typisieren.
 
 ## Literal- und Union-Typen — das nützlichste Werkzeug
 
+<!-- example -->
 ```ts
 type Grade = 1 | 2 | 3 | 4 | 5
 type Role = 'lecturer' | 'student'
@@ -81,6 +85,7 @@ auch, dass ein `switch` über `Role` alle Fälle abdeckt.
 
 Brauchst du dieselbe Liste auch zur Laufzeit:
 
+<!-- example -->
 ```ts
 export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 ```
@@ -91,6 +96,7 @@ export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 
 ## `Record` und Index-Typen
 
+<!-- example -->
 ```ts
 type GradeBook = Record<string, Record<string, Grade | null>>
 type Labels = Record<Grade, string>   // muss alle fünf Schlüssel haben
@@ -101,6 +107,7 @@ Union von Literalen, verlangt der Compiler **Vollständigkeit** — vergisst du 
 
 ## Narrowing: von breit zu eng
 
+<!-- example -->
 ```ts
 function anzeige(wert: string | number): string {
   if (typeof wert === 'string') return wert.toUpperCase()  // hier: string
@@ -113,6 +120,7 @@ Wahrheitsprüfungen und der Vergleich auf ein Literal.
 
 ### Discriminated Union
 
+<!-- example -->
 ```ts
 interface Student { role: 'student'; matrikel: string }
 interface Lecturer { role: 'lecturer'; titel: string }
@@ -128,6 +136,7 @@ Ein gemeinsames Feld mit Literaltypen genügt. Das ist das Rückgrat des Domäne
 
 ### Type Guards — der Weg von außen nach innen
 
+<!-- example -->
 ```ts
 export function isGrade(value: unknown): value is Grade {
   return typeof value === 'number' && [1, 2, 3, 4, 5].includes(value as Grade)
@@ -140,6 +149,7 @@ Formulareingabe) in einen engen Typ.
 
 Und in `filter` derselbe Trick:
 
+<!-- example -->
 ```ts
 const vergeben = noten.filter((n): n is Grade => n !== null)
 // -> Grade[], nicht (Grade | null)[]
@@ -154,6 +164,7 @@ Ohne die Annotation bliebe der Typ breit, obwohl der Code schon richtig filtert.
 Ein Generic ist ein **Parameter für Typen**. Statt eine Funktion für jeden Typ zu
 verdoppeln, lässt du den Typ offen.
 
+<!-- example -->
 ```ts
 function erstes<T>(werte: readonly T[]): T | undefined {
   return werte[0]
@@ -170,6 +181,7 @@ Ohne Generic hättest du `any[]` genommen — und der Compiler könnte dir bei
 
 ### Constraints
 
+<!-- example -->
 ```ts
 interface MitId { id: string }
 
@@ -184,6 +196,7 @@ das Feld gibt.
 
 Mit zwei Parametern, die voneinander abhängen:
 
+<!-- example -->
 ```ts
 function nurFelder<T extends object, K extends keyof T>(obj: T, felder: readonly K[]): Pick<T, K>
 ```
@@ -193,6 +206,7 @@ Compile-Fehler statt eines stillen `undefined`.
 
 ### Generische Klassen
 
+<!-- example -->
 ```ts
 export class Register<T extends MitId> {
   readonly #eintraege: readonly T[]
@@ -232,6 +246,7 @@ Zwei Details, die es wert sind:
 
 ## Nützliche Utility-Typen
 
+<!-- example -->
 ```ts
 Partial<T>          // alle Felder optional
 Required<T>
@@ -245,6 +260,7 @@ NonNullable<T>      // ohne null und undefined
 
 ## Zwei Einstellungen in diesem Projekt
 
+<!-- from: tutorial/playground/tsconfig.json -->
 ```jsonc
 "strict": true,                  // ohne das lohnt sich TypeScript kaum
 "noUncheckedIndexedAccess": true // liste[0] ist T | undefined, nicht T
@@ -253,6 +269,7 @@ NonNullable<T>      // ohne null und undefined
 `noUncheckedIndexedAccess` nervt anfangs und rettet dich später. Es sagt die Wahrheit: ein
 Index-Zugriff kann daneben greifen.
 
+<!-- example -->
 ```ts
 const erste = noten[0]       // Grade | undefined
 if (erste !== undefined) { ... }

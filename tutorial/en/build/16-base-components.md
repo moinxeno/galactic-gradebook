@@ -45,6 +45,7 @@ flowchart TD
 
 5. **Create `BaseTable`.** A component can even have type parameters:
 
+   <!-- example -->
    ```vue
    <script setup lang="ts" generic="T">
    defineProps<{ rows: readonly T[] }>()

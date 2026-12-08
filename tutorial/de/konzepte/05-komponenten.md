@@ -16,6 +16,7 @@ und fremdes Markup aufnehmen (Slots). Am Ende stehen deine wiederverwendbaren Ba
 
 ## Props: Daten hinein
 
+<!-- from: reference/src/components/StatTile.vue -->
 ```vue
 <!-- StatTile.vue -->
 <script setup lang="ts">
@@ -35,6 +36,7 @@ defineProps<{
 </template>
 ```
 
+<!-- example -->
 ```vue
 <StatTile label="Durchschnitt" :value="formatAverage(schnitt)" />
 ```
@@ -47,6 +49,7 @@ dürfen nur direkt in `<script setup>` stehen.
 
 ### Standardwerte
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 const { variant = 'primary', disabled = false } = defineProps<{
@@ -66,6 +69,7 @@ funktioniert, die kurze Form ist heute üblich.
 
 ## Emits: Ereignisse hinaus
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 const emit = defineEmits<{
@@ -79,6 +83,7 @@ function speichern() {
 </script>
 ```
 
+<!-- example -->
 ```vue
 <GradeForm @save="handleSave" @cancel="zurueck" />
 ```
@@ -87,6 +92,7 @@ function speichern() {
 
 `v-model` ist nur Zucker für „Prop hinein, Ereignis hinaus“:
 
+<!-- example -->
 ```vue
 <BaseInput v-model="name" />
 
@@ -96,6 +102,7 @@ function speichern() {
 
 Mit `defineModel()` schreibst du das im Kind in einer Zeile:
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 const model = defineModel<string>({ required: true })
@@ -117,12 +124,13 @@ normalisieren musst.
 
 Props reichen Daten weiter. Slots reichen **Markup** weiter.
 
+<!-- from: reference/src/components/base/BaseCard.vue -->
 ```vue
 <!-- BaseCard.vue -->
 <template>
-  <section>
-    <header v-if="title || $slots.header">
-      <h2 v-if="title">{{ title }}</h2>
+  <section …>
+    <header v-if="title || $slots.header" …>
+      <h2 v-if="title" …>{{ title }}</h2>
       <slot name="header" />        <!-- benannter Slot -->
     </header>
     <div class="p-5">
@@ -132,6 +140,7 @@ Props reichen Daten weiter. Slots reichen **Markup** weiter.
 </template>
 ```
 
+<!-- example -->
 ```vue
 <BaseCard title="Noten eintragen">
   <template #header>
@@ -148,6 +157,7 @@ benutzt, und einer, die man umgeht.
 
 ## Attribute, die durchfallen
 
+<!-- example -->
 ```vue
 <BaseButton variant="ghost" @click="abmelden" class="ml-2" />
 ```
@@ -164,6 +174,7 @@ Das setzt **ein** Wurzelelement voraus. Bei mehreren musst du `inheritAttrs: fal
 Für „Fenster geht auf, Hintergrund wird dunkel" greift man reflexhaft zu einer Bibliothek.
 Braucht man nicht — der Browser kann das seit Jahren:
 
+<!-- from: reference/src/components/base/BaseDialog.vue -->
 ```vue
 <script setup lang="ts">
 const open = defineModel<boolean>({ required: true })
@@ -173,13 +184,21 @@ watch(open, (isOpen) => {
   const element = dialog.value
   if (element === null) return
 
-  if (isOpen) element.showModal()
-  else if (element.open) element.close()
+  if (isOpen) {
+    element.showModal()
+  } else if (element.open) {
+    element.close()
+  }
 })
 </script>
 
 <template>
-  <dialog ref="dialog" @close="open = false" @click.self="open = false">
+  <dialog
+    ref="dialog"
+    …
+    @close="open = false"
+    @click.self="open = false"
+  >
     <slot />
   </dialog>
 </template>
@@ -217,6 +236,7 @@ Props gehen genau eine Ebene hinunter. Wird ein Wert fünf Ebenen tiefer gebrauc
 ihn durch jede Komponente dazwischen zu reichen („Prop Drilling"), und die mittleren Komponenten
 müssen Props deklarieren, die sie nicht interessieren.
 
+<!-- example -->
 ```ts
 // an ancestor, e.g. a form layout
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
@@ -227,6 +247,7 @@ const dense = ref(false)
 provide(DENSE_KEY, dense)
 ```
 
+<!-- example -->
 ```ts
 // any descendant, however deep
 import { inject, ref } from 'vue'
@@ -252,12 +273,14 @@ etwas ganz oben bereit, und die Funktion `use…()` holt es sich per `inject`.
 
 Statt
 
+<!-- example -->
 ```vue
 <button class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm ...">
 ```
 
 vierzig Mal im Projekt zu wiederholen:
 
+<!-- example -->
 ```vue
 <BaseButton>Speichern</BaseButton>
 ```
@@ -276,6 +299,7 @@ Wo die Grenze verläuft:
 
 ## Eine generische Komponente
 
+<!-- example -->
 ```vue
 <script setup lang="ts" generic="T extends string">
 defineProps<{
@@ -293,6 +317,7 @@ den jeder beliebige Wert passt.
 
 ## Eindeutige IDs
 
+<!-- from: reference/src/components/base/BaseInput.vue -->
 ```ts
 import { useId } from 'vue'
 const inputId = useId()

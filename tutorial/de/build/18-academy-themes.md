@@ -25,6 +25,7 @@ flowchart LR
 
 Tailwind schreibt seine Utilities als **Verweis** auf eine Variable und nicht als festen Wert:
 
+<!-- example -->
 ```css
 .bg-brand-600 { background-color: var(--color-brand-600) }
 ```
@@ -48,10 +49,11 @@ Verwendung auf der Seite wechselt die Farbe.
 4. **Lege `composables/useAcademyTheme.ts` an.** Darin steckt eine Feinheit, die man einmal gesehen haben
    sollte:
 
+   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
    // every caller shares the same value.
-   const previewAcademyId = ref<AcademyId>('jedi')
+   const previewAcademyId = ref<AcademyId>(DEFAULT_ACADEMY)
 
    export function useAcademyPreview() {
      return { previewAcademyId }
@@ -66,6 +68,7 @@ Verwendung auf der Seite wechselt die Farbe.
 
 5. **Setze das Attribut:**
 
+   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watchEffect(() => {
      document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value
@@ -79,6 +82,7 @@ Verwendung auf der Seite wechselt die Farbe.
    [Kapitel 15](15-vier-akademien.md) wird zu diesem gemeinsamen `previewAcademyId`. Ersetze den lokalen
    `ref` in `LoginView` durch:
 
+   <!-- example -->
    ```ts
    const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
    ```
@@ -90,6 +94,7 @@ Verwendung auf der Seite wechselt die Farbe.
    und wer die Sith-Akademie verlässt, stünde plötzlich im hellen Jedi-Design. Ergänze dafür diesen Watcher
    in `useAcademyTheme`:
 
+   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watch(
      academy,

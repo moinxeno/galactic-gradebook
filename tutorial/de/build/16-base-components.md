@@ -45,6 +45,7 @@ flowchart TD
 
 5. **Lege `BaseTable` an.** Eine Komponente kann sogar Typparameter haben:
 
+   <!-- example -->
    ```vue
    <script setup lang="ts" generic="T">
    defineProps<{ rows: readonly T[] }>()

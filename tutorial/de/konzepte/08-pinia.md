@@ -41,6 +41,7 @@ denselben State brauchen:
 npm install pinia
 ```
 
+<!-- from: reference/src/main.ts -->
 ```ts
 // main.ts
 import { createPinia } from 'pinia'
@@ -49,34 +50,31 @@ app.use(createPinia())   // before app.use(router): a route guard may use a stor
 
 ## Ein Setup-Store
 
+<!-- from: steps/08-auth-store/src/stores/auth.ts -->
 ```ts
 // src/stores/auth.ts
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+…
 
 export const useAuthStore = defineStore('auth', () => {
-  const currentUserId = ref<string | null>(null)   // state
+  const currentUserId = ref<string | null>(null)   // State
   const error = ref<string | null>(null)
 
-  const currentUser = computed(() =>                // getter
-    currentUserId.value === null ? null : (users.byId(currentUserId.value) ?? null),
-  )
-  const isLecturer = computed(() => currentUser.value?.role === 'lecturer')
+  const currentUser = computed<User | null>(() => {   // Getter
+    if (currentUserId.value === null) return null
+    return users.find((user) => user.id === currentUserId.value) ?? null
+  })
+  …
+  const isLecturer = computed(() => role.value === 'lecturer')
+  …
 
-  /**
-   * Der Dreh- und Angelpunkt der App: daraus folgt, welche Fächer sichtbar
-   * sind, wie Lernende heißen, wie Bewertungen benannt werden und welches
-   * Design gilt. Abgeleitet, nicht gespeichert - eine Quelle der Wahrheit.
-   */
-  const academy = computed(() =>
-    currentUser.value === null ? null : (academies.byId(currentUser.value.academyId) ?? null),
-  )
-
-  function login(username: string, password: string): boolean {   // action
-    // …
+  function login(username: string, password: string): boolean {   // Action
+    …
   }
+  …
 
-  return { currentUserId, currentUser, error, isLecturer, login }
+  return { currentUserId, currentUser, error, isLecturer, login, … }
 })
 ```
 
@@ -93,6 +91,7 @@ Der erste Parameter (`'auth'`) ist die ID des Stores; sie muss eindeutig sein.
 
 ## `storeToRefs` — die wichtigste Falle
 
+<!-- example -->
 ```ts
 const auth = useAuthStore()
 
@@ -115,6 +114,7 @@ Store-Objekt bleibt immer reaktiv.
 
 ## Der Auth-Store dieser App
 
+<!-- from: reference/src/stores/auth.ts -->
 ```ts
 function login(username: string, password: string): boolean {
   const normalized = toUsername(username)
@@ -123,7 +123,7 @@ function login(username: string, password: string): boolean {
   const match = users.find((user) => toUsername(user.lastName) === normalized)
 
   if (match === undefined || toUsername(password) !== normalized) {
-    error.value = 'Benutzername oder Passwort ist falsch.'
+    error.value = 'login.failed'
     return false
   }
 
@@ -133,7 +133,7 @@ function login(username: string, password: string): boolean {
 }
 ```
 
-Vier Punkte:
+Fünf Punkte:
 
 **`toUsername` auf beiden Seiten.** Damit funktioniert `Sabé`, `sabé` und `sabe`
 gleichermaßen.
@@ -145,8 +145,13 @@ Ausnahmesituation. Ausnahmen sind für Dinge, mit denen der Aufrufer nicht rechn
 Anwendung, welche Konten existieren. Hier ist das ohne Belang, in echten Anmeldungen ist es
 ein Grundprinzip — und es kostet nichts, es sich anzugewöhnen.
 
-**Nur die ID im Zustand.** Das User-Objekt *und* die Akademie werden bei jedem Zugriff frisch
-aus den Stammdaten abgeleitet. Persistierte man sie, hätte man drei Quellen der Wahrheit, die
+**Ein Meldungsschlüssel, kein Satz.** Der Store bleibt frei von jeder einzelnen Sprache; die
+View übersetzt den Schlüssel mit `t(error)` (siehe [Mehrsprachigkeit](15-mehrsprachigkeit.md)).
+Bis Kapitel 21 steht dort der englische Satz selbst.
+
+**Nur die ID im Zustand.** Das User-Objekt *und* die Akademie — der Dreh- und Angelpunkt der App,
+aus dem folgt, was sichtbar ist, wie die Dinge heißen und welches Design gilt — werden bei jedem
+Zugriff frisch aus den Stammdaten abgeleitet. Persistierte man sie, hätte man drei Quellen der Wahrheit, die
 nach jeder Datenänderung auseinanderlaufen.
 
 > Das ist **keine** Authentifizierung. Benutzername und Passwort sind identisch, und geprüft
@@ -156,39 +161,43 @@ nach jeder Datenänderung auseinanderlaufen.
 
 ## Der Noten-Store
 
+<!-- from: reference/src/stores/grades.ts -->
 ```ts
 export const useGradesStore = defineStore('grades', () => {
-  const book = ref<GradeBook>(createGradeBook())
+  const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
 
   /**
-   * Die Lernenden, die zu einem Fach gehoeren. Genau EIN Ort, an dem
-   * "welches Fach gehoert zu welcher Akademie" steht.
+   * Die Lernenden, die zu einem Fach gehören. Genau EIN Ort, an dem
+   * "welches Fach gehört zu welcher Akademie" steht.
    */
-  function rosterFor(subjectId: string): readonly Student[] {
+  function rosterFor(subjectId: SubjectId): readonly Student[] {
     const subject = subjects.byId(subjectId)
     return subject === undefined ? [] : studentsOf(subject.academyId)
   }
 
-  function gradesForSubject(subjectId: string): (Grade | null)[] {
+  function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
     const row = book.value[subjectId] ?? {}
     return rosterFor(subjectId).map((student) => row[student.id] ?? null)
   }
+  …
 
-  function saveSubject(subjectId: string, draft: Record<string, Grade | null>): void {
-    const row: Record<string, Grade | null> = {}
-    for (const student of students) {
+  function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
+    const row: Record<StudentId, Grade | null> = {}
+    for (const student of rosterFor(subjectId)) {
       const value = draft[student.id]
       row[student.id] = isGrade(value) ? value : null
     }
     book.value = { ...book.value, [subjectId]: row }
   }
-
-  return { book, gradesForSubject, saveSubject /* … */ }
+  …
 })
 ```
 
-**`rosterFor` an genau einer Stelle.** Alle vier Zugriffsfunktionen des Stores gehen hier
-durch. Stünde die Abbildung Fach → Akademie an vier Stellen, wäre die vergessene die
+**`useLocalStorage` ist ein `ref`, das einen Reload übersteht** ([Composables](09-composables.md)).
+Bis Kapitel 11 steht hier ein einfaches `ref(createGradeBook())`.
+
+**`rosterFor` an genau einer Stelle.** Jede Funktion des Stores, die die Lernenden eines Fachs
+braucht, geht hier durch. Stünde die Abbildung Fach → Akademie an vier Stellen, wäre die vergessene die
 Sicherheitslücke.
 
 **Ein Aufruf für ein ganzes Fach**, nicht fünfzehn einzelne Setter. Das Formular arbeitet auf
@@ -205,22 +214,32 @@ ist aber eindeutiger und spielt gut mit dem `watch` zusammen, der in
 
 ## Store in einer Komponente
 
+Die Navigation liest aus dem Store und meldet über den Router ab. `signOut` verlässt zuerst die
+Seite und beendet dann die Sitzung, damit eine View mit ungespeicherter Arbeit noch fragen kann
+(siehe [Router](07-router.md)).
+
+<!-- from: reference/src/components/AppNav.vue -->
 ```vue
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
+…
+import { signOut } from '@/router'
 import { useAuthStore } from '@/stores/auth'
+…
 
 const auth = useAuthStore()
-const { currentUser } = storeToRefs(auth)
-
-function abmelden() {
-  auth.logout()
-  router.push({ name: 'login' })
-}
+const { currentUser, academy, isLecturer } = storeToRefs(auth)
+…
 </script>
 
 <template>
-  <span>Hello {{ currentUser?.firstName }}</span>
+  …
+  {{ t('nav.greeting', { name: currentUser.firstName }) }}
+  …
+  <BaseButton v-if="currentUser" variant="ghost" @click="signOut">
+    {{ t('nav.signOut') }}
+  </BaseButton>
+  …
 </template>
 ```
 

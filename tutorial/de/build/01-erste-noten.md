@@ -29,6 +29,7 @@ flowchart TD
 1. **Schreibe den Zustand.** Wir beginnen mit den Daten, weil alles Weitere auf der Seite daraus
    berechnet wird. Lege im Block `<script setup>` von `App.vue` einen `ref` an, der acht Noten enthält:
 
+   <!-- from: steps/01-first-grades/src/App.vue -->
    ```ts
    import { computed, ref, watch } from 'vue'
 
@@ -47,6 +48,7 @@ flowchart TD
    Statt sie in eigenen Variablen abzulegen, die wir dann von Hand aktuell halten müssten, beschreiben
    wir, wie sie berechnet werden, und überlassen Vue den Rest. Genau das leistet `computed`:
 
+   <!-- from: steps/01-first-grades/src/App.vue -->
    ```ts
    const average = computed(() => {
      if (grades.value.length === 0) return null
@@ -75,6 +77,7 @@ flowchart TD
    findest du im Listing am Ende dieses Kapitels, aber die folgende Zeile verdient einen genaueren
    Blick:
 
+   <!-- example -->
    ```vue
    <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
    ```
@@ -95,6 +98,7 @@ flowchart TD
    sich ein Wert ändert, zum Beispiel Daten speichern oder eine Meldung protokollieren. Dafür ist `watch`
    da. Ergänze einen, der die Anzahl der Noten in die Konsole schreibt:
 
+   <!-- from: steps/01-first-grades/src/App.vue -->
    ```ts
    watch(
      () => grades.value.length,

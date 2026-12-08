@@ -45,6 +45,7 @@ flowchart LR
 
 1. **Definiere `AcademyId` als Union-Typ, nicht als `string`:**
 
+   <!-- example -->
    ```ts
    export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
    ```
@@ -68,6 +69,7 @@ flowchart LR
 
 4. **Ziehe die Trennlinie an einer Stelle** mit zwei Funktionen in `seed.ts`, über die alles andere läuft:
 
+   <!-- example -->
    ```ts
    export function studentsOf(academyId: AcademyId): readonly Student[]
    export function subjectsOf(academyId: AcademyId): readonly Subject[]
@@ -84,6 +86,7 @@ flowchart LR
    `.filter().sort()` überall dort von Hand geschrieben, wo du es gebraucht hast. Mit vier Akademien wird
    daraus ein wiederkehrendes Muster:
 
+   <!-- example -->
    ```ts
    students.filter((s) => s.academyId === id).sortBy((s) => s.lastName).all()
    ```
@@ -96,8 +99,9 @@ flowchart LR
 
 7. **Ergänze `academy` im `auth`-Store,** abgeleitet und nie gespeichert:
 
+   <!-- from: steps/15-four-academies/src/stores/auth.ts -->
    ```ts
-   const academy = computed(() => {
+   const academy = computed<Academy | null>(() => {
      const user = currentUser.value
      return user === null ? null : (academies.byId(user.academyId) ?? null)
    })
@@ -115,6 +119,7 @@ flowchart LR
 9. **Prüfe den Zugriff. Das ist der wichtigste Punkt des Kapitels.** Beide Detail-Views brauchen die
    Prüfung:
 
+   <!-- from: steps/15-four-academies/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    const subject = computed(() => {
      const found = subjects.byId(props.subjectId)

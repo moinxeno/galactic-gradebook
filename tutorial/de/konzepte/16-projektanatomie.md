@@ -90,14 +90,24 @@ des jeweils anderen nicht lesen.
 
 ## `package.json`
 
+<!-- from: steps/00-scaffold/package.json -->
 ```json
 {
   "name": "my-gradebook",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vue-tsc -b && vite build" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    …
+  },
   "dependencies": { "vue": "^3.5.46" },
-  "devDependencies": { "vite": "^8.4.0", "typescript": "~6.0.3" }
+  "devDependencies": {
+    …
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    …
+  }
 }
 ```
 

@@ -37,6 +37,7 @@ flowchart TD
    `computed`-Werten: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` und
    `isComplete`. Am lehrreichsten ist seine Signatur:
 
+   <!-- from: steps/14-cohort-comparison-chart/src/composables/useGradeStats.ts -->
    ```ts
    export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
      const grades = computed(() => toValue(source))
@@ -53,6 +54,7 @@ flowchart TD
    zusätzlich eine Kachel *Passed* bekommt, und im Bewertungsformular. Übergib ihm im Formular die Werte
    des **Drafts**, damit sich die Zahlen schon beim Tippen ändern und nicht erst nach dem Speichern:
 
+   <!-- example -->
    ```ts
    const stats = useGradeStats(draftGrades)
    ```
@@ -67,6 +69,7 @@ flowchart TD
 
 5. **Halte den Vergleich anonym, indem die View die Namen nie bekommt.**
 
+   <!-- example -->
    ```ts
    const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
    ```
@@ -80,6 +83,7 @@ flowchart TD
    Bibliothek dafür brächte rund 100 kB mit, die niemand braucht. Ein Inline-`:style` ist hier angebracht,
    weil der Wert berechnet wird. Für alles andere verwendest du weiterhin Klassen:
 
+   <!-- example -->
    ```vue
    <div :style="{ height: `${(count / peak) * 100}%` }" />
    ```
@@ -91,6 +95,7 @@ flowchart TD
    mit der Bezeichnung der Note. Destrukturiere die Props, damit du `highlight` einen Standardwert geben
    kannst:
 
+   <!-- example -->
    ```ts
    const { grade, highlight = false } = defineProps<{ grade: Grade | null; highlight?: boolean }>()
    ```

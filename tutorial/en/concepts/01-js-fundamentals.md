@@ -14,6 +14,7 @@ This chapter does not explain programming basics. It explains **differences**.
 
 ## Variables: `const` as the default
 
+<!-- example -->
 ```js
 const name = 'Weber'     // the binding cannot be reassigned
 let counter = 0          // can be reassigned
@@ -26,6 +27,7 @@ until the compiler complains.
 > **Not what you're used to**
 > `const` does **not** mean immutable. It means: the variable keeps pointing at the same
 > object. The object itself may change.
+> <!-- example -->
 > ```js
 > const grades = [1, 2]
 > grades.push(3)     // allowed, grades is now [1,2,3]
@@ -45,6 +47,7 @@ arithmetic with that).
 
 ## Equality: always `===`
 
+<!-- example -->
 ```js
 1 == '1'            // true   — converts first
 1 === '1'           // false  — compares the type as well
@@ -60,6 +63,7 @@ null === undefined  // false
 `if (value)` treats these as false: `false`, `0`, `-0`, `''`, `null`, `undefined`, `NaN`.
 Everything else is true — including `[]` and `{}`.
 
+<!-- example -->
 ```js
 if ([]) console.log('runs')   // it runs! An empty array is truthy.
 ```
@@ -70,6 +74,7 @@ if ([]) console.log('runs')   // it runs! An empty array is truthy.
 
 From that follows the single most important operator difference:
 
+<!-- example -->
 ```js
 const display = value || 'unknown'   // also fires on 0 and ''  ← usually a bug
 const display = value ?? 'unknown'   // fires ONLY on null/undefined  ← usually what you meant
@@ -82,6 +87,7 @@ swallow a `0`, and even though 0 isn't a valid grade here — the habit will get
 
 This is where most bugs come from.
 
+<!-- example -->
 ```js
 const a = { name: 'Weber' }
 const b = a
@@ -91,6 +97,7 @@ console.log(a.name)   // 'Müller' — a and b are the same object
 
 You copy with **spread**:
 
+<!-- example -->
 ```js
 const copy = { ...a }                // shallow copy
 const changed = { ...a, name: 'X' }  // copy with one field changed
@@ -99,6 +106,7 @@ const arrayCopy = [...grades]
 
 > **Not what you're used to**
 > `{ ...a }` is **shallow**. Nested objects are still shared:
+> <!-- example -->
 > ```js
 > const subject = { name: 'DB', lecturer: { name: 'Weber' } }
 > const copy = { ...subject }
@@ -112,6 +120,7 @@ reliably when you assign a new object instead of writing into an existing one.
 
 ## Destructuring
 
+<!-- example -->
 ```js
 const { name, ects } = subject              // pull out two fields
 const { name, ...rest } = subject           // name on its own, the rest as an object
@@ -122,6 +131,7 @@ const { lecturer: responsible } = subject   // rename while pulling out
 
 The same works in parameter lists:
 
+<!-- example -->
 ```js
 function display({ name, ects }) {
   return `${name} (${ects} ECTS)`
@@ -133,6 +143,7 @@ function display({ name, ects }) {
 
 ## Optional chaining
 
+<!-- example -->
 ```js
 subject.lecturer?.email          // undefined instead of a crash when lecturer is missing
 subject.lecturer?.email ?? null  // and a clean fallback
@@ -145,6 +156,7 @@ callback?.()                     // and for functions
 This is the real adjustment. In Vue templates and in `computed` you write almost exclusively
 like this:
 
+<!-- example -->
 ```js
 grades.map(n => n * 2)                 // transform      -> new array
 grades.filter(n => n <= 3)             // sieve          -> new array
@@ -161,6 +173,7 @@ grades.at(-1)                          // last element
 About `reduce`: the second parameter is the **initial value**. Without it `reduce` throws on an
 empty array. Always write it.
 
+<!-- example -->
 ```js
 // Counting a distribution — the initial value is a complete object
 // so that no keys are missing afterwards.
@@ -172,6 +185,7 @@ grades.reduce((acc, grade) => {
 
 ### `sort` mutates the original
 
+<!-- example -->
 ```js
 const sorted = [...all].sort((a, b) => a.value - b.value)
 ```
@@ -187,6 +201,7 @@ const sorted = [...all].sort((a, b) => a.value - b.value)
 
 ## Objects as lookup tables
 
+<!-- example -->
 ```js
 Object.keys(obj)      // ['id', 'name']
 Object.values(obj)
@@ -204,6 +219,7 @@ from a list — you'll need it again in [Domain model](06-domain-model.md).
 
 ## Template literals
 
+<!-- example -->
 ```js
 `Hello ${firstName}, you have ${grades.length} assessments`
 ```

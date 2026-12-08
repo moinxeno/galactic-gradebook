@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that every chapter snapshot (and reference/) installs, type-checks,
-# lints, tests and builds.
+# lints, tests and builds, and that the tutorial pages still match the code.
 #
 #   scripts/verify-steps.sh                 every snapshot + reference
 #   scripts/verify-steps.sh 03 07 reference only these (by number or name)
@@ -72,6 +72,16 @@ for target in "${targets[@]}"; do
     failed+=("$target")
   fi
 done
+
+# The tutorial pages: generated listings, and every other quote of the code.
+echo
+echo "================ docs"
+if node scripts/listings.mjs --check && node scripts/check-docs.mjs; then
+  echo "OK   docs"
+else
+  echo "FAIL docs"
+  failed+=(docs)
+fi
 
 echo
 if [ ${#failed[@]} -gt 0 ]; then

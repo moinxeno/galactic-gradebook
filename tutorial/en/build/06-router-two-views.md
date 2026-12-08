@@ -50,6 +50,7 @@ flowchart LR
    the package is not enough, though, because your app also has to know about the router. Register
    it in `main.ts` before the app is mounted:
 
+   <!-- from: steps/06-router-two-views/src/main.ts -->
    ```ts
    import router from './router'
 
@@ -68,6 +69,7 @@ flowchart LR
    to the subject list, so that visitors of the start page do not end up on an empty screen, and
    the two routes. The second route deserves a closer look:
 
+   <!-- from: steps/06-router-two-views/src/router/index.ts -->
    ```ts
    {
      path: '/lecturer/subjects/:subjectId',

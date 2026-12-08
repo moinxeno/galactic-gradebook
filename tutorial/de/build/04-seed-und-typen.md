@@ -37,6 +37,7 @@ flowchart TD
    an zwei Stellen deklarieren, weil zwei verschiedene Werkzeuge deine Imports lesen. Die erste ist
    `vite.config.ts`, denn Vite löst die Imports auf, wenn es deinen Code ausliefert und bündelt:
 
+     <!-- from: steps/04-seed-and-types/vite.config.ts -->
      ```ts
      import { fileURLToPath, URL } from 'node:url'
      // …
@@ -50,6 +51,7 @@ flowchart TD
    Die zweite ist `tsconfig.app.json`, denn TypeScript prüft die Imports und weiß nichts von den
    Einstellungen von Vite:
 
+     <!-- from: steps/04-seed-and-types/tsconfig.app.json -->
      ```jsonc
      "paths": {
        "@/*": ["./src/*"]
@@ -65,15 +67,16 @@ flowchart TD
 2. **Beschreibe die Daten in `src/types/domain.ts`.** Diese Typen sind der Kern der Anwendung. Eine
    Akademie enthalten sie noch **nicht**:
 
+   <!-- from: steps/04-seed-and-types/src/types/domain.ts -->
    ```ts
+   export interface Identifiable {
+     readonly id: string
+   }
+
    export type Grade = 1 | 2 | 3 | 4 | 5
 
    /** The same values at runtime - for loops and charts. */
    export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
-
-   export interface Identifiable {
-     readonly id: string
-   }
 
    export interface Student extends Identifiable {
      readonly firstName: string
@@ -108,6 +111,7 @@ flowchart TD
    sie selbst zu erfinden würde dir nichts beibringen. Die Matrikelnummer wird aus der Position in der
    Liste erzeugt:
 
+   <!-- from: steps/04-seed-and-types/src/data/students.ts -->
    ```ts
    const ROSTER = [
      { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
@@ -132,6 +136,7 @@ flowchart TD
 5. **Lege `src/data/seed.ts` an.** Diese Datei ist der einzige Einstieg für alles, was Daten sind. Andere
    Teile der App importieren von hier und müssen nicht wissen, wie die Daten dahinter organisiert sind:
 
+   <!-- from: steps/04-seed-and-types/src/data/seed.ts -->
    ```ts
    import type { Grade, GradeBook } from '@/types/domain'
    import { STUDENTS } from './students'
@@ -195,6 +200,7 @@ flowchart TD
 
    Eine Zeile im Template zeigt `noUncheckedIndexedAccess` bei der Arbeit:
 
+   <!-- example -->
    ```vue
    <GradeBadge :grade="grades[index] ?? null" />
    ```

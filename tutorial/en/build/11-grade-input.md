@@ -29,6 +29,7 @@ flowchart TD
 1. **Write `parseGrade` in `lib/grades.ts`.** The text from a field can mean three different things,
    and keeping them apart is the key to the whole component:
 
+   <!-- example -->
    ```ts
    /** '' -> null (not assessed) · '3' -> 3 · '9' -> undefined (error) */
    export function parseGrade(input: string): Grade | null | undefined
@@ -42,6 +43,7 @@ flowchart TD
    wants a `Grade | null`. The component therefore keeps its own `ref` for the text and translates in
    both directions:
 
+   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    const model = defineModel<Grade | null>({ required: true })
    const text = ref(model.value === null ? '' : String(model.value))
@@ -78,6 +80,7 @@ flowchart TD
    nothing outside can overwrite it, because `model` has not changed. *Discard* would not even be
    enabled. The component therefore takes the text back as soon as the field is left:
 
+   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    function restore() {
      if (invalid.value) text.value = String(model.value ?? '')
@@ -96,6 +99,7 @@ flowchart TD
    the type `Grade | null | undefined`, but `GradeInput` expects `Grade | null`. For this reason you
    write `v-model` out in its two halves:
 
+   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <GradeInput
      :model-value="draft[student.id] ?? null"
@@ -113,6 +117,7 @@ flowchart TD
    from it, one grade after the other, until it reaches zero. Each grade is then chosen with exactly the
    probability of its weight. The complete file is in the listing. The view uses it like this:
 
+   <!-- example -->
    ```ts
    function fillRandom() {
      draft.value = randomGradesFor(students.map((s) => s.id))
@@ -128,6 +133,7 @@ flowchart TD
 6. **Ask before unsaved changes get lost.** A guard that you register inside a component belongs to it
    and disappears together with it. You need two of them, because the draft can get lost in two ways:
 
+   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    function confirmDiscard() {
      if (!isDirty.value) return true
@@ -148,6 +154,7 @@ flowchart TD
    [chapter 15](15-four-academies.md), it would not even notice the unsaved changes. The order has to
    be the other way round: leave first, sign out second. Add this to `router/index.ts`:
 
+   <!-- from: steps/11-grade-input/src/router/index.ts -->
    ```ts
    let signingOut = false
 

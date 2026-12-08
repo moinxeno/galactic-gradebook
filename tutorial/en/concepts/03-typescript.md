@@ -22,6 +22,7 @@ them away**. At runtime plain JavaScript runs; there is no runtime type checking
 
 ## Basic types
 
+<!-- example -->
 ```ts
 const name: string = 'Weber'
 const age: number = 42            // one number type for everything
@@ -35,6 +36,7 @@ function doesNothing(): void {}
 
 Most of the time you don't need an annotation at all — TypeScript infers:
 
+<!-- example -->
 ```ts
 const name = 'Weber'        // string
 const grades = [1, 2, 3]    // number[]
@@ -48,6 +50,7 @@ have to narrow before you do anything with it.
 
 ## `interface` and `type`
 
+<!-- example -->
 ```ts
 interface Subject {
   id: string
@@ -68,6 +71,7 @@ the router uses in [Router](07-router.md) to type `meta`.
 
 ## Literal and union types — the most useful tool
 
+<!-- example -->
 ```ts
 type Grade = 1 | 2 | 3 | 4 | 5
 type Role = 'lecturer' | 'student'
@@ -81,6 +85,7 @@ compiler then also knows that a `switch` over `Role` covers every case.
 
 If you need the same list at runtime:
 
+<!-- example -->
 ```ts
 export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 ```
@@ -91,6 +96,7 @@ export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 
 ## `Record` and index types
 
+<!-- example -->
 ```ts
 type GradeBook = Record<string, Record<string, Grade | null>>
 type Labels = Record<Grade, string>   // must have all five keys
@@ -101,6 +107,7 @@ literals, the compiler demands **completeness** — forget the 4 and it complain
 
 ## Narrowing: from wide to narrow
 
+<!-- example -->
 ```ts
 function display(value: string | number): string {
   if (typeof value === 'string') return value.toUpperCase()  // here: string
@@ -113,6 +120,7 @@ checks and comparison against a literal.
 
 ### Discriminated union
 
+<!-- example -->
 ```ts
 interface Student { role: 'student'; matriculation: string }
 interface Lecturer { role: 'lecturer'; title: string }
@@ -128,6 +136,7 @@ A shared field with literal types is enough. That's the backbone of the domain m
 
 ### Type guards — the way from outside in
 
+<!-- example -->
 ```ts
 export function isGrade(value: unknown): value is Grade {
   return typeof value === 'number' && [1, 2, 3, 4, 5].includes(value as Grade)
@@ -140,6 +149,7 @@ input) into a narrow type.
 
 The same trick inside `filter`:
 
+<!-- example -->
 ```ts
 const given = grades.filter((n): n is Grade => n !== null)
 // -> Grade[], not (Grade | null)[]
@@ -155,6 +165,7 @@ correctly.
 A generic is a **parameter for types**. Instead of duplicating a function for every type, you
 leave the type open.
 
+<!-- example -->
 ```ts
 function first<T>(values: readonly T[]): T | undefined {
   return values[0]
@@ -171,6 +182,7 @@ Without the generic you'd have used `any[]` — and the compiler could no longer
 
 ### Constraints
 
+<!-- example -->
 ```ts
 interface WithId { id: string }
 
@@ -185,6 +197,7 @@ the field exists.
 
 With two parameters that depend on each other:
 
+<!-- example -->
 ```ts
 function onlyFields<T extends object, K extends keyof T>(obj: T, fields: readonly K[]): Pick<T, K>
 ```
@@ -194,6 +207,7 @@ error instead of a silent `undefined`.
 
 ### Generic classes
 
+<!-- example -->
 ```ts
 export class Registry<T extends WithId> {
   readonly #entries: readonly T[]
@@ -233,6 +247,7 @@ Two details worth having:
 
 ## Useful utility types
 
+<!-- example -->
 ```ts
 Partial<T>          // all fields optional
 Required<T>
@@ -246,6 +261,7 @@ NonNullable<T>      // without null and undefined
 
 ## Two settings in this project
 
+<!-- from: tutorial/playground/tsconfig.json -->
 ```jsonc
 "strict": true,                  // without it TypeScript is barely worth it
 "noUncheckedIndexedAccess": true // list[0] is T | undefined, not T
@@ -254,6 +270,7 @@ NonNullable<T>      // without null and undefined
 `noUncheckedIndexedAccess` is annoying at first and saves you later. It tells the truth: an
 index access can miss.
 
+<!-- example -->
 ```ts
 const firstGrade = grades[0]   // Grade | undefined
 if (firstGrade !== undefined) { ... }

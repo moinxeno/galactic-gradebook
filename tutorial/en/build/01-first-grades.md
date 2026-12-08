@@ -28,6 +28,7 @@ flowchart TD
    calculated from it. In the `<script setup>` block of `App.vue`, create a `ref` that holds eight
    grades:
 
+   <!-- from: steps/01-first-grades/src/App.vue -->
    ```ts
    import { computed, ref, watch } from 'vue'
 
@@ -46,6 +47,7 @@ flowchart TD
    Instead of saving them in variables of their own, which we would then have to keep up to date by
    hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does:
 
+   <!-- from: steps/01-first-grades/src/App.vue -->
    ```ts
    const average = computed(() => {
      if (grades.value.length === 0) return null
@@ -73,6 +75,7 @@ flowchart TD
    average, the list of grades and the distribution. You will find the complete template in the
    listing at the end of this chapter, but the following line is worth a closer look:
 
+   <!-- example -->
    ```vue
    <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
    ```
@@ -92,6 +95,7 @@ flowchart TD
    value changes, such as saving data or writing a log message. That is the job of `watch`. Add one
    that logs the number of grades to the console:
 
+   <!-- from: steps/01-first-grades/src/App.vue -->
    ```ts
    watch(
      () => grades.value.length,

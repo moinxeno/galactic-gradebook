@@ -64,6 +64,7 @@ flowchart TD
 
 3. **Then test the stores.** Pinia needs a fresh instance before each test:
 
+   <!-- example -->
    ```ts
    beforeEach(() => setActivePinia(createPinia()))
    ```

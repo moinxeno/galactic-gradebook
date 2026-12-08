@@ -28,16 +28,18 @@ flowchart TD
 1. **Start with the signature.** The type parameter `T` makes the composable work with any kind of
    value, and the type of the result follows from the fallback value that you pass in:
 
+   <!-- from: steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
    ```ts
    export function useLocalStorage<T>(
      key: string,
      fallback: T,
      parse: (raw: unknown, fallback: T) => T = (raw) => raw as T,
-   ): Ref<T>
+   ): Ref<T> { … }
    ```
 
    In use, it looks like this:
 
+   <!-- example -->
    ```ts
    const id   = useLocalStorage<string | null>('gradebook.session', null)  // Ref<string | null>
    const book = useLocalStorage('gradebook.grades', createGradeBook())      // Ref<GradeBook>
@@ -60,6 +62,7 @@ flowchart TD
    `localStorage` keeps old versions. If you add a subject to `subjects.ts`, it is missing from data
    that was saved earlier, and without special handling the view would read `undefined` and crash.
 
+   <!-- example -->
    ```ts
    const book = useLocalStorage('gradebook.grades', createGradeBook(), mergeWithSeed)
    ```

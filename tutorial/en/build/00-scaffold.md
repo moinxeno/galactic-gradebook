@@ -105,6 +105,7 @@ flowchart TD
    tutorial you will want to run that check on its own, without producing a build, so add one more
    line to the `scripts` section of `package.json`:
 
+   <!-- example -->
    ```json
    "type-check": "vue-tsc --build"
    ```

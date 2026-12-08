@@ -66,6 +66,7 @@ flowchart TD
 4. **Definiere Farben für die Noten,** `--color-grade-1` bis `--color-grade-5`. `GradeBadge` und das
    Diagramm brauchen dann eine Tabelle, in der jede Klasse vollständig ausgeschrieben ist:
 
+   <!-- example -->
    ```ts
    const GRADE_CLASSES: Record<Grade, string> = { 1: 'bg-grade-1', … }
    ```

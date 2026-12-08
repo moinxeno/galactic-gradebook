@@ -30,6 +30,7 @@ flowchart TD
 1. **Schreibe `parseGrade` in `lib/grades.ts`.** Der Text aus einem Feld kann drei verschiedene Dinge
    bedeuten, und sie auseinanderzuhalten ist der Schlüssel zur ganzen Komponente:
 
+   <!-- example -->
    ```ts
    /** '' -> null (not assessed) · '3' -> 3 · '9' -> undefined (error) */
    export function parseGrade(input: string): Grade | null | undefined
@@ -43,6 +44,7 @@ flowchart TD
    ein `Grade | null`. Die Komponente führt deshalb einen eigenen `ref` für den Text und übersetzt in
    beide Richtungen:
 
+   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    const model = defineModel<Grade | null>({ required: true })
    const text = ref(model.value === null ? '' : String(model.value))
@@ -79,6 +81,7 @@ flowchart TD
    sie nichts überschreiben, weil sich `model` nicht geändert hat. *Discard* wäre nicht einmal aktiv. Die
    Komponente nimmt den Text deshalb zurück, sobald das Feld verlassen wird:
 
+   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    function restore() {
      if (invalid.value) text.value = String(model.value ?? '')
@@ -97,6 +100,7 @@ flowchart TD
    `draft[student.id]` hat den Typ `Grade | null | undefined`, `GradeInput` erwartet aber `Grade | null`.
    Deshalb schreibst du `v-model` in seinen beiden Hälften aus:
 
+   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <GradeInput
      :model-value="draft[student.id] ?? null"
@@ -115,6 +119,7 @@ flowchart TD
    Note für Note davon ab, bis sie null erreicht. So wird jede Note genau mit der Wahrscheinlichkeit ihres
    Gewichts gewählt. Die vollständige Datei steht im Listing. Die View verwendet sie so:
 
+   <!-- example -->
    ```ts
    function fillRandom() {
      draft.value = randomGradesFor(students.map((s) => s.id))
@@ -131,6 +136,7 @@ flowchart TD
    Komponente registrierst, gehört zu ihr und verschwindet mit ihr. Du brauchst zwei davon, weil der Draft
    auf zwei Wegen verloren gehen kann:
 
+   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    function confirmDiscard() {
      if (!isDirty.value) return true
@@ -152,6 +158,7 @@ flowchart TD
    Reihenfolge muss umgekehrt sein: erst die Seite verlassen, dann abmelden. Ergänze in
    `router/index.ts`:
 
+   <!-- from: steps/11-grade-input/src/router/index.ts -->
    ```ts
    let signingOut = false
 

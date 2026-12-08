@@ -19,21 +19,19 @@ zusammenkommen.
 
 ## Die Fächerliste
 
+<!-- from: reference/src/views/lecturer/SubjectListView.vue -->
 ```ts
 const rows = computed(() =>
-  subjects
-    .sortBy((subject) => subject.semester * 100 + Number(subject.id.slice(1)))
-    .map((subject) => {
-      const grades = gradesStore.gradesForSubject(subject.id)
-      const graded = gradedCountBySubject.value[subject.id] ?? 0
+  ownSubjects.value.map((subject) => {
+    const graded = gradedCountBySubject.value[subject.id] ?? 0
 
-      return {
-        subject,
-        graded,
-        isComplete: graded === studentCount.value,
-        average: average(grades),
-      }
-    }),
+    return {
+      subject,
+      graded,
+      isComplete: graded === studentCount.value,
+      average: average(gradesStore.gradesForSubject(subject.id)),
+    }
+  }),
 )
 ```
 
@@ -47,6 +45,7 @@ dominiert, weil sein Beitrag immer größer ist als alles, was das zweite beiste
 
 Der Fortschritt als Badge:
 
+<!-- from: reference/src/views/lecturer/SubjectListView.vue -->
 ```vue
 <BaseBadge :tone="row.isComplete ? 'success' : 'warning'">
   {{ row.graded }} / {{ studentCount }}
@@ -59,8 +58,9 @@ Der Fortschritt als Badge:
 
 Die zentrale Entwurfsentscheidung dieses Kapitels:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
-const draft = ref<Record<string, Grade | null>>({})
+const draft = ref<Record<StudentId, Grade | null>>({})
 
 function loadDraft() {
   draft.value = gradesStore.gradeMapForSubject(props.subjectId)
@@ -75,6 +75,7 @@ siehst das Ergebnis und bestätigst.
 Nebenbei bekommst du dadurch *Verwerfen* geschenkt und kannst „ungespeichert“ überhaupt
 anzeigen:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 const isDirty = computed(() =>
   roster.value.some(
@@ -85,6 +86,7 @@ const isDirty = computed(() =>
 
 ### Der Watcher auf den Route-Parameter
 
+<!-- example -->
 ```ts
 watch(() => props.subjectId, loadDraft, { immediate: true })
 ```
@@ -104,6 +106,7 @@ bräuchtest du zusätzlich ein `onMounted`.
 
 ### Zufällig ausfüllen
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 function fillRandom() {
   draft.value = randomGradesFor(roster.value.map((student) => student.id))
@@ -114,6 +117,7 @@ Ein neues Objekt statt zehn Einzelzuweisungen: **eine** Zuweisung, **ein** Rende
 
 ### Speichern
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 function save() {
   gradesStore.saveSubject(props.subjectId, draft.value)
@@ -129,6 +133,7 @@ zurücksetzen; der abgeleitete Wert stimmt von selbst. Das ist der Gewinn aus de
 
 Hier stolperst du über `noUncheckedIndexedAccess` aus [TypeScript](03-typescript.md):
 
+<!-- example -->
 ```vue
 <!-- Typfehler: draft[student.id] ist Grade | null | undefined,
      GradeInput will aber Grade | null -->
@@ -137,10 +142,11 @@ Hier stolperst du über `noUncheckedIndexedAccess` aus [TypeScript](03-typescrip
 
 Die Lösung ist, `v-model` in seine beiden Hälften aufzulösen:
 
+<!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
 ```vue
 <GradeInput
   :model-value="draft[student.id] ?? null"
-  :label="`Bewertung für ${student.firstName} ${student.lastName}`"
+  :label="`Assessment for ${student.firstName} ${student.lastName}`"
   @update:model-value="(value) => (draft[student.id] = value)"
 />
 ```
@@ -156,6 +162,7 @@ Das `:label` ist kein Beiwerk. Zehn Eingabefelder ohne sichtbares Label brauchen
 Ein `<input>` liefert immer einen String, das Modell will `Grade | null`. Die Komponente hält
 deshalb einen eigenen Text-`ref` und übersetzt in beide Richtungen.
 
+<!-- from: reference/src/components/GradeInput.vue -->
 ```ts
 const model = defineModel<Grade | null>({ required: true })
 const text = ref(model.value === null ? '' : String(model.value))
@@ -191,6 +198,7 @@ ohne ihn schreibt jede Änderung von `model` in `text`, was wieder `model` schre
 
 Und die Fehlermeldung braucht eine eindeutige ID:
 
+<!-- example -->
 ```ts
 const hintId = useId()
 ```
@@ -201,6 +209,7 @@ alle auf dieselbe zeigen.
 Abgelehnter Text darf nicht stehen bleiben, sonst zeigt das Feld eine 9, während die alte Note
 zählt. Beim Verlassen des Felds (`@blur`) kommt der Wert des Modells zurück:
 
+<!-- from: reference/src/components/GradeInput.vue -->
 ```ts
 function restore() {
   if (invalid.value) text.value = String(model.value ?? '')
@@ -233,6 +242,7 @@ function restore() {
 **Unbekanntes *und fremdes* Fach abfangen:** `/lecturer/subjects/f99` darf nicht abstürzen — und
 `/lecturer/subjects/<Sith-Fach>` als Jedi ebenfalls nicht funktionieren:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 const subject = computed(() => {
   const found = subjects.byId(props.subjectId)

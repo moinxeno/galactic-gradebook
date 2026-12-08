@@ -27,6 +27,7 @@ Bis man auf **Plurale** stößt.
 
 In diesem Projekt stand für die Fächerliste einer Akademie:
 
+<!-- example -->
 ```ts
 // So stand es wirklich im Code
 `${academy.subjectLabel}e`
@@ -47,10 +48,12 @@ Pluralformen, abhängig von der Zahl. Arabisch hat sechs.
 
 Genau deshalb steht in diesem Kapitel eine Bibliothek — **vue-i18n**:
 
+<!-- example -->
 ```jsonc
 "subjectLabel": "Lehre | Lehren"
 ```
 
+<!-- example -->
 ```ts
 t('academies.sith.subjectLabel', 6)   // "Lehren"
 t('academies.sith.subjectLabel', 1)   // "Lehre"
@@ -69,6 +72,7 @@ Welche Form bei welcher Zahl gilt, weiß die Bibliothek je Sprache.
 
 Das ist die zentrale Entwurfsentscheidung. Naheliegend wäre:
 
+<!-- example -->
 ```ts
 // NICHT so
 import de from './locales/de.json'
@@ -79,6 +83,7 @@ const messages = { de, en }
 Das funktioniert — und ist genau die Stelle, die du beim Hinzufügen einer Sprache vergisst.
 Vite kann Dateien selbst finden:
 
+<!-- from: reference/src/i18n/index.ts -->
 ```ts
 const modules = import.meta.glob<{ default: LocaleFile }>('./locales/*.json', { eager: true })
 
@@ -95,6 +100,7 @@ im Paket statt nachgeladen zu werden — bei ein paar kleinen JSON-Dateien die e
 
 Das Auswahlmenü braucht lesbare Namen: „Deutsch", nicht „de". Woher?
 
+<!-- example -->
 ```jsonc
 {
   "_name": "Deutsch",
@@ -106,9 +112,10 @@ Aus der Datei selbst. Stünde die Zuordnung `{ de: 'Deutsch', en: 'English' }` i
 du wieder eine zweite Liste zu pflegen — und damit genau das Problem zurück, das `glob` gerade
 gelöst hat.
 
+<!-- from: reference/src/i18n/index.ts -->
 ```ts
 export const AVAILABLE_LOCALES = Object.entries(messages)
-  .map(([code, message]) => ({ code, name: message._name }))
+  .map(([code, message]) => ({ code, name: (message as LocaleFile)._name }))
   .sort((a, b) => a.name.localeCompare(b.name))
 ```
 
@@ -128,9 +135,10 @@ fällt es auf, vielleicht auch erst Wochen später auf einem Bildschirm, den sel
 
 Deshalb dieser Test:
 
+<!-- from: reference/src/i18n/__tests__/locales.spec.ts -->
 ```ts
 it.each(locales.filter((code) => code !== DEFAULT_LOCALE))(
-  'hat in "%s" dieselben Schluessel wie in der Standardsprache',
+  'has the same keys in "%s" as in the default language',
   (code) => {
     const expected = new Set(flatKeys(messages[DEFAULT_LOCALE]))
     const actual = new Set(flatKeys(messages[code]))
@@ -138,7 +146,7 @@ it.each(locales.filter((code) => code !== DEFAULT_LOCALE))(
     const missing = [...expected].filter((key) => !actual.has(key)).sort()
     const extra = [...actual].filter((key) => !expected.has(key)).sort()
 
-    expect({ fehlend: missing, ueberzaehlig: extra }).toEqual({ fehlend: [], ueberzaehlig: [] })
+    expect({ missing, extra }).toEqual({ missing: [], extra: [] })
   },
 )
 ```
@@ -190,6 +198,7 @@ Jahre stabil bleibt und in Zeugnissen auftaucht. Genau deshalb bleibt es hier.
 **Was daraus folgt, ist ein Umbau der Stammdaten.** In `data/academies.ts` stand vorher
 alles — Name, Motto, Bezeichnungen, Notenlabels. Jetzt steht dort:
 
+<!-- from: reference/src/data/academies.ts -->
 ```ts
 export const ACADEMIES = [
   { id: 'jedi' },
@@ -213,12 +222,14 @@ Bezeichnung folgt aus Rolle plus Akademie und lebt jetzt in den Sprachdateien.
 
 Ohne Hilfe stünde in jeder View eine zusammengebaute Schlüsselkette:
 
+<!-- example -->
 ```vue
 {{ t(`academies.${academy.id}.studentLabel`, 2) }}
 ```
 
 Fehleranfällig und beim Umbenennen kaum zu finden. Ein Composable bündelt das:
 
+<!-- from: reference/src/composables/useAcademyLabels.ts -->
 ```ts
 export function useAcademyLabels(academyId: MaybeRefOrGetter<AcademyId | null | undefined>) {
   const { t } = useI18n()
@@ -227,8 +238,10 @@ export function useAcademyLabels(academyId: MaybeRefOrGetter<AcademyId | null | 
   return {
     name: computed(() => key('name')),
     lecturerLabel: computed(() => key('lecturerLabel')),
-    studentLabel: (count: number) => t(`${base.value}.studentLabel`, count),
-    subjectLabel: (count: number) => t(`${base.value}.subjectLabel`, count),
+    studentLabel: (count: number) =>
+      base.value === null ? '' : t(`${base.value}.studentLabel`, count),
+    subjectLabel: (count: number) =>
+      base.value === null ? '' : t(`${base.value}.subjectLabel`, count),
     gradeLabels: computed<Record<Grade, string>>(() => …),
   }
 }
@@ -237,6 +250,7 @@ export function useAcademyLabels(academyId: MaybeRefOrGetter<AcademyId | null | 
 Beachte den Unterschied: `name` ist ein `computed`, `studentLabel` eine **Funktion**. Der Grund
 ist der Plural — die Anzahl kennt erst der Aufrufer.
 
+<!-- example -->
 ```vue
 <StatTile :label="labels.subjectLabel(ownSubjects.length)" :value="…" />
 <th>{{ labels.subjectLabel(1) }}</th>
@@ -249,6 +263,7 @@ ist der Plural — die Anzahl kennt erst der Aufrufer.
 `"Yoda (Grand Master)"`. Das zahlt sich jetzt aus: Die Klammer hängt an der Sprache, und eine
 reine Funktion soll keinen Übersetzer hereingereicht bekommen. Die View setzt zusammen:
 
+<!-- example -->
 ```vue
 {{ entry.isLecturer ? `${entry.name} (${labels.lecturerLabel.value})` : entry.name }}
 ```
@@ -262,6 +277,7 @@ ohne Store prüfbar.
 
 ### `<html lang>` ist kein Detail
 
+<!-- example -->
 ```ts
 document.documentElement.lang = stored.value
 ```
@@ -275,6 +291,7 @@ Browsertab, der sonst dauerhaft in der Sprache steht, in der die `index.html` ge
 Deutsch schreibt „so", Englisch "so", Französisch « so ». Wer die Zeichen ins Template tippt,
 hat sie in einer Sprache falsch:
 
+<!-- example -->
 ```vue
 <!-- falsch, sobald es mehr als eine Sprache gibt -->
 <p>„{{ motto }}"</p>

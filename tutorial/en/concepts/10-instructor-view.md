@@ -15,6 +15,7 @@ together.
 
 ## The subject list
 
+<!-- from: reference/src/views/lecturer/SubjectListView.vue -->
 ```ts
 const rows = computed(() =>
   ownSubjects.value.map((subject) => {
@@ -40,6 +41,7 @@ anything the second can add.
 
 Progress as a badge:
 
+<!-- from: reference/src/views/lecturer/SubjectListView.vue -->
 ```vue
 <BaseBadge :tone="row.isComplete ? 'success' : 'warning'">
   {{ row.graded }} / {{ studentCount }}
@@ -52,8 +54,9 @@ Progress as a badge:
 
 The central design decision of this chapter:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
-const draft = ref<Record<string, Grade | null>>({})
+const draft = ref<Record<StudentId, Grade | null>>({})
 
 function loadDraft() {
   draft.value = gradesStore.gradeMapForSubject(props.subjectId)
@@ -67,6 +70,7 @@ result and confirm it.
 
 As a by-product you get *Discard* for free, and you can display "unsaved" at all:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 const isDirty = computed(() =>
   roster.value.some(
@@ -77,6 +81,7 @@ const isDirty = computed(() =>
 
 ### The watcher on the route parameter
 
+<!-- example -->
 ```ts
 watch(() => props.subjectId, loadDraft, { immediate: true })
 ```
@@ -95,6 +100,7 @@ old draft stays — and you record assessments for the wrong subject.
 
 ### Fill at random
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 function fillRandom() {
   draft.value = randomGradesFor(roster.value.map((student) => student.id))
@@ -105,6 +111,7 @@ A new object instead of ten individual assignments: **one** assignment, **one** 
 
 ### Saving
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 function save() {
   gradesStore.saveSubject(props.subjectId, draft.value)
@@ -120,6 +127,7 @@ rule in [Vue reactivity](04-vue-reactivity.md): derive instead of maintaining.
 
 Here you trip over `noUncheckedIndexedAccess` from [TypeScript](03-typescript.md):
 
+<!-- example -->
 ```vue
 <!-- Type error: draft[student.id] is Grade | null | undefined,
      but GradeInput wants Grade | null -->
@@ -128,6 +136,7 @@ Here you trip over `noUncheckedIndexedAccess` from [TypeScript](03-typescript.md
 
 The fix is to split `v-model` into its two halves:
 
+<!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
 ```vue
 <GradeInput
   :model-value="draft[student.id] ?? null"
@@ -147,6 +156,7 @@ otherwise a screen reader says "text field" ten times.
 An `<input>` always yields a string, the model wants `Grade | null`. So the component keeps its
 own text `ref` and translates in both directions.
 
+<!-- from: reference/src/components/GradeInput.vue -->
 ```ts
 const model = defineModel<Grade | null>({ required: true })
 const text = ref(model.value === null ? '' : String(model.value))
@@ -182,6 +192,7 @@ without it every change to `model` writes to `text`, which writes to `model` aga
 
 And the error message needs a unique ID:
 
+<!-- example -->
 ```ts
 const hintId = useId()
 ```
@@ -192,6 +203,7 @@ point at the same one.
 Rejected text must not stay behind, or the field shows a 9 while the old grade is what counts.
 Leaving the field (`@blur`) puts the model's value back:
 
+<!-- from: reference/src/components/GradeInput.vue -->
 ```ts
 function restore() {
   if (invalid.value) text.value = String(model.value ?? '')
@@ -224,6 +236,7 @@ function restore() {
 **Catch unknown *and foreign* subjects:** `/lecturer/subjects/f99` must not crash — and
 `/lecturer/subjects/<a Sith subject>` must not work as a Jedi either:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
 const subject = computed(() => {
   const found = subjects.byId(props.subjectId)

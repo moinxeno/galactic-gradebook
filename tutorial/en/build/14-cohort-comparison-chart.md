@@ -37,6 +37,7 @@ flowchart TD
    values: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` and
    `isComplete`. The most instructive part is its signature:
 
+   <!-- from: steps/14-cohort-comparison-chart/src/composables/useGradeStats.ts -->
    ```ts
    export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
      const grades = computed(() => toValue(source))
@@ -53,6 +54,7 @@ flowchart TD
    *Passed* tile, and in the assessment form. In the form, pass it the values of the **draft**, so that
    the figures update while the instructor types and not only after saving:
 
+   <!-- example -->
    ```ts
    const stats = useGradeStats(draftGrades)
    ```
@@ -67,6 +69,7 @@ flowchart TD
 
 5. **Keep it anonymous by never handing the view the names.**
 
+   <!-- example -->
    ```ts
    const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
    ```
@@ -80,6 +83,7 @@ flowchart TD
    library for this would add around 100 kB that nobody needs. An inline `:style` is appropriate here,
    because the value is calculated. For everything else, keep using classes:
 
+   <!-- example -->
    ```vue
    <div :style="{ height: `${(count / peak) * 100}%` }" />
    ```
@@ -90,6 +94,7 @@ flowchart TD
 7. **Highlight the trainee's own grade.** `GradeBadge` gets an optional `highlight` prop and a `title`
    with the label of the grade. Destructure the props so that you can give `highlight` a default value:
 
+   <!-- example -->
    ```ts
    const { grade, highlight = false } = defineProps<{ grade: Grade | null; highlight?: boolean }>()
    ```

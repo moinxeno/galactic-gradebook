@@ -35,6 +35,7 @@ fix. Type errors **don't** show up there — Vite strips types without checking 
 
 `console.log` is fine for a quick look. Two variants are more useful than people think:
 
+<!-- example -->
 ```ts
 console.log({ grades: grades.value, average: average.value })   // labels for free
 console.table(rows)                                             // arrays of objects as a table
@@ -57,6 +58,7 @@ step through line by line.
 
 Faster than clicking around: write
 
+<!-- example -->
 ```ts
 function save() {
   debugger

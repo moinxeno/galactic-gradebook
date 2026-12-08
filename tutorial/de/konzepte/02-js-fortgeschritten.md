@@ -11,6 +11,7 @@ Du verstehst Arrow-Funktionen und `this`, kennst ES-Module und kannst mit Promis
 
 ## Funktionen sind Werte
 
+<!-- example -->
 ```js
 function benannt(x) { return x * 2 }        // Deklaration
 const alsWert = function (x) { return x * 2 }  // Ausdruck
@@ -22,6 +23,7 @@ ständig — jedes `map(...)` bekommt eine Funktion als Argument.
 
 ### Arrow-Funktionen im Detail
 
+<!-- example -->
 ```js
 (x) => x * 2                    // ein Ausdruck: implizites return
 (x) => { return x * 2 }         // Block: return nötig
@@ -38,6 +40,7 @@ ständig — jedes `map(...)` bekommt eine Funktion als Argument.
 In JavaScript bekommt eine klassische Funktion ihr `this` **beim Aufruf** zugewiesen, nicht
 beim Schreiben. Wer sie aufruft, bestimmt, was `this` ist.
 
+<!-- example -->
 ```js
 class Kurs {
   constructor(name) { this.name = name }
@@ -71,6 +74,7 @@ kommst du mit `this` fast nie in Berührung — genau deshalb wird es gerne empf
 
 ### Closures
 
+<!-- example -->
 ```js
 function zaehler(beginn) {
   let stand = beginn
@@ -92,6 +96,7 @@ Das ist keine Kuriosität — es ist genau das Prinzip, auf dem Composables in
 
 ### Standardwerte und Rest
 
+<!-- example -->
 ```js
 function begruesse(name, gruss = 'Hallo') { ... }
 function summe(...zahlen) { return zahlen.reduce((a, b) => a + b, 0) }
@@ -105,6 +110,7 @@ Der Standardwert greift bei `undefined`, **nicht** bei `null`.
 
 Jede Datei ist ein eigener Namensraum. Nichts ist global.
 
+<!-- example -->
 ```js
 // grades.js
 export function average(noten) { ... }        // benannter Export
@@ -112,6 +118,7 @@ export const MAX = 5
 export default class Register { ... }         // Standard-Export, höchstens einer
 ```
 
+<!-- example -->
 ```js
 // woanders.js
 import Register, { average, MAX } from './grades.js'
@@ -147,6 +154,7 @@ Ergebnis da ist, kommt eine Rückmeldung.
 Ein `Promise` ist die Zusage auf ein späteres Ergebnis. Drei Zustände: *pending*,
 *fulfilled*, *rejected*.
 
+<!-- example -->
 ```js
 function warte(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -155,6 +163,7 @@ function warte(ms) {
 
 ### `async` / `await`
 
+<!-- example -->
 ```js
 async function laden(id) {
   const antwort = await fetch(`/api/items/${id}`)
@@ -177,6 +186,7 @@ async function laden(id) {
 
 Der häufigste Performance-Fehler:
 
+<!-- example -->
 ```js
 // LANGSAM: jede Anfrage wartet auf die vorige
 for (const id of ids) {
@@ -200,6 +210,7 @@ Eingabe bei — nicht die der Fertigstellung.
 
 ### Fehlerbehandlung
 
+<!-- example -->
 ```js
 try {
   const daten = await laden(id)

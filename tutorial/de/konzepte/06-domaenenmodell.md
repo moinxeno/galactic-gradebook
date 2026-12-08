@@ -43,6 +43,7 @@ mehr.)
 
 Die bessere Antwort: **die Trennung in die Datenstruktur legen.**
 
+<!-- example -->
 ```ts
 export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
 ```
@@ -53,6 +54,7 @@ Diese ID kommt auf zwei Dinge: auf jede **Person** und auf jedes **Fach**. Mehr 
 
 Man könnte auf die Idee kommen, `GradeBook` um eine Ebene zu erweitern:
 
+<!-- example -->
 ```ts
 // NICHT so
 type GradeBook = Record<AcademyId, Record<SubjectId, Record<StudentId, Grade | null>>>
@@ -65,6 +67,7 @@ einen Eintrag hätte?
 
 Es bleibt also bei:
 
+<!-- example -->
 ```ts
 export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 ```
@@ -76,6 +79,7 @@ export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 
 Die eigentliche Trennung sind zwei Funktionen in `src/data/seed.ts`:
 
+<!-- from: reference/src/data/seed.ts -->
 ```ts
 export function studentsOf(academyId: AcademyId): readonly Student[] {
   return students
@@ -95,8 +99,9 @@ Genau dafür lohnt sich eine kleine, gut geschnittene Klasse.
 
 Bei den Jedi heißen Lernende „Padawan", im Imperium „Kadett". Eine 5 heißt bei den Jedi „Von
 der dunklen Seite versucht", im Imperium „Nachschulung angeordnet". Das sind **Daten**, keine
-Fallunterscheidungen:
+Fallunterscheidungen. So sieht der Typ bis Kapitel 20 aus:
 
+<!-- from: steps/20-build-deployment/src/types/domain.ts -->
 ```ts
 export interface Academy extends Identifiable {
   readonly id: AcademyId
@@ -111,11 +116,13 @@ export interface Academy extends Identifiable {
 ```
 
 Der Test dafür: **eine fünfte Akademie hinzuzufügen darf keine Komponente berühren.** Ein
-Eintrag in `academies.ts`, Fixtures, eine Farbpalette — fertig. Wenn du irgendwo ein
+Eintrag in `academies.ts`, die Texte dazu, Fixtures, eine Farbpalette — fertig. Wenn du irgendwo ein
 `if (academy === 'sith')` schreiben musst, gehört dieser Wert stattdessen in die Akademie.
 
-Sobald mehrere Sprachen dazukommen, wandern genau diese Felder in die Sprachdateien
-([Mehrsprachigkeit](15-mehrsprachigkeit.md)) — das Prinzip bleibt, der Ort wird präziser.
+Sobald mehrere Sprachen dazukommen (Kapitel 21), wandern genau diese Felder in die
+Sprachdateien ([Mehrsprachigkeit](15-mehrsprachigkeit.md)). In der fertigen App behält `Academy`
+nur noch die `id`, und die Texte stehen unter `academies.<id>` — das Prinzip bleibt, der Ort wird
+präziser.
 
 `Record<Grade, string>` ist dabei mehr als Bequemlichkeit: weil `Grade` eine Union von fünf
 Literalen ist, **verlangt** der Compiler alle fünf Schlüssel. Eine vergessene 4 ist ein
@@ -123,14 +130,19 @@ Compile-Fehler.
 
 ## Die Typen
 
-`src/types/domain.ts`:
+`src/types/domain.ts`, wiederum mit dem Stand bis Kapitel 20 (Kapitel 21 verschiebt den `name`
+eines Fachs in die Sprachdateien):
 
+<!-- from: steps/20-build-deployment/src/types/domain.ts -->
 ```ts
 export type Role = 'lecturer' | 'student'
 
 export interface Identifiable {
   readonly id: string
 }
+
+export type Grade = 1 | 2 | 3 | 4 | 5
+export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 
 export interface Person extends Identifiable {
   readonly firstName: string
@@ -158,10 +170,7 @@ export interface Subject extends Identifiable {
   readonly academyId: AcademyId    // daraus folgt, wer das Fach sehen darf
 }
 
-export type Grade = 1 | 2 | 3 | 4 | 5
-export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
-
-export type GradeBook = Record<string, Record<string, Grade | null>>
+export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 ```
 
 Vier Entscheidungen, die den Rest der App prägen:
@@ -186,6 +195,7 @@ unterscheiden) und nicht `0` (damit könnte man rechnen).
 
 Dazu zwei Type Guards:
 
+<!-- from: reference/src/types/domain.ts -->
 ```ts
 export function isStudent(user: User): user is Student {
   return user.role === 'student'
@@ -200,10 +210,13 @@ bietet `byId`, `require`, `filter`, `sortBy`, `map` und `all`.
 
 Zwei Punkte, die den Unterschied machen:
 
+<!-- from: reference/src/lib/collection.ts -->
 ```ts
 require(id: string): T {
   const item = this.#byId.get(id)
-  if (item === undefined) throw new Error(`Kein Eintrag mit der ID "${id}" gefunden.`)
+  if (item === undefined) {
+    throw new Error(`No entry with the ID "${id}".`)
+  }
   return item
 }
 ```
@@ -212,9 +225,10 @@ require(id: string): T {
 Nimm `require`, wo eine fehlende ID ein Programmierfehler wäre, und `byId`, wo sie aus einer
 URL kommt und tatsächlich falsch sein kann.
 
+<!-- from: reference/src/lib/collection.ts -->
 ```ts
 sortBy(select: (item: T) => string | number): Collection<T> {
-  const sorted = [...this.#items].sort(...)
+  const sorted = [...this.#items].sort((a, b) => { … })
   return new Collection(sorted)
 }
 ```
@@ -239,6 +253,7 @@ nächste Ansicht zeigt eine andere Reihenfolge, ohne dass jemand etwas geändert
 eine erlaubte Aktion; eine 7 ist ein Fehler. Wären beide `null`, könnte das Formular sie nicht
 auseinanderhalten und würde bei jedem Tippfehler still die Note löschen.
 
+<!-- from: reference/src/lib/grades.ts -->
 ```ts
 export function parseGrade(input: string): Grade | null | undefined {
   const trimmed = input.trim()
@@ -251,12 +266,14 @@ export function parseGrade(input: string): Grade | null | undefined {
 
 Und der Umgang mit `null` beim Rechnen:
 
+<!-- from: reference/src/lib/grades.ts -->
 ```ts
 export function average(grades: readonly (Grade | null)[]): number | null {
   const given = grades.filter((grade): grade is Grade => grade !== null)
   if (given.length === 0) return null       // nicht NaN nach außen lassen
 
-  return given.reduce((total, grade) => total + grade, 0) / given.length
+  const sum = given.reduce((total, grade) => total + grade, 0)
+  return sum / given.length
 }
 ```
 
@@ -264,9 +281,10 @@ export function average(grades: readonly (Grade | null)[]): number | null {
 
 `src/data/` — eine Datei je Sorte, plus `seed.ts`, das alles zusammensetzt.
 
+<!-- from: reference/src/data/lecturers.ts -->
 ```ts
 export const LECTURERS = [
-  { id: 'd01', firstName: 'Yoda', lastName: 'Yoda', academicTitle: 'Großmeister des Ordens',
+  { id: 'd01', firstName: 'Yoda', lastName: 'Yoda', academicTitle: 'Grand Master of the Order',
     role: 'lecturer', academyId: 'jedi' },
   …
 ] as const satisfies readonly Lecturer[]
@@ -283,6 +301,7 @@ sein.** Der Login sucht in *einer* Sammlung über alle Personen — zwei Leute m
 Nachnamen wären nicht auflösbar. In der Referenz gibt es dafür einen eigenen Test, der sofort
 anschlägt, wenn jemand einen doppelten Namen ergänzt:
 
+<!-- from: reference/src/data/__tests__/academies.spec.ts -->
 ```ts
 const logins = users.map((user) => toUsername(user.lastName))
 expect(new Set(logins).size).toBe(logins.length)
@@ -290,6 +309,7 @@ expect(new Set(logins).size).toBe(logins.length)
 
 ### Die Notenmatrix als Funktion, nicht als Konstante
 
+<!-- from: reference/src/data/seed.ts -->
 ```ts
 export function createGradeBook(): GradeBook {
   const book: GradeBook = {}
@@ -327,6 +347,7 @@ bewertet", und du müsstest überall doppelt prüfen.
 
 ## Der Login-Name
 
+<!-- from: reference/src/lib/strings.ts -->
 ```ts
 const GERMAN_REPLACEMENTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }
 
@@ -335,7 +356,7 @@ export function toUsername(lastName: string): string {
     .toLowerCase()
     .replace(/[äöüß]/g, (char) => GERMAN_REPLACEMENTS[char] ?? char)
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]/g, '')
 }
 ```
