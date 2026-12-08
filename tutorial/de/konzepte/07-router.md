@@ -160,14 +160,17 @@ Der `redirect`-Parameter merkt sich das ursprüngliche Ziel:
 
 ```ts
 const redirect = route.query.redirect
-if (typeof redirect === 'string' && redirect.startsWith('/')) {
+if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
   router.push(redirect)
 }
 ```
 
-Die Prüfung auf `startsWith('/')` gehört dazu. Ein Query-Parameter kommt aus der URL und ist
-von außen beeinflussbar — ohne Prüfung ließe sich jemand über einen präparierten Link nach dem
-Anmelden auf eine fremde Adresse schicken (eine offene Weiterleitung).
+Die Prüfung gehört dazu, weil ein Query-Parameter aus der URL kommt und von außen
+beeinflussbar ist. `router.push` selbst verlässt deine Website nie, `window.location` aber
+schon. Ohne Prüfung ließe sich nach einem späteren Wechsel darauf jemand über einen
+präparierten Link nach dem Anmelden auf eine fremde Adresse schicken (eine offene
+Weiterleitung). `//example.com` muss eigens ausgeschlossen werden, weil es mit `/` beginnt und
+trotzdem einen anderen Host nennt.
 
 ## Navigieren
 
@@ -205,6 +208,12 @@ onBeforeRouteLeave(() => {
 Das brauchst du in [Ansicht der Lehrenden](10-dozenten-view.md): wer 15 Noten eingetragen und
 nicht gespeichert hat, soll nicht mit einem Fehlklick alles verlieren. Der Guard hängt an der
 Komponente und verschwindet mit ihr.
+
+Zweierlei übersieht man leicht. Ändert sich nur ein Routen-Parameter, wird die Komponente
+wiederverwendet und *nicht verlassen*, du brauchst also zusätzlich `onBeforeRouteUpdate`. Und
+ein Leave-Guard läuft vor dem globalen `beforeEach`: Melde erst ab, nachdem er zugestimmt hat
+(siehe `signOut` im Router der Referenz), sonst wird er gefragt, wenn niemand mehr angemeldet
+ist.
 
 ## Der Rahmen
 
@@ -259,7 +268,7 @@ rendert `<RouterView />`.
 
 ## In der Referenz
 
-- `reference/src/router/index.ts` — Routen, typisiertes `meta`, Guard, `homeRouteFor`
+- `reference/src/router/index.ts` — Routen, typisiertes `meta`, Guard, `homeRouteFor`, `signOut`
 - `reference/src/App.vue`, `reference/src/components/AppNav.vue`
 - `reference/src/views/LoginView.vue` — Umgang mit `redirect`
-- `reference/src/views/lecturer/GradeEntryView.vue` — `onBeforeRouteLeave`
+- `reference/src/views/lecturer/GradeEntryView.vue` — `onBeforeRouteLeave`, `onBeforeRouteUpdate`

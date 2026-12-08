@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { signOut } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import { useAcademyLabels } from '@/composables/useAcademyLabels'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -10,17 +11,11 @@ import LanguageSelect from '@/components/LanguageSelect.vue'
 
 const { t } = useI18n()
 const auth = useAuthStore()
-const router = useRouter()
 
 // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
 // the value once, and the navigation would never update.
 const { currentUser, academy, isLecturer } = storeToRefs(auth)
 const labels = useAcademyLabels(() => academy.value?.id)
-
-function handleLogout() {
-  auth.logout()
-  router.push({ name: 'login' })
-}
 </script>
 
 <template>
@@ -55,7 +50,7 @@ function handleLogout() {
         </span>
         <!-- Always there - before signing in too. -->
         <LanguageSelect />
-        <BaseButton v-if="currentUser" variant="ghost" @click="handleLogout">
+        <BaseButton v-if="currentUser" variant="ghost" @click="signOut">
           {{ t('nav.signOut') }}
         </BaseButton>
       </div>

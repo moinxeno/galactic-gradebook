@@ -87,7 +87,21 @@ Verwendung auf der Seite wechselt die Farbe.
 
    Es gibt noch eine Feinheit, die man erst beim Ausprobieren bemerkt: Nach der Anmeldung muss die
    angemeldete Akademie als Vorschau gemerkt werden. Sonst gäbe es beim Abmelden einen optischen Sprung,
-   und wer die Sith-Akademie verlässt, stünde plötzlich im hellen Jedi-Design.
+   und wer die Sith-Akademie verlässt, stünde plötzlich im hellen Jedi-Design. Ergänze dafür diesen Watcher
+   in `useAcademyTheme`:
+
+   ```ts
+   watch(
+     academy,
+     (value) => {
+       if (value !== null) previewAcademyId.value = value.id
+     },
+     { immediate: true },
+   )
+   ```
+
+   `immediate: true` zählt nach einem Neuladen. Die wiederhergestellte Sitzung ist von Anfang an da,
+   `academy` *ändert* sich also nie, und ohne die Option würde sie nie gemerkt.
 
 7. **Verhindere ein Aufblitzen beim Laden.** Zwischen dem ersten Zeichnen der Seite durch den Browser und
    dem Start von Vue erschiene die Seite kurz ohne Theme. Die Lösung gehört ins HTML und nicht ins
@@ -128,7 +142,7 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 
 - [ ] Die Wahl einer anderen Akademie auf dem Anmeldebildschirm ändert das **ganze** Erscheinungsbild.
 - [ ] Nach der Anmeldung gilt das Theme der Akademie der angemeldeten Person.
-- [ ] Beim Abmelden gibt es keinen plötzlichen Farbwechsel.
+- [ ] Beim Abmelden gibt es keinen plötzlichen Farbwechsel, auch nicht nach einem Neuladen.
 - [ ] Imperium und Sith lassen sich auch ohne Text unterscheiden.
 - [ ] In den dunklen Themes sind auch Scrollbalken und Formularelemente dunkel.
 - [ ] Beim Neuladen blitzt keine Seite ohne Theme auf.
@@ -675,22 +689,17 @@ const EMBLEMS = {
 ```vue
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import { signOut } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '@/components/base/BaseButton.vue'
 import AcademyEmblem from '@/components/AcademyEmblem.vue'
 
 const auth = useAuthStore()
-const router = useRouter()
 
 // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
 // the value once, and the navigation would never update.
 const { currentUser, academy, isLecturer } = storeToRefs(auth)
-
-function handleLogout() {
-  auth.logout()
-  router.push({ name: 'login' })
-}
 </script>
 
 <template>
@@ -723,7 +732,7 @@ function handleLogout() {
         <span class="hidden text-sm text-ink-soft sm:inline">
           Hello {{ currentUser.firstName }}
         </span>
-        <BaseButton variant="ghost" @click="handleLogout">Sign out</BaseButton>
+        <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
       </div>
     </div>
   </header>
@@ -780,9 +789,15 @@ export function useAcademyTheme(): void {
   // After signing in, remember the real academy as the preview. Otherwise
   // signing out would be a visual jump: someone signing out of Sith would land
   // back in the bright Jedi design.
-  watch(academy, (value) => {
-    if (value !== null) previewAcademyId.value = value.id
-  })
+  // `immediate`: after a reload the restored session is already there when this
+  // runs. It never "changes", but it has to be remembered all the same.
+  watch(
+    academy,
+    (value) => {
+      if (value !== null) previewAcademyId.value = value.id
+    },
+    { immediate: true },
+  )
 
   // watchEffect instead of watch: the dependencies are detected on the first
   // run, and that first run happens immediately - exactly what's needed here.
@@ -840,8 +855,9 @@ function handleSubmit() {
   }
 
   // `redirect` comes from the guard when someone opened a protected URL
-  // directly. It's a query parameter and therefore controlled from outside -
-  // accept only a path within this app, or you've built an open redirect.
+  // directly. It's a query parameter and therefore controlled from outside, so
+  // accept only a path within this app. `router.push` never leaves the site,
+  // but `window.location` would - and `//example.com` also starts with "/".
   const redirect = route.query.redirect
   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
     router.push(redirect)

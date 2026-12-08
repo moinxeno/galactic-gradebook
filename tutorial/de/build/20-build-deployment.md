@@ -210,6 +210,8 @@ src/
   types/
     domain.ts
   views/
+    __tests__/
+      GradeEntryView.spec.ts
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue

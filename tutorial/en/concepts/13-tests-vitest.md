@@ -340,6 +340,7 @@ Then: `npm run test:unit` has to be green, and `npm run build` (which runs `type
 ## In the reference
 
 - `reference/src/lib/__tests__/`, `reference/src/stores/__tests__/`, `reference/src/composables/__tests__/`,
-  `reference/src/components/__tests__/`, `reference/src/i18n/__tests__/` — 85 tests
+  `reference/src/components/__tests__/`, `reference/src/views/__tests__/`,
+  `reference/src/data/__tests__/`, `reference/src/i18n/__tests__/` — 91 tests
 - `reference/tsconfig.vitest.json` — including the `lib` fix
 - `reference/vitest.setup.ts` — the jsdom stand-in for `<dialog>`

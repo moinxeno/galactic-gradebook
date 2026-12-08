@@ -52,6 +52,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   experiment in chapter 03 (the browser blocks it; an empty field is what slips through), view
   reuse in chapters 06 and 10, review steps in chapters 08, 10, 14, 18 and 21, and a testing
   helper in chapter 19 that Vue Test Utils does not have.
+- Signing out with unsaved grades now asks first (chapter 11 on). Before, the session ended
+  before the view could ask, and from chapter 15 on the draft was lost without a word.
+- Switching directly from one subject to another, for example through the browser history, no
+  longer discards the draft without asking (`onBeforeRouteUpdate`, chapter 11 on).
+- Invalid grade input no longer stays in the field: leaving the field restores the real value
+  (chapter 11 on).
+- Signing out after a reload no longer jumps to the Jedi theme (chapter 18 on).
+- Chapter 09 and the Router concept page overstated the open-redirect risk: `router.push` never
+  leaves the site. Explanation, code comment and review step are corrected.
+- Tests for the four behaviour fixes (chapter 19 on).
 - The previous 17 topic-based tutorial pages now live under `tutorial/de/konzepte/` and
   `tutorial/en/concepts/`, to make room for the build track.
 - Reference app routes translated to English: `/dozent/faecher` → `/lecturer/subjects`,

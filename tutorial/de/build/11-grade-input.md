@@ -17,11 +17,12 @@ Felder mit zufälligen Noten füllt, und eine Rückfrage, die ungespeicherte Arb
 
 ```mermaid
 flowchart TD
-  Entry["GradeEntryView.vue<br/>+ fillRandom()<br/>+ onBeforeRouteLeave"] --> Input["+ components/GradeInput.vue"]
+  Entry["GradeEntryView.vue<br/>+ fillRandom()<br/>+ Route-Guards"] --> Input["+ components/GradeInput.vue"]
   Entry --> Random["+ composables/useRandomGrades.ts"]
   Input --> Lib["lib/grades.ts<br/>+ parseGrade()"]
+  Nav["AppNav.vue"] --> Router["router/index.ts<br/>+ signOut()"]
   classDef new stroke-width:3px
-  class Input,Random,Entry new
+  class Input,Random,Entry,Router new
 ```
 
 ## Der Weg
@@ -74,6 +75,18 @@ flowchart TD
    gültig. Tippst du eine 9 über eine vorhandene Note, erscheint am Feld die Meldung „only 1–5", und die
    vorherige Note bleibt unangetastet.
 
+   Ein Fall bleibt übrig. Die abgelehnte 9 steht noch im Feld, obwohl sie nicht zählt, und von außen kann
+   sie nichts überschreiben, weil sich `model` nicht geändert hat. *Discard* wäre nicht einmal aktiv. Die
+   Komponente nimmt den Text deshalb zurück, sobald das Feld verlassen wird:
+
+   ```ts
+   function restore() {
+     if (invalid.value) text.value = String(model.value ?? '')
+   }
+   ```
+
+   Binde die Funktion mit `@blur="restore"` an das `<input>`.
+
 3. **Ergänze Barrierefreiheit, die fast nichts kostet.** Zehn Felder ohne sichtbare Beschriftung brauchen
    je ein `aria-label` wie `Assessment for Ahsoka Tano`, sonst würde ein Screenreader zehnmal
    hintereinander „Textfeld" ansagen. Die Fehlermeldung braucht eine eigene ID, die `useId()` erzeugt.
@@ -114,15 +127,56 @@ flowchart TD
 
    Ergänze neben den anderen drei einen Button mit der Beschriftung *Fill at random*.
 
-6. **Frage nach, bevor jemand mit ungespeicherten Änderungen geht.** `onBeforeRouteLeave` registriert
-   einen Guard, der zu dieser Komponente gehört und mit ihr verschwindet:
+6. **Frage nach, bevor ungespeicherte Änderungen verloren gehen.** Ein Guard, den du innerhalb einer
+   Komponente registrierst, gehört zu ihr und verschwindet mit ihr. Du brauchst zwei davon, weil der Draft
+   auf zwei Wegen verloren gehen kann:
 
    ```ts
-   onBeforeRouteLeave(() => {
+   function confirmDiscard() {
      if (!isDirty.value) return true
      return window.confirm('There are unsaved assessments. Leave the page anyway?')
-   })
+   }
+
+   onBeforeRouteLeave(confirmDiscard)
+   onBeforeRouteUpdate(confirmDiscard)
    ```
+
+   `onBeforeRouteLeave` läuft, wenn du zu einer anderen View navigierst. Ändert sich nur das Fach in der
+   Adresse, etwa über den Browserverlauf, behält Vue dieselbe Komponente, es wird also nichts
+   „verlassen". Für diesen Fall ist `onBeforeRouteUpdate` da.
+
+7. **Lass auch das Abmelden nachfragen.** Bisher meldet `AppNav` dich zuerst ab und navigiert danach.
+   Dein Guard läuft dann, wenn niemand mehr angemeldet ist: Antwortest du mit „Nein", bleibst du auf einer
+   Seite, die du gar nicht mehr sehen darfst. Sobald die View von der angemeldeten Person abhängt, in
+   [Kapitel 15](15-vier-akademien.md), würde sie die ungespeicherten Änderungen nicht einmal bemerken. Die
+   Reihenfolge muss umgekehrt sein: erst die Seite verlassen, dann abmelden. Ergänze in
+   `router/index.ts`:
+
+   ```ts
+   let signingOut = false
+
+   // inside router.beforeEach, before the other checks
+   if (signingOut && to.name === 'login') {
+     auth.logout()
+     return true
+   }
+
+   // below the guard; export it next to homeRouteFor
+   async function signOut() {
+     signingOut = true
+     try {
+       await router.push({ name: 'login' })
+     } finally {
+       signingOut = false
+     }
+   }
+   ```
+
+   Das funktioniert, weil der Leave-Guard einer Komponente *vor* dem globalen `beforeEach` läuft. Zum
+   Zeitpunkt der Frage bist du noch angemeldet, und „Nein" bricht die gesamte Navigation ab. Erst wenn die
+   Navigation daran vorbeikommt, beendet der globale Guard die Sitzung. Ohne diesen Sonderfall schickte
+   der Guard eine angemeldete Person von `login` sofort zurück auf ihre Startseite. In `AppNav` ruft der
+   Button nun `signOut` auf, `handleLogout` und `useRouter` werden nicht mehr gebraucht.
 
 ### Feinschliff
 
@@ -154,7 +208,12 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
       **vorherige Wert bleibt erhalten**.
 - [ ] Ein geleertes Feld wird als „nicht bewertet" gespeichert, ohne Fehlermeldung.
 - [ ] Beim Wechsel in ein anderes Fach werden alle Felder ersetzt, keines behält einen alten Wert.
+- [ ] Tippe eine `9` in ein Feld und klicke woandershin. Das Feld zeigt wieder seinen vorherigen Inhalt.
 - [ ] Verlässt du die Seite mit ungespeicherten Änderungen, wirst du um Bestätigung gebeten.
+- [ ] Auch *Sign out* fragt bei ungespeicherten Änderungen nach. Antwortest du mit „Nein", bist du weiter
+      angemeldet, und deine Eingaben sind noch da.
+- [ ] Öffne ein Fach, dann über die Übersicht ein anderes, und ändere dort eine Note. Führe in der
+      Browserkonsole `history.go(-2)` aus. Du wirst gefragt, bevor das erste Fach erscheint.
 - [ ] Ein Screenreader oder die Barrierefreiheitsansicht der DevTools liest den Namen jedes Felds vor.
 
 ## Commit
@@ -183,7 +242,7 @@ Mit deinem vergleichen (im Tutorial-Repository ausführen):
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/11-grade-input
 ```
 
-**4 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
+**6 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
 
 ```text
 .vscode/
@@ -194,7 +253,7 @@ src/
   assets/
     main.css
   components/
-    AppNav.vue
+    AppNav.vue  ✎ geändert
     GradeBadge.vue
     GradeInput.vue  ★ neu
     StatTile.vue
@@ -209,7 +268,7 @@ src/
     grades.ts  ✎ geändert
     strings.ts
   router/
-    index.ts
+    index.ts  ✎ geändert
   stores/
     auth.ts
     grades.ts
@@ -237,6 +296,46 @@ tsconfig.json
 tsconfig.node.json
 vite.config.ts
 ```
+
+<details><summary><code>src/components/AppNav.vue</code> — geändert</summary>
+
+```vue
+<script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { RouterLink } from 'vue-router'
+import { signOut } from '@/router'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+
+// storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+// the value once, and the navigation would never update.
+const { currentUser } = storeToRefs(auth)
+</script>
+
+<template>
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-3xl items-center gap-6 px-8 py-3">
+      <RouterLink :to="{ name: 'home' }" class="font-semibold text-slate-800">
+        Galactic Gradebook
+      </RouterLink>
+
+      <div v-if="currentUser" class="ml-auto flex items-center gap-3">
+        <span class="text-sm text-slate-500">Hello {{ currentUser.firstName }}</span>
+        <button
+          type="button"
+          class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+          @click="signOut"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+</template>
+```
+
+</details>
 
 <details><summary><code>src/components/GradeInput.vue</code> — neu</summary>
 
@@ -290,6 +389,13 @@ watch(text, (value) => {
   model.value = parsed
 })
 
+// An invalid entry never reaches the model, so it must not outlive the visit to
+// the field. Otherwise a "9" stays on screen while the old grade is what counts,
+// and nothing can reset it, because the model doesn't change.
+function restore() {
+  if (invalid.value) text.value = String(model.value ?? '')
+}
+
 // Unique per instance - the component sits on the page ten times, and
 // duplicate IDs break the link for screen readers.
 const hintId = useId()
@@ -309,6 +415,7 @@ const describedBy = computed(() => (invalid.value ? hintId : undefined))
       placeholder="–"
       class="h-9 w-14 rounded border text-center text-sm font-semibold tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none"
       :class="invalid ? 'border-red-500' : 'border-slate-300'"
+      @blur="restore"
     />
     <span v-if="invalid" :id="hintId" class="mt-1 text-xs text-red-600">only 1–5</span>
   </div>
@@ -441,12 +548,143 @@ export function gradedCount(grades: readonly (Grade | null)[]): number {
 
 </details>
 
+<details><summary><code>src/router/index.ts</code> — geändert</summary>
+
+```ts
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import type { Role } from '@/types/domain'
+
+/**
+ * Declaration merging: TypeScript lets you extend an interface from a foreign
+ * module. That makes `meta` type-safe - `meta: { rolle: 'x' }` is now a compile
+ * error instead of a silent bug.
+ */
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Reachable without signing in. */
+    public?: boolean
+    /** Only reachable for this role. */
+    role?: Role
+  }
+}
+
+const router = createRouter({
+  // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/LoginView.vue'),
+      meta: { public: true },
+    },
+    {
+      // Catch-all entry: the guard below forwards depending on the role.
+      path: '/',
+      name: 'home',
+      redirect: { name: 'login' },
+    },
+    {
+      path: '/lecturer/subjects',
+      name: 'lecturer-subjects',
+      // `() => import(...)` loads the view on its first visit only - the build
+      // turns it into a separate file (chapter 20 shows it).
+      component: () => import('@/views/lecturer/SubjectListView.vue'),
+      meta: { role: 'lecturer' },
+    },
+    {
+      path: '/lecturer/subjects/:subjectId',
+      name: 'lecturer-grade-entry',
+      // `props: true` passes the route params in as props. The view never
+      // calls useRoute() itself and stays testable in isolation.
+      props: true,
+      component: () => import('@/views/lecturer/GradeEntryView.vue'),
+      meta: { role: 'lecturer' },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { public: true },
+    },
+  ],
+})
+
+/** Where a role lands after signing in. */
+function homeRouteFor(role: Role) {
+  // There are no trainee views yet - chapter 13 adds them.
+  return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
+}
+
+/** True while `signOut()` is navigating; the guard below reads it. */
+let signingOut = false
+
+/**
+ * One global guard instead of `beforeEnter` per route: the rule ("signed in,
+ * with the right role") applies to everything. Repeat it per route, and the
+ * new route you forget stays unprotected.
+ *
+ * Return value: `true`/nothing = let through, a route object = redirect.
+ */
+router.beforeEach((to) => {
+  // The store may only be fetched *inside* the guard - when this module is
+  // imported, the Pinia instance doesn't exist yet.
+  const auth = useAuthStore()
+
+  // Signing out. A view's own leave guard has run before this one, with the
+  // user still signed in, and has agreed. Only now does the session end.
+  if (signingOut && to.name === 'login') {
+    auth.logout()
+    return true
+  }
+
+  if (!auth.isAuthenticated) {
+    if (to.meta.public) return true
+    // Remember the destination, so sign-in can continue straight there.
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  const role = auth.role!
+
+  // Signed in, but on login or the catch-all entry -> to your own home route.
+  if (to.name === 'login' || to.name === 'home') {
+    return homeRouteFor(role)
+  }
+
+  // Wrong role -> back to your own home route instead of an error page.
+  if (to.meta.role !== undefined && to.meta.role !== role) {
+    return homeRouteFor(role)
+  }
+
+  return true
+})
+
+/**
+ * Leaves the page first and signs out second. The other way round, a view with
+ * unsaved work would be asked about it when its user is already gone.
+ */
+async function signOut() {
+  signingOut = true
+  try {
+    await router.push({ name: 'login' })
+  } finally {
+    signingOut = false
+  }
+}
+
+export default router
+export { homeRouteFor, signOut }
+```
+
+</details>
+
 <details><summary><code>src/views/lecturer/GradeEntryView.vue</code> — geändert</summary>
 
 ```vue
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, onBeforeRouteLeave } from 'vue-router'
+import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { students, subjects } from '@/data/seed'
 import { useGradesStore } from '@/stores/grades'
 import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
@@ -510,13 +748,18 @@ function save() {
 }
 
 /**
- * Protection against losing data by accident. `onBeforeRouteLeave` is a guard
- * attached to *this component* - it disappears along with it.
+ * Protection against losing data by accident. These guards are attached to
+ * *this component* - they disappear along with it. Two of them, because the
+ * draft can get lost in two ways: leaving the view, or staying in it while the
+ * URL switches to another subject (the browser history can do that).
  */
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
   return window.confirm('There are unsaved assessments. Leave the page anyway?')
-})
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 </script>
 
 <template>

@@ -203,9 +203,14 @@ export function useAcademyTheme(): void {
 
   // Nach dem Anmelden die echte Akademie als Vorschau merken - sonst waere
   // das Abmelden ein optischer Sprung zurueck auf Jedi.
-  watch(academy, (value) => {
-    if (value !== null) previewAcademyId.value = value.id
-  })
+  // immediate: auch eine nach dem Neuladen wiederhergestellte Sitzung zaehlt
+  watch(
+    academy,
+    (value) => {
+      if (value !== null) previewAcademyId.value = value.id
+    },
+    { immediate: true },
+  )
 
   watchEffect(() => {
     document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value

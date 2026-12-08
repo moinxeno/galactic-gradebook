@@ -153,14 +153,16 @@ The `redirect` parameter remembers the original destination:
 
 ```ts
 const redirect = route.query.redirect
-if (typeof redirect === 'string' && redirect.startsWith('/')) {
+if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
   router.push(redirect)
 }
 ```
 
-The `startsWith('/')` check is part of it. A query parameter comes from the URL and can be
-influenced from outside — without the check, a crafted link could send someone to a foreign
-address after signing in (an open redirect).
+The check is part of it, because a query parameter comes from the URL and can be influenced from
+outside. `router.push` itself never leaves your site, but `window.location` does. Without the
+check, a later switch to it would let a crafted link send someone to a foreign address after
+signing in (an open redirect). `//example.com` has to be excluded separately, because it starts
+with `/` and still names another host.
 
 ## Navigating
 
@@ -198,6 +200,11 @@ onBeforeRouteLeave(() => {
 You'll need this in [The instructor view](10-instructor-view.md): someone who entered ten
 assessments and didn't save shouldn't lose everything to a stray click. The guard hangs off the
 component and disappears with it.
+
+Two things are easy to miss. When only a route parameter changes, the component is reused and
+*not left*, so you need `onBeforeRouteUpdate` as well. And a leave guard runs before the global
+`beforeEach`: sign out only after it has agreed (see `signOut` in the reference router), or it is
+asked when the user is already gone.
 
 ## The shell
 
@@ -252,7 +259,7 @@ rendered by `<RouterView />`.
 
 ## In the reference
 
-- `reference/src/router/index.ts` — routes, typed `meta`, guard, `homeRouteFor`
+- `reference/src/router/index.ts` — routes, typed `meta`, guard, `homeRouteFor`, `signOut`
 - `reference/src/App.vue`, `reference/src/components/AppNav.vue`
 - `reference/src/views/LoginView.vue` — handling `redirect`
-- `reference/src/views/lecturer/GradeEntryView.vue` — `onBeforeRouteLeave`
+- `reference/src/views/lecturer/GradeEntryView.vue` — `onBeforeRouteLeave`, `onBeforeRouteUpdate`

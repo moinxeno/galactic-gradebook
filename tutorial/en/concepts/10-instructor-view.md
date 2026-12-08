@@ -189,6 +189,15 @@ const hintId = useId()
 `aria-describedby` points at the message. Ten fields with the same hard-coded ID would all
 point at the same one.
 
+Rejected text must not stay behind, or the field shows a 9 while the old grade is what counts.
+Leaving the field (`@blur`) puts the model's value back:
+
+```ts
+function restore() {
+  if (invalid.value) text.value = String(model.value ?? '')
+}
+```
+
 ---
 
 ## Your task
@@ -207,7 +216,8 @@ point at the same one.
 8. A table with a `GradeInput` per row.
 9. Stats from `useGradeStats(draftGrades)` — they should update **live while typing**, not only
    on save.
-10. `onBeforeRouteLeave` with a confirmation when there are unsaved changes.
+10. `onBeforeRouteLeave` and `onBeforeRouteUpdate` with a confirmation when there are unsaved
+    changes.
 
 **`components/GradeInput.vue`:** as described above.
 

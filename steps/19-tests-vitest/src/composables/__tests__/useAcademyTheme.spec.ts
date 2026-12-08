@@ -64,6 +64,18 @@ describe('useAcademyTheme', () => {
     expect(useAcademyPreview().previewAcademyId.value).toBe('empire')
   })
 
+  it('keeps the academy of a restored session after signing out', async () => {
+    // After a reload the user is signed in BEFORE the theme starts watching.
+    const auth = useAuthStore()
+    auth.login('bane', 'bane')
+    runTheme()
+
+    auth.logout()
+    await nextTick()
+
+    expect(document.documentElement.dataset.academy).toBe('sith')
+  })
+
   it('shares the preview state between all callers', () => {
     // The ref sits outside the function - that's why it's the same one.
     const a = useAcademyPreview()

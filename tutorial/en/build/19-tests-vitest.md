@@ -19,8 +19,9 @@ flowchart TD
   T2["+ stores/__tests__/auth.spec.ts"] --> Stores["stores/"]
   T3["+ data/__tests__/academies.spec.ts"] --> Data["data/"]
   T4["+ components/__tests__/<br/>GradeInput · BaseDialog"] --> Comp["components/"]
+  T5["+ views/__tests__/<br/>GradeEntryView"] --> Views["views/"]
   classDef new stroke-width:3px
-  class T1,T2,T3,T4 new
+  class T1,T2,T3,T4,T5 new
 ```
 
 ## The path
@@ -81,9 +82,12 @@ flowchart TD
 5. **Test components last,** and only those with real behaviour.
 
    - `GradeInput` is tested for its central promise: typing a `9` produces **no** `update:modelValue`,
-     and an empty field produces one with `null`.
+     and an empty field produces one with `null`. Invalid text also disappears when the field is left.
    - `BaseDialog` is tested to open and close, and to report back when the browser closes it, which is
      what the Escape key does.
+   - `GradeEntryView` is the one view with behaviour that is easy to break: with unsaved changes, both
+     signing out and switching the subject have to ask first. These guards only run together with a
+     router, so this test uses the real one.
 
    `BaseDialog` first runs into a gap in jsdom, the simulated browser used by the tests, which has no
    `showModal()` and no `close()`. Fill this gap with a few lines in `vitest.setup.ts`, that is, in the
@@ -105,7 +109,7 @@ The test suite is deliberately modest.
 | --- | --- | --- |
 | There are no end-to-end tests. | Playwright would be a tutorial of its own. | — |
 | There is no minimum coverage. | A number does not replace judgement. | — |
-| The views are not tested. | They are almost entirely presentation. | — |
+| Only one view is tested, for its guards. | The others are almost entirely presentation. | — |
 
 ## Review
 
@@ -128,7 +132,7 @@ git add -A && git commit -m "test: Vitest for lib, stores, and components"
 ## Further reading
 
 - [Concepts: Tests](../concepts/13-tests-vitest.md) covers Vitest, store tests and component tests.
-- The listing below contains all nine test files. Read them for their comments as well as their
+- The listing below contains all ten test files. Read them for their comments as well as their
   assertions.
 
 ## Code at the end of this chapter
@@ -142,7 +146,7 @@ Compare it with yours (run from the tutorial repository):
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/19-tests-vitest
 ```
 
-**20 new or changed, 0 deleted** (★ new, ✎ changed):
+**21 new or changed, 0 deleted** (★ new, ✎ changed):
 
 ```text
 .vscode/
@@ -215,6 +219,8 @@ src/
   types/
     domain.ts
   views/
+    __tests__/
+      GradeEntryView.spec.ts  ★ new
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
@@ -371,6 +377,17 @@ describe('GradeInput', () => {
     expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
   })
 
+  it('drops invalid input when the field is left', async () => {
+    const wrapper = mountInput(2)
+    await wrapper.get('input').setValue('9')
+
+    await wrapper.get('input').trigger('blur')
+
+    // The field shows what actually counts again.
+    expect(wrapper.get('input').element.value).toBe('2')
+    expect(wrapper.get('input').attributes('aria-invalid')).toBe('false')
+  })
+
   it('takes over changes from outside', async () => {
     const wrapper = mountInput(1)
 
@@ -451,6 +468,18 @@ describe('useAcademyTheme', () => {
     // Without remembering it, signing out would jump back to Jedi visually.
     expect(document.documentElement.dataset.academy).toBe('empire')
     expect(useAcademyPreview().previewAcademyId.value).toBe('empire')
+  })
+
+  it('keeps the academy of a restored session after signing out', async () => {
+    // After a reload the user is signed in BEFORE the theme starts watching.
+    const auth = useAuthStore()
+    auth.login('bane', 'bane')
+    runTheme()
+
+    auth.logout()
+    await nextTick()
+
+    expect(document.documentElement.dataset.academy).toBe('sith')
   })
 
   it('shares the preview state between all callers', () => {
@@ -966,6 +995,84 @@ describe('useAuthStore', () => {
     expect(window.localStorage.getItem('gradebook.session')).toBe('"d01"')
     // Neither name nor academy end up in storage - both are derived.
     expect(window.localStorage.getItem('gradebook.session')).not.toContain('jedi')
+  })
+})
+```
+
+</details>
+
+<details><summary><code>src/views/__tests__/GradeEntryView.spec.ts</code> — new</summary>
+
+```ts
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { RouterView } from 'vue-router'
+import router, { signOut } from '@/router'
+import { useAuthStore } from '@/stores/auth'
+
+/**
+ * Navigation guards only run together with a router, so these tests use the
+ * real one and render whatever it puts into <RouterView>.
+ */
+async function openSubjectWithUnsavedChanges() {
+  const auth = useAuthStore()
+  auth.login('yoda', 'yoda')
+
+  // f03 has no grades yet, so any entry is an unsaved change.
+  await router.push('/lecturer/subjects/f03')
+  const wrapper = mount(RouterView, { global: { plugins: [router] } })
+  await flushPromises()
+  await wrapper.get('input').setValue('2')
+
+  return { auth, wrapper }
+}
+
+// Unmounting also removes the view's guards before the next test.
+enableAutoUnmount(afterEach)
+
+describe('GradeEntryView: unsaved changes', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('asks before signing out, and "no" keeps you signed in', async () => {
+    const { auth, wrapper } = await openSubjectWithUnsavedChanges()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    await signOut()
+
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(auth.isAuthenticated).toBe(true)
+    expect(router.currentRoute.value.name).toBe('lecturer-grade-entry')
+    expect(wrapper.get('input').element.value).toBe('2')
+  })
+
+  it('signs out after "yes", asking only once', async () => {
+    const { auth } = await openSubjectWithUnsavedChanges()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+
+    await signOut()
+
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(auth.isAuthenticated).toBe(false)
+    expect(router.currentRoute.value.name).toBe('login')
+  })
+
+  it('asks before switching to another subject', async () => {
+    await openSubjectWithUnsavedChanges()
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    // Same view, other subject: this is not "leaving" the component.
+    await router.push('/lecturer/subjects/f01')
+
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(router.currentRoute.value.params.subjectId).toBe('f03')
   })
 })
 ```

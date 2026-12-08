@@ -198,6 +198,15 @@ const hintId = useId()
 `aria-describedby` verweist auf die Meldung. Zehn Felder mit derselben festen ID würden
 alle auf dieselbe zeigen.
 
+Abgelehnter Text darf nicht stehen bleiben, sonst zeigt das Feld eine 9, während die alte Note
+zählt. Beim Verlassen des Felds (`@blur`) kommt der Wert des Modells zurück:
+
+```ts
+function restore() {
+  if (invalid.value) text.value = String(model.value ?? '')
+}
+```
+
 ---
 
 ## Deine Aufgabe
@@ -216,7 +225,8 @@ alle auf dieselbe zeigen.
 8. Tabelle mit `GradeInput` je Zeile.
 9. Kennzahlen aus `useGradeStats(draftGrades)` — sie sollen sich **live beim Tippen**
    aktualisieren, nicht erst beim Speichern.
-10. `onBeforeRouteLeave` mit Rückfrage bei ungespeicherten Änderungen.
+10. `onBeforeRouteLeave` und `onBeforeRouteUpdate` mit Rückfrage bei ungespeicherten
+    Änderungen.
 
 **`components/GradeInput.vue`:** wie oben beschrieben.
 

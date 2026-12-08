@@ -46,6 +46,17 @@ describe('GradeInput', () => {
     expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
   })
 
+  it('drops invalid input when the field is left', async () => {
+    const wrapper = mountInput(2)
+    await wrapper.get('input').setValue('9')
+
+    await wrapper.get('input').trigger('blur')
+
+    // The field shows what actually counts again.
+    expect(wrapper.get('input').element.value).toBe('2')
+    expect(wrapper.get('input').attributes('aria-invalid')).toBe('false')
+  })
+
   it('takes over changes from outside', async () => {
     const wrapper = mountInput(1)
 

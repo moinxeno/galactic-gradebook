@@ -50,6 +50,13 @@ watch(text, (value) => {
   model.value = parsed
 })
 
+// An invalid entry never reaches the model, so it must not outlive the visit to
+// the field. Otherwise a "9" stays on screen while the old grade is what counts,
+// and nothing can reset it, because the model doesn't change.
+function restore() {
+  if (invalid.value) text.value = String(model.value ?? '')
+}
+
 // Unique per instance - the component sits on the page ten times, and
 // duplicate IDs break the link for screen readers.
 const hintId = useId()
@@ -69,6 +76,7 @@ const describedBy = computed(() => (invalid.value ? hintId : undefined))
       placeholder="–"
       class="h-9 w-14 rounded-card border-0 bg-surface text-center text-sm font-semibold text-ink tabular-nums ring-1 focus:ring-2 focus:ring-brand-500 focus:outline-none"
       :class="invalid ? 'ring-red-500' : 'ring-line'"
+      @blur="restore"
     />
     <span v-if="invalid" :id="hintId" class="mt-1 text-xs text-red-600">
       {{ t('grades.onlyOneToFive') }}

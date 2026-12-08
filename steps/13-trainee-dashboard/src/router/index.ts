@@ -69,6 +69,9 @@ function homeRouteFor(role: Role) {
   return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
 }
 
+/** True while `signOut()` is navigating; the guard below reads it. */
+let signingOut = false
+
 /**
  * One global guard instead of `beforeEnter` per route: the rule ("signed in,
  * with the right role") applies to everything. Repeat it per route, and the
@@ -80,6 +83,13 @@ router.beforeEach((to) => {
   // The store may only be fetched *inside* the guard - when this module is
   // imported, the Pinia instance doesn't exist yet.
   const auth = useAuthStore()
+
+  // Signing out. A view's own leave guard has run before this one, with the
+  // user still signed in, and has agreed. Only now does the session end.
+  if (signingOut && to.name === 'login') {
+    auth.logout()
+    return true
+  }
 
   if (!auth.isAuthenticated) {
     if (to.meta.public) return true
@@ -102,5 +112,18 @@ router.beforeEach((to) => {
   return true
 })
 
+/**
+ * Leaves the page first and signs out second. The other way round, a view with
+ * unsaved work would be asked about it when its user is already gone.
+ */
+async function signOut() {
+  signingOut = true
+  try {
+    await router.push({ name: 'login' })
+  } finally {
+    signingOut = false
+  }
+}
+
 export default router
-export { homeRouteFor }
+export { homeRouteFor, signOut }

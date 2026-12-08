@@ -514,21 +514,16 @@ defineProps<{
 ```vue
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import { signOut } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 const auth = useAuthStore()
-const router = useRouter()
 
 // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
 // the value once, and the navigation would never update.
 const { currentUser, academy, isLecturer } = storeToRefs(auth)
-
-function handleLogout() {
-  auth.logout()
-  router.push({ name: 'login' })
-}
 </script>
 
 <template>
@@ -554,7 +549,7 @@ function handleLogout() {
           Hello {{ currentUser.firstName }}
           <span v-if="academy" class="text-slate-400">· {{ academy.shortName }}</span>
         </span>
-        <BaseButton variant="ghost" @click="handleLogout">Sign out</BaseButton>
+        <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
       </div>
     </div>
   </header>
@@ -568,7 +563,7 @@ function handleLogout() {
 ```vue
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, onBeforeRouteLeave } from 'vue-router'
+import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { studentsOf, subjects } from '@/data/seed'
 import { useAuthStore } from '@/stores/auth'
@@ -661,13 +656,18 @@ function save() {
 }
 
 /**
- * Protection against losing data by accident. `onBeforeRouteLeave` is a guard
- * attached to *this component* - it disappears along with it.
+ * Protection against losing data by accident. These guards are attached to
+ * *this component* - they disappear along with it. Two of them, because the
+ * draft can get lost in two ways: leaving the view, or staying in it while the
+ * URL switches to another subject (the browser history can do that).
  */
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
   return window.confirm('There are unsaved assessments. Leave the page anyway?')
-})
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 </script>
 
 <template>
@@ -1173,8 +1173,9 @@ function handleSubmit() {
   }
 
   // `redirect` comes from the guard when someone opened a protected URL
-  // directly. It's a query parameter and therefore controlled from outside -
-  // accept only a path within this app, or you've built an open redirect.
+  // directly. It's a query parameter and therefore controlled from outside, so
+  // accept only a path within this app. `router.push` never leaves the site,
+  // but `window.location` would - and `//example.com` also starts with "/".
   const redirect = route.query.redirect
   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
     router.push(redirect)

@@ -43,9 +43,15 @@ export function useAcademyTheme(): void {
   // After signing in, remember the real academy as the preview. Otherwise
   // signing out would be a visual jump: someone signing out of Sith would land
   // back in the bright Jedi design.
-  watch(academy, (value) => {
-    if (value !== null) previewAcademyId.value = value.id
-  })
+  // `immediate`: after a reload the restored session is already there when this
+  // runs. It never "changes", but it has to be remembered all the same.
+  watch(
+    academy,
+    (value) => {
+      if (value !== null) previewAcademyId.value = value.id
+    },
+    { immediate: true },
+  )
 
   // watchEffect instead of watch: the dependencies are detected on the first
   // run, and that first run happens immediately - exactly what's needed here.

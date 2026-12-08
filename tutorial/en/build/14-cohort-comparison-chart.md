@@ -592,6 +592,9 @@ function homeRouteFor(role: Role) {
   return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
 }
 
+/** True while `signOut()` is navigating; the guard below reads it. */
+let signingOut = false
+
 /**
  * One global guard instead of `beforeEnter` per route: the rule ("signed in,
  * with the right role") applies to everything. Repeat it per route, and the
@@ -603,6 +606,13 @@ router.beforeEach((to) => {
   // The store may only be fetched *inside* the guard - when this module is
   // imported, the Pinia instance doesn't exist yet.
   const auth = useAuthStore()
+
+  // Signing out. A view's own leave guard has run before this one, with the
+  // user still signed in, and has agreed. Only now does the session end.
+  if (signingOut && to.name === 'login') {
+    auth.logout()
+    return true
+  }
 
   if (!auth.isAuthenticated) {
     if (to.meta.public) return true
@@ -625,8 +635,21 @@ router.beforeEach((to) => {
   return true
 })
 
+/**
+ * Leaves the page first and signs out second. The other way round, a view with
+ * unsaved work would be asked about it when its user is already gone.
+ */
+async function signOut() {
+  signingOut = true
+  try {
+    await router.push({ name: 'login' })
+  } finally {
+    signingOut = false
+  }
+}
+
 export default router
-export { homeRouteFor }
+export { homeRouteFor, signOut }
 ```
 
 </details>
@@ -636,7 +659,7 @@ export { homeRouteFor }
 ```vue
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, onBeforeRouteLeave } from 'vue-router'
+import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { students, subjects } from '@/data/seed'
 import { useGradesStore } from '@/stores/grades'
 import { formatAverage } from '@/lib/grades'
@@ -704,13 +727,18 @@ function save() {
 }
 
 /**
- * Protection against losing data by accident. `onBeforeRouteLeave` is a guard
- * attached to *this component* - it disappears along with it.
+ * Protection against losing data by accident. These guards are attached to
+ * *this component* - they disappear along with it. Two of them, because the
+ * draft can get lost in two ways: leaving the view, or staying in it while the
+ * URL switches to another subject (the browser history can do that).
  */
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
   return window.confirm('There are unsaved assessments. Leave the page anyway?')
-})
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 </script>
 
 <template>

@@ -195,9 +195,14 @@ export function useAcademyTheme(): void {
 
   // Remember the real academy as the preview after signing in - otherwise
   // signing out would be a visual jump back to Jedi.
-  watch(academy, (value) => {
-    if (value !== null) previewAcademyId.value = value.id
-  })
+  // immediate: a session restored after a reload counts too
+  watch(
+    academy,
+    (value) => {
+      if (value !== null) previewAcademyId.value = value.id
+    },
+    { immediate: true },
+  )
 
   watchEffect(() => {
     document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value

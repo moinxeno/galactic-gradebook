@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterLink, onBeforeRouteLeave } from 'vue-router'
+import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { studentsOf, subjects } from '@/data/seed'
@@ -98,13 +98,18 @@ function save() {
 }
 
 /**
- * Protection against losing data by accident. `onBeforeRouteLeave` is a guard
- * attached to *this component* - it disappears along with it.
+ * Protection against losing data by accident. These guards are attached to
+ * *this component* - they disappear along with it. Two of them, because the
+ * draft can get lost in two ways: leaving the view, or staying in it while the
+ * URL switches to another subject (the browser history can do that).
  */
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
   return window.confirm(t('lecturer.leaveConfirm'))
-})
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 </script>
 
 <template>

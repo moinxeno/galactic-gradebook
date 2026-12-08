@@ -87,8 +87,7 @@ flowchart TD
 5. **Beachte den Parameter `redirect`.** Nach erfolgreicher Anmeldung soll `LoginView` die Person zu der
    Seite bringen, die sie ursprünglich wollte. Hier ist Vorsicht geboten: `redirect` steht in der URL,
    also kann ihn jeder beliebig setzen, zum Beispiel in einem Link, den er jemand anderem schickt.
-   Akzeptiere nur Adressen innerhalb deiner eigenen App, sonst lässt sich deine Anmeldeseite benutzen, um
-   Menschen auf eine fremde Website zu schicken (das nennt man *Open Redirect*):
+   Akzeptiere nur Pfade innerhalb deiner eigenen App:
 
    ```ts
    const redirect = route.query.redirect
@@ -99,8 +98,14 @@ flowchart TD
    router.push(homeRouteFor(auth.role!))
    ```
 
-   Die zweite Prüfung ist nötig, weil auch `//example.com` mit `/` beginnt und Browser das als
-   *protokollrelativ* lesen, also als „dasselbe Protokoll, aber ein anderer Host".
+   `router.push` behandelt, was es bekommt, als Pfad innerhalb deiner App und verlässt deine Website
+   deshalb nie. Ohne die Prüfung landete eine fremde Adresse bloß auf deiner 404-Seite. Die zwei Zeilen
+   lohnen sich trotzdem. Sie schicken die Person auf eine sinnvolle Seite, und sie schützen dich an dem
+   Tag, an dem jemand `router.push` durch `window.location.assign` ersetzt. Das folgt einer fremden
+   Adresse *sehr wohl*, und deine Anmeldeseite ließe sich dann benutzen, um Menschen auf eine andere
+   Website zu schicken (ein sogenannter *Open Redirect*). Die zweite Bedingung ist da, weil auch
+   `//example.com` mit `/` beginnt und ein Browser das als *protokollrelativ* liest, also als „dasselbe
+   Protokoll, aber ein anderer Host".
 
 6. **Schicke jemanden mit der falschen Rolle auf die eigene Startseite,** nicht auf eine Fehlerseite. Wer
    als lernende Person auf einer Adresse der Lehrenden landet, hat sich schlicht vertan, und eine
@@ -143,8 +148,8 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
       `/login?redirect=/lecturer/subjects`.
 - [ ] Nach der Anmeldung kommst du auf die Seite, die du **ursprünglich** wolltest, nicht auf deine
       Startseite.
-- [ ] Weder `?redirect=https://example.com` noch `?redirect=//example.com` schicken dich auf eine andere
-      Website.
+- [ ] Melde dich auf `/login?redirect=//example.com` mit einem Konto der Lehrenden an. Du landest auf
+      deiner eigenen Startseite, nicht auf der 404-Seite.
 - [ ] Rufst du angemeldet `/login` auf, wirst du direkt auf deine eigene Startseite weitergeleitet.
 - [ ] `/does-not-exist` zeigt die 404-Seite, auch wenn du nicht angemeldet bist.
 - [ ] Nach dem Abmelden bringt dich der Zurück-Button nicht wieder in die geschützte View.
@@ -410,8 +415,9 @@ function handleSubmit() {
   }
 
   // `redirect` comes from the guard when someone opened a protected URL
-  // directly. It's a query parameter and therefore controlled from outside -
-  // accept only a path within this app, or you've built an open redirect.
+  // directly. It's a query parameter and therefore controlled from outside, so
+  // accept only a path within this app. `router.push` never leaves the site,
+  // but `window.location` would - and `//example.com` also starts with "/".
   const redirect = route.query.redirect
   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
     router.push(redirect)
