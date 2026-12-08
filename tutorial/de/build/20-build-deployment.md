@@ -5,12 +5,13 @@
 
 ## Wo du stehst
 
-Die App läuft im Dev-Server und ist getestet. Ausgeliefert hast du noch nie etwas — und der
-Dev-Server ist kein Webserver.
+Die App läuft im Entwicklungsserver und ist getestet. Ausgeliefert hast du noch nichts, und der
+Entwicklungsserver ist nicht dafür gedacht, echten Besuchenden als Webserver zu dienen.
 
 ## Was dazukommt
 
-Ein Produktions-Build, ein Container mit nginx und eine CI, die beides prüft.
+Du erzeugst einen Produktions-Build, steckst ihn in einen Container mit dem Webserver nginx und ergänzt
+eine CI-Pipeline, die beides prüft.
 
 ```mermaid
 flowchart LR
@@ -22,32 +23,31 @@ flowchart LR
 
 ## Der Weg
 
-1. **Das Build-Script aufteilen.** create-vite hat dir `"build": "vue-tsc -b && vite build"`
-   gegeben — erst Typprüfung, dann Build, nacheinander. Ersetze es durch zwei Scripts:
+1. **Teile das Build-Skript auf.** create-vite hat dir `"build": "vue-tsc -b && vite build"` gegeben, das
+   erst die Typen prüft und dann baut, eines nach dem anderen. Ersetze es durch zwei Skripte:
 
    ```json
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
    ```
 
-   `run-p` (aus `npm-run-all2`, seit Kapitel 02 da) führt beide **parallel** aus und scheitert,
-   wenn eines scheitert. `{@}` reicht Argumente durch: `npm run build -- --mode staging` kommt
-   bei `vite build` an.
+   `run-p` stammt aus `npm-run-all2`, das du in Kapitel 02 installiert hast. Es führt beide Aufgaben
+   **parallel** aus und schlägt fehl, wenn eine davon fehlschlägt, was Zeit spart. Der Platzhalter `{@}`
+   reicht Argumente weiter, sodass `npm run build -- --mode staging` bei `vite build` ankommt.
 
-   Dann führ `npm run build` aus und sieh dir die Ausgabe an. Schau in `dist/assets/` — dort
-   siehst du die einzelnen Chunks für die Views, erzeugt durch das `() => import(...)` aus
-   [Kapitel 06](06-router-zwei-views.md).
+   Führe nun `npm run build` aus und sieh dir `dist/assets/` an. Du findest für jede View eine eigene Datei,
+   das Ergebnis des `() => import(...)` aus [Kapitel 06](06-router-zwei-views.md).
 
-2. **`npm run preview`** — das ist der Stand, den echte Nutzende bekommen. Klick ihn einmal ganz
-   durch. Meist merkst du hier, was nur im Dev-Modus funktioniert hat: fehlende Assets, absolute
-   Pfade, ein `console.log`, das da nicht hingehört.
+2. **Führe `npm run preview` aus.** Das zeigt die Fassung, die echte Nutzende bekommen, klicke sie also
+   einmal vollständig durch. Hier entdeckt man meist Dinge, die nur in der Entwicklung funktioniert haben,
+   etwa fehlende Assets, absolute Pfade oder ein `console.log`, das dort nicht hingehört.
 
-3. **Das `Containerfile` in zwei Stufen**, dazu eine `.containerignore`, die `node_modules`,
-   `dist`, `.git` und Co. aus dem Build-Kontext heraushält. Erst Node zum Bauen, dann ein
-   schlankes Image, das nur `dist/` hineinkopiert. Ohne diese Trennung schleppst du
-   `node_modules` in die Produktion.
+3. **Schreibe ein `Containerfile` mit zwei Stufen** und eine `.containerignore`, die `node_modules`,
+   `dist`, `.git` und ähnliche Ordner aus dem Build heraushält. Die erste Stufe baut die App mit Node, die
+   zweite ist ein kleines Image, das nur den Inhalt von `dist/` bekommt. Ohne diese Trennung würdest du
+   `node_modules` mit in die Produktion ausliefern.
 
-4. **`nginx.conf` — und die Regel, ohne die eine SPA kaputt ist:**
+4. **Richte `nginx.conf` ein, einschließlich der Regel, ohne die eine Single-Page-App kaputt ist:**
 
    ```nginx
    location / {
@@ -55,54 +55,63 @@ flowchart LR
    }
    ```
 
-   Ohne sie liefert der direkte Aufruf von `/lecturer/subjects/f01` einen 404 — diese Datei gibt
-   es tatsächlich nicht. Der Router muss den Pfad bekommen, nicht die Suche im Dateisystem.
+   Ohne sie liefert der direkte Aufruf von `/lecturer/subjects/f01` ein „404 Not Found", weil es auf dem
+   Server keine solche Datei gibt. Nur der Router im Browser kennt diese Adresse, der Server muss also mit
+   der App antworten und den Router übernehmen lassen.
 
-5. **Caching richtig setzen:** Die Dateien in `assets/` tragen einen Hash im Namen und dürfen
-   lange gecacht werden; `index.html` darf es **nicht**, sonst bleiben Wiederkehrende für immer
-   in der alten App hängen.
+5. **Stelle das Caching richtig ein.** Die Dateien in `assets/` tragen einen Hash ihres Inhalts im Namen und
+   dürfen deshalb lange zwischengespeichert werden: Ändert sich der Inhalt, ändert sich auch der Name.
+   `index.html` darf **nicht** zwischengespeichert werden, weil sie auf diese Dateien verweist und
+   wiederkehrende Besuchende sonst auf der alten Fassung hängen blieben.
 
-6. **CI:** `.github/workflows/ci.yml` führt bei jedem Push `lint`, `type-check`, `test:unit`,
-   `build` aus — in dieser Reihenfolge, damit die schnellste Prüfung zuerst scheitert. Ein
-   zusätzlicher Schritt nach `lint`: `git diff --exit-code`. Dein `lint`-Script läuft mit
-   `--fix`; in der CI heißt eine Korrektur, dass der Commit nicht sauber war, und das soll rot
-   werden statt still durchzugehen. Der Workflow ist für GitHub; andere Plattformen sehen anders
-   aus, führen aber dieselben vier Befehle aus.
+6. **Ergänze eine CI-Pipeline.** Die Datei `.github/workflows/ci.yml` führt bei jedem Push `lint`,
+   `type-check`, `test:unit` und `build` aus, in dieser Reihenfolge, damit die schnellste Prüfung zuerst
+   fehlschlägt. Nach `lint` gibt es einen zusätzlichen Schritt, nämlich `git diff --exit-code`. Dein
+   `lint`-Skript läuft mit `--fix`; hat es in der CI etwas geändert, war der Commit nicht sauber, und die
+   Pipeline soll fehlschlagen, statt still durchzulaufen. Der Workflow ist für GitHub geschrieben. Andere
+   Plattformen sehen anders aus, führen aber dieselben Befehle aus.
 
-7. **Einmal wirklich starten** — auf deinem Rechner, außerhalb des DevContainers:
+7. **Starte das Ergebnis einmal wirklich,** auf deinem Rechner und außerhalb des DevContainers. Baue zuerst
+   das Image:
 
    ```bash
    podman build -t my-gradebook .
    ```
 
+   Starte es dann:
+
    ```bash
    podman run --rm -p 8080:80 my-gradebook
    ```
 
-   Öffne `http://localhost:8080` und vergiss nicht, eine tiefe URL wie
+   Öffne `http://localhost:8080` und denke daran, auch eine tiefe Adresse wie
    `http://localhost:8080/lecturer/subjects/f03` direkt aufzurufen.
 
 ## Was noch vereinfacht ist
 
+Das Deployment deckt das Wesentliche ab.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Kein Backend, alles im Browser | das ist der Rahmen des Projekts | — |
-| Keine Umgebungsvariablen | es gibt nichts zu konfigurieren | — |
-| Kein Deployment-Ziel | den Container zu starten ist Beweis genug | — |
+| Es gibt kein Backend, alles passiert im Browser. | Das ist der Umfang dieses Projekts. | — |
+| Es gibt keine Umgebungsvariablen. | Es gibt nichts zu konfigurieren. | — |
+| Es gibt kein Ziel, auf das ausgeliefert wird. | Den Container zu starten ist Nachweis genug. | — |
 
 ## Review
 
-- [ ] `npm run build` läuft durch und bricht bei einem Typfehler ab
-- [ ] `dist/assets/` enthält mehrere JS-Dateien, nicht eine große
-- [ ] `npm run preview` verhält sich wie der Dev-Server
-- [ ] Im Container: Der direkte Aufruf von `/lecturer/subjects/f01` liefert die App, keinen 404
-- [ ] Ein Reload auf einer tiefen URL funktioniert
-- [ ] `index.html` wird laut Response-Headern **nicht** lange gecacht
-- [ ] Die CI wird rot, wenn du einen Test kaputt machst
+Bevor du weitermachst, prüfe, ob sich dein Build so verhält.
+
+- [ ] `npm run build` läuft durch und bricht bei einem Typfehler ab.
+- [ ] `dist/assets/` enthält mehrere JavaScript-Dateien statt einer großen.
+- [ ] `npm run preview` verhält sich wie der Entwicklungsserver.
+- [ ] Im Container zeigt der direkte Aufruf von `/lecturer/subjects/f01` die App und keinen 404.
+- [ ] Ein Neuladen auf einer solchen tiefen Adresse funktioniert.
+- [ ] Laut den Antwort-Headern wird `index.html` **nicht** lange zwischengespeichert.
+- [ ] Die CI-Pipeline schlägt fehl, wenn du einen Test kaputt machst.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Deine App lässt sich nun ausliefern. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "build: Produktions-Build und Container mit nginx"
@@ -110,8 +119,9 @@ git add -A && git commit -m "build: Produktions-Build und Container mit nginx"
 
 ## Zum Nachlesen
 
-- [Konzepte: Build und Deployment](../konzepte/14-build-deployment.md) — Build, Containerfile, nginx, CI
-- `reference/Containerfile`, `reference/nginx.conf`
+- [Konzepte: Build und Deployment](../konzepte/14-build-deployment.md) behandelt den Build, das
+  Containerfile, nginx und CI.
+- `reference/Containerfile` und `reference/nginx.conf` zeigen die fertigen Dateien.
 
 ## Code am Ende dieses Kapitels
 

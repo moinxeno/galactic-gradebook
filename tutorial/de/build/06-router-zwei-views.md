@@ -5,13 +5,16 @@
 
 ## Wo du stehst
 
-Fächerliste und Notenformular stecken beide in `App.vue`, umgeschaltet über einen `ref`. Ein
-Reload wirft dich zurück auf die Liste, und einen Link auf ein einzelnes Fach gibt es nicht.
+Fächerliste und Notenansicht stecken beide in `App.vue`, und ein `ref` entscheidet, welche von beiden du
+siehst. Das funktioniert, aber der Browser weiß nichts davon. Lädst du die Seite neu, landest du wieder
+auf der Liste, der Zurück-Button hilft nicht, und du kannst niemandem einen Link auf ein einzelnes Fach
+schicken.
 
 ## Was dazukommt
 
-vue-router mit zwei Routen. `App.vue` wird zur Hülle, die beiden Views ziehen nach
-`src/views/` um. Noch ohne Anmeldung.
+Diese Probleme löst du mit einem Router, der URLs mit Views verbindet. In diesem Kapitel fügst du
+vue-router mit zwei Routen hinzu, verschiebst die beiden Bildschirme in eigene Dateien unter
+`src/views/` und machst aus `App.vue` eine Hülle, die sie umgibt. Eine Anmeldung gibt es noch nicht.
 
 ```mermaid
 flowchart TD
@@ -35,15 +38,17 @@ flowchart LR
 
 ## Der Weg
 
-1. **Installieren und verdrahten.** Der Router ist eine Laufzeitbibliothek — er wird an den
-   Browser ausgeliefert —, also diesmal **ohne** `-D`:
+1. **Installiere den Router und binde ihn ein.** Anders als die Werkzeuge, die du bisher installiert
+   hast, ist der Router Teil der Anwendung selbst: Sein Code wird an den Browser geschickt und läuft
+   dort. Deshalb installierst du ihn **ohne** `-D`:
 
    ```bash
    npm install vue-router
    ```
 
-   Er landet in der `package.json` unter `dependencies`, nicht unter `devDependencies`. Dann in
-   `main.ts`:
+   Du findest ihn in der `package.json` unter `dependencies`, nicht unter `devDependencies`. Das Paket zu
+   installieren genügt aber nicht, denn deine App muss den Router auch kennen. Registriere ihn in
+   `main.ts`, bevor die App eingehängt wird:
 
    ```ts
    import router from './router'
@@ -53,11 +58,16 @@ flowchart LR
    app.mount('#app')
    ```
 
-   `App.vue` schrumpft auf die Überschrift und `<RouterView />` — die Stelle, an der der Router
-   die View rendert, die zur URL passt.
+   `app.use` stellt den Router jeder Komponente zur Verfügung. `App.vue` kann nun auf die Überschrift und
+   ein einziges `<RouterView />` zusammenschrumpfen. Dieses Element ist ein Platzhalter: An dieser Stelle
+   rendert der Router die View, die zur aktuellen URL passt, während alles darum herum auf dem Bildschirm
+   bleibt.
 
-2. **`src/router/index.ts`** mit `createWebHistory`, einer Umleitung von `/` auf die Liste und
-   den beiden Routen. Für die zweite:
+2. **Definiere die Routen.** Lege `src/router/index.ts` an. Diese Datei ist die eine Stelle, die sagt,
+   welche URL welche View zeigt. Sie verwendet `createWebHistory`, wodurch du normal aussehende Pfade wie
+   `/lecturer/subjects` bekommst statt Pfade mit einem `#` darin. Außerdem enthält sie eine Weiterleitung
+   von `/` auf die Fächerliste, damit Besuchende der Startseite nicht vor einem leeren Bildschirm stehen,
+   und die beiden Routen. Die zweite Route verdient einen genaueren Blick:
 
    ```ts
    {
@@ -68,62 +78,91 @@ flowchart LR
    }
    ```
 
-   `props: true` reicht den Routenparameter als Prop herein. Die View ruft dann nie
-   `useRoute()` auf und bleibt für sich testbar — das zahlt sich in
-   [Kapitel 19](19-tests-vitest.md) aus. `() => import(...)` lädt die View erst beim ersten
-   Besuch; in [Kapitel 20](20-build-deployment.md) siehst du in der Build-Ausgabe, dass dabei
-   tatsächlich eigene Dateien entstehen.
+   Der Doppelpunkt in `:subjectId` markiert einen Parameter, also einen Teil des Pfads, der sich von Fach
+   zu Fach ändert. Mit `props: true` reicht der Router diesen Wert als gewöhnliches Prop an die View
+   weiter. Die View muss deshalb den Router nicht fragen, wo sie ist. Das hält sie unabhängig und leicht
+   testbar, weil ein Test einfach ein Prop übergeben kann.
 
-3. **Die beiden Views anlegen** und den Inhalt aus `App.vue` herüberziehen. Die Liste verlinkt
-   mit `<RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }">`
-   statt mit einem Button — benannte Routen mit Parametern, keine zusammengeklebten Strings.
+   Die letzte Zeile, `() => import(...)`, heißt *Lazy Loading*. Der Code der View wird erst geladen, wenn
+   jemand die Route zum ersten Mal besucht, sodass das erste Laden der Seite klein bleibt. In
+   [Kapitel 20](20-build-deployment.md) siehst du in der Build-Ausgabe, dass jede so geladene View
+   tatsächlich eine eigene Datei wird.
 
-4. **`GradeEntryView`** nimmt `defineProps<{ subjectId: string }>()` und sucht das Fach selbst
-   im Seed. Beide Views rufen `createGradeBook()` für ihre eigene, nur lesende Kopie der Noten
-   auf — und beide tragen dieselbe `gradesOf`-Zeile. Diese Verdopplung ist Absicht: Sie ist das
-   Jucken, das ein Store in [Kapitel 10](10-grades-store-und-draft.md) kratzt.
+3. **Lege die beiden Views an.** Verschiebe den Inhalt aus `App.vue` in `SubjectListView.vue` und
+   `GradeEntryView.vue` unter `src/views/lecturer/`. Ersetze in der Liste den Button durch einen Link:
+   `<RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }">`.
 
-5. **Ein unbekanntes Fach abfangen.** Ruf `/lecturer/subjects/f99` auf. Stürzt die View ab, ist
-   das der normale erste Versuch: Eine ID aus der URL ist frei gewählt. Zeig stattdessen eine
-   freundliche Meldung mit einem Link zurück zur Liste.
+   Ein `RouterLink` rendert einen echten Link, man kann ihn also in einem neuen Tab öffnen oder seine
+   Adresse kopieren, und der Router wechselt die View, ohne die Seite neu zu laden. Beachte, dass wir die
+   Route über ihren Namen ansprechen und den Parameter getrennt übergeben. Ändert sich der Pfad einmal,
+   musst du nur die Router-Datei anpassen, weil keine Komponente die URL aus Zeichenketten
+   zusammengeklebt hat.
 
-6. **Der Watcher, den du bald brauchst.** Wechsle über die Liste von `f02` zu `f03`. Hätte die
-   View lokalen State, bliebe er stehen — Vue verwendet die Komponente weiter, weil dieselbe
-   Route passt. Noch merkst du nichts; in [Kapitel 10](10-grades-store-und-draft.md) ist genau
-   das der Bug, durch den du Noten ins falsche Fach einträgst.
+4. **Lass `GradeEntryView` ihr Fach finden.** Die View deklariert
+   `defineProps<{ subjectId: string }>()` und sucht mit der ID das Fach in den Seed-Daten.
+
+   Beide Views rufen nun `createGradeBook()` auf, jede hat also ihre eigene Kopie der Noten, und beide
+   enthalten eine sehr ähnliche Zeile, die die Noten eines Fachs einsammelt. Diese Verdopplung ist
+   Absicht. Sie macht keine Schwierigkeiten, solange die Noten nur angezeigt werden, und wird zu einem
+   echten Problem, sobald eine View sie ändert. Das ist der Moment für einen gemeinsamen Store, in
+   [Kapitel 10](10-grades-store-und-draft.md).
+
+5. **Fange ein unbekanntes Fach ab.** Jetzt, wo die ID aus der URL kommt, kann dort jeder eintippen, was
+   er will. Probiere `/lecturer/subjects/f99`. Stürzt deine View ab, ist das ein sehr typisches Ergebnis
+   eines ersten Versuchs: Die Suche hat nichts gefunden, und das Template hat trotzdem versucht, den Namen
+   des fehlenden Fachs zu lesen. Prüfe diesen Fall und zeige stattdessen eine freundliche Meldung mit
+   einem Link zurück zur Liste.
+
+6. **Merke dir, wie Vue Views wiederverwendet.** Ein Verhalten des Routers macht heute noch keine
+   Probleme, wird aber bald wichtig. Navigierst du *direkt* von einer Fach-URL zu einer anderen, etwa von
+   `f02` zu `f03`, passt beide Male dieselbe Route. Vue behält dann die vorhandene `GradeEntryView` und
+   ändert nur ihr Prop `subjectId`, statt eine neue zu erzeugen.
+
+   Alles, was aus dem Prop berechnet wird, folgt automatisch. Lokaler Zustand, der nur einmal beim
+   Erzeugen der View kopiert wurde, würde dagegen weiter das alte Fach zeigen. Noch merkst du davon
+   nichts, denn die View hat keinen lokalen Zustand, und jeder Link in deiner App führt über die Liste,
+   wodurch eine frische View entsteht. In [Kapitel 10](10-grades-store-und-draft.md) bekommt das Formular
+   lokalen Zustand, und dort schützt du ihn mit einem Watcher.
 
 ### Feinschliff
 
-Größtenteils aus Kapitel 05 übernommen. Neu: der Zurück-Link
-`text-sm text-slate-500 hover:underline` über der Überschrift, und eine Karte für den Fall
-„nicht gefunden" — `rounded-lg border border-slate-200 bg-white p-8`. `inline-block` an ihrem
-Link sorgt dafür, dass der Abstand `mt-4` greift; vertikale Margins wirken an Inline-Elementen
-nicht.
+Das meiste Styling stammt aus [Kapitel 05](05-fachliste.md). Zwei Dinge sind neu. Der Zurück-Link über
+der Überschrift verwendet `text-sm text-slate-500 hover:underline`, damit man ihn leicht findet, ohne dass
+er mit der Überschrift konkurriert. Die Meldung „nicht gefunden" steht in einer Karte mit
+`rounded-lg border border-slate-200 bg-white p-8`. Ihr Link braucht außerdem `inline-block`, weil ein
+Link standardmäßig ein Inline-Element ist und vertikale Außenabstände wie `mt-4` bei Inline-Elementen
+keine Wirkung haben.
 
 ## Was noch vereinfacht ist
 
+Der Router kennt nun deine beiden Bildschirme, aber einiges fehlt noch. Alles davon folgt in einem
+späteren Kapitel.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Jede URL steht allen offen | ohne Anmeldung gibt es nichts zu schützen | [Kapitel 09](09-router-guards.md) |
-| Keine 404-Route | eine Route mehr, sobald der Rest steht | [Kapitel 09](09-router-guards.md) |
-| Nur die Seite der Lehrenden | die Ansicht der Lernenden braucht erst eine Anmeldung | [Kapitel 13](13-student-dashboard.md) |
-| Das Formular zeigt Noten nur an | Eingabe braucht den Draft | [Kapitel 10](10-grades-store-und-draft.md) |
-| Jede View baut ihre eigene Notenmatrix | nur lesend, also merkt es noch niemand | [Kapitel 10](10-grades-store-und-draft.md) |
+| Jede URL steht allen offen. | Ohne Anmeldung gibt es noch nichts zu schützen. | [Kapitel 09](09-router-guards.md) |
+| Es gibt keine 404-Route für unbekannte Pfade. | Das ist eine einzige zusätzliche Route, die wir ergänzen, sobald der Rest steht. | [Kapitel 09](09-router-guards.md) |
+| Es gibt nur die Seite der Lehrenden. | Die Ansicht der Lernenden braucht zuerst eine Anmeldung. | [Kapitel 13](13-student-dashboard.md) |
+| Das Formular zeigt Noten nur an. | Zum Bearbeiten braucht es einen Draft, den wir noch nicht gebaut haben. | [Kapitel 10](10-grades-store-und-draft.md) |
+| Jede View baut ihre eigene Notenmatrix. | Nichts ändert die Noten, also können sich die Kopien nicht widersprechen. | [Kapitel 10](10-grades-store-und-draft.md) |
 
 ## Review
 
-- [ ] `/lecturer/subjects` zeigt die Liste, ein Klick führt nach `/lecturer/subjects/f01`
-- [ ] Ein Reload auf `/lecturer/subjects/f01` zeigt weiterhin dasselbe Fach
-- [ ] Der Zurück-Button des Browsers funktioniert
-- [ ] `/` leitet auf die Liste um
-- [ ] `/lecturer/subjects/f99` zeigt eine Meldung, statt abzustürzen
-- [ ] Im Netzwerk-Tab lädt der erste Klick einen eigenen JS-Chunk
-- [ ] `vue-router` steht in der `package.json` unter `dependencies`, nicht unter
-      `devDependencies`
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] `/lecturer/subjects` zeigt die Liste, und ein Klick auf den Link eines Fachs führt zu dessen eigener
+      URL, zum Beispiel `/lecturer/subjects/f01`.
+- [ ] Ein Neuladen auf `/lecturer/subjects/f01` zeigt wieder dasselbe Fach.
+- [ ] Der Zurück-Button des Browsers bringt dich zur Liste.
+- [ ] Ein Aufruf von `/` leitet auf die Liste weiter.
+- [ ] Ein Aufruf von `/lecturer/subjects/f99` zeigt eine Meldung, statt abzustürzen.
+- [ ] Nach einem Neuladen auf der Liste zeigt der Netzwerk-Tab, dass `GradeEntryView.vue` erst
+      angefordert wird, wenn du zum ersten Mal ein Fach öffnest.
+- [ ] `vue-router` steht in der `package.json` unter `dependencies`, nicht unter `devDependencies`.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Deine App hat nun echte URLs und funktioniert weiterhin. Sichere diesen Stand, bevor du weitermachst.
 
 ```bash
 git add -A && git commit -m "feat: Router mit Fächerliste und Bewertungsformular"
@@ -131,9 +170,10 @@ git add -A && git commit -m "feat: Router mit Fächerliste und Bewertungsformula
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue Router](../konzepte/07-router.md) — Routen, Parameter, `props: true`, Lazy Loading
-- [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) — `dependencies`
-  vs. `devDependencies`
+- [Konzepte: Vue Router](../konzepte/07-router.md) behandelt Routen, Parameter, `props: true` und Lazy
+  Loading ausführlicher.
+- [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) erklärt den Unterschied
+  zwischen `dependencies` und `devDependencies`.
 
 ## Code am Ende dieses Kapitels
 

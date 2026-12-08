@@ -5,14 +5,15 @@
 
 ## Wo du stehst
 
-Der Draft funktioniert, Speichern und Verwerfen auch. Aber eine `9` im Feld landet direkt im
-Draft, und wer mit ungespeicherten Änderungen wegnavigiert, verliert sie ohne ein Wort.
+Der Draft funktioniert, Speichern und Verwerfen ebenfalls. Allerdings wandert eine in ein Feld getippte
+`9` direkt in den Draft, und verlässt du die Seite mit ungespeicherten Änderungen, sind sie ohne ein Wort
+verloren.
 
 ## Was dazukommt
 
-`GradeInput` als eigene Komponente mit einem klaren Versprechen: **Ungültige Eingaben werden
-angezeigt, aber nie nach oben gemeldet.** Dazu „Zufällig ausfüllen" und eine Rückfrage vor dem
-Verlassen.
+Du machst aus der Eingabe eine eigene Komponente, `GradeInput`, die ein klares Versprechen gibt:
+**Ungültige Eingaben werden angezeigt, aber nie weitergegeben.** Außerdem ergänzt du einen Button, der die
+Felder mit zufälligen Noten füllt, und eine Rückfrage, die ungespeicherte Arbeit schützt.
 
 ```mermaid
 flowchart TD
@@ -25,20 +26,21 @@ flowchart TD
 
 ## Der Weg
 
-1. **`parseGrade` in `lib/grades.ts`** — drei Rückgabefälle, und die Unterscheidung ist der
-   ganze Trick:
+1. **Schreibe `parseGrade` in `lib/grades.ts`.** Der Text aus einem Feld kann drei verschiedene Dinge
+   bedeuten, und sie auseinanderzuhalten ist der Schlüssel zur ganzen Komponente:
 
    ```ts
    /** '' -> null (not assessed) · '3' -> 3 · '9' -> undefined (error) */
    export function parseGrade(input: string): Grade | null | undefined
    ```
 
-   „Feld geleert" ist eine gültige Aktion, „Feld enthält 9" ist ein Fehler, den die Oberfläche
-   melden muss. Vorsicht bei `Number('')`, das ist `0` — die Prüfung auf leer muss zuerst kommen.
+   Ein Feld zu leeren ist eine völlig gültige Aktion, ein Feld mit einer 9 dagegen ein Fehler, den die
+   Oberfläche melden muss. Achte auf eine Falle in JavaScript: `Number('')` ist `0`, du musst also zuerst
+   auf eine leere Zeichenkette prüfen.
 
-2. **`components/GradeInput.vue`.** Ein `<input>` liefert immer einen String, das Model will
-   `Grade | null`. Also hält die Komponente ihren eigenen Text-`ref` und übersetzt in beide
-   Richtungen:
+2. **Lege `components/GradeInput.vue` an.** Ein `<input>` liefert immer Text, der Rest der App will aber
+   ein `Grade | null`. Die Komponente führt deshalb einen eigenen `ref` für den Text und übersetzt in
+   beide Richtungen:
 
    ```ts
    const model = defineModel<Grade | null>({ required: true })
@@ -66,18 +68,21 @@ flowchart TD
    })
    ```
 
-   So bleibt das Model zu **jedem** Zeitpunkt gültig. Tipp eine 9, und am Feld erscheint „only
-   1–5", während die vorige Note unangetastet bleibt.
+   `defineModel` deklariert den Wert, den die Elternkomponente mit `v-model` bindet. Der erste Watcher
+   behandelt Änderungen von außen, etwa das zufällige Ausfüllen, der zweite das Tippen. Weil ungültiger
+   Text nie in `model` geschrieben wird, ist der Wert, den die Elternkomponente sieht, in **jedem** Moment
+   gültig. Tippst du eine 9 über eine vorhandene Note, erscheint am Feld die Meldung „only 1–5", und die
+   vorherige Note bleibt unangetastet.
 
-3. **Barrierefreiheit, die nichts extra kostet.** Zehn Felder ohne sichtbares Label brauchen ein
-   `aria-label` (`Assessment for Ahsoka Tano`), sonst sagt ein Screenreader zehnmal „Textfeld"
-   an. Und die Fehlermeldung braucht eine eindeutige ID aus `useId()` — zehn Felder mit einer
-   festen ID würden alle auf dieselbe Meldung zeigen.
+3. **Ergänze Barrierefreiheit, die fast nichts kostet.** Zehn Felder ohne sichtbare Beschriftung brauchen
+   je ein `aria-label` wie `Assessment for Ahsoka Tano`, sonst würde ein Screenreader zehnmal
+   hintereinander „Textfeld" ansagen. Die Fehlermeldung braucht eine eigene ID, die `useId()` erzeugt.
+   Teilten sich alle zehn Felder eine feste ID, würden alle auf dieselbe Meldung zeigen.
 
-4. **In `GradeEntryView` benutzen.** Das nackte `<input>` fliegt raus. Und hier läufst du in
-   `noUncheckedIndexedAccess` aus [TypeScript](../konzepte/03-typescript.md):
-   `draft[student.id]` ist `Grade | null | undefined`, das Model von `GradeInput` aber
-   `Grade | null`. Also wird `v-model` in seine zwei Hälften ausgeschrieben:
+4. **Verwende die Komponente in `GradeEntryView`** anstelle des schlichten Eingabefelds. Hier triffst du
+   auf die Option `noUncheckedIndexedAccess` aus [TypeScript](../konzepte/03-typescript.md):
+   `draft[student.id]` hat den Typ `Grade | null | undefined`, `GradeInput` erwartet aber `Grade | null`.
+   Deshalb schreibst du `v-model` in seinen beiden Hälften aus:
 
    ```vue
    <GradeInput
@@ -87,14 +92,15 @@ flowchart TD
    />
    ```
 
-   Mehr war `v-model` an einer Komponente nie: ein Prop `modelValue` plus ein Event
-   `update:modelValue`. Ausgeschrieben kannst du den Wert auf dem Weg hinein normalisieren.
+   Daran sieht man, was `v-model` an einer Komponente wirklich ist: ein Prop namens `modelValue` und ein
+   Ereignis namens `update:modelValue`. Schreibst du die beiden Hälften selbst, kannst du den Wert beim
+   Hineingeben vereinheitlichen.
 
-5. **`composables/useRandomGrades.ts`.** Eine gewichtete Verteilung statt
-   `Math.random() * 5`: Eine echte Prüfung bringt selten so viele Einsen wie Fünfen hervor. Das
-   Verfahren („Glücksrad"): Nimm eine Zufallszahl in `[0, 1)` und zieh die Gewichte davon ab,
-   bis sie auf null oder darunter fällt — die Chance jeder Note, getroffen zu werden, ist genau
-   ihr Gewicht. Die ganze Datei steht im Listing.
+5. **Lege `composables/useRandomGrades.ts` an.** Statt jede Note gleich wahrscheinlich zu ziehen, nutzt es
+   eine gewichtete Verteilung, weil eine echte Prüfung selten so viele Fünfen wie Dreien hervorbringt. Das
+   Verfahren funktioniert wie ein Glücksrad: Nimm eine Zufallszahl zwischen 0 und 1 und ziehe die Gewichte
+   Note für Note davon ab, bis sie null erreicht. So wird jede Note genau mit der Wahrscheinlichkeit ihres
+   Gewichts gewählt. Die vollständige Datei steht im Listing. Die View verwendet sie so:
 
    ```ts
    function fillRandom() {
@@ -102,13 +108,14 @@ flowchart TD
    }
    ```
 
-   **Ein neues Objekt statt zehn einzelner Zuweisungen:** eine Zuweisung, ein Rendern. Und es
-   schreibt in den *Draft*, nicht in den Store — der Generator füllt die Felder, du siehst das
-   Ergebnis und bestätigst es.
+   Beachte, dass die Funktion **ein neues Objekt** zuweist statt zehn einzelner Werte, sodass Vue die
+   Seite nur einmal aktualisieren muss. Außerdem schreibt sie in den *Draft* und nicht in den Store: Der
+   Generator füllt die Felder, und du siehst dir das Ergebnis an, bevor du es bestätigst.
 
-   Ein Button „Fill at random" neben den anderen dreien ruft es auf.
+   Ergänze neben den anderen drei einen Button mit der Beschriftung *Fill at random*.
 
-6. **`onBeforeRouteLeave`** mit einer Rückfrage bei `isDirty`:
+6. **Frage nach, bevor jemand mit ungespeicherten Änderungen geht.** `onBeforeRouteLeave` registriert
+   einen Guard, der zu dieser Komponente gehört und mit ihr verschwindet:
 
    ```ts
    onBeforeRouteLeave(() => {
@@ -117,40 +124,42 @@ flowchart TD
    })
    ```
 
-   Das ist ein Guard, der an *dieser Komponente* hängt — er verschwindet mit ihr.
-
 ### Feinschliff
 
-- `focus:ring-2 focus:ring-sky-500 focus:outline-none` am Eingabefeld: ein deutlich sichtbarer
-  Fokusring statt des Browser-Standards. Entferne nie den Outline, ohne etwas Sichtbares an
-  seine Stelle zu setzen — Tastaturnutzer orientieren sich daran.
-- Der Fehlerzustand schaltet den Rahmen per `:class` um, genau wie das Passwortfeld in
-  Kapitel 08.
-- „Fill at random" ist ein *sekundärer* Button: `border border-slate-300 bg-white` statt der
-  dunklen Füllung. Eine primäre Aktion pro Bereich (Speichern), alles andere leiser.
+Der Fokusrahmen des Eingabefelds verwendet `focus:ring-2 focus:ring-sky-500 focus:outline-none`, was einen
+deutlich sichtbaren Ring anstelle des Browserstandards ergibt. Entferne den Outline nie, ohne etwas
+Sichtbares an seine Stelle zu setzen, denn wer die Tastatur benutzt, orientiert sich daran. Der
+Fehlerzustand ändert den Rahmen über `:class`, genau wie beim Passwortfeld in Kapitel 08. *Fill at random*
+ist ein *sekundärer* Button, gestaltet mit `border border-slate-300 bg-white` statt der dunklen Füllung.
+Jeder Bereich sollte eine Hauptaktion haben, hier *Save*, und alles andere sollte leiser auftreten.
 
 ## Was noch vereinfacht ist
 
+Die Eingabe ist jetzt verlässlich. Ein paar Punkte bleiben.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Die Komponente bringt ihr eigenes Markup mit | `BaseInput` gibt es noch nicht | [Kapitel 16](16-base-components.md) |
-| Die Rückfrage ist ein `window.confirm` | bleibt so — auch in der Referenz | — |
-| Kein Test für das zentrale Versprechen | Tests bekommen ein eigenes Kapitel | [Kapitel 19](19-tests-vitest.md) |
+| Die Komponente bringt eigenes Markup und Styling mit. | Eine Basis-Eingabekomponente gibt es noch nicht. | [Kapitel 16](16-base-components.md) |
+| Die Rückfrage ist ein schlichtes `window.confirm`. | Das bleibt so, auch in der fertigen App. | — |
+| Kein Test sichert das Versprechen der Komponente. | Tests bekommen ein eigenes Kapitel. | [Kapitel 19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] *Fill at random* füllt in einem leeren Fach **zehn** Felder, „unsaved" erscheint
-- [ ] Der Store ist danach noch unverändert
-- [ ] Eine `9` eintippen → Hinweis am Feld, **der vorige Wert bleibt erhalten**
-- [ ] Ein Feld leeren → als „nicht bewertet" gespeichert, ohne Fehlermeldung
-- [ ] Ein Fachwechsel tauscht die Felder aus, keines bleibt hängen
-- [ ] Mit ungespeicherten Änderungen wegnavigieren → Rückfrage
-- [ ] Ein Screenreader (oder die Barrierefreiheitsansicht der DevTools) liest den Namen jedes
-      Felds vor
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] *Fill at random* füllt in einem leeren Fach alle **zehn** Felder, und der Hinweis auf ungespeicherte
+      Änderungen erscheint.
+- [ ] Der Store ist zu diesem Zeitpunkt noch unverändert.
+- [ ] Markiere eine vorhandene Note und tippe eine `9` darüber. Am Feld erscheint eine Meldung, und der
+      **vorherige Wert bleibt erhalten**.
+- [ ] Ein geleertes Feld wird als „nicht bewertet" gespeichert, ohne Fehlermeldung.
+- [ ] Beim Wechsel in ein anderes Fach werden alle Felder ersetzt, keines behält einen alten Wert.
+- [ ] Verlässt du die Seite mit ungespeicherten Änderungen, wirst du um Bestätigung gebeten.
+- [ ] Ein Screenreader oder die Barrierefreiheitsansicht der DevTools liest den Namen jedes Felds vor.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Eingaben können die Daten nicht mehr verfälschen. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: GradeInput mit Prüfung und Zufallsfüllung"
@@ -158,9 +167,10 @@ git add -A && git commit -m "feat: GradeInput mit Prüfung und Zufallsfüllung"
 
 ## Zum Nachlesen
 
-- [Konzepte: Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) — `GradeInput` Zeile für Zeile
-- `reference/src/components/GradeInput.vue` — deine Endfassung
-- `reference/src/composables/useRandomGrades.ts` — die gewichtete Ziehung
+- [Konzepte: Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) geht `GradeInput` Zeile für Zeile
+  durch.
+- `reference/src/components/GradeInput.vue` zeigt die fertige Komponente.
+- `reference/src/composables/useRandomGrades.ts` zeigt die gewichtete Ziehung.
 
 ## Code am Ende dieses Kapitels
 

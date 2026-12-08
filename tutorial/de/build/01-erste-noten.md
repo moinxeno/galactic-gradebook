@@ -5,14 +5,16 @@
 
 ## Wo du stehst
 
-[Kapitel 00](00-projekt-anlegen.md) ist fertig: Der DevContainer läuft, `npm run dev` zeigt eine
-Überschrift, und Tailwind funktioniert. Sonst steht nichts in `App.vue`.
+Du hast [Kapitel 00](00-projekt-anlegen.md) abgeschlossen: Dein DevContainer läuft, `npm run dev` liefert eine
+Seite mit einer Überschrift aus, und Tailwind gestaltet sie. Abgesehen von dieser Überschrift ist
+`App.vue` noch leer.
 
 ## Was dazukommt
 
-Eine Liste hartcodierter Bewertungen in `App.vue`, dazu Durchschnitt und Verteilung als
-`computed` — und die Vue DevTools, damit du Reaktivität beim Arbeiten zusiehst, statt sie zu
-glauben.
+In diesem Kapitel bringst du eine erste Notenliste auf den Bildschirm. Die Noten stehen direkt in
+`App.vue`, und Vue berechnet für dich ihren Durchschnitt und ihre Verteilung. Außerdem installierst du
+die Vue DevTools, mit denen du in die laufende App hineinschauen und beobachten kannst, wie sich diese
+Werte ändern.
 
 ```mermaid
 flowchart TD
@@ -24,7 +26,8 @@ flowchart TD
 
 ## Der Weg
 
-1. **Den State schreiben.** In `App.vue` ein `ref` mit acht Zahlen:
+1. **Schreibe den Zustand.** Wir beginnen mit den Daten, weil alles Weitere auf der Seite daraus
+   berechnet wird. Lege im Block `<script setup>` von `App.vue` einen `ref` an, der acht Noten enthält:
 
    ```ts
    import { computed, ref, watch } from 'vue'
@@ -33,11 +36,16 @@ flowchart TD
    const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
    ```
 
-   Im `<script setup>` schreibst du `grades.value`, im Template nur `grades`. Vue packt Refs im
-   Template für dich aus — die häufigste Quelle von Verwirrung in der ersten Woche. Klingt das
-   seltsam, lies [Vue-Reaktivität](../konzepte/04-vue-reactivity.md).
+   Wir verpacken das Array in `ref`, damit Vue Änderungen daran bemerken kann. Ein gewöhnliches Array
+   würde einmal angezeigt, und die Seite erführe nie etwas von späteren Änderungen. Die Verpackung hat
+   eine Folge, die in der ersten Woche fast alle verwirrt: Innerhalb von `<script setup>` erreichst du
+   das Array über `grades.value`, im Template schreibst du dagegen einfach `grades`, weil Vue Refs dort
+   für dich auspackt. Klingt das seltsam, erklärt die Seite
+   [Vue-Reaktivität](../konzepte/04-vue-reactivity.md) es genauer.
 
-2. **Ableiten, nicht speichern.** Durchschnitt und Verteilung sind `computed`:
+2. **Leite ab, statt zu speichern.** Durchschnitt und Verteilung ergeben sich beide aus der Notenliste.
+   Statt sie in eigenen Variablen abzulegen, die wir dann von Hand aktuell halten müssten, beschreiben
+   wir, wie sie berechnet werden, und überlassen Vue den Rest. Genau das leistet `computed`:
 
    ```ts
    const average = computed(() => {
@@ -53,23 +61,39 @@ flowchart TD
    })
    ```
 
-   Dass eine leere Liste `null` liefert und nicht `NaN`, ist Absicht: `null` sagt „da ist
-   nichts", und das Template kann `–` anzeigen.
+   Ein berechneter Wert wird nur dann neu berechnet, wenn sich etwas geändert hat, das er liest. Er kann
+   deshalb nie von `grades` abweichen.
 
-3. **Anzeigen.** Überschrift, Durchschnitt, die Liste mit `v-for`, die Verteilung. Das ganze
-   Template steht im Listing am Ende dieses Kapitels; die interessante Zeile ist
+   Zwei Einzelheiten in diesem Code sind Absicht. Bei einer leeren Liste gibt `average` den Wert `null`
+   zurück. Ohne diese Prüfung würden wir null durch null teilen und den Nutzenden `NaN` zeigen. `null`
+   sagt dagegen klar, dass es nichts zu mitteln gibt, und das Template kann stattdessen `–` anzeigen. In
+   `distribution` beginnen wir mit allen fünf Noten auf null, damit auch eine Note, die niemand bekommen
+   hat, im Ergebnis auftaucht.
+
+3. **Zeige die Werte an.** Jetzt, wo es die Werte gibt, kannst du sie darstellen. Das Template braucht
+   eine Überschrift, den Durchschnitt, die Notenliste und die Verteilung. Das vollständige Template
+   findest du im Listing am Ende dieses Kapitels, aber die folgende Zeile verdient einen genaueren
+   Blick:
 
    ```vue
    <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
    ```
 
-   `:key="index"` ist eine Notlösung — Kapitel 03 zeigt, warum.
+   `v-for` wiederholt das `<li>` einmal für jede Note. Das Attribut `:key` gibt Vue eine Möglichkeit,
+   jeden Eintrag wiederzuerkennen, nachdem sich die Liste geändert hat. Die Position in der Liste als
+   Schlüssel zu verwenden, ist nur eine Übergangslösung, denn Positionen verschieben sich, sobald
+   Einträge entfernt werden. [Kapitel 03](03-eingabe-roh.md) zeigt, was dabei schiefgeht und wie man es
+   behebt.
 
-4. **`.value` üben.** Ein Button, der `grades.value.push(3)` aufruft. Klick ihn und sieh zu, wie
-   Durchschnitt und Verteilung mitziehen, ohne dass du etwas dafür tust. Genau dafür ist
-   `computed` da.
+4. **Übe den Umgang mit `.value`.** Eine Seite, die sich nie ändert, kann dir Reaktivität nicht zeigen,
+   also gib ihr eine Möglichkeit, sich zu ändern. Füge einen Button mit der Beschriftung *Add a 3* hinzu,
+   dessen Klick-Handler `addThree` `grades.value.push(3)` aufruft. Beim Klicken wächst die Liste, und
+   Durchschnitt und Verteilung aktualisieren sich mit. Dafür hast du keinen Code geschrieben: Vue weiß,
+   dass beide berechneten Werte `grades` lesen, und berechnet sie für dich neu.
 
-5. **Einen `watch` ergänzen**, der bei jeder Änderung die Anzahl in die Konsole schreibt:
+5. **Füge einen `watch` hinzu.** Manchmal willst du keinen Wert berechnen, sondern etwas *tun*, wenn
+   sich ein Wert ändert, zum Beispiel Daten speichern oder eine Meldung protokollieren. Dafür ist `watch`
+   da. Ergänze einen, der die Anzahl der Noten in die Konsole schreibt:
 
    ```ts
    watch(
@@ -80,55 +104,81 @@ flowchart TD
    )
    ```
 
-   Die App braucht ihn nicht. Er ist da, damit du einmal siehst, wann ein Watcher feuert und
-   wann nicht: Browserkonsole öffnen (`Cmd+Option+I` → *Console*), Button klicken.
+   Das erste Argument sagt Vue, was es beobachten soll. Wir übergeben eine Funktion, die die Länge
+   zurückgibt, weil uns hier nur die Anzahl der Noten interessiert. Das zweite Argument ist der Code, der
+   läuft, nachdem sich diese Zahl geändert hat.
 
-6. **Die Vue DevTools hinzufügen — dein zweites Paket.**
+   Die App selbst braucht diesen Watcher nicht. Er ist da, damit du selbst siehst, wann ein Watcher läuft
+   und wann nicht. Öffne die Browserkonsole (`Cmd+Option+I`, dann der Tab *Console*) und klicke den
+   Button. Beim Laden der Seite wird nichts protokolliert, und mit jedem Klick erscheint eine Zeile.
+
+6. **Füge die Vue DevTools hinzu, dein zweites Paket.** Bisher hast du aus dem, was die Seite zeigt,
+   darauf geschlossen, was passiert. Mit den Vue DevTools kannst du dir den Zustand direkt ansehen, was
+   dir später viel Rätselraten erspart. Installiere sie so:
 
    ```bash
    npm install -D vite-plugin-vue-devtools
    ```
 
-   In `vite.config.ts`: `import vueDevTools from 'vite-plugin-vue-devtools'` und
-   `plugins: [vue(), vueDevTools(), tailwindcss()]`. `npm run dev` neu starten. Unten auf der
-   Seite erscheint ein kleines Vue-Logo; klick es an, wähle im Komponentenbaum `App`, und du
-   siehst `grades`, `average` und `distribution` live. Klick den Button und sieh zu, wie sie sich
-   ändern. Ändere eine Zahl **in den DevTools** und sieh zu, wie die Seite folgt. Mehr zum
-   Debugging, auch zu Breakpoints in `.vue`-Dateien: [Debugging](../konzepte/17-debugging.md).
+   Wir verwenden `-D`, weil dieses Werkzeug nur für die Entwicklung da ist; deine Nutzenden brauchen es
+   nie. Um das Plugin zu aktivieren, öffne `vite.config.ts`, ergänze
+   `import vueDevTools from 'vite-plugin-vue-devtools'` und erweitere die Pluginliste zu
+   `plugins: [vue(), vueDevTools(), tailwindcss()]`. Starte danach `npm run dev` neu.
+
+   Unten auf der Seite erscheint nun ein kleines Vue-Logo. Klicke es an und wähle im Komponentenbaum
+   `App`. Dort siehst du `grades`, `average` und `distribution` mit ihren aktuellen Werten. Klicke deinen
+   Button und beobachte, wie sich alle drei ändern. Probiere dann die Gegenrichtung: Ändere eine der
+   Zahlen **in den DevTools**, und die Seite folgt sofort. Die Seite
+   [Debugging](../konzepte/17-debugging.md) zeigt, was diese Werkzeuge noch können, darunter auch, wie man
+   Breakpoints in `.vue`-Dateien setzt.
 
 ### Feinschliff
 
-Das Listing benutzt eine Handvoll Tailwind-Klassen. Tipp sie selbst ein, statt sie
-einzufügen — so bleibt das Vokabular hängen:
+Das Listing gestaltet die Seite mit einer Handvoll Tailwind-Klassen. Wir empfehlen, sie selbst zu
+tippen, statt sie einzufügen, denn so bleibt dieses Vokabular hängen.
 
-- `space-y-6` an `<main>`: vertikaler Abstand zwischen allen Kindern, ohne Margin an jedem
-- `tabular-nums` an Zahlen: alle Ziffern gleich breit, damit Spalten nicht zappeln
-- `flex flex-wrap gap-2` an der Liste: nebeneinander, mit Umbruch, mit Lücke
-- am Button: `rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700` — achte auf das
-  Präfix `hover:`, eine *Variante*. Es wendet die Klasse nur an, solange die Maus darüber ist.
+- An `<main>` sorgt `space-y-6` für vertikalen Abstand zwischen allen Kindelementen, sodass du nicht
+  jedem einzeln einen Außenabstand geben musst.
+- An den Zahlen gibt `tabular-nums` jeder Ziffer dieselbe Breite, damit sie beim Ändern nicht seitlich
+  springen.
+- An der Liste stellt `flex flex-wrap gap-2` die Noten nebeneinander, lässt sie in eine neue Zeile
+  umbrechen, wenn der Platz nicht reicht, und hält einen Abstand zwischen ihnen.
+- Für den Button verwendest du `rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700`. Das Präfix
+  `hover:` heißt *Variante*: Es wendet die Klasse nur an, solange sich die Maus über dem Button befindet,
+  und zeigt so, dass man das Element anklicken kann.
 
-Hintergrund in [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#tailwind-grundlagen).
+Mehr dazu, wie diese Klassen funktionieren, steht unter
+[Styling mit Tailwind](../konzepte/12-styling-tailwind.md#tailwind-grundlagen).
 
 ## Was noch vereinfacht ist
 
+Diese erste Fassung nimmt absichtlich einige Abkürzungen. Jede davon wird in einem späteren Kapitel
+aufgeräumt.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Die Zahlen stehen im Quelltext | es gibt noch kein Datenmodell | [Kapitel 04](04-seed-und-typen.md) |
-| `number` statt `Grade` | eine 7 wäre hier erlaubt | [Kapitel 04](04-seed-und-typen.md) |
-| Der Durchschnitt wird im Template formatiert | die Funktion `formatAverage` gibt es noch nicht | [Kapitel 04](04-seed-und-typen.md) |
-| `:key="index"` | die Liste hat noch keine IDs, und das rächt sich bald | [Kapitel 03](03-eingabe-roh.md) |
-| Alles in einer Datei | es gibt noch nichts auszulagern | [Kapitel 02](02-erste-komponente.md) |
+| Die Noten stehen im Quelltext. | Wir haben noch kein Datenmodell. | [Kapitel 04](04-seed-und-typen.md) |
+| Die Noten sind schlichte `number` und nicht `Grade`. | Nichts erzeugt hier einen ungültigen Wert, obwohl eine 7 akzeptiert würde. | [Kapitel 04](04-seed-und-typen.md) |
+| Das Template formatiert den Durchschnitt selbst. | Die Funktion `formatAverage` gibt es noch nicht. | [Kapitel 04](04-seed-und-typen.md) |
+| Die Liste verwendet `:key="index"`. | Die Noten haben noch keine IDs, und wir entfernen nie eine. | [Kapitel 03](03-eingabe-roh.md) |
+| Alles steht in einer Datei. | Es gibt noch nicht genug Code zum Aufteilen. | [Kapitel 02](02-erste-komponente.md) |
 
 ## Review
 
-- [ ] `npm run dev` zeigt Überschrift, Durchschnitt, Notenliste und Verteilung
-- [ ] Der Button ändert alle drei Werte auf einmal
-- [ ] Beim ersten Klick steht `grades: 8 -> 9` in der Konsole
-- [ ] Leerst du das Array im Quelltext, erscheint `–`, **nicht** `NaN`
-- [ ] Die Vue DevTools zeigen `grades` in der Komponente `App`
-- [ ] `npm run type-check` ist sauber
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Nach dem Start von `npm run dev` zeigt die Seite die Überschrift, den Durchschnitt, die Notenliste
+      und die Verteilung.
+- [ ] Ein Klick auf den Button aktualisiert Liste, Durchschnitt und Verteilung gleichzeitig.
+- [ ] Beim ersten Klick protokolliert die Konsole `grades: 8 -> 9`.
+- [ ] Leerst du das Array im Quelltext, wird der Durchschnitt als `–` angezeigt und **nicht** als `NaN`.
+- [ ] Die Vue DevTools zeigen `grades` in der Komponente `App`.
+- [ ] `npm run type-check` läuft ohne Fehler durch.
 
 ## Commit
+
+Deine App funktioniert, also ist das ein guter Moment, sie zu sichern. Ein Commit gibt dir einen Stand,
+zu dem du zurückkehren kannst, falls im nächsten Kapitel etwas kaputtgeht.
 
 ```bash
 git add -A && git commit -m "feat: Notenliste mit Durchschnitt und Verteilung"
@@ -136,9 +186,13 @@ git add -A && git commit -m "feat: Notenliste mit Durchschnitt und Verteilung"
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue-Reaktivität](../konzepte/04-vue-reactivity.md) — `ref`, `computed`, `watch`, Template-Syntax
-- [Konzepte: Debugging](../konzepte/17-debugging.md) — Browser-DevTools, Vue DevTools, Breakpoints
-- Die Regel, an der hier alles hängt: *Was sich ableiten lässt, wird abgeleitet.*
+- [Konzepte: Vue-Reaktivität](../konzepte/04-vue-reactivity.md) erklärt `ref`, `computed`, `watch` und
+  die Template-Syntax ausführlich.
+- [Konzepte: Debugging](../konzepte/17-debugging.md) führt in die Browser-DevTools, die Vue DevTools und
+  Breakpoints ein.
+
+Wenn du dir aus diesem Kapitel nur eines merkst, dann diese Regel: *Was sich ableiten lässt, wird
+abgeleitet.*
 
 ## Code am Ende dieses Kapitels
 

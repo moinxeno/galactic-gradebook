@@ -5,14 +5,15 @@
 
 ## Wo du stehst
 
-Vier Akademien, alle Funktionen da. Und jede View hat ihr eigenes `<table>`, ihren eigenen
-`<button class="…">`, ihr eigenes `<input>` mit `<label>`. Fünfmal fast dasselbe.
+Alle vier Akademien und alle Funktionen sind da. Jede View bringt jedoch ihr eigenes `<table>`, ihren
+eigenen `<button class="…">` und ihr eigenes `<input>` mit `<label>` mit. Dasselbe steht fünfmal da, fast
+wortgleich.
 
 ## Was dazukommt
 
-Ein Ordner `components/base/` mit den Bausteinen, aus denen ab jetzt jede View besteht. Das ist
-der Moment, in dem sich Slots und `defineModel` auszahlen — früher wäre es Abstraktion auf
-Verdacht gewesen.
+Du legst einen Ordner `components/base/` mit den Bausteinen an, die ab jetzt jede View verwendet. Das ist
+der Moment, in dem sich Slots und `defineModel` auszahlen. Früher hättest du raten müssen, welche
+Abstraktionen du brauchen wirst.
 
 ```mermaid
 flowchart TD
@@ -26,23 +27,23 @@ flowchart TD
 
 ## Der Weg
 
-1. **Erst Inventur, dann bauen.** Geh deine Views durch und schreib auf, was mehr als zweimal
-   vorkommt. Was nur einmal vorkommt, wird keine Basiskomponente — genau daran scheitern die
-   meisten Komponentenbibliotheken.
+1. **Mache Inventur, bevor du baust.** Geh deine Views durch und schreibe auf, was öfter als zweimal
+   vorkommt. Was nur einmal vorkommt, sollte keine Basiskomponente werden. Alles verallgemeinern zu wollen
+   ist genau der Punkt, an dem viele Komponentenbibliotheken scheitern.
 
-2. **`BaseButton`** mit `variant` (`primary` / `secondary` / `ghost`), `block` und `type`. Alles,
-   was nicht als Prop deklariert ist, fällt automatisch auf das Wurzelelement durch — `disabled`,
-   `aria-*` oder `@click` musst du nicht selbst weiterreichen.
+2. **Lege `BaseButton` an** mit den Props `variant` (`primary`, `secondary` oder `ghost`), `block` und
+   `type`. Jedes Attribut, das du nicht als Prop deklarierst, wird automatisch an das Wurzelelement
+   weitergegeben, du musst `disabled`, `aria-*` oder `@click` also nicht selbst durchreichen.
 
-3. **`BaseCard`** mit `title`, `subtitle`, einem Default-Slot und einem benannten Slot `#header`
-   für Buttons oben rechts. Der Unterschied zu Props: Hinein geht Markup, nicht nur Text. Prüf
-   `$slots.header`, damit der Kopf ganz verschwindet, wenn ihn niemand füllt.
+3. **Lege `BaseCard` an** mit `title`, `subtitle`, einem Default-Slot und einem benannten Slot `#header` für
+   Buttons oben rechts. Anders als ein Prop erlaubt ein Slot der Elternkomponente, Markup zu übergeben und
+   nicht nur Text. Prüfe `$slots.header`, damit der Kopf ganz verschwindet, wenn ihn niemand füllt.
 
-4. **`BaseInput`** mit `label`, `error` und `defineModel<string>()`. Hierher gehört das `<label>`
-   mit `for`/`id`, damit du es nie wieder von Hand schreibst — dazu `aria-describedby`, das auf
-   die Fehlermeldung zeigt, mit einer ID aus `useId()`.
+4. **Lege `BaseInput` an** mit `label`, `error` und `defineModel<string>()`. Hierher gehört das `<label>` mit
+   `for` und `id`, sodass du es nie wieder von Hand schreiben musst. Die Komponente verbindet das Feld
+   außerdem über `aria-describedby` mit seiner Fehlermeldung, mit einer ID aus `useId()`.
 
-5. **`BaseTable`, generisch.** Eine Komponente kann Typparameter haben:
+5. **Lege `BaseTable` an.** Eine Komponente kann sogar Typparameter haben:
 
    ```vue
    <script setup lang="ts" generic="T">
@@ -50,60 +51,65 @@ flowchart TD
    </script>
    ```
 
-   Ob du so weit gehst oder dich mit einer Komponente mit Slot `#head` und freiem Default-Slot
-   begnügst, ist Geschmackssache; der Snapshot macht Letzteres.
+   Ob du so weit gehst oder dich mit einer Komponente mit einem Slot `#head` und einem freien Default-Slot
+   begnügst, ist Geschmackssache. Der Snapshot macht Letzteres.
 
-6. **`BaseDialog` auf dem nativen `<dialog>`.** Kein Modal aus einer Bibliothek: Fokusfalle,
-   Escape-Taste, Backdrop und `inert` für den Hintergrund bringt das Element mit. Du musst
-   `showModal()` / `close()` an ein `defineModel<boolean>()` koppeln — der Weg steht in
-   [Komponenten](../konzepte/05-komponenten.md#ein-modal-ohne-bibliothek-das-native-dialog).
+6. **Baue `BaseDialog` auf dem nativen Element `<dialog>`** statt mit einer Bibliothek. Das Element bringt
+   schon mit, was schwer richtig zu machen ist: Der Fokus bleibt im Dialog, die Escape-Taste schließt ihn,
+   es gibt einen Hintergrund, und der Rest der Seite wird unbedienbar. Es bleibt, `showModal()` und `close()`
+   mit einem `defineModel<boolean>()` zu verbinden, wie unter
+   [Komponenten](../konzepte/05-komponenten.md#ein-modal-ohne-bibliothek-das-native-dialog) gezeigt.
 
-7. **`BaseBadge`** (`tone`: `success` / `warning` / `neutral`), und **`EmptyState`** zieht aus
-   `components/`, wo [Kapitel 13](13-student-dashboard.md) es gelassen hat, nach
-   `components/base/` — dorthin gehört es, jetzt wo es mehr als einen Einsatz hat.
+7. **Lege `BaseBadge` an** mit einem `tone` von `success`, `warning` oder `neutral` und verschiebe
+   **`EmptyState`** aus `components/`, wo [Kapitel 13](13-student-dashboard.md) es gelassen hat, nach
+   `components/base/`. Dorthin gehört es, seit es an mehr als einer Stelle verwendet wird.
 
-8. **Umbauen, eine View nach der anderen:** `NotFoundView`, die Fächerliste (Fortschritt als
-   `BaseBadge` mit Text **und** Farbe), das Bewertungsformular (seine vier Buttons ziehen in den
-   Slot `#header` der Karte, die Liste der Lernenden wird ein `BaseTable`), das Dashboard, der
-   Klassenspiegel und der Login-Bildschirm — dort zieht die Zugangsliste aus der Karte in einen
-   `BaseDialog`. Der Abmelde-Button in `AppNav` wird ein `BaseButton variant="ghost"`.
+8. **Baue die Views um, eine nach der anderen.** Beginne mit `NotFoundView`, dann die Fächerliste, wo der
+   Fortschritt zu einem `BaseBadge` mit Text **und** Farbe wird. Im Bewertungsformular wandern die vier
+   Buttons in den Slot `#header` der Karte, und die Liste der Lernenden wird zu einer `BaseTable`. Mach
+   weiter mit dem Dashboard, dem Vergleich und dem Anmeldebildschirm, wo die Liste der Zugänge aus der
+   Karte in einen `BaseDialog` umzieht. Der Abmelde-Button in `AppNav` wird zu einem
+   `BaseButton variant="ghost"`.
 
-   Klick jede View durch, sobald du sie umgebaut hast. Lässt sich eine View nicht sauber
-   umbauen, ist meist die Basiskomponente zu eng geschnitten — nicht die View falsch.
+   Klicke jede View durch, nachdem du sie umgebaut hast. Lässt sich eine View nicht sauber umbauen, ist
+   meist die Basiskomponente zu eng entworfen, und die View ist nicht schuld.
 
 ### Feinschliff
 
-Die Basiskomponenten wechseln von `border` zu `ring-1 ring-slate-200`: Ein Ring wird als Schatten
-gezeichnet und nimmt keinen Platz im Layout ein, also fluchten eine Karte mit Ring und eine ohne
-genau. Zwei Varianten aus `BaseDialog`, die man kennen sollte: `backdrop:bg-black/60` gestaltet
-das Pseudo-Element `::backdrop` des Dialogs, und `/60` ist die Deckkraft. In `BaseTable` lässt
-`overflow-x-auto` plus `min-w-lg` eine breite Tabelle auf dem Handy innerhalb ihrer Karte
-scrollen, statt die ganze Seite aufzuziehen.
+Die Basiskomponenten wechseln von `border` zu `ring-1 ring-slate-200`. Ein Ring wird als Schatten
+gezeichnet und nimmt im Layout keinen Platz ein, eine Karte mit Ring und eine ohne fluchten also exakt.
+Zwei Varianten in `BaseDialog` sind wissenswert. `backdrop:bg-black/60` gestaltet das Pseudoelement
+`::backdrop` des Dialogs, und `/60` legt dessen Deckkraft fest. In `BaseTable` sorgt `overflow-x-auto`
+zusammen mit `min-w-lg` dafür, dass eine breite Tabelle auf dem Handy innerhalb ihrer Karte scrollt, statt
+die ganze Seite zu dehnen.
 
 ## Was noch vereinfacht ist
 
+Die Views sind aufgeräumter, diese Punkte bleiben.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Farben und Abstände sind noch Einzelwerte | Design-Tokens sind das nächste Kapitel | [Kapitel 17](17-tailwind-layout.md) |
-| Keine Tests für `BaseDialog` | Tests bekommen ein eigenes Kapitel | [Kapitel 19](19-tests-vitest.md) |
+| Farben und Abstände sind noch einzelne Werte. | Design-Tokens sind das nächste Kapitel. | [Kapitel 17](17-tailwind-layout.md) |
+| `BaseDialog` hat keine Tests. | Tests bekommen ein eigenes Kapitel. | [Kapitel 19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] `components/base/` enthält nur Komponenten, die **mindestens zweimal** benutzt werden —
-      oder solche, die echte Komplexität verbergen, wie `BaseDialog`
-- [ ] In keiner View steht noch ein nacktes `<table>`, und jeder normale Button ist ein
-      `BaseButton` (Listeneinträge und Textlinks dürfen einfache `<button>` bleiben)
-- [ ] `<BaseButton disabled>` ist wirklich deaktiviert, ohne dass du `disabled` als Prop
-      deklarierst
-- [ ] Der Dialog schließt mit Escape, der Fokus bleibt darin gefangen und kehrt danach zum
-      auslösenden Element zurück
-- [ ] Jedes `BaseInput` hat ein zugeordnetes `<label>` — prüfbar in der
-      Barrierefreiheitsansicht
-- [ ] `npm run type-check` und `npm run lint` sind sauber
+Bevor du weitermachst, prüfe, ob dein Projekt diese Punkte erfüllt.
+
+- [ ] `components/base/` enthält nur Komponenten, die **mindestens zweimal** verwendet werden oder echte
+      Komplexität verbergen, wie `BaseDialog`.
+- [ ] Keine View enthält mehr ein nacktes `<table>`, und jeder gewöhnliche Button ist ein `BaseButton`.
+      Einträge in einer Liste und Links in einem Satz dürfen schlichte `<button>`-Elemente bleiben.
+- [ ] `<BaseButton disabled>` ist wirklich deaktiviert, obwohl du `disabled` nie als Prop deklariert hast.
+- [ ] Der Dialog schließt mit Escape, hält den Fokus innen, solange er offen ist, und gibt ihn an das
+      Element zurück, das ihn geöffnet hat.
+- [ ] Jedes `BaseInput` hat ein verbundenes `<label>`, was du in der Barrierefreiheitsansicht prüfen
+      kannst.
+- [ ] `npm run type-check` und `npm run lint` laufen ohne Fehler durch.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Die App verhält sich wie zuvor und lässt sich viel leichter ändern. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "refactor: wiederkehrendes Markup in Basiskomponenten"
@@ -111,8 +117,10 @@ git add -A && git commit -m "refactor: wiederkehrendes Markup in Basiskomponente
 
 ## Zum Nachlesen
 
-- [Konzepte: Komponenten](../konzepte/05-komponenten.md) — Slots, Fall-through-Attribute, generische Komponenten
-- [`steps/16-base-components/src/components/base/`](../../../steps/16-base-components/src/components/base/) — alle sieben Komponenten
+- [Konzepte: Komponenten](../konzepte/05-komponenten.md) behandelt Slots, durchfallende Attribute und
+  generische Komponenten.
+- [`steps/16-base-components/src/components/base/`](../../../steps/16-base-components/src/components/base/)
+  enthält alle sieben Komponenten.
 
 ## Code am Ende dieses Kapitels
 

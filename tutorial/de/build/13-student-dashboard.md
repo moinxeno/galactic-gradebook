@@ -5,14 +5,13 @@
 
 ## Wo du stehst
 
-Die Seite der Lehrenden steht und überlebt den Reload. Wer sich als Lernende Person anmeldet,
-landet aber noch in der Fächerliste der Lehrenden — die zweite Rolle hat noch keine eigene
-Ansicht.
+Die Seite der Lehrenden ist vollständig und überlebt ein Neuladen. Wer sich aber als lernende Person
+anmeldet, kann nirgends hin, weil die zweite Rolle noch keine eigene View hat.
 
 ## Was dazukommt
 
-Ein Dashboard mit **den eigenen** Noten über alle Fächer, und endlich entscheidet die Rolle, wo
-du nach der Anmeldung landest.
+Du baust ein Dashboard, das einer lernenden Person **ihre eigenen** Noten in allen Fächern zeigt, und
+endlich entscheidet die Rolle, wo du nach der Anmeldung landest.
 
 ```mermaid
 flowchart TD
@@ -27,7 +26,8 @@ flowchart TD
 
 ## Der Weg
 
-1. **`gradesForStudent(studentId)` im Store** — jedes Fach mit der eigenen Note daran:
+1. **Ergänze `gradesForStudent(studentId)` im Store.** Die Funktion liefert jedes Fach zusammen mit der
+   Note dieser Person. Gib dem Ergebnis einen benannten Typ:
 
    ```ts
    export interface StudentGradeRow {
@@ -36,20 +36,20 @@ flowchart TD
    }
    ```
 
-   Ein eigener Typ statt eines anonymen Objekts, weil die View ihn im `v-for` braucht und du ihn
-   in [Kapitel 19](19-tests-vitest.md) testen willst.
+   Ein benannter Typ ist klarer als ein anonymes Objekt, denn die View verwendet ihn in `v-for`, und wer
+   den Store liest, sieht auf einen Blick, was die Funktion liefert.
 
-2. **`views/student/DashboardView.vue`** mit der Route `/student/grades`, benannt
-   `student-dashboard`, und `meta: { role: 'student' }`. `homeRouteFor` aus
-   [Kapitel 09](09-router-guards.md) hat Lernende bisher auf `not-found` geschickt; jetzt
-   liefert es für beide Rollen etwas Sinnvolles:
+2. **Lege `views/student/DashboardView.vue` an** mit der Route `/student/grades`, dem Namen
+   `student-dashboard` und `meta: { role: 'student' }`. Bisher hat die Funktion `homeRouteFor` aus
+   [Kapitel 09](09-router-guards.md) Lernende auf die Seite für unbekannte Adressen geschickt. Nun kann sie
+   für beide Rollen ein sinnvolles Ziel liefern:
 
    ```ts
    return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
    ```
 
-3. **Die Person kommt aus dem Store, nicht aus der URL.** Das ist die wichtige Entscheidung in
-   diesem Kapitel:
+3. **Nimm die Person aus dem Store, nicht aus der URL.** Das ist die wichtigste Entscheidung des
+   Kapitels:
 
    ```ts
    const rows = computed(() => {
@@ -59,56 +59,61 @@ flowchart TD
    })
    ```
 
-   Wäre die Route stattdessen `/student/grades/:studentId`, könnte eine fremde ID in der
-   Adresszeile die Noten anderer lesen. Was nie aus der URL kommt, lässt sich auch nicht
+   Hieße die Route stattdessen `/student/grades/:studentId`, könnte jeder die ID einer anderen Person in die
+   Adresszeile tippen und deren Noten lesen. Was nie aus der URL kommt, lässt sich auch nicht über sie
    manipulieren.
 
-   `currentUser` kann theoretisch `null` sein — praktisch schließt der Guard das aus, aber der
-   Compiler weiß das nicht. Behandle den Fall sauber, statt ihn mit `!` wegzudrücken.
+   Theoretisch kann `currentUser` den Wert `null` haben. Praktisch schließt der Guard das aus, aber das
+   kann der Compiler nicht wissen. Behandle den Fall deshalb richtig, statt ihn mit `!` zum Schweigen zu
+   bringen.
 
-4. **Kennzahlen oben:** drei `StatTile` — eigener Durchschnitt, bewertete Fächer als `3 / 6`,
-   noch offene Fächer. Vorerst von Hand mit `average` und `gradedCount` aus `lib/grades.ts`
-   gerechnet.
+4. **Zeige drei Kennzahlen** mit `StatTile`: den Durchschnitt der Person, die Anzahl bewerteter Fächer (zum
+   Beispiel `3 / 6`) und die Anzahl noch offener Fächer. Berechne sie vorerst direkt mit `average` und
+   `gradedCount` aus `lib/grades.ts`.
 
-5. **`components/EmptyState.vue`** für den Fall, dass noch nichts bewertet ist — Props `title`
-   und optional `description`, dazu ein Default-Slot für eine Aktion. Eine leere Tabelle sieht
-   aus wie ein Bug; ein Satz, der sagt, was los ist, nicht.
+5. **Lege `components/EmptyState.vue` an** für den Fall, dass noch nichts bewertet ist. Die Komponente
+   nimmt einen `title`, eine optionale `description` und einen Default-Slot für eine Aktion. Eine leere
+   Tabelle sieht nach einem Fehler aus, ein Satz, der die Lage erklärt, dagegen nicht.
 
-6. **`AppNav` kennt die Rolle.** Ein `RouterLink`, dessen Ziel von `isLecturer` aus dem
-   Auth-Store abhängt: Lehrende bekommen „Subjects", Lernende „My assessments". `active-class`
-   gestaltet den Link, solange seine Route aktiv ist — der Router setzt die Klasse, du führst
-   nicht selbst Buch darüber.
+6. **Lass `AppNav` die Rolle berücksichtigen.** Ergänze einen `RouterLink`, dessen Ziel von `isLecturer`
+   aus dem Auth-Store abhängt, sodass Lehrende *Subjects* sehen und Lernende *My assessments*. Gestalte den
+   Link mit `active-class`, solange seine Route aktiv ist. Der Router setzt und entfernt diese Klasse für
+   dich, du musst also nicht selbst Buch führen.
 
 ### Feinschliff
 
-Die Tabelle sitzt in einer weißen Karte: `rounded-lg border border-slate-200 bg-white`.
-Kopfzellen `px-4 py-2 font-medium`, Zeilen im Körper getrennt mit
-`divide-y divide-slate-200` am `<tbody>` — eine Klasse am Elternelement statt eines Rahmens an
-jeder Zeile. Der aktive Navigationslink bekommt über `active-class`
-`bg-slate-100 font-medium text-slate-900`.
+Die Tabelle sitzt in einer weißen Karte mit `rounded-lg border border-slate-200 bg-white`. Die Kopfzellen
+verwenden `px-4 py-2 font-medium`, und die Zeilen im Körper werden durch `divide-y divide-slate-200` am
+`<tbody>` getrennt. Das ist eine Klasse am Elternelement statt eines Rahmens an jeder Zeile. Der aktive
+Navigationslink bekommt über `active-class` die Klassen `bg-slate-100 font-medium text-slate-900`.
 
 ## Was noch vereinfacht ist
 
+Das Dashboard ist eine erste Fassung.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Kein Klassenspiegel | das ist das nächste Kapitel | [Kapitel 14](14-klassenspiegel-chart.md) |
-| Kennzahlen von Hand gerechnet | `useGradeStats` kommt gleich | [Kapitel 14](14-klassenspiegel-chart.md) |
-| Alle Lernenden sehen alle sechs Fächer | es gibt nur eine Akademie | [Kapitel 15](15-vier-akademien.md) |
-| Die Notenbezeichnung („good") fehlt | sie kommt mit der Statistik | [Kapitel 14](14-klassenspiegel-chart.md) |
+| Es gibt keinen Vergleich mit dem Jahrgang. | Das ist das nächste Kapitel. | [Kapitel 14](14-klassenspiegel-chart.md) |
+| Die Kennzahlen werden von Hand berechnet. | Ein Composable dafür kommt gleich. | [Kapitel 14](14-klassenspiegel-chart.md) |
+| Alle Lernenden sehen alle sechs Fächer. | Es gibt nur eine Akademie. | [Kapitel 15](15-vier-akademien.md) |
+| Eine Note hat keine Bezeichnung wie „good". | Bezeichnungen kommen zusammen mit der Statistik. | [Kapitel 14](14-klassenspiegel-chart.md) |
 
 ## Review
 
-- [ ] `tano` / `tano` landet nach der Anmeldung auf `/student/grades`
-- [ ] `yoda` / `yoda` landet weiterhin auf `/lecturer/subjects`
-- [ ] Das Dashboard zeigt sechs Fächer, zwei davon benotet
-- [ ] `/lecturer/subjects` als Lernende Person aufrufen → zurück aufs eigene Dashboard
-- [ ] Als Lehrende Person eine Note speichern, abmelden, als Lernende Person anmelden → die Note
-      ist da
-- [ ] Alle Noten leeren → `EmptyState` statt einer leeren Tabelle
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Die Anmeldung mit `tano` / `tano` führt zu `/student/grades`.
+- [ ] Die Anmeldung mit `yoda` / `yoda` führt weiterhin zu `/lecturer/subjects`.
+- [ ] Das Dashboard zeigt sechs Fächer, zwei davon mit einer Note.
+- [ ] Öffnest du als lernende Person `/lecturer/subjects`, wirst du auf dein eigenes Dashboard
+      zurückgeschickt.
+- [ ] Eine Note, die eine lehrende Person speichert, ist sichtbar, wenn du dich danach als die lernende
+      Person anmeldest.
+- [ ] Sind alle Noten geleert, erscheint der Leerzustand statt einer leeren Tabelle.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Beide Rollen haben nun ihre eigene View. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: Dashboard mit den eigenen Noten"
@@ -116,8 +121,9 @@ git add -A && git commit -m "feat: Dashboard mit den eigenen Noten"
 
 ## Zum Nachlesen
 
-- [Konzepte: Ansicht der Lernenden](../konzepte/11-studierenden-view.md) — die Sicht der Lernenden
-- `reference/src/views/student/DashboardView.vue`
+- [Konzepte: Ansicht der Lernenden](../konzepte/11-studierenden-view.md) betrachtet die Anwendung aus Sicht der
+  Lernenden.
+- `reference/src/views/student/DashboardView.vue` zeigt das fertige Dashboard.
 
 ## Code am Ende dieses Kapitels
 

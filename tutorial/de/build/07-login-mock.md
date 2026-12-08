@@ -5,13 +5,15 @@
 
 ## Wo du stehst
 
-Zwei Routen, beide offen. Wer die App aufruft, landet direkt in der Fächerliste.
+Deine App hat zwei Routen, und beide stehen allen offen. Wer sie besucht, landet direkt in der
+Fächerliste.
 
 ## Was dazukommt
 
-Ein Login-Bildschirm mit zwei Feldern und einem Button. Der Button prüft **nichts** — er setzt
-ein Flag und navigiert weiter. Das ist der ganze Punkt dieses Kapitels: erst der Ablauf, dann
-die Logik.
+Du ergänzt einen Anmeldebildschirm mit zwei Feldern und einem Button. Der Button prüft noch **nichts**;
+er merkt sich nur, dass sich jemand angemeldet hat, und führt weiter zur Liste. Das ist Absicht. Wenn du
+zuerst den Ablauf baust und die Logik später, kannst du dich darauf konzentrieren, wie die Bildschirme
+zusammenhängen, bevor du über Passwörter nachdenken musst.
 
 ```mermaid
 flowchart TD
@@ -24,7 +26,8 @@ flowchart TD
 
 ## Der Weg
 
-1. **`src/session.ts`** — ein einziger `ref`, absichtlich außerhalb jeder Komponente:
+1. **Lege `src/session.ts` an.** Die App muss sich merken, ob jemand angemeldet ist, und mehr als eine
+   Komponente muss das wissen. Vorerst erledigt das ein einzelner `ref` außerhalb jeder Komponente:
 
    ```ts
    import { ref } from 'vue'
@@ -36,13 +39,14 @@ flowchart TD
    export const isAuthenticated = ref(false)
    ```
 
-   Dass ein `ref` auf Modulebene anders funktioniert als einer in einer Funktion, ist kein
-   Zufallsdetail — dieselbe Unterscheidung brauchst du in
-   [Kapitel 18](18-academy-themes.md) wieder.
+   Weil der `ref` auf der obersten Ebene eines Moduls steht und nicht in einer Funktion, gibt es ihn
+   genau einmal, und jede Datei, die ihn importiert, sieht denselben Wert. Dieser Unterschied zwischen
+   einem `ref` auf Modulebene und einem in einer Funktion ist kein nebensächliches Detail. In
+   [Kapitel 18](18-academy-themes.md) begegnet er dir wieder.
 
-2. **`src/views/LoginView.vue`** mit einem echten `<form>`, zwei `<input>` und einem
-   Submit-Button. Das Script und die nackte Struktur — die ganze Datei mit Klassen steht im
-   Listing:
+2. **Lege `src/views/LoginView.vue` an** mit einem echten `<form>`, zwei `<input>`-Feldern und einem
+   Submit-Button. Das Folgende zeigt das Skript und das nackte Gerüst; die vollständige Datei mit ihren
+   Klassen steht im Listing:
 
    ```vue
    <script setup lang="ts">
@@ -70,51 +74,61 @@ flowchart TD
    </template>
    ```
 
-3. **Die Route `/login` ergänzen** und `/` dorthin umleiten statt auf die Fächerliste.
+   Ein echtes `<form>` zu verwenden, ist wichtig. Der Browser sendet es dann ab, wenn man in einem Feld
+   die Eingabetaste drückt, und Passwortmanager erkennen es als Anmeldeformular. Die Attribute
+   `autocomplete` sagen ihnen, welches Feld welches ist.
 
-4. **Einen Abmelde-Button** neben die Überschrift in `App.vue` setzen, angezeigt mit
-   `v-if="isAuthenticated"`: `isAuthenticated.value = false` und
-   `router.push({ name: 'login' })`. Beachte, dass der Import dasselbe `isAuthenticated` ist wie
-   in `LoginView` — ein `ref`, zwei Dateien.
+3. **Ergänze die Route `/login`** und ändere die Weiterleitung für `/`, sodass sie dorthin zeigt statt
+   auf die Fächerliste. Besuchende beginnen nun auf dem Anmeldebildschirm.
 
-5. **Den Ablauf durchklicken**, bis er sich richtig anfühlt: Anmelden → Liste → Fach → zurück →
-   Abmelden → Anmelden. Erst wenn das sitzt, kommt in [Kapitel 08](08-auth-store.md) die echte
-   Prüfung dazu.
+4. **Füge einen Abmelde-Button** neben der Überschrift in `App.vue` hinzu und zeige ihn nur, solange
+   jemand angemeldet ist, mit `v-if="isAuthenticated"`. Beim Klick setzt du
+   `isAuthenticated.value = false` und rufst `router.push({ name: 'login' })` auf. Beachte, dass dies
+   dasselbe `isAuthenticated` ist, das auch `LoginView` importiert. Die beiden Dateien teilen sich einen
+   Wert, und genau dafür steht er in einem eigenen Modul.
+
+5. **Klicke den ganzen Ablauf durch,** bis er sich richtig anfühlt: anmelden, die Liste ansehen, ein
+   Fach öffnen, zurückgehen, abmelden und wieder anmelden. Erst wenn das reibungslos läuft, ergänzt
+   [Kapitel 08](08-auth-store.md) die eigentliche Prüfung. Stört dich etwas am Ablauf, lässt es sich jetzt
+   viel leichter ändern als später, wenn Logik daran hängt.
 
 ### Feinschliff
 
-Ein Formular, das wie ein Formular aussieht:
-
-- die Karte: `mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6` — `max-w-sm`
-  hält sie schmal, `mx-auto` zentriert sie
-- `<label class="block text-sm font-medium">` um jedes Eingabefeld, das Feld selbst
-  `mt-1 block w-full rounded border border-slate-300 px-3 py-2`. Das Label *umschließt* das
-  Feld, also fokussiert ein Klick auf den Text das Feld — ohne `for`/`id`.
-- `space-y-4` am `<form>`, `w-full` am Button
+Kleinigkeiten lassen den Bildschirm wie ein richtiges Anmeldeformular aussehen. Die Karte verwendet
+`mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6`, wobei `max-w-sm` sie schmal hält und
+`mx-auto` sie zentriert. Jedes Eingabefeld steckt in `<label class="block text-sm font-medium">`, und das
+Feld selbst bekommt `mt-1 block w-full rounded border border-slate-300 px-3 py-2`. Weil das Label das
+Feld *umschließt*, setzt ein Klick auf den Text den Cursor ins Feld, und du brauchst keine Attribute
+`for` und `id`. Zum Schluss verteilt `space-y-4` die Teile des `<form>` mit Abstand, und `w-full` lässt
+den Button die ganze Karte ausfüllen.
 
 ## Was noch vereinfacht ist
 
+An dieser Stelle ist die Anmeldung nur eine Kulisse. Die Tabelle führt auf, was fehlt.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Jede Eingabe wird akzeptiert, auch eine leere | der Ablauf steht vor der Regel | [Kapitel 08](08-auth-store.md) |
-| `isAuthenticated` ist ein loser Modul-`ref` | ein Store lohnt erst mit mehr als einem Feld | [Kapitel 08](08-auth-store.md) |
-| Es gibt keine Rolle und keine Person | dafür braucht es die Stammdaten | [Kapitel 08](08-auth-store.md) |
-| Die geschützten URLs sind weiter direkt erreichbar | Guards sind ein eigenes Kapitel | [Kapitel 09](09-router-guards.md) |
-| Beim Reload bist du abgemeldet | Persistenz kommt später | [Kapitel 12](12-localstorage-composable.md) |
-| Kein Fehlertext im Formular | es gibt noch keinen Fehlerfall | [Kapitel 08](08-auth-store.md) |
+| Jede Eingabe wird akzeptiert, auch eine leere. | Wir bauen den Ablauf vor den Regeln. | [Kapitel 08](08-auth-store.md) |
+| `isAuthenticated` ist ein loser `ref` in einem Modul. | Ein Store lohnt erst, wenn es mehr als einen Wert gibt. | [Kapitel 08](08-auth-store.md) |
+| Die App kennt weder Rolle noch Person. | Dafür braucht es die Stammdaten. | [Kapitel 08](08-auth-store.md) |
+| Geschützte URLs lassen sich weiterhin direkt öffnen. | Route Guards bekommen ein eigenes Kapitel. | [Kapitel 09](09-router-guards.md) |
+| Ein Neuladen meldet dich ab. | Das Speichern kommt später. | [Kapitel 12](12-localstorage-composable.md) |
+| Das Formular zeigt keine Fehlermeldung. | Noch kann nichts fehlschlagen. | [Kapitel 08](08-auth-store.md) |
 
 ## Review
 
-- [ ] `/` landet auf `/login`
-- [ ] Der Button führt in die Fächerliste — mit leeren Feldern genauso
-- [ ] Die Eingabetaste im Passwortfeld schickt das Formular ab
-- [ ] Abmelden führt zurück auf `/login`
-- [ ] `/lecturer/subjects` ist direkt aufrufbar, ohne angemeldet zu sein (erwartet — das ist
-      [Kapitel 09](09-router-guards.md))
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Ein Aufruf von `/` führt zu `/login`.
+- [ ] Der Button führt zur Fächerliste, auch wenn beide Felder leer sind.
+- [ ] Die Eingabetaste im Passwortfeld sendet das Formular ab.
+- [ ] Das Abmelden bringt dich zurück zu `/login`.
+- [ ] Du kannst `/lecturer/subjects` weiterhin ohne Anmeldung direkt öffnen. Das ist zu erwarten, und
+      [Kapitel 09](09-router-guards.md) ändert es.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Der Ablauf funktioniert von Anfang bis Ende. Sichere diesen Stand, bevor du echte Logik ergänzt.
 
 ```bash
 git add -A && git commit -m "feat: Login-Bildschirm ohne Prüfung"
@@ -122,8 +136,9 @@ git add -A && git commit -m "feat: Login-Bildschirm ohne Prüfung"
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue Router](../konzepte/07-router.md) — programmatische Navigation, benannte Routen
-- [Konzepte: Komponenten](../konzepte/05-komponenten.md) — warum ein echtes `<form>` und nicht `@click`
+- [Konzepte: Vue Router](../konzepte/07-router.md) erklärt, wie man aus dem Code heraus navigiert und
+  warum wir benannte Routen verwenden.
+- [Konzepte: Komponenten](../konzepte/05-komponenten.md) enthält mehr zu Formularen und Ereignissen.
 
 ## Code am Ende dieses Kapitels
 

@@ -5,14 +5,15 @@
 
 ## Wo du stehst
 
-`App.vue` zeigt eine Notenliste mit Durchschnitt und Verteilung, dazu einen Button „Add a 3"
-und einen `watch` aus den Übungen. Alles steckt in einer Datei.
+`App.vue` zeigt eine Notenliste mit Durchschnitt und Verteilung und enthält noch den Button *Add a 3*
+und den `watch` aus den Übungen. All das steht in einer einzigen Datei.
 
 ## Was dazukommt
 
-Zwei Komponenten mit Props: `GradeBadge` zeigt eine einzelne Note, `StatTile` eine Kennzahl.
-Beide bleiben bis zum Ende im Projekt. Und sobald es mehr als eine Datei gibt, lohnen sich ein
-Formatter und zwei Linter: Prettier, oxlint und ESLint.
+Du teilst die Seite in Komponenten auf. `GradeBadge` zeigt eine einzelne Note, `StatTile` zeigt eine
+Kennzahl mit Beschriftung. Beide bleiben bis ganz zum Schluss im Projekt. Weil das Projekt nun aus
+mehreren Dateien besteht, ist auch ein guter Moment, einen Formatter und zwei Linter hinzuzufügen
+(Prettier, oxlint und ESLint), die den Code einheitlich halten und früh auf Fehler hinweisen.
 
 ```mermaid
 flowchart TD
@@ -25,10 +26,12 @@ flowchart TD
 
 ## Der Weg
 
-1. **Die Übungen abräumen.** Entferne den Button „Add a 3" und den `watch` aus `App.vue` — sie
-   haben in Kapitel 01 ihren Zweck erfüllt.
+1. **Räume die Übungen weg.** Entferne den Button *Add a 3* und den `watch` aus `App.vue`. Sie sollten
+   dir zeigen, wie sich Reaktivität verhält, und diese Aufgabe haben sie erfüllt.
 
-2. **`src/components/GradeBadge.vue`** — nimmt eine Note und zeigt sie an:
+2. **Lege `src/components/GradeBadge.vue` an.** Eine Komponente ist ein Stück der Seite mit eigenem
+   Template, Skript und eigenen Styles. Diese bekommt von ihrer Elternkomponente eine Note und zeigt sie
+   an:
 
    ```vue
    <script setup lang="ts">
@@ -54,12 +57,17 @@ flowchart TD
    </style>
    ```
 
-   Hier steht bewusst `<style scoped>` statt Tailwind: Scoped CSS solltest du einmal gesehen
-   haben. Vue hängt den Elementen der Komponente und den Selektoren ein eindeutiges Attribut an,
-   damit `.badge` hier nie mit einem `.badge` anderswo kollidiert. Öffne in den DevTools den Tab
-   *Elements* und such nach `data-v-…`.
+   `defineProps` erklärt, was die Komponente erwartet. Hier ist es ein einziger Wert namens `grade`, der
+   entweder eine Zahl oder `null` ist.
 
-3. **`src/components/StatTile.vue`** — `label`, `value` und ein optionaler `hint`:
+   Diese Komponente verwendet absichtlich `<style scoped>` statt Tailwind-Klassen, damit du Scoped CSS
+   wenigstens einmal gesehen hast. Vue versieht die Elemente der Komponente und ihre CSS-Selektoren mit
+   einem eindeutigen Attribut, sodass `.badge` hier niemals mit einem `.badge` an anderer Stelle
+   kollidieren kann. Du kannst das selbst sehen, indem du in den Browser-DevTools im Tab *Elements* nach
+   einem Attribut suchst, das mit `data-v-` beginnt.
+
+3. **Lege `src/components/StatTile.vue` an.** Die zweite Komponente bekommt ein `label`, einen `value`
+   und einen optionalen `hint`:
 
    ```vue
    <script setup lang="ts">
@@ -72,47 +80,54 @@ flowchart TD
    </script>
    ```
 
-   Das Template steht im Listing — drei `<p>`-Elemente, der Hinweis mit `v-if="hint"`.
+   Das Fragezeichen kennzeichnet `hint` als optional, eine Kachel kann also mit oder ohne Hinweis
+   verwendet werden. Das Template findest du im Listing. Es besteht aus drei `<p>`-Elementen, und das für
+   den Hinweis erscheint dank `v-if="hint"` nur, wenn ein Hinweis übergeben wurde.
 
-4. **Beide in `App.vue` benutzen.** Die `v-for`-Liste rendert jetzt
-   `<GradeBadge :grade="grade" />`, und über der Liste stehen drei `<StatTile>`: Anzahl,
-   Durchschnitt, häufigste Note. „Häufigste" ist ein weiteres `computed` über `distribution`.
+4. **Verwende beide Komponenten in `App.vue`.** Die Liste rendert nun für jeden Eintrag
+   `<GradeBadge :grade="grade" />`, und drei `<StatTile>`-Komponenten über der Liste zeigen die Anzahl
+   der Noten, den Durchschnitt und die häufigste Note. Für die letzte Kennzahl brauchst du ein weiteres
+   `computed`, das auf `distribution` aufbaut.
 
-   `value` ist ein `string` — also geht der Durchschnitt als `average.toFixed(1)` hinein und die
-   Anzahl als `String(grades.length)`. Übergibst du eine Zahl, beschwert sich
-   `npm run type-check`.
+   Beachte, dass `value` als `string` deklariert ist. Deshalb übergibst du den Durchschnitt als
+   `average.toFixed(1)` und die Anzahl als `String(grades.length)`. Übergibst du stattdessen eine Zahl,
+   meldet `npm run type-check` einen Fehler. Genau solche Fehler sollen Typen abfangen.
 
-5. **Props gehen nur in eine Richtung.** Versuch absichtlich, in der Komponente `grade = 4` zu
-   schreiben. Vue warnt in der Konsole. Sollen Daten zurückfließen, ist das ein Emit —
-   [Kapitel 03](03-eingabe-roh.md) behandelt das.
+5. **Props fließen nur in eine Richtung.** Die Elternkomponente reicht Daten nach unten, und das Kind
+   darf sie lesen, aber nicht ändern. Um das zu sehen, ergänze probeweise `@click="grade = 4"` im
+   Template des Badges. Vue verweigert die Zuweisung und warnt dich in der Browserkonsole. Muss ein Kind
+   der Elternkomponente etwas mitteilen, sendet es stattdessen ein *Emit*, das
+   [Kapitel 03](03-eingabe-roh.md) einführt.
 
-6. **Prettier, oxlint und ESLint hinzufügen.** Eine Installation für alle:
+6. **Füge Prettier, oxlint und ESLint hinzu.** Ein Formatter kümmert sich darum, wie der Code aussieht,
+   und ein Linter sucht nach wahrscheinlichen Fehlern. Alles lässt sich mit einem Befehl installieren:
 
    ```bash
    npm install -D prettier eslint eslint-plugin-vue @vue/eslint-config-typescript \
      eslint-config-prettier oxlint eslint-plugin-oxlint jiti npm-run-all2
    ```
 
-   Wofür jedes da ist:
+   Jedes dieser Pakete hat eine bestimmte Aufgabe:
 
    | Paket | Aufgabe |
    | --- | --- |
-   | `prettier` | Formatierung — Einrückung, Anführungszeichen, Zeilenumbrüche. Keine Bugs. |
-   | `oxlint` | ein sehr schneller Linter für die häufigen Korrektheitsfehler |
-   | `eslint` + `eslint-plugin-vue` | langsamer, versteht aber Vue-Templates |
-   | `@vue/eslint-config-typescript` | ESLint-Regeln für TypeScript in `.vue`-Dateien |
-   | `eslint-config-prettier` | schaltet jede ESLint-Regel ab, die Prettier schon erledigt |
-   | `eslint-plugin-oxlint` | schaltet jede ESLint-Regel ab, die oxlint schon erledigt |
-   | `jiti` | lässt ESLint eine Konfiguration in TypeScript lesen |
-   | `npm-run-all2` | `run-s` — mehrere npm-Scripts nacheinander ausführen |
+   | `prettier` | Formatiert den Code (Einrückung, Anführungszeichen, Zeilenumbrüche). Nach Fehlern sucht es nicht. |
+   | `oxlint` | Ein sehr schneller Linter, der häufige Korrektheitsfehler findet. |
+   | `eslint` und `eslint-plugin-vue` | Ein langsamerer Linter, der auch Vue-Templates versteht. |
+   | `@vue/eslint-config-typescript` | Liefert ESLint-Regeln für TypeScript in `.vue`-Dateien. |
+   | `eslint-config-prettier` | Schaltet die ESLint-Regeln ab, die Prettier schon abdeckt. |
+   | `eslint-plugin-oxlint` | Schaltet die ESLint-Regeln ab, die oxlint schon abdeckt. |
+   | `jiti` | Ermöglicht ESLint, eine in TypeScript geschriebene Konfiguration zu lesen. |
+   | `npm-run-all2` | Stellt `run-s` bereit, das mehrere npm-Skripte nacheinander ausführt. |
 
-   Dann die Konfigurationsdateien, alle im Projektwurzelverzeichnis — sie stehen im Listing am
-   Ende dieses Kapitels: `.prettierrc.json`, `.oxlintrc.json`, `eslint.config.ts`,
-   `.editorconfig` und `.gitattributes`. `tsconfig.node.json` bekommt `eslint.config.ts` in sein
-   `include`, damit auch die Konfiguration typgeprüft wird. `.gitignore` bekommt `.eslintcache`,
-   und `.vscode/extensions.json` empfiehlt die passenden VS-Code-Extensions.
+   Lege als Nächstes die Konfigurationsdateien im Projektwurzelverzeichnis an: `.prettierrc.json`,
+   `.oxlintrc.json`, `eslint.config.ts`, `.editorconfig` und `.gitattributes`. Du findest sie alle im
+   Listing am Ende dieses Kapitels. Auch drei bestehende Dateien ändern sich. `tsconfig.node.json` nimmt
+   `eslint.config.ts` in seine `include`-Liste auf, damit auch die Konfiguration typgeprüft wird.
+   `.gitignore` bekommt `.eslintcache`, weil ein Cache nicht in die Historie gehört. Und
+   `.vscode/extensions.json` empfiehlt die passenden Editor-Erweiterungen.
 
-   Und vier Scripts in der `package.json`:
+   Füge zum Schluss vier Skripte zur `package.json` hinzu:
 
    ```json
    "lint": "run-s \"lint:*\"",
@@ -121,42 +136,51 @@ flowchart TD
    "format": "prettier --write --experimental-cli src/"
    ```
 
-   `run-s "lint:*"` führt jedes Script aus, das mit `lint:` beginnt, oxlint zuerst.
+   Das Skript `lint` verwendet `run-s "lint:*"`. Damit läuft jedes Skript, dessen Name mit `lint:`
+   beginnt, oxlint zuerst. So melden die schnellen Prüfungen Probleme, bevor die langsameren starten.
 
-7. **Laufen lassen.** `npm run format`, dann `npm run lint`. Der DevContainer formatiert schon
-   beim Speichern (`editor.formatOnSave` in `devcontainer.json`) — mit `.prettierrc.json` nimmt
-   er jetzt *deine* Einstellungen: keine Semikolons, einfache Anführungszeichen, 100 Spalten.
+7. **Führe die Werkzeuge aus.** Rufe `npm run format` und danach `npm run lint` auf. Der DevContainer
+   ist bereits so eingestellt, dass er eine Datei beim Speichern formatiert (`editor.formatOnSave` in
+   `devcontainer.json`). Mit `.prettierrc.json` folgt er nun *deinen* Einstellungen: keine Semikolons,
+   einfache Anführungszeichen und Zeilen von höchstens 100 Zeichen.
 
 ### Feinschliff
 
-`StatTile` bekommt sein Aussehen von Tailwind:
-
-- `rounded-lg border border-slate-200 bg-white p-4` — eine Karte: abgerundete Ecken, ein feiner
-  Rahmen, weißer Hintergrund, Innenabstand
-- `text-xs font-medium tracking-wide text-slate-500 uppercase` am Label — kleine, gesperrte
-  Großbuchstaben in Grau sind der klassische Look für „Beschriftung über einer Zahl"
-- `grid gap-4 sm:grid-cols-3` um die drei Kacheln in `App.vue` — auf dem Handy eine Spalte, ab
-  dem Breakpoint `sm` drei. `sm:` ist eine Variante wie `hover:`, nur für die Bildschirmbreite.
+`StatTile` bekommt sein Aussehen von Tailwind-Klassen. Die Kombination
+`rounded-lg border border-slate-200 bg-white p-4` macht daraus eine Karte mit abgerundeten Ecken, einem
+feinen Rahmen, weißem Hintergrund und etwas Platz im Inneren. Die Beschriftung verwendet
+`text-xs font-medium tracking-wide text-slate-500 uppercase`, denn kleine, weit gesetzte Großbuchstaben
+in Grau sind eine vertraute Art, eine Überschrift über einer Zahl zu kennzeichnen. In `App.vue` stehen
+die drei Kacheln in `grid gap-4 sm:grid-cols-3`. Auf dem Handy erscheinen sie damit in einer Spalte, auf
+breiteren Bildschirmen in drei. Das Präfix `sm:` ist eine Variante wie `hover:`, nur dass sie von der
+Bildschirmbreite abhängt.
 
 ## Was noch vereinfacht ist
 
+Die Komponenten funktionieren, sind aber noch nicht fertig. Spätere Kapitel kümmern sich um die
+folgenden Punkte.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| `grade: number \| null` statt `Grade \| null` | den Typ `Grade` gibt es noch nicht | [Kapitel 04](04-seed-und-typen.md) |
-| Keine Farbe pro Note | ohne Design-Tokens wäre das doppelte Arbeit | [Kapitel 17](17-tailwind-layout.md) |
-| `<style scoped>` in `GradeBadge` | für eine Komponente in Ordnung, und jetzt hast du es gesehen | [Kapitel 17](17-tailwind-layout.md) |
-| Rohe Palettenfarben wie `text-slate-500` | es gibt noch kein Designsystem | [Kapitel 17](17-tailwind-layout.md) |
-| Kein `title`, kein `aria-label` | kommt mit den Bezeichnungen der Akademie | [Kapitel 15](15-vier-akademien.md) |
+| Die Note ist als `number \| null` statt als `Grade \| null` typisiert. | Den Typ `Grade` gibt es noch nicht. | [Kapitel 04](04-seed-und-typen.md) |
+| Die Noten haben keine eigenen Farben. | Ohne Design-Tokens müssten wir die Arbeit zweimal machen. | [Kapitel 17](17-tailwind-layout.md) |
+| `GradeBadge` verwendet `<style scoped>`. | Für eine Komponente ist das in Ordnung, und du hast nun gesehen, wie es funktioniert. | [Kapitel 17](17-tailwind-layout.md) |
+| Im Markup stehen rohe Palettenfarben wie `text-slate-500`. | Noch gibt es kein Designsystem. | [Kapitel 17](17-tailwind-layout.md) |
+| Das Badge hat weder `title` noch `aria-label`. | Die Notenbezeichnungen, die dort stünden, kommen mit den Akademien. | [Kapitel 15](15-vier-akademien.md) |
 
 ## Review
 
-- [ ] Die Notenliste besteht aus `GradeBadge`-Komponenten
-- [ ] Über der Liste stehen drei Kennzahlen als `StatTile`
-- [ ] `<GradeBadge :grade="null" />` zeigt `–`
-- [ ] Ein fehlendes Pflicht-Prop ist ein Fehler in `npm run type-check`, nicht nur im Browser
-- [ ] `npm run lint` meldet nichts, und ein zweites `npm run format` ändert nichts mehr
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Die Notenliste besteht aus `GradeBadge`-Komponenten.
+- [ ] Über der Liste erscheinen drei Kennzahlen als `StatTile`-Komponenten.
+- [ ] `<GradeBadge :grade="null" />` zeigt `–`.
+- [ ] Ein fehlendes Pflicht-Prop meldet `npm run type-check`, nicht erst der Browser.
+- [ ] `npm run lint` meldet nichts, und ein zweiter Lauf von `npm run format` ändert nichts mehr.
 
 ## Commit
+
+Deine Seite sieht aus wie zuvor, besteht aber nun aus Komponenten. Das ist ein guter Stand zum Sichern.
 
 ```bash
 git add -A && git commit -m "refactor: GradeBadge und StatTile; Prettier, oxlint, ESLint"
@@ -164,9 +188,9 @@ git add -A && git commit -m "refactor: GradeBadge und StatTile; Prettier, oxlint
 
 ## Zum Nachlesen
 
-- [Konzepte: Komponenten](../konzepte/05-komponenten.md) — Props, Emits, Slots
-- [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) — was `-D` bedeutet,
-  und was gerade mit `package.json` und `package-lock.json` passiert ist
+- [Konzepte: Komponenten](../konzepte/05-komponenten.md) erklärt Props, Emits und Slots.
+- [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) erklärt, was `-D` bedeutet und
+  was gerade mit `package.json` und `package-lock.json` passiert ist.
 
 ## Code am Ende dieses Kapitels
 

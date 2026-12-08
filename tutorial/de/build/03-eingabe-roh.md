@@ -6,13 +6,14 @@
 
 ## Wo du stehst
 
-Eine Notenliste aus `GradeBadge`-Komponenten, darüber drei Kennzahlen. Die Zahlen kommen aus
-einem hartcodierten Array.
+Deine Seite zeigt eine Liste von `GradeBadge`-Komponenten mit drei Kennzahlen darüber. Die Zahlen
+stammen noch aus einem Array, das im Quelltext steht.
 
 ## Was dazukommt
 
-Ein Eingabefeld und zwei Buttons: Note hinzufügen, Note entfernen. Noch ohne Prüfung — eine 9
-rutscht hier noch durch.
+Jetzt dürfen die Nutzenden die Daten ändern. Du ergänzt ein Eingabefeld und zwei Aktionen: eine Note
+hinzufügen und eine entfernen. Die Eingabe wird noch nicht richtig geprüft, und wir sehen uns an, was
+dabei durchrutscht.
 
 ```mermaid
 flowchart TD
@@ -24,8 +25,9 @@ flowchart TD
 
 ## Der Weg
 
-1. **IDs statt Indizes.** Bevor du etwas entfernen kannst, brauchen die Einträge eine stabile
-   Identität. Aus `ref([1, 3, 2])` wird:
+1. **Gib jedem Eintrag eine ID.** Bevor du Einträge entfernen kannst, braucht jeder eine Identität, die
+   gleich bleibt, wenn sich die Liste ändert. Statt einer Liste schlichter Zahlen führst du nun eine
+   Liste von Objekten:
 
    ```ts
    type Entry = { id: number; grade: number }
@@ -38,11 +40,14 @@ flowchart TD
    ])
    ```
 
-   Und im Template `:key="entry.id"`. Warum das keine Fußnote ist, erklärt
-   [Vue-Reaktivität](../konzepte/04-vue-reactivity.md#listen): Mit `:key="index"` behält beim
-   Löschen die falsche Zeile ihren Zustand.
+   Verwende im Template `:key="entry.id"`. Das ist mehr als eine Kleinigkeit. Mit `:key="index"` kann beim
+   Löschen eines Eintrags passieren, dass Vue den Zustand der falschen Zeile behält, weil alle folgenden
+   Einträge um eine Position nach oben rücken. Warum, erklärt die Seite
+   [Vue-Reaktivität](../konzepte/04-vue-reactivity.md#listen).
 
-2. **Eingabe mit `v-model`:**
+2. **Verbinde ein Eingabefeld mit `v-model`.** `v-model` hält eine Variable und ein Formularfeld in
+   beide Richtungen synchron: Was die Nutzenden tippen, landet in der Variable, und eine Änderung der
+   Variable erscheint im Feld.
 
    ```vue
    <script setup lang="ts">
@@ -68,12 +73,13 @@ flowchart TD
    </template>
    ```
 
-   `@submit.prevent` an einem echten `<form>` statt `@click` am Button: Nur so funktioniert die
-   Eingabetaste im Feld.
+   Beachte, dass die Funktion das Feld nach dem Hinzufügen leert, sodass man gleich die nächste Note
+   tippen kann. Beachte auch, dass `@submit.prevent` an einem echten `<form>` hängt und nicht `@click` am
+   Button. Nur ein Formular reagiert auf die Eingabetaste im Feld, und `.prevent` verhindert, dass der
+   Browser beim Absenden die Seite neu lädt.
 
-3. **Entfernen über einen Emit.** Gib `GradeBadge` einen Button und lass die Komponente
-   `remove` melden, statt den Button daneben zu setzen. Das ist die kleinste sinnvolle Übung für
-   Emits:
+3. **Entferne Einträge mit einem Emit.** Gib `GradeBadge` einen Button und lass die Komponente beim
+   Klick ein Ereignis `remove` melden. Das ist die kleinste sinnvolle Übung für Emits:
 
    ```ts
    const emit = defineEmits<{
@@ -81,58 +87,72 @@ flowchart TD
    }>()
    ```
 
-   `remove: []` heißt: ein Event ohne Nutzdaten. Im Template ruft der Button `emit('remove')`
-   auf; in `App.vue` hörst du mit
+   Der Eintrag `remove: []` deklariert ein Ereignis ohne Daten. Im Template ruft der Button
+   `emit('remove')` auf, und `App.vue` hört mit
    `<GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />` zu.
 
-   Die Komponente entfernt selbst nichts. Sie meldet, was passiert ist, und die Elternkomponente
-   entscheidet — das Gegenstück dazu, dass Props nur in eine Richtung gehen.
+   Beachte, dass das Badge selbst nichts entfernt. Es meldet nur, was passiert ist, und die
+   Elternkomponente, der die Liste gehört, entscheidet, was zu tun ist. Das ist das Gegenstück dazu, dass
+   Props nur in eine Richtung fließen.
 
-4. **Die Noten werden ein `computed`.** Durchschnitt, Verteilung und „häufigste Note" aus
-   Kapitel 02 arbeiten weiter auf einer Liste von Zahlen. Gib ihnen eine:
+4. **Leite die Notenliste wieder ab.** Durchschnitt, Verteilung und häufigste Note aus Kapitel 02
+   arbeiten alle mit einer Liste schlichter Zahlen. Statt sie umzuschreiben, leitest du eine solche Liste
+   aus deinen Einträgen ab:
 
    ```ts
    const grades = computed(() => entries.value.map((entry) => entry.grade))
    ```
 
-   Die Verteilung braucht eine Änderung: Eine 9 hat in `{ 1: 0, …, 5: 0 }` keinen Platz, und
-   `undefined + 1` ist `NaN`. Schreib `counts[grade] = (counts[grade] ?? 0) + 1`.
+   Die Verteilung braucht eine kleine Änderung. Ein Wert außerhalb von 1 bis 5 hat in
+   `{ 1: 0, …, 5: 0 }` keinen Platz, und `undefined` plus 1 ergibt `NaN`. Mit
+   `counts[grade] = (counts[grade] ?? 0) + 1` vermeidest du das.
 
-5. **Die Lücke ausprobieren.** Tipp eine `9` ein und drück Add. Die Verteilung bekommt einen
-   Eintrag, den es gar nicht geben dürfte, und der Durchschnitt ist Unsinn. Merk dir, wie das
-   aussieht — genau das räumt [Kapitel 11](11-grade-input.md) auf.
+5. **Finde die Lücke.** Tippe zuerst eine `9` ein und drücke *Add*. Der Browser hält dich auf und zeigt
+   eine Meldung, weil das Feld `min="1"` und `max="5"` angibt. Das kann sich wie eine Prüfung anfühlen,
+   ist aber nur ein Komfort des Browsers. Lass das Feld nun leer und drücke *Add*. Ein leeres Feld besteht
+   die Prüfung des Browsers, `Number('')` macht daraus `0`, und in deiner Liste erscheint die Note 0. Die
+   Verteilung bekommt einen Eintrag, den es nicht geben dürfte, und der Durchschnitt stimmt nicht mehr.
+
+   Dein eigener Code hat an keiner Stelle etwas geprüft. Merke dir, wie das aussieht, denn
+   [Kapitel 11](11-grade-input.md) behebt es richtig.
 
 ### Feinschliff
 
-- Das Eingabefeld: `w-20 rounded border border-slate-300 px-2 py-1` — schmal, abgerundet, ein
-  sichtbarer Rahmen. Formularelemente haben nach Tailwinds Reset (*Preflight*) fast kein Styling
-  mehr; ohne Rahmen ist das Feld unsichtbar.
-- `flex items-center gap-2` am `<form>`: Feld und Button in einer Zeile, vertikal zentriert.
-- Das `×` in `GradeBadge` steckt im Scoped CSS, mit einer `:hover`-Farbe — dieselbe Idee wie
-  Tailwinds Variante `hover:`, nur von Hand geschrieben.
+Das Eingabefeld verwendet `w-20 rounded border border-slate-300 px-2 py-1` und ist damit schmal,
+abgerundet und sichtbar. Der Rahmen ist wichtig: Tailwinds Grund-Reset namens *Preflight* entfernt den
+größten Teil des Standardstylings von Formularelementen, ein Feld ohne Rahmen wäre daher schwer zu
+finden. Am `<form>` stellt `flex items-center gap-2` Feld und Button in eine Zeile und zentriert beide
+vertikal. Der Button `×` in `GradeBadge` wird im Scoped CSS gestaltet und ändert bei `:hover` seine
+Farbe. Das ist dieselbe Idee wie Tailwinds Variante `hover:`, nur von Hand geschrieben.
 
 ## Was noch vereinfacht ist
 
+Diese Fassung ist absichtlich grob. Die Tabelle zeigt, welche Abkürzungen sie nimmt und wo sie behoben
+werden.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Jede Zahl wird akzeptiert | die Prüfung braucht den Typ `Grade` und `parseGrade` | [Kapitel 11](11-grade-input.md) |
-| Die Eingabe ist ein nacktes `<input>` | eine eigene Komponente lohnt erst bei zehn Feldern | [Kapitel 11](11-grade-input.md) |
-| Noten hängen an nichts — kein Fach, keine Person | das Datenmodell fehlt noch | [Kapitel 04](04-seed-und-typen.md) |
-| Die Oberfläche zum Hinzufügen/Entfernen ist Wegwerfcode | sie übt `v-model` und Emits; ab Kapitel 04 gehört jede Note einer Person und wird Zeile für Zeile eingetragen | [Kapitel 04](04-seed-und-typen.md), [Kapitel 10](10-grades-store-und-draft.md) |
-| `let nextId` als Zähler auf Modulebene | echte IDs kommen aus dem Seed | [Kapitel 04](04-seed-und-typen.md) |
-| Beim Reload ist alles weg | Persistenz bekommt ein eigenes Kapitel | [Kapitel 12](12-localstorage-composable.md) |
+| Der Code akzeptiert jede Zahl, auch 0. | Eine richtige Prüfung braucht den Typ `Grade` und eine Funktion `parseGrade`. | [Kapitel 11](11-grade-input.md) |
+| Die Eingabe ist ein nacktes `<input>`. | Eine eigene Komponente lohnt erst, wenn es zehn Felder sind. | [Kapitel 11](11-grade-input.md) |
+| Die Noten gehören zu keinem Fach und keiner Person. | Das Datenmodell fehlt noch. | [Kapitel 04](04-seed-und-typen.md) |
+| Die Oberfläche zum Hinzufügen und Entfernen ist vorläufig. | An ihr übst du `v-model` und Emits. Ab Kapitel 04 gehört jede Note zu einer Person und wird Zeile für Zeile eingetragen. | [Kapitel 04](04-seed-und-typen.md), [Kapitel 10](10-grades-store-und-draft.md) |
+| Ein Zähler namens `nextId` erzeugt die IDs. | Echte IDs kommen später aus den Seed-Daten. | [Kapitel 04](04-seed-und-typen.md) |
+| Beim Neuladen geht alles verloren. | Das Speichern bekommt ein eigenes Kapitel. | [Kapitel 12](12-localstorage-composable.md) |
 
 ## Review
 
-- [ ] Add hängt an die Liste an, leert das Feld und aktualisiert jede Kennzahl
-- [ ] Entfernen trifft **die** Zeile, die du geklickt hast — auch die in der Mitte
-- [ ] Die Eingabetaste im Feld löst Add aus
-- [ ] Eine `9` rutscht durch (das ist hier der erwartete Stand, kein Bug)
-- [ ] `npm run type-check` und `npm run lint` sind sauber
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] *Add* hängt die Note an die Liste an, leert das Feld und aktualisiert jede Kennzahl.
+- [ ] Beim Entfernen verschwindet genau **die** Zeile, die du angeklickt hast, auch eine aus der Mitte.
+- [ ] Die Eingabetaste im Feld wirkt wie der Button *Add*.
+- [ ] *Add* bei leerem Feld fügt eine `0` hinzu. Das ist an dieser Stelle zu erwarten und kein Fehler in
+      deiner Arbeit.
+- [ ] `npm run type-check` und `npm run lint` laufen ohne Fehler durch.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Deine App funktioniert und kann nun ihre Daten ändern. Sichere diesen Stand, bevor du weitermachst.
 
 ```bash
 git add -A && git commit -m "feat: Noten hinzufügen und entfernen"
@@ -140,8 +160,9 @@ git add -A && git commit -m "feat: Noten hinzufügen und entfernen"
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue-Reaktivität](../konzepte/04-vue-reactivity.md) — `v-for`, `:key`, Event-Modifier
-- [Konzepte: Komponenten](../konzepte/05-komponenten.md) — Emits
+- [Konzepte: Vue-Reaktivität](../konzepte/04-vue-reactivity.md) erklärt `v-for`, `:key` und
+  Ereignis-Modifikatoren.
+- [Konzepte: Komponenten](../konzepte/05-komponenten.md) erklärt Emits.
 
 ## Code am Ende dieses Kapitels
 

@@ -5,15 +5,15 @@
 
 ## Wo du stehst
 
-Die App ist fachlich fertig: Anmeldung, Rollen, Noten eintragen, Klassenspiegel, alles überlebt
-den Reload. Und alles davon kennt genau **eine** Akademie — sie taucht nirgends im Code auf, weil
-es nichts zu unterscheiden gab.
+Die Anwendung ist fachlich vollständig. Sie hat eine Anmeldung, zwei Rollen, die Noteneingabe und einen
+Klassenspiegel, und alles überlebt ein Neuladen. All das kennt jedoch genau **eine** Akademie. Sie kommt im
+Code nicht einmal vor, weil es nichts zu unterscheiden gab.
 
 ## Was dazukommt
 
-Die Akademie als **Dimension im Datenmodell**. Das ist das anspruchsvollste Kapitel, und nicht
-wegen seines Umfangs — sondern weil eine nachträglich eingezogene Dimension an überraschend
-vielen Stellen auftaucht.
+Du machst die Akademie zu einer **Dimension des Datenmodells**. Das ist das anspruchsvollste Kapitel, nicht
+wegen der Menge an Code, sondern weil eine nachträglich eingeführte Dimension an überraschend vielen
+Stellen auftaucht. Das zu erleben, ist eines der Ziele.
 
 ```mermaid
 flowchart TD
@@ -43,58 +43,58 @@ flowchart LR
 
 ## Der Weg
 
-1. **`AcademyId` als Union, nicht als `string`:**
+1. **Definiere `AcademyId` als Union-Typ, nicht als `string`:**
 
    ```ts
    export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
    ```
 
-   Das zwingt jede Zuordnung — Farbpalette, Wappen, Bezeichnungen — vollständig zu sein, sonst
-   beschwert sich der Compiler. Ein Tippfehler fällt beim Bauen auf, nicht zur Laufzeit.
+   Das zwingt jede Zuordnung, ob Farbpalette, Wappen oder Bezeichnungen, alle vier Akademien abzudecken,
+   sonst beschwert sich der Compiler. Ein Tippfehler zeigt sich dann beim Bauen und nicht, während jemand
+   die App benutzt.
 
-   Die `Academy` selbst trägt alles Sprachliche als **Daten**: `name`, `shortName`, `motto`,
-   `lecturerLabel` („Grand Master"), `studentLabel` / `studentPlural` („Padawan" /
-   „Padawans"), `subjectLabel` („Path") und `gradeLabels: Record<Grade, string>`. Eine View
-   liest dann `academy.studentPlural`, statt mit `if` nach der Akademie zu verzweigen.
+   Der Typ `Academy` hält alles Sprachliche als **Daten**: `name`, `shortName`, `motto`,
+   `lecturerLabel` (zum Beispiel „Grand Master"), `studentLabel` und `studentPlural` („Padawan" und
+   „Padawans"), `subjectLabel` („Path") und `gradeLabels: Record<Grade, string>`. Eine View liest dann
+   `academy.studentPlural`, statt mit `if` zu fragen, mit welcher Akademie sie es zu tun hat.
 
-2. **`academyId` an `Person` und `Subject`.** Ab hier zeigt dir `npm run type-check` selbst, wo
-   noch etwas fehlt. Arbeite die Liste ab — das ist der Kern dieses Kapitels.
+2. **Ergänze `academyId` an `Person` und `Subject`.** Ab hier zeigt dir `npm run type-check` jede Stelle,
+   an der noch etwas fehlt. Arbeite diese Liste ab; sie ist der Kern dieses Kapitels.
 
-3. **Die Notenmatrix bleibt unverändert.** Zwei Ebenen, keine Ebene für die Akademie: Das Fach
-   legt die Akademie schon fest, und eine Person gehört zu genau einer. Eine dritte
-   Verschachtelungsebene wäre redundant und müsste bei jeder Änderung konsistent gehalten
-   werden. Überrascht dich das, lies
-   [Domänenmodell](../konzepte/06-domaenenmodell.md#warum-die-notenmatrix-unverändert-bleibt).
+3. **Lass die Notenmatrix unverändert.** Sie behält ihre zwei Ebenen, ohne eine Ebene für die Akademie. Ein
+   Fach legt die Akademie bereits fest, und eine Person gehört zu genau einer. Eine dritte Ebene würde
+   Information wiederholen und müsste bei jeder Änderung konsistent gehalten werden. Überrascht dich das,
+   lies [Domänenmodell](../konzepte/06-domaenenmodell.md#warum-die-notenmatrix-unverändert-bleibt).
 
-4. **Die zentrale Trennlinie** — zwei Funktionen in `seed.ts`, über die alles läuft:
+4. **Ziehe die Trennlinie an einer Stelle** mit zwei Funktionen in `seed.ts`, über die alles andere läuft:
 
    ```ts
    export function studentsOf(academyId: AcademyId): readonly Student[]
    export function subjectsOf(academyId: AcademyId): readonly Subject[]
    ```
 
-   Wann immer ab jetzt irgendwo „alle Lernenden" gebraucht werden, ist fast immer `studentsOf`
-   gemeint.
+   Wann immer ein Stück Code von jetzt an „alle Lernenden" braucht, ist fast immer `studentsOf` gemeint.
 
-5. **`createGradeBook` anpassen** (es läuft jetzt über `studentsOf(subject.academyId)`, und
-   `PREFILLED` bekommt zwei Fächer pro Akademie): Für ein Fach werden nur **Lernende der eigenen
-   Akademie** eingetragen. Ein Padawan taucht in einem imperialen Fach gar nicht erst auf — die
-   Trennung wird eine Eigenschaft der Datenstruktur statt eine Frage der Sorgfalt in den Views.
+5. **Passe `createGradeBook` an.** Es läuft nun über `studentsOf(subject.academyId)`, und `PREFILLED` bekommt
+   für jede Akademie zwei Fächer. Ein Fach enthält immer nur **Lernende der eigenen Akademie**, ein Padawan
+   kann also in einem imperialen Fach gar nicht erst auftauchen. Die Trennung ist nun eine Eigenschaft der
+   Datenstruktur und nichts, woran jede View denken muss.
 
-6. **`lib/collection.ts` — die generische Sammlung zahlt sich endlich aus.** Bisher hast du
-   überall `.filter().sort()` von Hand geschrieben. Mit vier Akademien wird daraus ein Muster:
+6. **Schreibe `lib/collection.ts`, denn jetzt lohnt sich eine generische Sammlung.** Bisher hast du
+   `.filter().sort()` überall dort von Hand geschrieben, wo du es gebraucht hast. Mit vier Akademien wird
+   daraus ein wiederkehrendes Muster:
 
    ```ts
    students.filter((s) => s.academyId === id).sortBy((s) => s.lastName).all()
    ```
 
-   Eine generische Klasse mit `byId`, `find`, `filter`, `sortBy`, `map` und
-   `[Symbol.iterator]`. Wie man so eine baut, steht in [TypeScript](../konzepte/03-typescript.md)
-   und [Domänenmodell](../konzepte/06-domaenenmodell.md#die-generische-sammlung). Zieh sie **nach**
-   den ersten fünf Schritten ein, nicht vorher — dann weißt du genau, welche Methoden du
-   brauchst.
+   Baue eine generische Klasse mit den Methoden `byId`, `find`, `filter`, `sortBy` und `map` sowie mit
+   `[Symbol.iterator]`, damit man sie in Schleifen verwenden kann. Wie das geht, zeigen die Seiten
+   [TypeScript](../konzepte/03-typescript.md) und
+   [Domänenmodell](../konzepte/06-domaenenmodell.md#die-generische-sammlung). Ergänze sie **nach** den ersten
+   fünf Schritten und nicht vorher, denn dann weißt du genau, welche Methoden du brauchst.
 
-7. **`academy` im `auth`-Store**, abgeleitet und nie gespeichert:
+7. **Ergänze `academy` im `auth`-Store,** abgeleitet und nie gespeichert:
 
    ```ts
    const academy = computed(() => {
@@ -103,16 +103,17 @@ flowchart LR
    })
    ```
 
-   Das ist der Dreh- und Angelpunkt der App: welche Fächer sichtbar sind, wer im Klassenspiegel
-   auftaucht, wie das Design später aussieht — alles folgt von hier.
+   Dieser Wert ist der Dreh- und Angelpunkt der Anwendung. Welche Fächer sichtbar sind, wer im Vergleich
+   auftaucht und später, wie die Seite aussieht, folgt alles daraus.
 
-8. **`rosterFor(subjectId)` im `grades`-Store:** genau eine Stelle, die sagt, welche Lernenden
-   zu einem Fach gehören. `gradesForSubject`, `gradeMapForSubject` und `saveSubject` laufen alle
-   darüber. Ein unbekanntes Fach liefert eine leere Liste statt eines Absturzes. Zwei weitere
-   Änderungen im Store: `gradesForStudent(studentId, academyId)` listet nur die Fächer dieser
-   Akademie, und `studentCountOf(academyId)` gibt der Fächerliste ihren Nenner.
+8. **Ergänze `rosterFor(subjectId)` im `grades`-Store.** Es ist die eine Stelle, die sagt, welche Lernenden
+   zu einem Fach gehören, und `gradesForSubject`, `gradeMapForSubject` und `saveSubject` nutzen sie alle.
+   Für ein unbekanntes Fach liefert sie eine leere Liste, statt abzustürzen. Zwei weitere Änderungen gehören
+   in den Store: `gradesForStudent(studentId, academyId)` führt nur die Fächer dieser Akademie auf, und
+   `studentCountOf(academyId)` gibt der Fächerliste ihren Nenner.
 
-9. **Die Zugriffsprüfung — der wichtigste Punkt dieses Kapitels.** In beiden Detail-Views:
+9. **Prüfe den Zugriff. Das ist der wichtigste Punkt des Kapitels.** Beide Detail-Views brauchen die
+   Prüfung:
 
    ```ts
    const subject = computed(() => {
@@ -123,69 +124,74 @@ flowchart LR
    })
    ```
 
-   In `GradeEntryView` wird auch die Liste der Lernenden ein `computed` — `roster` folgt dem
-   Fach, statt das feste Array `students` zu sein.
+   In `GradeEntryView` wird außerdem die Liste der Lernenden zu einem `computed` namens `roster`, das dem
+   Fach folgt, statt ein festes Array zu sein.
 
-   > **Das ist kein hypothetischer Fall.** Beim Bau der Referenz fehlte genau diese Prüfung
-   > zuerst: `byId` findet *jedes* Fach, und die ID kommt aus der URL. Ein Rekrut konnte über die
-   > Adresszeile den Klassenspiegel der Sith ansehen. Wann immer ein Bezeichner aus der URL
-   > kommt, kommt er mit der Frage: *Darf diese Person das überhaupt sehen?*
+   > **Das ist kein theoretisches Problem.** Beim Bau der Referenz-App fehlte genau diese Prüfung zunächst.
+   > `byId` findet *jedes* Fach, und die ID kommt aus der URL, ein Rekrut konnte also den Vergleich einer
+   > Sith-Klasse sehen, indem er deren Adresse eintippte. Frage bei jedem Bezeichner, der aus der URL kommt:
+   > *Darf diese Person das überhaupt sehen?*
 
-10. **Die Stammdaten auffüllen:** vier Akademien, je eine lehrende Person, je zehn Lernende, je
-    sechs Fächer. Nachnamen müssen **über alle Akademien eindeutig** sein — die Anmeldung
-    durchsucht eine einzige Sammlung. 40 Namen abzutippen lehrt nichts: Kopier `academies.ts`,
-    `lecturers.ts`, `students.ts` und `subjects.ts` aus
+10. **Fülle die Stammdaten:** vier Akademien mit je einer lehrenden Person, zehn Lernenden und sechs
+    Fächern. Nachnamen müssen **über alle Akademien hinweg eindeutig** sein, weil die Anmeldung eine
+    einzige Liste durchsucht. Vierzig Namen abzutippen bringt dir nichts bei, kopiere deshalb
+    `academies.ts`, `lecturers.ts`, `students.ts` und `subjects.ts` aus
     [`steps/15-four-academies/src/data/`](../../../steps/15-four-academies/src/data/).
 
-11. **Die Akademie auf dem Login-Bildschirm wählbar machen.** Vier echte Radiobuttons
-    (`<input type="radio">` in einem `<fieldset>` mit `<legend>`), nicht vier `<button>`: So
-    kommen Gruppierung, Pfeiltasten-Navigation und Fokusverhalten vom Browser. Ein Ref
-    `selectedAcademyId` hält die Wahl; die Zugangsliste wird
-    `computed(() => accessEntriesFor(selectedAcademyId.value))`, und der Eintrag der lehrenden
-    Person zeigt `selectedAcademy.lecturerLabel` statt „(instructor)". In
-    [Kapitel 18](18-academy-themes.md) schaltet dieselbe Wahl das Design um.
+11. **Lass Besuchende auf dem Anmeldebildschirm eine Akademie wählen.** Verwende vier echte Radiobuttons
+    (`<input type="radio">` in einem `<fieldset>` mit einer `<legend>`) statt vier `<button>`-Elementen. Der
+    Browser liefert dann Gruppierung, Pfeiltasten-Navigation und Fokusverhalten von selbst. Ein Ref
+    `selectedAcademyId` hält die Wahl, die Liste der Zugänge wird zu
+    `computed(() => accessEntriesFor(selectedAcademyId.value))`, und der Eintrag der lehrenden Person zeigt
+    `selectedAcademy.lecturerLabel` statt „(instructor)". In [Kapitel 18](18-academy-themes.md) schaltet
+    dieselbe Wahl auch das Design um.
 
-12. **Die Views sprechen die Sprache der Akademie.** Tabellenköpfe und Kacheln lesen
-    `academy.subjectLabel`, der Klassenspiegel spricht von `academy.studentPlural`, das leere
-    Dashboard von `academy.lecturerLabel`, und `gradeLabel(grade, academy?.gradeLabels)` reicht
-    die Tabelle der Akademie durch. Fächerliste und Dashboard bekommen eine Überschrift mit Name
-    und Motto der Akademie; die Navigation zeigt ihren `shortName`.
+12. **Lass die Views die Sprache der Akademie sprechen.** Tabellenköpfe und Kacheln lesen
+    `academy.subjectLabel`, der Vergleich spricht von `academy.studentPlural`, das leere Dashboard nennt
+    `academy.lecturerLabel`, und `gradeLabel(grade, academy?.gradeLabels)` reicht die Tabelle der Akademie
+    weiter. Fächerliste und Dashboard bekommen eine Überschrift mit Name und Motto der Akademie, und die
+    Navigation zeigt ihren `shortName`.
 
-    Für den Plural hängen die Views ein `s` an: `` `${academy.subjectLabel}s` ``. Melde dich als
-    `organa` an und schau auf die Kachel: **„Classs"**. Das ist Absicht — ein naiver Plural ist
-    ein Klassiker, und [Kapitel 21](21-i18n.md) behebt ihn richtig.
+    Für den Plural hängen die Views einfach ein `s` an, wie in `` `${academy.subjectLabel}s` ``. Melde dich
+    als `organa` an und sieh dir die Kachel an: Dort steht **„Classs"**. Das ist Absicht: Ein naiver Plural
+    ist ein klassischer Fehler, und [Kapitel 21](21-i18n.md) behebt ihn richtig.
 
 ### Feinschliff
 
-Die Akademie-Karten auf dem Login-Bildschirm: `grid gap-3 sm:grid-cols-2` ordnet sie an — auf
-dem Handy eine Spalte, ab `sm` zwei. Die gewählte Karte bekommt
-`border-sky-600 ring-1 ring-sky-600`, die anderen `hover:bg-slate-50`. Das `<input>` selbst ist
-`sr-only`: unsichtbar, aber für Tastatur und Screenreader weiterhin da. Die Mottos stehen in
-`text-xs italic text-slate-500`.
+Die Karten zur Wahl der Akademie werden mit `grid gap-3 sm:grid-cols-2` angeordnet, auf dem Handy also in
+einer Spalte und auf breiteren Bildschirmen in zwei. Die gewählte Karte bekommt
+`border-sky-600 ring-1 ring-sky-600`, die anderen reagieren mit `hover:bg-slate-50`. Der Radiobutton selbst
+ist mit `sr-only` verborgen, er ist damit unsichtbar, während Tastatur und Screenreader ihn weiterhin
+erreichen. Die Mottos stehen in `text-xs italic text-slate-500`.
 
 ## Was noch vereinfacht ist
 
+Die Trennung funktioniert. Aussehen und Formulierungen folgen.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Alle vier Akademien sehen gleich aus | Theming bekommt ein eigenes Kapitel | [Kapitel 18](18-academy-themes.md) |
-| Namen, Mottos und Bezeichnungen stehen in `academies.ts` | eine Sprache — sie ziehen später in die Sprachdateien | [Kapitel 21](21-i18n.md) |
-| Plurale sind `+ 's'` („Classs") | ein echter Plural braucht Pluralregeln | [Kapitel 21](21-i18n.md) |
-| Views wiederholen ihr eigenes `<table>` und ihre Buttons | Basiskomponenten kommen als Nächstes | [Kapitel 16](16-base-components.md) |
-| Kein Test sichert die Trennung ab | Tests bekommen ein eigenes Kapitel | [Kapitel 19](19-tests-vitest.md) |
+| Alle vier Akademien sehen gleich aus. | Das Theming bekommt ein eigenes Kapitel. | [Kapitel 18](18-academy-themes.md) |
+| Namen, Mottos und Bezeichnungen stehen in `academies.ts`. | Es gibt nur eine Sprache. Später ziehen sie in die Sprachdateien. | [Kapitel 21](21-i18n.md) |
+| Plurale entstehen durch ein angehängtes `s` („Classs"). | Ein richtiger Plural braucht Regeln je Sprache. | [Kapitel 21](21-i18n.md) |
+| Jede View wiederholt ihr eigenes `<table>` und ihre Buttons. | Basiskomponenten kommen als Nächstes. | [Kapitel 16](16-base-components.md) |
+| Kein Test sichert die Trennung. | Tests bekommen ein eigenes Kapitel. | [Kapitel 19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] Vier Akademien auf dem Login-Bildschirm, die Zugangsliste zeigt nur die passenden Zugänge
-- [ ] Als Jedi-Lehrende Person siehst du **sechs** Fächer, nicht 24
-- [ ] *Fill at random* füllt **zehn** Felder, nicht 40
-- [ ] Der Klassenspiegel zeigt zehn Noten — den eigenen Jahrgang
-- [ ] `/lecturer/subjects/f07` (ein Sith-Fach) als Jedi → dieselbe Meldung wie bei `f99`
-- [ ] `/student/grades/f07` als Jedi ebenso
-- [ ] `npm run type-check` ist sauber, und du hast nirgends `as` benutzt, um ihn grün zu zwingen
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Der Anmeldebildschirm bietet vier Akademien an, und die Liste der Zugänge zeigt nur die passenden.
+- [ ] Eine lehrende Person der Jedi sieht **sechs** Fächer, nicht 24.
+- [ ] *Fill at random* füllt **zehn** Felder, nicht 40.
+- [ ] Der Vergleich umfasst zehn Noten, also den eigenen Jahrgang.
+- [ ] Als Jedi zeigt `/lecturer/subjects/f07`, ein Sith-Fach, dieselbe Meldung wie `f99`.
+- [ ] Dasselbe gilt für `/student/grades/f07`, wenn du als lernende Person der Jedi angemeldet bist.
+- [ ] `npm run type-check` läuft ohne Fehler durch, und du hast nirgends `as` verwendet, um das zu
+      erzwingen.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Die Akademie ist nun Teil des Datenmodells. Das ist ein Meilenstein, den du sichern solltest.
 
 ```bash
 git add -A && git commit -m "feat: vier Akademien als Dimension im Datenmodell"
@@ -193,8 +199,10 @@ git add -A && git commit -m "feat: vier Akademien als Dimension im Datenmodell"
 
 ## Zum Nachlesen
 
-- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) — die Akademie als Dimension, `Collection<T>`
-- [Konzepte: TypeScript](../konzepte/03-typescript.md) — Generics und Constraints, für `Collection<T>`
+- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) erörtert die Akademie als Dimension und die
+  Klasse `Collection<T>`.
+- [Konzepte: TypeScript](../konzepte/03-typescript.md) erklärt Generics und Constraints, die du für
+  `Collection<T>` brauchst.
 
 ## Code am Ende dieses Kapitels
 

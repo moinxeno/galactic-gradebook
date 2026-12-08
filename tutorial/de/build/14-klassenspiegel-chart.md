@@ -6,13 +6,13 @@
 
 ## Wo du stehst
 
-Lernende sehen ihre eigenen Noten. Die Frage, die als Nächstes kommt — „und wie stehen die
-anderen da?" — beantwortet die App noch nicht.
+Lernende sehen ihre eigenen Noten. Die nächste Frage liegt nahe, nämlich „Und wie stehen die anderen da?",
+und darauf antwortet die App noch nicht.
 
 ## Was dazukommt
 
-Eine Detailseite pro Fach mit einem anonymen Vergleich und einem Balkendiagramm, und
-`useGradeStats` als Bündel aller Kennzahlen.
+Du ergänzt für jedes Fach eine Seite mit einem anonymen Vergleich und einem Balkendiagramm. Außerdem legst
+du `useGradeStats` an, ein Composable, das alle Kennzahlen an einer Stelle bündelt.
 
 ```mermaid
 flowchart TD
@@ -27,16 +27,15 @@ flowchart TD
 
 ## Der Weg
 
-1. **Zuerst drei kleine Funktionen in `lib/grades.ts`:** `isPassing(grade)` (eine 5 fällt
-   durch), `passRate(grades)` (Prozent oder `null`) und `gradeLabel(grade, labels?)` mit einer
-   neutralen Standardtabelle — `1: 'very good'` bis `5: 'insufficient'`. Der optionale zweite
-   Parameter ist für [Kapitel 15](15-vier-akademien.md), in dem jede Akademie ihre eigenen
-   Bezeichnungen mitbringt.
+1. **Ergänze zuerst drei kleine Funktionen in `lib/grades.ts`.** `isPassing(grade)` beantwortet, ob eine
+   Note als bestanden gilt (eine 5 nicht), `passRate(grades)` liefert einen Prozentwert oder `null`, und
+   `gradeLabel(grade, labels?)` macht aus einer Note Worte, mit einer neutralen Standardtabelle von
+   `1: 'very good'` bis `5: 'insufficient'`. Der optionale zweite Parameter bereitet
+   [Kapitel 15](15-vier-akademien.md) vor, in dem jede Akademie ihre eigenen Formulierungen mitbringt.
 
-2. **`composables/useGradeStats.ts`** — die Kennzahlen als Bündel von `computed`s: `count`,
-   `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty`, `isComplete`.
-
-   Die eigentliche Lektion ist die Signatur:
+2. **Lege `composables/useGradeStats.ts` an.** Es liefert die Kennzahlen als Bündel von
+   `computed`-Werten: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` und
+   `isComplete`. Am lehrreichsten ist seine Signatur:
 
    ```ts
    export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
@@ -45,100 +44,101 @@ flowchart TD
    }
    ```
 
-   `MaybeRefOrGetter<T>` ist die übliche Form für Eingaben von Composables: Ein einfacher Wert,
-   ein `ref` oder eine Funktion sind alle erlaubt, und `toValue()` packt jedes davon aus. Nimm
-   stattdessen `(grades: Grade[])`, und der Wert friert zum Zeitpunkt des Aufrufs ein — die
+   `MaybeRefOrGetter<T>` ist die übliche Form für die Eingabe eines Composables. Es nimmt einen einfachen
+   Wert, einen `ref` oder eine Funktion an, und `toValue()` packt jedes davon aus. Wäre der Parameter
+   einfach `(grades: Grade[])`, bekäme die Funktion die Werte so, wie sie beim Aufruf waren, und die
    Statistik würde sich nie aktualisieren.
 
-3. **`useGradeStats` benutzen**, wo du bisher von Hand gerechnet hast: im Dashboard (mit einer
-   neuen Kachel „Passed") und im Bewertungsformular. Dort mit den Werten des **Drafts** als
-   Quelle — die Kennzahlen sollen sich beim Tippen live aktualisieren, nicht erst beim
-   Speichern:
+3. **Verwende `useGradeStats` überall, wo du bisher von Hand gerechnet hast:** im Dashboard, das
+   zusätzlich eine Kachel *Passed* bekommt, und im Bewertungsformular. Übergib ihm im Formular die Werte
+   des **Drafts**, damit sich die Zahlen schon beim Tippen ändern und nicht erst nach dem Speichern:
 
    ```ts
    const stats = useGradeStats(draftGrades)
    ```
 
-   Die Fächerliste bleibt, wie sie ist: Sie braucht einen Durchschnitt **pro Zeile**, innerhalb
-   eines `map`. Ein Composable wird einmal in `setup` aufgerufen, nicht in einer Schleife — für
-   Werte pro Zeile ist die einfache Funktion `average()` das richtige Werkzeug.
+   Die Fächerliste bleibt, wie sie ist. Sie braucht innerhalb eines `map` **für jede Zeile** einen
+   Durchschnitt, und ein Composable soll einmal beim Setup aufgerufen werden, nicht in einer Schleife. Für
+   einen Wert je Zeile ist die schlichte Funktion `average()` das richtige Werkzeug.
 
-4. **`views/student/SubjectMirrorView.vue`** unter `/student/grades/:subjectId`, benannt
-   `student-subject`, mit `props: true`. Im Dashboard zeigt eine neue Spalte „Rating"
-   `gradeLabel(row.grade)`, und ein Link „Compare" pro Zeile führt hierher.
+4. **Lege `views/student/SubjectMirrorView.vue` an** unter `/student/grades/:subjectId`, mit dem Namen
+   `student-subject` und `props: true`. Ergänze im Dashboard eine Spalte *Rating*, die
+   `gradeLabel(row.grade)` zeigt, und in jeder Zeile einen Link *Compare*, der auf diese Seite führt.
 
-5. **Anonym heißt: Die View bekommt die Namen gar nicht erst.**
+5. **Halte den Vergleich anonym, indem die View die Namen nie bekommt.**
 
    ```ts
    const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
    ```
 
-   Eine Liste von Noten, ohne Zuordnung. Was eine View nie erhält, kann sie nie versehentlich
-   anzeigen — das ist der Unterschied zwischen „wir zeigen die Namen nicht" und „wir haben sie
-   nicht".
+   Die View erhält eine Liste von Noten ohne Bezug zu Personen. Was eine View nie bekommt, kann sie auch
+   nicht versehentlich anzeigen. Das ist der Unterschied zwischen „wir zeigen die Namen nicht" und „wir
+   haben sie gar nicht".
 
-6. **`components/GradeDistributionChart.vue`** — fünf Balken, bewusst ohne Chart-Bibliothek. Die
-   Höhe ist ein Prozentwert, skaliert gegen den höchsten Balken; das ist schlichtes CSS. Eine
-   Bibliothek dafür wären rund 100 kB, die niemand braucht.
-
-   Ein inline `:style` ist hier richtig, weil der Wert berechnet wird — für alles andere:
-   Klassen.
+6. **Lege `components/GradeDistributionChart.vue` an** mit fünf Balken, bewusst ohne Diagrammbibliothek.
+   Die Höhe eines Balkens ist ein Prozentwert im Verhältnis zum höchsten, das ist schlichtes CSS, und eine
+   Bibliothek dafür brächte rund 100 kB mit, die niemand braucht. Ein Inline-`:style` ist hier angebracht,
+   weil der Wert berechnet wird. Für alles andere verwendest du weiterhin Klassen:
 
    ```vue
    <div :style="{ height: `${(count / peak) * 100}%` }" />
    ```
 
-   Und: Für einen Screenreader ist ein Diagramm nutzlos. Gib jedem Balken ein `aria-label` mit
-   der Note und ihrer Anzahl, oder stell eine Tabelle daneben.
+   Ein Diagramm sagt einem Screenreader von sich aus nichts. Gib deshalb jedem Balken ein `aria-label`, das
+   Note und Anzahl nennt.
 
-7. **Die eigene Note hervorheben** — `GradeBadge` bekommt ein optionales Prop `highlight` und
-   einen `title` mit der Notenbezeichnung. Destrukturiere die Props, um einen Standardwert zu
-   vergeben:
+7. **Hebe die eigene Note hervor.** `GradeBadge` bekommt ein optionales Prop `highlight` und einen `title`
+   mit der Bezeichnung der Note. Destrukturiere die Props, damit du `highlight` einen Standardwert geben
+   kannst:
 
    ```ts
    const { grade, highlight = false } = defineProps<{ grade: Grade | null; highlight?: boolean }>()
    ```
 
-   Das Badge benutzt weiterhin sein Scoped CSS aus [Kapitel 02](02-erste-komponente.md);
-   `highlight` schaltet eine weitere Klasse `.highlight` mit einem `outline` ein.
+   Das Badge verwendet weiterhin sein Scoped CSS aus [Kapitel 02](02-erste-komponente.md). Ist `highlight`
+   gesetzt, ergänzt es eine Klasse `.highlight`, die einen Umriss zeichnet.
 
-8. **Eine Kachel für den Rang:** wie viele Noten im Jahrgang besser sind als die eigene, plus
-   eins. Gleiche Noten teilen sich einen Rang — sag das im `hint` der Kachel.
+8. **Ergänze eine Kachel für den Rang:** die Anzahl der Noten im Jahrgang, die besser sind als die eigene,
+   plus eins. Wer dieselbe Note hat, teilt sich den Rang, und der `hint` der Kachel sollte das sagen.
 
 ### Feinschliff
 
-Im Diagramm leistet Tailwind zum ersten Mal echte Arbeit:
-
-- die Spur der Balken `flex h-36 w-full items-end` — eine **feste** Höhe, weil eine
-  prozentuale Höhe ein Elternelement mit bestimmter Höhe als Bezug braucht
-- Balken `rounded-t-md transition-[height] duration-300` — die Höhe animiert, wenn sich die
-  Daten ändern
-- ein leerer Balken bekommt `opacity-25`, der eigene `ring-2 ring-slate-900`
-- fünf rohe Palettenfarben in einer ausgeschriebenen Zuordnung: `bg-emerald-500`,
-  `bg-lime-500`, `bg-amber-400`, `bg-orange-500`, `bg-red-500`. Kapitel 17 macht Tokens daraus.
+Beim Diagramm leistet Tailwind zum ersten Mal echte Layoutarbeit. Die Bahn jedes Balkens verwendet
+`flex h-36 w-full items-end`, wobei die **feste** Höhe entscheidend ist, weil eine prozentuale Höhe ein
+Elternelement mit bekannter Höhe braucht. Die Balken verwenden
+`rounded-t-md transition-[height] duration-300`, sodass sie sich animieren, wenn sich die Daten ändern. Ein
+leerer Balken bekommt `opacity-25` und der eigene `ring-2 ring-slate-900`. Die fünf Farben stehen
+ausgeschrieben in einer Tabelle: `bg-emerald-500`, `bg-lime-500`, `bg-amber-400`, `bg-orange-500` und
+`bg-red-500`. Kapitel 17 macht daraus Design-Tokens.
 
 ## Was noch vereinfacht ist
 
+Der Vergleich funktioniert, mit diesen Einschränkungen.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Der Vergleich umfasst alle Lernenden, die es gibt | es gibt nur eine Akademie — später ist es der eigene Jahrgang | [Kapitel 15](15-vier-akademien.md) |
-| `/student/grades/f99` prüft nur „existiert das Fach" | die Frage „darf diese Person das?" kommt mit den Akademien | [Kapitel 15](15-vier-akademien.md) |
-| Notenbezeichnungen sind neutral („good") | akademiespezifische Bezeichnungen später | [Kapitel 15](15-vier-akademien.md), [Kapitel 21](21-i18n.md) |
-| Die Balkenfarben stehen fest | Design-Tokens später | [Kapitel 17](17-tailwind-layout.md) |
+| Der Vergleich umfasst alle Lernenden, die es gibt. | Bei einer Akademie ist das der Jahrgang. Später ist es nur noch der eigene. | [Kapitel 15](15-vier-akademien.md) |
+| `/student/grades/f99` prüft nur, ob es das Fach gibt. | Die Frage, ob diese Person es sehen darf, kommt mit den Akademien. | [Kapitel 15](15-vier-akademien.md) |
+| Die Notenbezeichnungen sind neutral, etwa „good". | Bezeichnungen je Akademie kommen später. | [Kapitel 15](15-vier-akademien.md), [Kapitel 21](21-i18n.md) |
+| Die Farben der Balken sind fest. | Design-Tokens kommen später. | [Kapitel 17](17-tailwind-layout.md) |
 
 ## Review
 
-- [ ] Ein Klick im Dashboard führt nach `/student/grades/f01`
-- [ ] Der Klassenspiegel zeigt zehn Noten, aber **keinen einzigen Namen**
-- [ ] Die eigene Note ist hervorgehoben
-- [ ] Fünf Balken, der höchste füllt den Platz, leere Noten haben Höhe 0
-- [ ] Ein Fach ohne Noten zeigt ein `EmptyState` statt fünf Nullen
-- [ ] Im Bewertungsformular ändern sich die Kennzahlen **beim Tippen**, nicht erst beim Speichern
-- [ ] Im DOM des Diagramms steht kein Name und keine Matrikelnummer
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Ein Link *Compare* im Dashboard führt auf eine Seite wie `/student/grades/f01`.
+- [ ] Der Vergleich umfasst zehn Noten und zeigt **keinen einzigen Namen**.
+- [ ] Die eigene Note ist hervorgehoben.
+- [ ] Es gibt fünf Balken. Der höchste füllt die verfügbare Höhe, und Noten, die niemand bekommen hat,
+      erscheinen als blasser Stummel.
+- [ ] Ein Fach ohne Noten zeigt einen Leerzustand statt fünf Nullen.
+- [ ] Im Bewertungsformular ändern sich die Kennzahlen **während des Tippens**, nicht erst nach dem
+      Speichern.
+- [ ] Im DOM des Diagramms stehen weder Namen noch Matrikelnummern.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Lernende können sich nun vergleichen, ohne jemanden bloßzustellen. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: Klassenspiegel mit Notenverteilung"
@@ -146,9 +146,11 @@ git add -A && git commit -m "feat: Klassenspiegel mit Notenverteilung"
 
 ## Zum Nachlesen
 
-- [Konzepte: Composables](../konzepte/09-composables.md) — `MaybeRefOrGetter`, `toValue`
-- [Konzepte: Ansicht der Lernenden](../konzepte/11-studierenden-view.md) — Klassenspiegel und Diagramm
-- `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` — das Diagramm mit seinen Kommentaren
+- [Konzepte: Composables](../konzepte/09-composables.md) erklärt `MaybeRefOrGetter` und `toValue`.
+- [Konzepte: Ansicht der Lernenden](../konzepte/11-studierenden-view.md) erörtert den Vergleich und das
+  Diagramm.
+- `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` enthält das Diagramm mit
+  erklärenden Kommentaren.
 
 ## Code am Ende dieses Kapitels
 

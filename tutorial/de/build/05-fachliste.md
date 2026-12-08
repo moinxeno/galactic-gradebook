@@ -5,13 +5,14 @@
 
 ## Wo du stehst
 
-Sechs Fächer und zehn Lernende stehen im Seed, `lib/grades.ts` rechnet. Angezeigt wird aber nur
-das eine Fach, das im Quelltext fest steht.
+Die Seed-Daten enthalten sechs Fächer und zehn Lernende, und `lib/grades.ts` übernimmt die Berechnungen.
+Die Seite zeigt jedoch immer nur das eine Fach, das fest im Quelltext steht.
 
 ## Was dazukommt
 
-Eine Tabelle **aller** Fächer mit Fortschritt und Durchschnitt, und ein Klick wechselt das
-angezeigte Fach. Noch ohne Router — die Auswahl ist ein `ref`.
+Du ergänzt eine Übersicht **aller** Fächer in einer Tabelle, die zeigt, wie weit jedes bewertet ist und
+welchen Durchschnitt es hat. Ein Klick wechselt zum gewählten Fach. Vorerst merken wir uns die Wahl in
+einem `ref` und verzichten auf einen Router, damit du spürst, was diesem Ansatz fehlt.
 
 ```mermaid
 flowchart TD
@@ -25,9 +26,9 @@ flowchart TD
 
 ## Der Weg
 
-1. **Die angereicherte Zeile.** Eine Tabellenzeile ist mehr als ein Fach — sie trägt
-   Fortschritt und Durchschnitt mit sich. Diese Anreicherung gehört in ein `computed`, nicht ins
-   Template, wo sie bei jedem Rendern neu liefe:
+1. **Bereite die Zeilen vor.** Eine Tabellenzeile zeigt mehr als das Fach selbst, nämlich auch seinen
+   Fortschritt und seinen Durchschnitt. Berechne diese Werte einmal in einem `computed` und nicht im
+   Template, wo die Berechnung bei jedem Neuzeichnen der Seite erneut liefe:
 
    ```ts
    const rows = computed(() =>
@@ -45,24 +46,27 @@ flowchart TD
    )
    ```
 
-   `gradesOf(subjectId)` ist ein kleiner Helfer daneben — die eine Zeile aus Kapitel 04, die die
-   Noten eines Fachs in der Reihenfolge der Liste holt, jetzt als Funktion, weil die Liste sie
-   für jedes Fach braucht.
+   Der Code verwendet eine kleine Hilfsfunktion, `gradesOf(subjectId)`, die die Noten eines Fachs in der
+   Reihenfolge der Liste der Lernenden einsammelt. Es ist die eine Zeile aus Kapitel 04, nun als
+   Funktion, weil die Tabelle sie für jedes Fach braucht.
 
-2. **Die Tabelle** mit Fach, Semester, `bewertet / gesamt`, Durchschnitt und einem Button
-   „Assess". `:key="row.subject.id"`. Ein echtes `<table>` mit `<thead>` und `<tbody>` — es
-   *sind* tabellarische Daten, und Screenreader sagen Zeilen und Spalten an.
+2. **Baue die Tabelle** mit Spalten für Fach, Semester, Fortschritt (`graded / total`), Durchschnitt und
+   einen Button *Assess*. Verwende `:key="row.subject.id"`. Wir nehmen ein echtes `<table>` mit `<thead>`
+   und `<tbody>`, weil dies tatsächlich tabellarische Daten *sind* und Screenreader dann Zeilen und
+   Spalten richtig ansagen können.
 
-3. **Die Auswahl** als `const selectedId = ref<SubjectId | null>(null)`. Ist sie `null`, zeigt
-   die Seite die Liste; sonst die Notenzeilen des gewählten Fachs plus einen Zurück-Button.
+3. **Merke dir die Auswahl.** Deklariere `const selectedId = ref<SubjectId | null>(null)`. Solange der
+   Wert `null` ist, zeigt die Seite die Liste. Andernfalls zeigt sie die Noten des gewählten Fachs
+   zusammen mit einem Button, der zurückführt.
 
-4. **Die Kennzahlen oben:** Anzahl der Fächer, noch offene Fächer, Gesamtdurchschnitt über alle
-   Fächer. Für den letzten ist `flatMap` das richtige Werkzeug — eine Liste aller Noten über alle
-   Fächer, darauf dann `average`.
+4. **Ergänze oben Kennzahlen:** die Anzahl der Fächer, die Anzahl der noch nicht vollständig bewerteten
+   Fächer und den Gesamtdurchschnitt. Für den letzten ist `flatMap` das richtige Werkzeug, denn es
+   verbindet die Noten aller Fächer zu einer Liste, auf die du dann `average` anwenden kannst.
 
-5. **Nach zwei Kriterien sortieren.** Die Fächer sollen nach Semester geordnet sein und
-   innerhalb eines Semesters nach Nummer. Das ist Aufgabe von `seed.ts`, nicht der View. Statt
-   eines zweistufigen Vergleichs reicht ein einziger Sortierschlüssel:
+5. **Sortiere nach zwei Kriterien.** Die Fächer sollen nach Semester geordnet sein und innerhalb eines
+   Semesters nach ihrer Nummer. Die Sortierung ist eine Eigenschaft der Daten und gehört deshalb nach
+   `seed.ts` und nicht in die View. Statt eines zweistufigen Vergleichs genügt ein einziger
+   Sortierschlüssel:
 
    ```ts
    export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
@@ -72,49 +76,51 @@ flowchart TD
    }
    ```
 
-   Das erste Kriterium dominiert, weil sein Beitrag immer größer ist als alles, was das zweite
-   hinzufügen kann. (`function`-Deklarationen werden gehoistet, deshalb funktioniert `sortKey`
-   schon oberhalb seiner Definition.)
+   Das Semester bestimmt das Ergebnis, weil sein Beitrag immer größer ist als alles, was die Fachnummer
+   hinzufügen kann. `sortKey` lässt sich oberhalb der Stelle verwenden, an der es definiert ist, weil
+   JavaScript `function`-Deklarationen im ganzen Modul verfügbar macht.
 
 ### Feinschliff
 
-Eine Tabelle, die ohne Designsystem lesbar ist:
+Diese Klassen machen die Tabelle auch ohne Designsystem lesbar. Das `<table>` verwendet
+`w-full text-left text-sm`, die Kopfzeile ist `text-slate-500` mit einem Rahmen unten, und der Körper
+nutzt `divide-y divide-slate-200` für Linien zwischen den Zeilen. `hover:bg-slate-100` an jeder Zeile
+zeigt unaufdringlich, zu welcher Zeile ein Button gehört. Der Fortschritt wird je nach Zustand über eine
+Bedingung in `:class` gefärbt: `:class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"`. Du
+kannst `class` und `:class` am selben Element verwenden, Vue führt beide zusammen. Die Buttons bekommen
+`text-sky-700 hover:underline`, damit sie wie Links aussehen, was passt, weil sie navigieren.
 
-- `w-full text-left text-sm` am `<table>`; die Kopfzeile in `text-slate-500` mit Rahmen unten,
-  der Körper mit `divide-y divide-slate-200`
-- `hover:bg-slate-100` an jeder Zeile — ein leiser Hinweis, zu welcher Zeile der Button gehört
-- Fortschritt je nach Zustand gefärbt, mit einem Ternary in `:class`:
-  `:class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"`. `class` und `:class`
-  stehen nebeneinander an einem Element; Vue führt sie zusammen.
-- `text-sky-700 hover:underline` an den Buttons: Sie sehen aus wie Links, weil sie sich wie
-  Navigation verhalten
-
-Mehr Farben und Tokens fang hier noch nicht an — das lohnt erst, wenn feststeht, welche
-Komponenten es überhaupt gibt ([Kapitel 17](17-tailwind-layout.md)).
+Widerstehe vorerst dem Drang, mehr Farben und Styling hinzuzufügen. Diese Arbeit lohnt sich erst, wenn du
+weißt, welche Komponenten die App tatsächlich braucht. Darum geht es in
+[Kapitel 17](17-tailwind-layout.md).
 
 ## Was noch vereinfacht ist
 
+Die Liste funktioniert, aber einige ihrer Entscheidungen sind vorläufig.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Fachwechsel über einen `ref` statt über die URL | du merkst selbst, warum das nicht reicht | [Kapitel 06](06-router-zwei-views.md) |
-| Liste und Formular in einer Datei | zwei Views brauchen erst einen Router | [Kapitel 06](06-router-zwei-views.md) |
-| `book` ist ein lokaler `ref` in `App.vue` | ein Store kommt später | [Kapitel 10](10-grades-store-und-draft.md) |
-| Alle sehen alle Fächer | es gibt noch keine Anmeldung | [Kapitel 08](08-auth-store.md), [Kapitel 15](15-vier-akademien.md) |
-| Tabelle als nacktes `<table>` | `BaseTable` lohnt erst bei mehreren Tabellen | [Kapitel 16](16-base-components.md) |
+| Das gewählte Fach steht in einem `ref` und nicht in der URL. | Du wirst selbst sehen, warum das nicht reicht. | [Kapitel 06](06-router-zwei-views.md) |
+| Liste und Detailansicht teilen sich eine Datei. | Zwei getrennte Views brauchen zuerst einen Router. | [Kapitel 06](06-router-zwei-views.md) |
+| Die Notenmatrix ist eine lokale Variable in `App.vue`. | Ein gemeinsamer Store kommt später. | [Kapitel 10](10-grades-store-und-draft.md) |
+| Alle sehen alle Fächer. | Es gibt noch keine Anmeldung. | [Kapitel 08](08-auth-store.md), [Kapitel 15](15-vier-akademien.md) |
+| Die Tabelle ist ein schlichtes `<table>`. | Eine wiederverwendbare Tabellenkomponente lohnt erst bei mehreren Tabellen. | [Kapitel 16](16-base-components.md) |
 
 ## Review
 
-- [ ] Sechs Fächer stehen in der Tabelle, nach Semester sortiert
-- [ ] Zwei Fächer zeigen `10 / 10`, vier zeigen `0 / 10`
-- [ ] Der Gesamtdurchschnitt stimmt und wird zu `–`, wenn du `PREFILLED` leerst
-- [ ] Ein Klick auf „Assess" zeigt die zehn Lernenden dieses Fachs
-- [ ] **Die wunde Stelle:** Ein Reload in der Detailansicht wirft dich zurück auf die Liste, und
-      einen Link auf ein Fach kannst du niemandem schicken. Merk dir das — es ist der Grund für
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Die Tabelle führt sechs Fächer auf, nach Semester geordnet.
+- [ ] Zwei Fächer zeigen `10 / 10`, vier zeigen `0 / 10`.
+- [ ] Der Gesamtdurchschnitt ist plausibel, und er wird zu `–`, wenn du `PREFILLED` leerst.
+- [ ] Ein Klick auf *Assess* zeigt die zehn Lernenden dieses Fachs.
+- [ ] Achte nun darauf, was **fehlt**. Lädst du neu, während du ein Fach ansiehst, landest du wieder auf
+      der Liste, und du kannst niemandem einen Link auf ein Fach schicken. Das ist der Grund für
       [Kapitel 06](06-router-zwei-views.md).
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Die App gibt nun einen Überblick über alle Fächer. Sichere diesen Stand, bevor du weitermachst.
 
 ```bash
 git add -A && git commit -m "feat: Fächerliste mit Fortschritt und Durchschnitt"
@@ -122,9 +128,10 @@ git add -A && git commit -m "feat: Fächerliste mit Fortschritt und Durchschnitt
 
 ## Zum Nachlesen
 
-- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) — Fixtures, Sortierschlüssel, Rechnen mit Bewertungen
-- `reference/src/views/lecturer/SubjectListView.vue` — dieselbe `rows`-Idee, nur mit Store und
-  Akademie
+- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) behandelt die Beispieldaten,
+  Sortierschlüssel und das Rechnen mit Bewertungen.
+- `reference/src/views/lecturer/SubjectListView.vue` verwendet dieselbe Idee vorbereiteter Zeilen,
+  zusammen mit einem Store und den Akademien.
 
 ## Code am Ende dieses Kapitels
 

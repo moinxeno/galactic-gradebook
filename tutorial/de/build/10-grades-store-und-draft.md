@@ -6,14 +6,15 @@
 
 ## Wo du stehst
 
-Anmeldung, geschützte Routen, Fächerliste und Formular. Jede View baut sich mit
-`createGradeBook()` ihre eigene, nur lesende Notenmatrix — die Liste weiß nicht, was im
-Formular passiert, und das Formular kann noch nichts ändern.
+Du hast eine Anmeldung, geschützte Routen, eine Fächerliste und eine View für ein einzelnes Fach.
+Allerdings baut sich jede View mit `createGradeBook()` ihre eigene, nur lesbare Notenmatrix. Die Liste
+weiß nicht, was in der anderen View passiert, und diese kann noch nichts ändern.
 
 ## Was dazukommt
 
-Ein `grades`-Store als gemeinsame Quelle der Wahrheit, und ein **Draft** im Formular: eine
-lokale Kopie, die erst beim Speichern in den Store wandert.
+Du führst einen Store `grades` als einzige Quelle der Wahrheit ein, den beide Views teilen. Außerdem
+bekommt das Formular einen **Draft**: eine lokale Kopie der Noten, die erst in den Store wandert, wenn die
+lehrende Person speichert. So kann man etwas ausprobieren und es sich anders überlegen.
 
 ```mermaid
 flowchart TD
@@ -43,24 +44,24 @@ flowchart LR
 
 ## Der Weg
 
-1. **`src/stores/grades.ts`** mit `book = ref(createGradeBook())` und den Zugriffsfunktionen:
+1. **Lege `src/stores/grades.ts` an** mit `book = ref(createGradeBook())` und Funktionen für den Zugriff:
 
    | Funktion | Zweck |
    | --- | --- |
-   | `gradesForSubject(subjectId)` | die Noten eines Fachs, in der Reihenfolge der Lernenden |
-   | `gradeMapForSubject(subjectId)` | dieselben Daten als Objekt — eine **flache Kopie** für den Draft |
-   | `gradeOf(subjectId, studentId)` | eine einzelne Note |
-   | `saveSubject(subjectId, draft)` | übernimmt einen ganzen Draft — nur Werte, die `isGrade` bestehen |
-   | `gradedCountBySubject` | `computed`: Fach-ID → Anzahl vergebener Noten |
+   | `gradesForSubject(subjectId)` | Liefert die Noten eines Fachs in der Reihenfolge der Lernenden. |
+   | `gradeMapForSubject(subjectId)` | Liefert dieselben Daten als Objekt, als **flache Kopie** für den Draft. |
+   | `gradeOf(subjectId, studentId)` | Liefert eine einzelne Note. |
+   | `saveSubject(subjectId, draft)` | Übernimmt einen ganzen Draft und akzeptiert nur Werte, die `isGrade` bestehen. |
+   | `gradedCountBySubject` | Ein `computed`, das jeder Fach-ID die Anzahl vergebener Noten zuordnet. |
 
-   `gradeMapForSubject` liefert absichtlich eine Kopie. Ohne sie würde jeder Tastendruck im
-   Formular direkt den Store ändern — und „Verwerfen" wäre unmöglich.
+   Dass `gradeMapForSubject` eine Kopie liefert, ist wichtig. Ohne sie würde jeder Tastendruck im Formular
+   direkt den Store ändern, und es gäbe nichts mehr, wohin man beim Verwerfen zurückkehren könnte.
 
-   `saveSubject` ist **ein** Aufruf statt vieler einzelner Setter. Ein Schreibvorgang heißt
-   später auch genau ein Schreiben in den `localStorage`
+   Gespeichert wird mit **einem** Aufruf von `saveSubject` statt mit vielen kleinen. Später heißt das
+   auch, dass die Daten genau einmal in den `localStorage` geschrieben werden
    ([Kapitel 12](12-localstorage-composable.md)).
 
-2. **Der Draft in `GradeEntryView`:**
+2. **Lege den Draft in `GradeEntryView` an:**
 
    ```ts
    const draft = ref<Record<string, Grade | null>>({})
@@ -72,22 +73,26 @@ flowchart LR
    }
    ```
 
-3. **Der Watcher, ohne den die View kaputt ist:**
+3. **Ergänze den Watcher, der den Draft neu lädt.** Ohne ihn ist die View fehlerhaft:
 
    ```ts
    watch(() => props.subjectId, loadDraft, { immediate: true })
    ```
 
-   Wechselst du von `/lecturer/subjects/f02` zu `/f03`, wird die Komponente
-   **wiederverwendet** — `<script setup>` läuft nicht erneut, und der alte Draft bleibt stehen.
-   Du trägst Noten ins falsche Fach ein. Das ist der Bug, vor dem
-   [Kapitel 06](06-router-zwei-views.md) gewarnt hat.
+   Erinnere dich an [Kapitel 06](06-router-zwei-views.md): Vue behält dieselbe View, wenn der Router direkt
+   von einer Fach-URL zu einer anderen wechselt. Der Block `<script setup>` läuft nicht erneut, ein nur
+   einmal geladener Draft bliebe also stehen, und eine lehrende Person könnte die Noten eines Fachs in ein
+   anderes speichern. Noch hat deine App keinen Link, der so zwischen Fächern springt, aber der
+   Browserverlauf kann das, und ein später ergänzter Link „nächstes Fach" würde es auch tun. Der Watcher
+   schützt dich in all diesen Fällen.
 
-   Zwei Stolperfallen auf einmal: `watch(props.subjectId, …)` funktioniert **nicht** (du
-   übergibst den Wert, nicht die Quelle), und ohne `immediate: true` ist beim ersten Rendern
-   alles leer.
+   Diese Zeile vermeidet zwei häufige Fehler. `watch(props.subjectId, …)` funktioniert **nicht**, weil
+   damit der momentane Wert übergeben wird statt einer Möglichkeit, ihn zu beobachten. Und ohne
+   `immediate: true` liefe der Watcher erst nach der ersten Änderung, das Formular wäre also zunächst
+   leer.
 
-4. **`isDirty` ableiten statt pflegen:**
+4. **Leite `isDirty` ab, statt es zu pflegen.** Die View muss wissen, ob es ungespeicherte Änderungen
+   gibt. Statt ein Flag von Hand zu setzen, vergleichst du den Draft mit dem Store:
 
    ```ts
    const isDirty = computed(() =>
@@ -95,66 +100,75 @@ flowchart LR
    )
    ```
 
-   Nach dem Speichern ist `isDirty` von selbst `false` — es vergleicht mit dem Store. Du musst
-   nichts zurücksetzen. Das ist der Gewinn der Regel aus
-   [Vue-Reaktivität](../konzepte/04-vue-reactivity.md): ableiten statt pflegen.
+   Nach dem Speichern wird `isDirty` von selbst `false`, weil Draft und Store nun übereinstimmen. Du musst
+   nichts zurücksetzen. Hier zahlt sich die Regel aus [Vue-Reaktivität](../konzepte/04-vue-reactivity.md)
+   aus: Werte ableiten, statt sie zu pflegen.
 
-5. **Drei Buttons:** *Clear*, *Discard* und *Save* (die letzten beiden nur aktiv bei
-   `isDirty`), dazu ein Hinweis „Unsaved changes" oder „Saved at HH:MM:SS". *Discard* ruft
-   einfach `loadDraft` erneut auf.
+5. **Ergänze drei Buttons:** *Clear*, *Discard* und *Save*, wobei die letzten beiden nur aktiv sind,
+   solange `isDirty` wahr ist. Ein kurzer Hinweis zeigt entweder „Unsaved changes" oder
+   „Saved at HH:MM:SS". *Discard* ruft einfach `loadDraft` erneut auf.
 
-6. **Die Eingabefelder** bleiben vorerst nackte `<input type="number">`, eins pro Zeile, direkt
-   an den Draft gebunden:
+6. **Ergänze die Eingabefelder.** Vorerst sind es schlichte Zahlenfelder, eines je Zeile, direkt an den
+   Draft gebunden:
 
    ```vue
    <input v-model.number="draft[student.id]" type="number" min="1" max="5" />
    ```
 
-   `.number` ist ein Modifier von `v-model`: Er wandelt den Text auf dem Weg hinein in eine Zahl
-   um. Das ist absichtlich naiv — tippst du eine 9, steht die 9 im Draft. `saveSubject` filtert
-   sie beim Speichern heraus, weil es nur annimmt, was `isGrade` besteht, aber der Draft selbst
-   ist falsch. Diese Lücke schließt [Kapitel 11](11-grade-input.md).
+   `.number` ist ein Modifikator von `v-model`, der den Text in eine Zahl umwandelt. Das Feld ist
+   absichtlich naiv: Tippst du eine 9, steht im Draft eine 9. `saveSubject` filtert sie beim Speichern
+   heraus, weil es nur Werte annimmt, die `isGrade` bestehen, doch bis dahin ist der Draft falsch. Diese
+   Lücke schließt [Kapitel 11](11-grade-input.md).
 
-   Jedes Feld bekommt ein `aria-label` (`Assessment for Ahsoka Tano`), weil es pro Zeile keine
-   sichtbare Beschriftung gibt.
+   Gib jedem Feld ein `aria-label` wie `Assessment for Ahsoka Tano`, denn die Zeilen haben keine eigene
+   sichtbare Beschriftung, und ein Screenreader wüsste sonst nicht, welches Feld er vorliest.
 
-7. **Die Liste zieht mit.** `SubjectListView` liest jetzt aus dem Store —
-   `const { gradedCountBySubject } = storeToRefs(gradesStore)` für den State und
-   `gradesStore.gradesForSubject(...)` für die Funktion. Speichere im Formular, und auf dem
-   Rückweg ist der Fortschritt aktualisiert, ohne dass du etwas von Hand abgleichst. Beide Views
-   verlieren ihren `createGradeBook()`-Aufruf und das doppelte `gradesOf`.
+7. **Lass die Liste mitziehen.** `SubjectListView` liest nun ebenfalls aus dem Store. Hole den Zustand mit
+   `const { gradedCountBySubject } = storeToRefs(gradesStore)` und rufe für die Funktion
+   `gradesStore.gradesForSubject(...)` auf. Speicherst du im Formular und gehst zurück, ist der
+   Fortschritt schon aktuell, ohne dass Code Werte zwischen Views kopiert. Beide Views können nun auf
+   ihren Aufruf von `createGradeBook()` und die doppelte Hilfsfunktion verzichten.
 
 ### Feinschliff
 
-- Die Statushinweise sind farbige Kästen: `rounded bg-amber-50 px-3 py-2 text-sm text-amber-800`
-  für ungespeichert, dasselbe mit `emerald` für gespeichert. Blasser Hintergrund mit dunklem
-  Text im selben Farbton — das Standardrezept für einen lesbaren Hinweis.
-- `disabled:opacity-50` und `disabled:cursor-not-allowed` an den Buttons: noch ein
-  Varianten-Präfix, diesmal für einen Zustand des Elements selbst.
+Die Statusmeldungen sind farbige Kästen: `rounded bg-amber-50 px-3 py-2 text-sm text-amber-800` für
+ungespeicherte Änderungen und dasselbe mit `emerald` für erfolgreiches Speichern. Ein blasser Hintergrund
+mit dunklem Text im selben Farbton ist ein verlässliches Rezept für einen gut lesbaren Hinweis. An den
+Buttons verwenden `disabled:opacity-50` und `disabled:cursor-not-allowed` ein weiteres Varianten-Präfix,
+diesmal eines, das auf einen Zustand des Elements selbst reagiert, damit man sieht, welche Aktionen gerade
+möglich sind.
 
 ## Was noch vereinfacht ist
 
+Das Speichern funktioniert, aber das Formular ist noch nicht robust.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Eine `9` im Feld verdirbt den Draft | robuste Eingabe ist das nächste Kapitel | [Kapitel 11](11-grade-input.md) |
-| Kein „Zufällig ausfüllen" | erst muss es den Draft geben | [Kapitel 11](11-grade-input.md) |
-| Wegnavigieren verwirft ungespeicherte Änderungen stillschweigend | `onBeforeRouteLeave` kommt gleich | [Kapitel 11](11-grade-input.md) |
-| Ein Reload setzt alle Noten auf den Seed zurück | Persistenz bekommt ein eigenes Kapitel | [Kapitel 12](12-localstorage-composable.md) |
-| Der Store kennt jedes Fach für jede Person | ohne Akademien gibt es keine Trennlinie | [Kapitel 15](15-vier-akademien.md) |
-| Kennzahlen von Hand gerechnet | `useGradeStats` bündelt das | [Kapitel 14](14-klassenspiegel-chart.md) |
+| Eine in ein Feld getippte `9` landet im Draft. | Robuste Eingabe ist das nächste Kapitel. | [Kapitel 11](11-grade-input.md) |
+| Die Felder lassen sich nicht zufällig ausfüllen. | Zuerst musste es den Draft geben. | [Kapitel 11](11-grade-input.md) |
+| Beim Verlassen der Seite gehen ungespeicherte Änderungen still verloren. | Ein Guard dafür kommt gleich. | [Kapitel 11](11-grade-input.md) |
+| Ein Neuladen setzt alle Noten auf die Beispieldaten zurück. | Das dauerhafte Speichern bekommt ein eigenes Kapitel. | [Kapitel 12](12-localstorage-composable.md) |
+| Der Store kennt für alle alle Fächer. | Ohne Akademien gibt es keine Trennlinie. | [Kapitel 15](15-vier-akademien.md) |
+| Die Kennzahlen werden von Hand berechnet. | Ein Composable wird sie bündeln. | [Kapitel 14](14-klassenspiegel-chart.md) |
 
 ## Review
 
-- [ ] Ein leeres Fach öffnen, Noten eintragen → „unsaved" erscheint
-- [ ] Der Store ist noch **unverändert** (in den Vue DevTools prüfen)
-- [ ] *Discard* stellt den alten Stand wieder her
-- [ ] *Save* → der Hinweis wechselt, und die Fächerliste zeigt den neuen Fortschritt
-- [ ] Ein Fachwechsel über die Liste zeigt die **richtigen** Noten, nicht die vorigen
-- [ ] `/lecturer/subjects/f03` direkt aufgerufen zeigt sofort die Noten, keine leeren Felder
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Öffnest du ein Fach ohne Noten und trägst welche ein, erscheint der Hinweis auf ungespeicherte
+      Änderungen.
+- [ ] Der Store ist zu diesem Zeitpunkt noch **unverändert**, was du in den Vue DevTools bestätigen
+      kannst.
+- [ ] *Discard* stellt die vorherigen Noten wieder her.
+- [ ] Nach *Save* wechselt der Hinweis, und die Fächerliste zeigt den neuen Fortschritt.
+- [ ] Öffne `f01`, kehre mit dem Link *All subjects* zur Liste zurück, öffne `f04` und führe dann in der
+      Browserkonsole `history.go(-2)` aus. Du springst direkt zurück zu `f01`, und das Formular zeigt die
+      Noten von `f01`, nicht die von `f04`.
+- [ ] Ein direkter Aufruf von `/lecturer/subjects/f01` zeigt sofort dessen Noten und keine leeren Felder.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Lehrende können nun Noten eintragen. Das ist ein guter Stand zum Sichern.
 
 ```bash
 git add -A && git commit -m "feat: Noten im Store speichern, Draft im Formular"
@@ -162,9 +176,11 @@ git add -A && git commit -m "feat: Noten im Store speichern, Draft im Formular"
 
 ## Zum Nachlesen
 
-- [Konzepte: Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) — Draft vs. gespeicherter Stand, der Watcher im Detail
-- [Konzepte: Pinia](../konzepte/08-pinia.md) — Setup-Stores
-- `reference/src/stores/grades.ts` — dieselben Funktionen, plus `rosterFor` für die Akademien
+- [Konzepte: Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) erörtert den Unterschied zwischen
+  Draft und gespeichertem Stand und erklärt den Watcher im Detail.
+- [Konzepte: Pinia](../konzepte/08-pinia.md) erklärt Setup-Stores.
+- `reference/src/stores/grades.ts` enthält dieselben Funktionen, ergänzt um `rosterFor` für die
+  Akademien.
 
 ## Code am Ende dieses Kapitels
 

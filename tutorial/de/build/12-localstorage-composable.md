@@ -5,12 +5,14 @@
 
 ## Wo du stehst
 
-Noten eintragen und speichern funktioniert. Ein Reload löscht alles: Sitzung weg, Noten zurück
-auf den Seed.
+Du kannst Noten eintragen und speichern. Sobald du aber die Seite neu lädst, ist alles weg: Du bist
+abgemeldet, und die Noten stehen wieder auf den Beispieldaten.
 
 ## Was dazukommt
 
-Ein generisches `useLocalStorage<T>` — **ein** Composable, das beide Stores bedient.
+Du schreibst ein *Composable*, eine wiederverwendbare Funktion, die reaktive Logik bündelt, namens
+`useLocalStorage<T>`. Es hält einen Wert im Speicher des Browsers, und diese **eine** Funktion bedient
+beide Stores.
 
 ```mermaid
 flowchart TD
@@ -23,8 +25,8 @@ flowchart TD
 
 ## Der Weg
 
-1. **Zuerst die Signatur.** Der Typparameter macht das Composable universell — der Rückgabetyp
-   ergibt sich aus dem Fallback:
+1. **Beginne mit der Signatur.** Durch den Typparameter `T` funktioniert das Composable mit jeder Art von
+   Wert, und der Typ des Ergebnisses folgt aus dem Fallback-Wert, den du übergibst:
 
    ```ts
    export function useLocalStorage<T>(
@@ -34,76 +36,86 @@ flowchart TD
    ): Ref<T>
    ```
 
+   Im Einsatz sieht das so aus:
+
    ```ts
    const id   = useLocalStorage<string | null>('gradebook.session', null)  // Ref<string | null>
    const book = useLocalStorage('gradebook.grades', createGradeBook())      // Ref<GradeBook>
    ```
 
-2. **Lesen mit `try`/`catch`.** Nicht optional: Ein halb geschriebener oder von Hand
-   bearbeiteter Eintrag lässt `JSON.parse` werfen, und das würde die App beim Start abschießen.
-   `undefined` heißt „nichts Brauchbares gespeichert".
+2. **Lies innerhalb eines `try`/`catch`.** Das ist nicht optional. Wurde der gespeicherte Text nur halb
+   geschrieben oder hat ihn jemand von Hand bearbeitet, wirft `JSON.parse` einen Fehler, der die App schon
+   vor dem Start anhalten würde. In diesem Fall soll sich das Composable so verhalten, als wäre nichts
+   Brauchbares gespeichert.
 
-3. **Schreiben über einen `watch` mit `deep: true`.** Ohne `deep` würde die verschachtelte
-   Notenmatrix nur das Austauschen der ganzen Referenz melden, nicht die Änderung eines einzelnen
-   Eintrags. Auch das Schreiben braucht ein `catch`: Privater Modus oder ein volles Kontingent
-   sind kein Grund, die App anzuhalten — Persistenz ist hier eine Bequemlichkeit, keine
-   Voraussetzung.
+3. **Schreibe mit einem `watch`, der `deep: true` verwendet.** Ohne `deep` würde der Watcher nur bemerken,
+   wenn die ganze Notenmatrix ersetzt wird, nicht wenn sich darin eine einzelne Note ändert. Auch das
+   Schreiben braucht ein `catch`, denn der Speicher kann nicht verfügbar oder voll sein. Das Speichern ist
+   hier ein Komfort, ein Fehlschlag darf die App also nie anhalten.
 
-4. **In den `auth`-Store einbauen.** `currentUserId` wird ein `useLocalStorage`. Beachte, dass
-   weiterhin **nur die ID** gespeichert wird und `currentUser` abgeleitet bleibt — sonst lägen
-   veraltete Personendaten im Speicher.
+4. **Setze es im `auth`-Store ein.** `currentUserId` wird zu einem `useLocalStorage`-Wert. Beachte, dass
+   wir weiterhin **nur die ID** speichern und `currentUser` weiterhin daraus abgeleitet wird. Sonst könnten
+   veraltete Personendaten im Speicher liegen bleiben.
 
-5. **Jetzt verdient der Parameter `parse` sein Geld.** Dein Datenmodell ändert sich mit der
-   Zeit, der `localStorage` bleibt. Kommt in `subjects.ts` ein Fach dazu, fehlt es in alten
-   Ständen — ohne Merge wäre `book.value['f07']` `undefined`, und die View stürzte ab.
+5. **Jetzt zahlt sich der Parameter `parse` aus.** Dein Datenmodell wird sich mit der Zeit ändern, während
+   der `localStorage` alte Stände behält. Ergänzt du in `subjects.ts` ein Fach, fehlt es in den früher
+   gespeicherten Daten, und ohne besondere Behandlung würde die View `undefined` lesen und abstürzen.
 
    ```ts
    const book = useLocalStorage('gradebook.grades', createGradeBook(), mergeWithSeed)
    ```
 
-   `mergeWithSeed` lässt den Seed die **Struktur** liefern und den gespeicherten Stand die
-   **Werte** — und nimmt nur Werte an, die `isGrade` bestehen. Ein Detail, das man leicht falsch
-   macht: „Schlüssel fehlt" und „Wert ist `null`" sind zwei verschiedene Dinge. Ein fehlender
-   Schlüssel heißt, die Person ist neu → Wert aus dem Seed. Ein gespeichertes `null` heißt, die
-   Note wurde absichtlich geleert → `null` bleibt.
+   Die Funktion `mergeWithSeed` lässt die Beispieldaten die **Struktur** liefern und die gespeicherten
+   Daten die **Werte** und nimmt nur Werte an, die `isGrade` bestehen. Ein Detail macht man leicht falsch:
+   „Der Schlüssel fehlt" und „der Wert ist `null`" bedeuten Verschiedenes. Ein fehlender Schlüssel heißt,
+   dass die Person neu ist, also gilt der Wert aus den Beispieldaten. Ein gespeichertes `null` heißt, dass
+   jemand die Note absichtlich geleert hat, also muss es `null` bleiben.
 
-6. **Ein Zurücksetzen anbieten.** `resetAll()` im Store (`book.value = createGradeBook()`), ein
-   unauffälliger Link auf dem Login-Bildschirm mit `window.confirm`. Ohne kommst du beim
-   Entwickeln nie wieder zu einem frischen Stand.
+6. **Biete ein Zurücksetzen an.** Ergänze `resetAll()` im Store (es weist
+   `book.value = createGradeBook()` zu) und einen unauffälligen Link auf dem Anmeldebildschirm, der mit
+   `window.confirm` nachfragt. Ohne ihn kämst du während der Entwicklung nie mehr zu einem sauberen
+   Ausgangsstand.
 
-7. **Hinschauen.** Browser-DevTools → *Application* → *Local Storage* → `localhost:5173`. Zwei
-   Schlüssel, `gradebook.session` und `gradebook.grades`. Ändere einen Wert von Hand in etwas
-   Kaputtes (`{"f01": 42}`), lade neu und sieh zu, wie `mergeWithSeed` es repariert.
+7. **Sieh dir die gespeicherten Daten an.** Öffne in den Browser-DevTools *Application*, dann
+   *Local Storage*, dann `localhost:5173`. Du findest zwei Schlüssel, `gradebook.session` und
+   `gradebook.grades`. Ändere einen Wert von Hand in etwas Kaputtes, zum Beispiel `{"f01": 42}`, lade die
+   Seite neu und beobachte, wie `mergeWithSeed` ihn repariert.
 
 ### Feinschliff
 
-Eine kleine Zeile: Der Link zum Zurücksetzen steht in `text-center text-xs text-slate-500`
-unter der Karte, der Button darin `underline hover:text-slate-800`. Zerstörerische, aber seltene
-Aktionen gehören ins Kleingedruckte, nicht neben „Sign in".
+Es kommt nur eine Kleinigkeit dazu. Der Link zum Zurücksetzen steht unter der Karte in
+`text-center text-xs text-slate-500`, und der Button darin verwendet
+`underline hover:text-slate-800`. Aktionen, die Daten zerstören, aber selten gebraucht werden, gehören ins
+Kleingedruckte und nicht neben *Sign in*.
 
 ## Was noch vereinfacht ist
 
+Das Speichern funktioniert für dieses Projekt gut genug. Diese Grenzen bleiben.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Der `localStorage`-Schlüssel ist ein String im Modul | eine Konstante pro Store reicht | — |
-| Keine Ablaufzeit der Sitzung | ein Lernprojekt ohne Backend | — |
-| Zwei Tabs: Wer zuletzt schreibt, gewinnt | `storage`-Events wären eine eigene Übung | — |
-| Der Merge kennt nur die Notenmatrix | es gibt sonst nichts zu migrieren | — |
+| Der `localStorage`-Schlüssel ist eine schlichte Zeichenkette im Modul. | Eine Konstante je Store genügt. | — |
+| Eine Sitzung läuft nie ab. | Dies ist ein Lernprojekt ohne Backend. | — |
+| Bei zwei offenen Tabs gewinnt, wer zuletzt schreibt. | Auf `storage`-Ereignisse zu reagieren wäre eine eigene Übung. | — |
+| Die Merge-Logik kennt nur die Notenmatrix. | Es gibt sonst nichts zu migrieren. | — |
 
 ## Review
 
-- [ ] Anmelden, neu laden → du bist weiterhin angemeldet, auf derselben Seite
-- [ ] Noten speichern, neu laden → die Noten sind noch da
-- [ ] In den DevTools stehen unter Application → Local Storage zwei Einträge
-- [ ] Den Wert von Hand verderben (`{{{`) und neu laden → die App startet trotzdem
-- [ ] Ein Fach in `subjects.ts` ergänzen, neu laden → es erscheint leer, der Rest ist
-      unverändert
-- [ ] Eine Note von Hand auf `9` setzen und neu laden → sie wird `null`, kein Absturz
-- [ ] „Reset data" bringt dich zurück zum ausgelieferten Stand
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Nach Anmelden und Neuladen bist du noch angemeldet und auf derselben Seite.
+- [ ] Gespeicherte Noten sind nach einem Neuladen noch da.
+- [ ] In den DevTools zeigt *Application* und dann *Local Storage* zwei Einträge.
+- [ ] Machst du einen gespeicherten Wert von Hand kaputt (zum Beispiel `{{{`) und lädst neu, startet die
+      App trotzdem.
+- [ ] Ergänzt du ein Fach in `subjects.ts` und lädst neu, erscheint es ohne Noten, und alles andere bleibt
+      unverändert.
+- [ ] Setzt du eine Note von Hand auf `9` und lädst neu, wird sie zu `null`, und nichts stürzt ab.
+- [ ] Der Link zum Zurücksetzen bringt dich zum ausgelieferten Stand zurück.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Deine Daten überleben nun ein Neuladen. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: Sitzung und Noten im localStorage speichern"
@@ -111,9 +123,10 @@ git add -A && git commit -m "feat: Sitzung und Noten im localStorage speichern"
 
 ## Zum Nachlesen
 
-- [Konzepte: Composables](../konzepte/09-composables.md) — Composables, das generische `useLocalStorage<T>`
-- `reference/src/composables/useLocalStorage.ts` — deine Endfassung
-- `reference/src/stores/grades.ts` — `mergeWithSeed` weiter unten
+- [Konzepte: Composables](../konzepte/09-composables.md) erklärt Composables und das generische
+  `useLocalStorage<T>`.
+- `reference/src/composables/useLocalStorage.ts` zeigt das fertige Composable.
+- `reference/src/stores/grades.ts` enthält `mergeWithSeed` weiter unten.
 
 ## Code am Ende dieses Kapitels
 

@@ -6,13 +6,15 @@
 
 ## Wo du stehst
 
-Du kannst Noten anzeigen, hinzufügen und entfernen. Sie hängen an nichts: kein Fach, keine
-Person, kein Typ, der eine 9 verbieten würde.
+Du kannst Noten anzeigen, hinzufügen und entfernen. Diese Noten gehören allerdings zu nichts. Es gibt
+kein Fach, keine Person und keinen Typ, der eine 9 verbieten würde.
 
 ## Was dazukommt
 
-Ein Datenmodell in `src/types/`, Stammdaten in `src/data/`, Rechenfunktionen in `src/lib/` —
-und **eine** Akademie: der Jedi-Tempel, mit zehn Lernenden und sechs Fächern.
+Du gibst der Anwendung ein Datenmodell. Die Typen kommen nach `src/types/`, die Stammdaten nach
+`src/data/` und die Berechnungen nach `src/lib/`. Vorerst gibt es **eine** Akademie, den Jedi-Tempel,
+mit zehn Lernenden und sechs Fächern. Daten und Logik von der View zu trennen, macht den Rest des
+Tutorials erst möglich, weil viele Views dieselben Daten brauchen werden.
 
 ```mermaid
 flowchart TD
@@ -30,10 +32,10 @@ flowchart TD
 
 ## Der Weg
 
-1. **Der Alias `@/`.** Ab jetzt importieren sich Dateien quer über Ordner, und
-   `../../types/domain` nervt schnell. Zwei Stellen, weil zwei Werkzeuge sie lesen:
-
-   - `vite.config.ts` — Vite löst die Imports auf, wenn es ausliefert und bündelt:
+1. **Richte den Alias `@/` ein.** Ab jetzt importieren sich Dateien quer über Ordner, und Pfade wie
+   `../../types/domain` werden schnell unlesbar. Der Alias `@/` steht für den Ordner `src`. Du musst ihn
+   an zwei Stellen deklarieren, weil zwei verschiedene Werkzeuge deine Imports lesen. Die erste ist
+   `vite.config.ts`, denn Vite löst die Imports auf, wenn es deinen Code ausliefert und bündelt:
 
      ```ts
      import { fileURLToPath, URL } from 'node:url'
@@ -45,7 +47,8 @@ flowchart TD
      },
      ```
 
-   - `tsconfig.app.json` — TypeScript prüft die Imports und weiß nichts davon, was Vite tut:
+   Die zweite ist `tsconfig.app.json`, denn TypeScript prüft die Imports und weiß nichts von den
+   Einstellungen von Vite:
 
      ```jsonc
      "paths": {
@@ -53,13 +56,14 @@ flowchart TD
      }
      ```
 
-   Vergisst du eine Stelle, bekommst du den klassischen Riss: Die App läuft, aber `type-check`
-   scheitert, oder umgekehrt. Wenn du schon in `tsconfig.app.json` bist, ergänze auch
-   `"noUncheckedIndexedAccess": true`: Ab jetzt sind `list[i]` und `record[key]` als
-   *möglicherweise `undefined`* typisiert — und das sind sie auch.
-   [TypeScript](../konzepte/03-typescript.md) erklärt das Flag.
+   Vergisst du eine der beiden Stellen, entsteht ein verwirrender Widerspruch: Die App läuft, aber
+   `type-check` schlägt fehl, oder umgekehrt. Wenn du ohnehin in `tsconfig.app.json` bist, ergänze auch
+   `"noUncheckedIndexedAccess": true`. Mit dieser Option behandelt TypeScript `list[i]` und `record[key]`
+   als *möglicherweise `undefined`*, was der Wahrheit entspricht, und zwingt dich, diesen Fall zu
+   behandeln. Die Seite [TypeScript](../konzepte/03-typescript.md) erklärt die Option.
 
-2. **`src/types/domain.ts`** — der Kern. Noch **ohne** Akademie:
+2. **Beschreibe die Daten in `src/types/domain.ts`.** Diese Typen sind der Kern der Anwendung. Eine
+   Akademie enthalten sie noch **nicht**:
 
    ```ts
    export type Grade = 1 | 2 | 3 | 4 | 5
@@ -91,15 +95,18 @@ flowchart TD
    export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
    ```
 
-   Ab hier ist `const g: Grade = 7` ein Compilerfehler. Das ist der eigentliche Gewinn dieses
-   Kapitels — nicht die Daten, sondern dass ungültige Werte gar nicht mehr entstehen können.
+   Ab jetzt ist `const g: Grade = 7` ein Compilerfehler. Das ist der eigentliche Gewinn dieses Kapitels:
+   nicht die Daten selbst, sondern dass ungültige Werte nicht mehr entstehen können, ohne dass der
+   Compiler sich meldet.
 
-   Zu `null` statt `undefined` oder `0`: `undefined` wäre nicht von „Schlüssel fehlt" zu
-   unterscheiden, und `0` lädt zum versehentlichen Rechnen ein.
-   [Domänenmodell](../konzepte/06-domaenenmodell.md) begründet das ausführlich.
+   Vielleicht fragst du dich, warum eine fehlende Bewertung `null` ist und nicht `undefined` oder `0`.
+   `undefined` ließe sich nicht von einem Schlüssel unterscheiden, den es gar nicht gibt, und `0` lädt
+   dazu ein, den Wert versehentlich mitzurechnen. Die Seite
+   [Domänenmodell](../konzepte/06-domaenenmodell.md) begründet diese Wahl ausführlich.
 
-3. **`src/data/students.ts`** — zehn Lernende. Nimm die Namen aus dem Listing unten; es geht
-   nicht darum, sie selbst zu erfinden. Die Matrikelnummer wird erzeugt:
+3. **Lege zehn Lernende in `src/data/students.ts` an.** Übernimm die Namen aus dem Listing unten, denn
+   sie selbst zu erfinden würde dir nichts beibringen. Die Matrikelnummer wird aus der Position in der
+   Liste erzeugt:
 
    ```ts
    const ROSTER = [
@@ -114,13 +121,16 @@ flowchart TD
    }))
    ```
 
-   `satisfies` statt `:` — der Compiler prüft die Struktur, behält aber die engen Literaltypen.
-   Warum das einen Unterschied macht, steht in [TypeScript](../konzepte/03-typescript.md).
+   Wir schreiben `as const satisfies …`, statt mit `:` einen Typ anzugeben. Der Compiler prüft weiterhin,
+   ob jeder Eintrag die richtige Form hat, merkt sich aber zusätzlich die genauen Literalwerte. Warum
+   dieser Unterschied zählt, erklärt die Seite [TypeScript](../konzepte/03-typescript.md).
 
-4. **`src/data/subjects.ts`** — sechs Fächer über vier Semester, mit `name`, `shortName`,
-   `semester`, `ects`. Dasselbe Muster `as const satisfies`.
+4. **Lege sechs Fächer in `src/data/subjects.ts` an.** Jedes Fach hat einen `name`, ein `shortName`, ein
+   `semester` und seine `ects`-Punkte, verteilt auf vier Semester. Verwende dasselbe Muster
+   `as const satisfies`.
 
-5. **`src/data/seed.ts`** — der Einstieg für alles, was Daten sind:
+5. **Lege `src/data/seed.ts` an.** Diese Datei ist der einzige Einstieg für alles, was Daten sind. Andere
+   Teile der App importieren von hier und müssen nicht wissen, wie die Daten dahinter organisiert sind:
 
    ```ts
    import type { Grade, GradeBook } from '@/types/domain'
@@ -154,78 +164,85 @@ flowchart TD
    }
    ```
 
-6. **`src/lib/grades.ts`** — die Fachlogik, **ganz ohne Vue-Import**. Das sind genau die
-   Funktionen, die du bis zum Ende brauchst:
+   Achte auf `createGradeBook`. Es ist eine Funktion und keine Konstante, damit jeder Aufrufer ein eigenes,
+   frisches Objekt bekommt. Wäre es eine Konstante, könnten später ein Store und ein Test dasselbe Objekt
+   verändern, ohne dass es jemand bemerkt.
+
+6. **Sammle die Berechnungen in `src/lib/grades.ts`.** Diese Datei enthält die Regeln der Anwendung und
+   importiert **nichts aus Vue**. Diese Funktionen brauchst du vorerst; ein paar weitere folgen in
+   späteren Kapiteln:
 
    | Funktion | Liefert |
    | --- | --- |
-   | `isGrade(value: unknown): value is Grade` | Type Guard von Laufzeitdaten in den engen Typ |
-   | `average(grades: readonly (Grade \| null)[])` | `number \| null` — `null`-Einträge zählen nicht |
-   | `distribution(grades)` | `Record<Grade, number>`, Noten ohne Vorkommen stehen trotzdem mit `0` da |
-   | `gradedCount(grades)` | wie viele tatsächlich vergeben sind |
-   | `formatGrade(grade)` | `'–'` für `null` |
-   | `formatAverage(value)` | `'2,3'` — eine Nachkommastelle, deutsches Komma |
+   | `isGrade(value: unknown): value is Grade` | Einen Type Guard, der aus ungeprüften Daten den engen Typ `Grade` macht. |
+   | `average(grades: readonly (Grade \| null)[])` | `number \| null`. Einträge mit `null` zählen nicht mit. |
+   | `distribution(grades)` | Ein `Record<Grade, number>`, in dem Noten ohne Vorkommen trotzdem mit `0` stehen. |
+   | `gradedCount(grades)` | Die Anzahl der tatsächlich vergebenen Noten. |
+   | `formatGrade(grade)` | Die Note als Text, oder `'–'` für `null`. |
+   | `formatAverage(value)` | Einen Text wie `'2,3'`, mit einer Nachkommastelle und deutschem Dezimalkomma. |
 
-   Warum Vue hier nichts zu suchen hat, erklärt
-   [Domänenmodell](../konzepte/06-domaenenmodell.md#warum-vue-hier-nichts-zu-suchen-hat). Kurzfassung:
-   Was rein ist, lässt sich ohne Framework testen — das zahlt sich in
-   [Kapitel 19](19-tests-vitest.md) aus.
+   Dass Vue aus dieser Datei herausgehalten wird, ist Absicht. Reine Funktionen lassen sich ohne jedes
+   Framework testen, was sich in [Kapitel 19](19-tests-vitest.md) auszahlt. Die Begründung steht unter
+   [Domänenmodell](../konzepte/06-domaenenmodell.md#warum-vue-hier-nichts-zu-suchen-hat).
 
-7. **`App.vue` umbauen.** Das hartcodierte Array fliegt raus — und mit ihm die Oberfläche zum
-   Hinzufügen und Entfernen aus [Kapitel 03](03-eingabe-roh.md). Sie hat ihren Zweck erfüllt: Ab
-   hier gehört eine Note einer Person, und eingetragen wird Zeile für Zeile
-   ([Kapitel 10](10-grades-store-und-draft.md)). Stattdessen: ein festes Fach wählen
-   (`const subjectId = 'f01'`), seine Notenzeile aus `createGradeBook()` holen und die Lernenden
-   daneben auflisten — Name links, `GradeBadge` rechts. Die Kennzahlen kommen jetzt aus
-   `average`, `distribution` und `gradedCount`.
+7. **Baue `App.vue` um.** Das fest eingetragene Array verschwindet und mit ihm die Oberfläche zum
+   Hinzufügen und Entfernen aus [Kapitel 03](03-eingabe-roh.md). Sie hat ihren Zweck erfüllt, denn ab jetzt
+   gehört jede Note zu einer Person, und eingetragen werden Noten Zeile für Zeile in
+   [Kapitel 10](10-grades-store-und-draft.md). Wähle vorerst ein festes Fach
+   (`const subjectId = 'f01'`), hole seine Noten aus `createGradeBook()` und liste die Lernenden mit ihren
+   Noten auf, links der Name und rechts das `GradeBadge`. Die Kennzahlen kommen nun aus `average`,
+   `distribution` und `gradedCount`.
 
-   Eine Zeile zeigt `noUncheckedIndexedAccess` bei der Arbeit:
+   Eine Zeile im Template zeigt `noUncheckedIndexedAccess` bei der Arbeit:
 
    ```vue
    <GradeBadge :grade="grades[index] ?? null" />
    ```
 
-   `grades[index]` ist jetzt `Grade | null | undefined`, und `GradeBadge` nimmt kein
-   `undefined`. Das `?? null` macht aus „kein Eintrag" ein „nicht bewertet".
+   `grades[index]` hat jetzt den Typ `Grade | null | undefined`, und `GradeBadge` nimmt kein `undefined`
+   an. Der Ausdruck `?? null` macht aus „es gibt keinen Eintrag" ein „nicht bewertet".
 
-8. **`GradeBadge` mitziehen:** Aus `number | null` wird `Grade | null`, der Text kommt aus
-   `formatGrade`, und der Entfernen-Button samt Emit fliegt raus — es gibt nichts mehr zu
-   entfernen.
+8. **Passe `GradeBadge` an.** Sein Prop ändert sich von `number | null` zu `Grade | null`, und den Text
+   formatiert es mit `formatGrade`. Der Button zum Entfernen und sein Emit fallen weg, weil es nichts mehr
+   zu entfernen gibt.
 
 ### Feinschliff
 
-Die Liste der Lernenden wird eine Karte mit Linien zwischen den Zeilen:
-
-- `divide-y divide-slate-200` an der `<ul>` — ein Rahmen *zwischen* den Kindern, nicht um
-  jedes. Kein Sonderfall „letzte Zeile ohne Rahmen".
-- `rounded-lg border border-slate-200 bg-white` — derselbe Kartenlook wie bei `StatTile`
-- `flex items-center justify-between` an jedem `<li>`: Name links, Badge rechts
-- die Matrikelnummer klein und hell: `ml-2 text-xs text-slate-400 tabular-nums`
+Die Liste der Lernenden wird zu einer Karte mit Linien zwischen den Zeilen. `divide-y divide-slate-200`
+an der `<ul>` zeichnet einen Rahmen *zwischen* den Kindelementen, sodass du keine Sonderregel für die
+letzte Zeile brauchst. Die Klassen `rounded-lg border border-slate-200 bg-white` geben ihr dasselbe
+Kartenaussehen wie `StatTile`. An jedem `<li>` stellt `flex items-center justify-between` den Namen nach
+links und das Badge nach rechts. Die Matrikelnummer ist Nebeninformation und erscheint deshalb klein und
+hell mit `ml-2 text-xs text-slate-400 tabular-nums`.
 
 ## Was noch vereinfacht ist
 
+Das Datenmodell ist eine erste Fassung. Manches kommt erst dazu, wenn es einen Grund dafür gibt.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Nur eine Akademie, kein `academyId` | zwei neue Konzepte auf einmal sind eins zu viel | [Kapitel 15](15-vier-akademien.md) |
-| `subject.name` steht in den Stammdaten | es gibt nur eine Sprache | [Kapitel 21](21-i18n.md) |
-| Einfache Arrays mit `.filter()` / `.sort()` | eine generische `Collection<T>` lohnt erst, wenn nach Akademie gefiltert wird | [Kapitel 15](15-vier-akademien.md) |
-| Das Fach ist hartcodiert | eine Auswahl braucht entweder State oder Routing | [Kapitel 05](05-fachliste.md), [Kapitel 06](06-router-zwei-views.md) |
-| Die Notenmatrix lebt nur in einer lokalen Variable | ein Store kommt später | [Kapitel 10](10-grades-store-und-draft.md) |
-| Eingaben schreiben noch nicht in die Matrix | dafür braucht es den Draft | [Kapitel 10](10-grades-store-und-draft.md) |
+| Es gibt nur eine Akademie und keine `academyId`. | Zwei neue Ideen gleichzeitig wären eine zu viel. | [Kapitel 15](15-vier-akademien.md) |
+| Die Fachnamen stehen in den Stammdaten. | Die App spricht nur eine Sprache. | [Kapitel 21](21-i18n.md) |
+| Die Daten liegen in einfachen Arrays, die wir von Hand filtern und sortieren. | Eine generische Sammlungsklasse lohnt erst, wenn wir nach Akademie filtern. | [Kapitel 15](15-vier-akademien.md) |
+| Das angezeigte Fach steht fest im Code. | Eine Auswahl braucht entweder State oder Routing. | [Kapitel 05](05-fachliste.md), [Kapitel 06](06-router-zwei-views.md) |
+| Die Notenmatrix lebt in einer lokalen Variable. | Ein gemeinsamer Store kommt später. | [Kapitel 10](10-grades-store-und-draft.md) |
+| Noten lassen sich nur ansehen, nicht eintragen. | Zum Eintragen braucht es einen Draft. | [Kapitel 10](10-grades-store-und-draft.md) |
 
 ## Review
 
-- [ ] `App.vue` enthält im Quelltext **keine** Notenzahl mehr
-- [ ] Zehn Namen mit Noten stehen auf dem Bildschirm, zwei Fächer sind vorbefüllt
-- [ ] `const g: Grade = 6` ist irgendwo im Code ein Fehler in `npm run type-check`
-- [ ] `average([])` liefert `null`, nicht `NaN`
-- [ ] `formatAverage(2.3333)` liefert `'2,3'`
-- [ ] In `src/lib/` und `src/data/` gibt es **kein** `import … from 'vue'`
-- [ ] Ein Import mit `@/` funktioniert im Browser **und** in `npm run type-check`
+Bevor du weitermachst, prüfe, ob sich dein Code so verhält.
+
+- [ ] Der Quelltext von `App.vue` enthält keine einzige Note mehr.
+- [ ] Bei einem bereits bewerteten Fach stehen zehn Namen mit Noten auf dem Bildschirm.
+- [ ] `const g: Grade = 6` irgendwo im Code führt zu einem Fehler in `npm run type-check`.
+- [ ] `average([])` liefert `null` und nicht `NaN`.
+- [ ] `formatAverage(2.3333)` liefert `'2,3'`.
+- [ ] Weder `src/lib/` noch `src/data/` enthalten einen Import aus `'vue'`.
+- [ ] Ein Import, der mit `@/` beginnt, funktioniert im Browser **und** in `npm run type-check`.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Die Daten haben nun ihren eigenen Platz, und die App läuft weiterhin. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "refactor: Domänenmodell, Seed und Notenlogik in eigene Module"
@@ -233,10 +250,13 @@ git add -A && git commit -m "refactor: Domänenmodell, Seed und Notenlogik in ei
 
 ## Zum Nachlesen
 
-- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) — Typen, Fixtures, Vue-freie Fachlogik
-- [Konzepte: TypeScript](../konzepte/03-typescript.md) — Unions, `satisfies`, Type Guards, `noUncheckedIndexedAccess`
-- `reference/src/lib/grades.ts` — deine Endfassung; es fehlen nur noch `gradeLabel` und
-  `passRate`, und die brauchst du erst in [Kapitel 14](14-klassenspiegel-chart.md)
+- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md) behandelt die Typen, die Beispieldaten und
+  warum die Fachlogik nicht von Vue abhängt.
+- [Konzepte: TypeScript](../konzepte/03-typescript.md) behandelt Unions, `satisfies`, Type Guards und
+  `noUncheckedIndexedAccess`.
+- `reference/src/lib/grades.ts` zeigt die fertige Fassung der Berechnungen. Sie enthält einige
+  Funktionen, die du erst später ergänzt, etwa `parseGrade` in [Kapitel 11](11-grade-input.md) und
+  `passRate` in [Kapitel 14](14-klassenspiegel-chart.md).
 
 ## Code am Ende dieses Kapitels
 

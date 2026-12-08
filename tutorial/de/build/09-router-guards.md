@@ -5,13 +5,14 @@
 
 ## Wo du stehst
 
-Die Anmeldung prüft gegen die Stammdaten, der `auth`-Store kennt Person und Rolle. Nur:
-`/lecturer/subjects` ist weiterhin ohne Anmeldung erreichbar.
+Die Anmeldung prüft gegen die Stammdaten, und der `auth`-Store kennt die Person und ihre Rolle. Trotzdem
+kann noch jeder `/lecturer/subjects` ohne Anmeldung öffnen, indem er die Adresse eintippt.
 
 ## Was dazukommt
 
-Ein globaler Guard, Rollen an den Routen, eine 404-Seite und eine Navigationsleiste mit
-Abmelden.
+Du schützt die Routen mit einem *Guard*, einer Funktion, die vor jeder Navigation läuft und entscheidet,
+ob sie stattfinden darf. Außerdem gibst du Routen eine geforderte Rolle, ergänzt eine Seite für
+unbekannte Adressen und verschiebst den Abmelde-Button in eine Navigationsleiste.
 
 ```mermaid
 flowchart TD
@@ -40,8 +41,10 @@ flowchart TD
 
 ## Der Weg
 
-1. **`meta` typsicher machen.** TypeScript lässt dich ein Interface aus einem fremden Modul
-   erweitern — so wird `meta: { rolle: 'x' }` zum Compilerfehler statt zum stillen Bug:
+1. **Mache `meta` typsicher.** Routen können in einem Feld `meta` zusätzliche Angaben tragen, und wir
+   beschreiben damit, wer sie besuchen darf. Standardmäßig akzeptiert TypeScript dort alles. Du kannst
+   das Interface der Bibliothek erweitern, sodass aus einem Tippfehler wie `meta: { rolle: 'x' }` ein
+   Compilerfehler wird statt ein stiller Bug:
 
    ```ts
    declare module 'vue-router' {
@@ -52,11 +55,12 @@ flowchart TD
    }
    ```
 
-2. **`meta` an die Routen setzen:** `/login` bekommt `public: true`, die Routen der Lehrenden
+2. **Setze `meta` an den Routen.** `/login` bekommt `public: true`, und die Routen der Lehrenden bekommen
    `role: 'lecturer'`.
 
-3. **Ein globales `beforeEach` statt `beforeEnter` pro Route.** Die Regel gilt für alles;
-   wiederholst du sie pro Route, bleibt die vergessene ungeschützt.
+3. **Schreibe einen globalen Guard mit `beforeEach`,** statt an jede Route eine eigene Prüfung zu hängen.
+   Die Regel gilt für alles, und würdest du sie für jede Route wiederholen, bliebe die vergessene
+   ungeschützt.
 
    ```ts
    router.beforeEach((to) => {
@@ -72,17 +76,19 @@ flowchart TD
    })
    ```
 
-   Rückgabewert: `true` oder nichts lässt durch, ein Routenobjekt leitet um.
+   Der Guard antwortet mit seinem Rückgabewert. `true` oder nichts lässt die Navigation weiterlaufen, ein
+   Routenobjekt leitet die Nutzenden woandershin um.
 
-4. **`homeRouteFor(role)`** als exportierte Funktion — sie beantwortet an genau einer Stelle,
-   wo eine Rolle nach der Anmeldung landet. Der Guard braucht sie, und `LoginView` auch. Views
-   für Lernende gibt es noch nicht, also landen Lernende vorerst auf der 404-Seite. Kapitel 13
-   behebt das.
+4. **Ergänze eine Funktion `homeRouteFor(role)`** und exportiere sie. Sie beantwortet an genau einer
+   Stelle, wo eine Person mit einer bestimmten Rolle nach der Anmeldung landen soll. Sowohl der Guard als
+   auch `LoginView` brauchen diese Antwort. Für Lernende gibt es noch keine Views, sie landen deshalb
+   vorerst auf der Seite für unbekannte Adressen. [Kapitel 13](13-student-dashboard.md) behebt das.
 
-5. **Das `redirect` beachten.** Nach erfolgreicher Anmeldung schickt `LoginView` die Person zu
-   ihrem ursprünglichen Ziel. **Wichtig:** `redirect` ist ein Query-Parameter und damit von
-   außen frei beeinflussbar — nimm nur Pfade innerhalb dieser App an, sonst hast du gerade einen
-   Open Redirect gebaut:
+5. **Beachte den Parameter `redirect`.** Nach erfolgreicher Anmeldung soll `LoginView` die Person zu der
+   Seite bringen, die sie ursprünglich wollte. Hier ist Vorsicht geboten: `redirect` steht in der URL,
+   also kann ihn jeder beliebig setzen, zum Beispiel in einem Link, den er jemand anderem schickt.
+   Akzeptiere nur Adressen innerhalb deiner eigenen App, sonst lässt sich deine Anmeldeseite benutzen, um
+   Menschen auf eine fremde Website zu schicken (das nennt man *Open Redirect*):
 
    ```ts
    const redirect = route.query.redirect
@@ -93,52 +99,59 @@ flowchart TD
    router.push(homeRouteFor(auth.role!))
    ```
 
-   Warum die zweite Prüfung: Auch `//example.com` beginnt mit `/`, und Browser lesen das als
-   *protokollrelativ* — „gleiches Schema, anderer Host".
+   Die zweite Prüfung ist nötig, weil auch `//example.com` mit `/` beginnt und Browser das als
+   *protokollrelativ* lesen, also als „dasselbe Protokoll, aber ein anderer Host".
 
-6. **Falsche Rolle → eigene Startroute**, keine Fehlerseite. Wer als Lernende Person auf einer
-   URL der Lehrenden landet, hat sich vertan; eine Fehlermeldung hilft da niemandem.
+6. **Schicke jemanden mit der falschen Rolle auf die eigene Startseite,** nicht auf eine Fehlerseite. Wer
+   als lernende Person auf einer Adresse der Lehrenden landet, hat sich schlicht vertan, und eine
+   Fehlermeldung würde nicht helfen.
 
-7. **404-Route** mit `path: '/:pathMatch(.*)*'` und `meta: { public: true }`.
+7. **Ergänze eine Route für unbekannte Adressen** mit `path: '/:pathMatch(.*)*'` und
+   `meta: { public: true }`, damit eine vertippte Adresse eine hilfreiche Seite zeigt statt einer leeren.
 
-8. **`components/AppNav.vue`** mit dem App-Namen (ein `RouterLink` auf `home`), dem Vornamen der
-   angemeldeten Person und dem Abmelde-Button — aus `App.vue` hierher umgezogen. `App.vue` wird
-   zum Rahmen: oben `<AppNav />`, darunter `<main>` mit `<RouterView />`.
+8. **Lege `components/AppNav.vue` an.** Die Navigationsleiste enthält den Namen der App als Link zur
+   Startseite, den Vornamen der angemeldeten Person und den Abmelde-Button, der aus `App.vue` hierher
+   umzieht. `App.vue` wird damit zu einem Rahmen mit `<AppNav />` oben und einem `<main>` mit
+   `<RouterView />` darunter.
 
 ### Feinschliff
 
-Die Navigationsleiste ist das erste Element über die volle Breite:
-
-- `<header class="border-b border-slate-200 bg-white">` spannt die ganze Breite; *darin* ein
-  `div` mit demselben `mx-auto max-w-3xl px-8` wie `<main>` — so fluchtet der Inhalt der Leiste
-  mit dem Seiteninhalt
-- `ml-auto` an der rechten Gruppe schiebt sie in der Flex-Zeile ganz nach rechts
-- `min-h-dvh bg-slate-50` am äußeren `div` in `App.vue`: Das helle Grau reicht auch bei einer
-  kurzen Seite bis zum unteren Fensterrand. `dvh` ist die *dynamische* Viewport-Höhe, die die
-  Werkzeugleisten mobiler Browser berücksichtigt.
+Die Navigationsleiste ist das erste Element, das über die volle Breite der Seite reicht. Das
+`<header class="border-b border-slate-200 bg-white">` deckt die ganze Breite ab, und *darin* verwendet
+ein `div` dieselben Klassen `mx-auto max-w-3xl px-8` wie `<main>`. So fluchtet der Inhalt der Leiste mit
+dem Inhalt der Seite. `ml-auto` an der rechten Gruppe schiebt sie ans andere Ende der Zeile. Am äußeren
+`div` in `App.vue` sorgt `min-h-dvh bg-slate-50` dafür, dass das helle Grau auch bei einer kurzen Seite
+bis zum unteren Fensterrand reicht. Die Einheit `dvh` ist die *dynamische* Viewport-Höhe, die die
+Werkzeugleisten mobiler Browser berücksichtigt.
 
 ## Was noch vereinfacht ist
 
+Die Routen sind nun geschützt, ein paar Dinge bleiben aber offen.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Es gibt nur Routen für `role: 'lecturer'`, Lernende landen auf der 404-Seite | die Ansicht der Lernenden gibt es noch nicht | [Kapitel 13](13-student-dashboard.md) |
-| Ein Reload meldet ab, der Guard schickt zur Anmeldung | die Persistenz der Sitzung kommt gleich | [Kapitel 12](12-localstorage-composable.md) |
-| Der Guard prüft die Rolle, nicht die Akademie | es gibt nur eine | [Kapitel 15](15-vier-akademien.md) |
-| `AppNav` ist eine schlichte Leiste | Layout und Banner später | [Kapitel 17](17-tailwind-layout.md) |
+| Nur `role: 'lecturer'` hat Routen, Lernende landen auf der 404-Seite. | Die Ansicht der Lernenden gibt es noch nicht. | [Kapitel 13](13-student-dashboard.md) |
+| Ein Neuladen meldet dich ab, und der Guard schickt dich zur Anmeldung. | Das Speichern der Sitzung kommt bald. | [Kapitel 12](12-localstorage-composable.md) |
+| Der Guard prüft die Rolle, aber nicht die Akademie. | Es gibt nur eine Akademie. | [Kapitel 15](15-vier-akademien.md) |
+| `AppNav` ist eine schlichte Leiste. | Layout und Banner kommen später. | [Kapitel 17](17-tailwind-layout.md) |
 
 ## Review
 
-- [ ] `/lecturer/subjects` ohne Anmeldung → `/login?redirect=/lecturer/subjects`
-- [ ] Nach der Anmeldung landest du **am ursprünglichen Ziel**, nicht auf der Startroute
-- [ ] `?redirect=https://example.com` und `?redirect=//example.com` schicken dich **nicht**
-      dorthin
-- [ ] Angemeldet `/login` aufrufen → sofort zur eigenen Startroute weitergeleitet
-- [ ] `/does-not-exist` zeigt die 404-Seite, auch ohne Anmeldung
-- [ ] Abmelden und dann Zurück führt nicht zurück in die geschützte View
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Öffnest du `/lecturer/subjects` ohne Anmeldung, landest du auf
+      `/login?redirect=/lecturer/subjects`.
+- [ ] Nach der Anmeldung kommst du auf die Seite, die du **ursprünglich** wolltest, nicht auf deine
+      Startseite.
+- [ ] Weder `?redirect=https://example.com` noch `?redirect=//example.com` schicken dich auf eine andere
+      Website.
+- [ ] Rufst du angemeldet `/login` auf, wirst du direkt auf deine eigene Startseite weitergeleitet.
+- [ ] `/does-not-exist` zeigt die 404-Seite, auch wenn du nicht angemeldet bist.
+- [ ] Nach dem Abmelden bringt dich der Zurück-Button nicht wieder in die geschützte View.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Deine App bewacht jetzt ihre eigenen Seiten. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: Routen mit globalem Guard schützen"
@@ -146,8 +159,9 @@ git add -A && git commit -m "feat: Routen mit globalem Guard schützen"
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue Router](../konzepte/07-router.md) — Guards, `meta`, Declaration Merging
-- `reference/src/router/index.ts` — der vollständige Guard, samt Routen für Lernende
+- [Konzepte: Vue Router](../konzepte/07-router.md) erklärt Guards, `meta` und wie man die Typen einer
+  Bibliothek erweitert.
+- `reference/src/router/index.ts` zeigt den fertigen Guard, einschließlich der Routen für Lernende.
 
 ## Code am Ende dieses Kapitels
 

@@ -5,12 +5,13 @@
 
 ## Wo du stehst
 
-Eine Palette, semantische Tokens, ein aufgeräumtes Layout. Jedi und Sith sehen gleich aus.
+Du hast eine Palette, Tokens mit sprechenden Namen und ein aufgeräumtes Layout. Jedi und Sith sehen
+allerdings genau gleich aus.
 
 ## Was dazukommt
 
-Vier Themes. Umgeschaltet wird über **ein** Attribut am `<html>`-Element — keine Komponente muss
-wissen, für welche Akademie sie gerade rendert.
+Du ergänzt vier Themes. Umgeschaltet wird über **ein** Attribut am `<html>`-Element, und keine Komponente
+muss wissen, welche Akademie sie gerade zeichnet.
 
 ```mermaid
 flowchart LR
@@ -22,29 +23,29 @@ flowchart LR
 
 ## Die Beobachtung, auf der alles ruht
 
-Tailwind gibt seine Utilities als **Verweis** aus, nicht als fest eingebrannten Wert:
+Tailwind schreibt seine Utilities als **Verweis** auf eine Variable und nicht als festen Wert:
 
 ```css
 .bg-brand-600 { background-color: var(--color-brand-600) }
 ```
 
-Es reicht also, die Custom Property unter einem anderen Selektor neu zu definieren, um jede
-Verwendung auf der Seite umzufärben.
+Es genügt deshalb, der Custom Property unter einem anderen Selektor einen neuen Wert zu geben, und jede
+Verwendung auf der Seite wechselt die Farbe.
 
 ## Der Weg
 
-1. **Vier Blöcke in `main.css`:** `[data-academy='jedi'] { --color-brand-600: …; … }` und so
-   weiter. Alle vier definieren **dieselben** Properties.
+1. **Ergänze vier Blöcke in `main.css`,** einen für jede Akademie, in der Form
+   `[data-academy='jedi'] { --color-brand-600: …; … }`. Alle vier müssen **dieselben** Properties
+   definieren, damit kein Theme versehentlich einen Wert von einem anderen erbt.
 
-2. **Auf mehreren Ebenen unterscheiden.** Farbe allein reicht nicht, um Imperium und Sith
-   auseinanderzuhalten — beide sind dunkel. Nimm Radius (`--radius-card`), Schrift
-   (`--font-display`) und Laufweite (`--tracking-display`) dazu. Ein Design ist mehr als eine
-   Farbe.
+2. **Unterscheide die Themes auf mehreren Ebenen.** Farbe allein trennt das Imperium nicht von den Sith,
+   denn beide sind dunkel. Variiere auch den Eckenradius (`--radius-card`), die Schrift (`--font-display`)
+   und die Laufweite (`--tracking-display`). Ein Design ist mehr als eine Farbe.
 
-3. **`color-scheme` nicht vergessen.** Bei den dunklen Akademien gehört `color-scheme: dark` in
-   den Block, sonst bleiben Scrollbalken und native Formularelemente hell.
+3. **Vergiss `color-scheme` nicht.** Ergänze bei den dunklen Akademien `color-scheme: dark`. Sonst bleiben
+   Scrollbalken und die browsereigenen Formularelemente hell.
 
-4. **`composables/useAcademyTheme.ts`.** Hier steckt eine Feinheit, die man einmal gesehen haben
+4. **Lege `composables/useAcademyTheme.ts` an.** Darin steckt eine Feinheit, die man einmal gesehen haben
    sollte:
 
    ```ts
@@ -57,11 +58,13 @@ Verwendung auf der Seite umzufärben.
    }
    ```
 
-   Ein `ref` **innerhalb** einer Composable-Funktion (wie in `useGradeStats`) entsteht bei jedem
-   Aufruf neu. Beides ist richtig — du musst nur wissen, welches du gerade schreibst. Dieselbe
-   Unterscheidung wie beim Modul-`ref` in [Kapitel 07](07-login-mock.md).
+   Dieser `ref` steht **außerhalb** der Funktion, es gibt ihn also genau einmal, und alle, die
+   `useAcademyPreview` aufrufen, teilen ihn. Ein `ref` **innerhalb** eines Composables, wie in
+   `useGradeStats`, wird bei jedem Aufruf neu erzeugt. Beides ist richtig; du musst nur wissen, welches von
+   beiden du gerade schreibst. Es ist dieselbe Unterscheidung wie beim `ref` auf Modulebene in
+   [Kapitel 07](07-login-mock.md).
 
-5. **Das Attribut setzen:**
+5. **Setze das Attribut:**
 
    ```ts
    watchEffect(() => {
@@ -69,70 +72,71 @@ Verwendung auf der Seite umzufärben.
    })
    ```
 
-   `watchEffect` statt `watch`, weil seine Abhängigkeiten beim ersten Lauf erkannt werden, und
-   dieser erste Lauf passiert sofort. Einmal in `App.vue` aufgerufen — damit gilt es für die
-   ganze App.
+   Wir verwenden hier `watchEffect` statt `watch`, weil es sofort läuft und selbst herausfindet, von welchen
+   Werten es abhängt. Die Funktion wird einmal in `App.vue` aufgerufen und gilt damit für die ganze App.
 
-6. **Die Vorschau auf dem Login-Bildschirm.** Die Akademie-Auswahl aus
-   [Kapitel 15](15-vier-akademien.md) wird zu demselben `previewAcademyId` — ersetze den lokalen
-   `ref` in `LoginView`:
+6. **Verbinde die Vorschau auf dem Anmeldebildschirm.** Die dort gewählte Akademie aus
+   [Kapitel 15](15-vier-akademien.md) wird zu diesem gemeinsamen `previewAcademyId`. Ersetze den lokalen
+   `ref` in `LoginView` durch:
 
    ```ts
    const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
    ```
 
-   Das Template behält sein `v-model="selectedAcademyId"`, und das Umfärben passiert von selbst.
+   Das Template behält sein `v-model="selectedAcademyId"`, und die Seite wechselt die Farben von selbst.
 
-   Dazu ein Detail, das man erst merkt, wenn man es ausprobiert: Nach der Anmeldung muss die
-   echte Akademie als Vorschau übernommen werden. Sonst ist das Abmelden ein optischer Sprung —
-   wer sich aus Sith abmeldet, landete sonst wieder im hellen Jedi-Design.
+   Es gibt noch eine Feinheit, die man erst beim Ausprobieren bemerkt: Nach der Anmeldung muss die
+   angemeldete Akademie als Vorschau gemerkt werden. Sonst gäbe es beim Abmelden einen optischen Sprung,
+   und wer die Sith-Akademie verlässt, stünde plötzlich im hellen Jedi-Design.
 
-7. **Das Aufblitzen beim Laden.** Zwischen dem ersten Zeichnen und Vues erstem Tick steht die
-   Seite kurz in der Standardpalette. Die Lösung steckt im HTML, nicht im JavaScript:
-   `<html lang="en" data-academy="jedi">` in `index.html` setzt die Palette, bevor die erste
-   Zeile Script läuft — siehe
-   [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#das-aufblitzen-beim-laden). (Wer als Sith
-   angemeldet ist, sieht beim Reload trotzdem einen Sekundenbruchteil Jedi. Das zu beheben
-   bräuchte ein Inline-Script, das die Sitzung liest, bevor das Bundle lädt — lohnt sich hier
-   nicht.)
+7. **Verhindere ein Aufblitzen beim Laden.** Zwischen dem ersten Zeichnen der Seite durch den Browser und
+   dem Start von Vue erschiene die Seite kurz ohne Theme. Die Lösung gehört ins HTML und nicht ins
+   JavaScript: `<html lang="en" data-academy="jedi">` in `index.html` wählt eine Palette, bevor eine einzige
+   Zeile Skript gelaufen ist (siehe
+   [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#das-aufblitzen-beim-laden)). Wer als Sith angemeldet
+   ist, sieht nach einem Neuladen trotzdem für einen Sekundenbruchteil die Jedi-Farben. Das zu beheben,
+   bräuchte ein Inline-Skript, das die Sitzung liest, bevor die App lädt, was sich hier nicht lohnt.
 
-8. **Die Wappen als Inline-SVG** pro Akademie, mit `fill="currentColor"`. So erben sie die
-   Textfarbe und folgen dem Theme von selbst — für vier Symbole brauchst du keine
-   Icon-Bibliothek. Eine Komponente pro Wappen in `components/emblems/`, und `AcademyEmblem.vue`
-   wählt eine über ein `Record<AcademyId, …>` und `<component :is>`. Kopier die vier SVGs aus
-   [`steps/18-academy-themes/src/components/emblems/`](../../../steps/18-academy-themes/src/components/emblems/);
-   Pfade von Hand zu zeichnen ist nicht die Lektion. Sie erscheinen in der Navigation, auf den
-   Login-Karten und im Banner.
+8. **Ergänze die Wappen als Inline-SVG,** eines je Akademie, mit `fill="currentColor"`. Sie übernehmen dann
+   die Textfarbe und folgen dem Theme von selbst, du brauchst also keine Icon-Bibliothek für vier Symbole.
+   Lege je Wappen eine Komponente in `components/emblems/` an und lass `AcademyEmblem.vue` mit einem
+   `Record<AcademyId, …>` und `<component :is>` eines auswählen. Kopiere die vier SVG-Dateien aus
+   [`steps/18-academy-themes/src/components/emblems/`](../../../steps/18-academy-themes/src/components/emblems/),
+   denn Pfade von Hand zu zeichnen ist nicht das, was dieses Kapitel vermittelt. Die Wappen erscheinen in
+   der Navigation, auf den Karten des Anmeldebildschirms und im Banner.
 
-9. **Ein Foto im Banner.** Kopier die vier Bilder aus
+9. **Ergänze ein Foto im Banner.** Kopiere die vier Bilder aus
    [`steps/18-academy-themes/public/backgrounds/`](../../../steps/18-academy-themes/public/backgrounds/)
-   in dein `public/backgrounds/`. Dateien in `public/` werden so ausgeliefert, wie sie sind, an
-   der Wurzel: `/backgrounds/sith.jpg`. `AcademyBanner` legt das Bild darunter, ein Overlay
-   `bg-black/55` darüber, damit weißer Text lesbar bleibt, und das Wappen neben den Namen. Das
-   `<img>` bekommt `alt=""` — es ist Dekoration, und der Name steht ja als Text da.
+   in dein eigenes `public/backgrounds/`. Dateien in `public/` werden unverändert von der Wurzel der Website
+   ausgeliefert, etwa als `/backgrounds/sith.jpg`. In `AcademyBanner` liegt das Bild ganz unten, ein
+   Overlay mit `bg-black/55` darüber hält weißen Text lesbar, und das Wappen steht neben dem Namen. Das
+   `<img>` bekommt `alt=""`, weil es Dekoration ist und der Name schon als Text dasteht.
 
 ## Was noch vereinfacht ist
 
+Die Themes sind vollständig. Ein paar Dinge bleiben.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Namen und Mottos stehen noch in den Stammdaten | sie sind sprachabhängig | [Kapitel 21](21-i18n.md) |
-| Kein Test, dass alle vier Paletten vollständig sind | Tests sind das nächste Kapitel | [Kapitel 19](19-tests-vitest.md) |
-| Themes reagieren nicht auf `prefers-color-scheme` | die Akademie gewinnt absichtlich | — |
+| Namen und Mottos stehen noch in den Stammdaten. | Sie hängen von der Sprache ab. | [Kapitel 21](21-i18n.md) |
+| Kein Test prüft, ob alle vier Themes einheitlich sind. | Tests sind das nächste Kapitel. | [Kapitel 19](19-tests-vitest.md) |
+| Die Themes ignorieren die Einstellung `prefers-color-scheme`. | Die Akademie hat bewusst Vorrang. | — |
 
 ## Review
 
-- [ ] Auf dem Login-Bildschirm ändert sich beim Wechsel der Akademie das **ganze**
-      Erscheinungsbild
-- [ ] Nach der Anmeldung gilt die Akademie der angemeldeten Person
-- [ ] Das Abmelden verursacht keinen Farbsprung
-- [ ] Imperium und Sith sind ganz ohne Beschriftung unterscheidbar
-- [ ] Bei den dunklen Themes sind Scrollbalken und Datumsfelder dunkel
-- [ ] Ein Reload zeigt kein Aufblitzen der hellen Palette
-- [ ] Keine Komponente prüft die Akademie, um Farben zu wählen
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Die Wahl einer anderen Akademie auf dem Anmeldebildschirm ändert das **ganze** Erscheinungsbild.
+- [ ] Nach der Anmeldung gilt das Theme der Akademie der angemeldeten Person.
+- [ ] Beim Abmelden gibt es keinen plötzlichen Farbwechsel.
+- [ ] Imperium und Sith lassen sich auch ohne Text unterscheiden.
+- [ ] In den dunklen Themes sind auch Scrollbalken und Formularelemente dunkel.
+- [ ] Beim Neuladen blitzt keine Seite ohne Theme auf.
+- [ ] Keine Komponente prüft die Akademie, um Farben zu wählen.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Vier Akademien haben nun ihr eigenes Aussehen. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: vier Akademie-Themes über data-academy"
@@ -140,9 +144,11 @@ git add -A && git commit -m "feat: vier Akademie-Themes über data-academy"
 
 ## Zum Nachlesen
 
-- [Konzepte: Styling mit Tailwind](../konzepte/12-styling-tailwind.md) — die vier Themes im Detail
-- `reference/src/assets/main.css`, `reference/src/composables/useAcademyTheme.ts`
-- `reference/src/components/emblems/` — die vier Wappen
+- [Konzepte: Styling mit Tailwind](../konzepte/12-styling-tailwind.md) betrachtet die vier Themes im
+  Detail.
+- `reference/src/assets/main.css` und `reference/src/composables/useAcademyTheme.ts` zeigen die fertigen
+  Fassungen.
+- `reference/src/components/emblems/` enthält die vier Wappen.
 
 ## Code am Ende dieses Kapitels
 

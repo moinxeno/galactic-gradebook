@@ -5,13 +5,13 @@
 
 ## Wo du stehst
 
-Die App kann alles und sieht aus wie ein Formular von 1998. Die Basiskomponenten stehen — jetzt
-lohnt es sich, ihnen ein Aussehen zu geben, das an **einer** Stelle festgelegt ist.
+Die App kann alles, was sie soll, sieht aber aus wie ein Formular von 1998. Die Basiskomponenten stehen,
+nun lohnt es sich also, ihnen ein Aussehen zu geben, das an **einer** Stelle festgelegt ist.
 
 ## Was dazukommt
 
-Tailwind-4-Konfiguration in CSS, semantische Tokens statt Farbnamen und ein Layout, das auf dem
-Handy nicht zerfällt.
+Du konfigurierst Tailwind 4 in CSS, ersetzt Farbnamen durch *Design-Tokens*, die einen Zweck beschreiben,
+und baust ein Layout, das auch auf dem Handy funktioniert.
 
 ```mermaid
 flowchart TD
@@ -25,91 +25,96 @@ flowchart TD
 
 ## Der Weg
 
-1. **Tailwind 4 wird CSS-first konfiguriert** — keine `tailwind.config.js` mehr. Jedes Tutorial,
-   das du im Netz findest, beschreibt Version 3. Lies
-   [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#tailwind-4-ist-anders-als-alle-tutorials-die-du-findest),
-   bevor du anfängst, sonst suchst du eine Stunde nach einer Datei, die es gar nicht geben soll.
+1. **Verstehe, wie Tailwind 4 konfiguriert wird.** Es wird in CSS konfiguriert, eine `tailwind.config.js`
+   gibt es nicht mehr. Die meisten Tutorials im Netz beschreiben Version 3, lies deshalb vor dem Start
+   [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#tailwind-4-ist-anders-als-alle-tutorials-die-du-findest).
+   Sonst suchst du womöglich eine Stunde lang nach einer Datei, die es gar nicht geben soll.
 
-2. **`@theme` in `assets/main.css`.** Was dort steht, wird zu CSS Custom Properties **und** zu
-   Utility-Klassen: `--color-grade-1` erzeugt `bg-grade-1`, `text-grade-1` und so weiter.
+2. **Ergänze einen `@theme`-Block in `assets/main.css`.** Alles, was du dort definierst, wird sowohl zu
+   einer CSS Custom Property **als auch** zu einem Satz von Utility-Klassen. `--color-grade-1` gibt dir
+   zum Beispiel `bg-grade-1`, `text-grade-1` und weitere.
 
-3. **Semantische Tokens statt Farbnamen.** `--color-surface`, `--color-ink`, `--color-line`,
-   `--color-link` — nicht `--color-gray-100`. Der Unterschied macht
-   [Kapitel 18](18-academy-themes.md) erst möglich: Eine Fläche namens `bg-surface` kann je
-   Akademie anders sein; eine namens `bg-gray-100` nicht.
+3. **Benenne Tokens nach ihrem Zweck, nicht nach ihrer Farbe.** Verwende Namen wie `--color-surface`,
+   `--color-ink`, `--color-line` und `--color-link`, nicht `--color-gray-100`. Dieser Unterschied macht
+   [Kapitel 18](18-academy-themes.md) erst möglich: Eine Fläche namens `bg-surface` kann in jeder Akademie
+   anders aussehen, eine namens `bg-gray-100` nicht.
 
-   Dann geh durch jede Komponente und ersetze die rohen Palettenklassen aus den
-   Feinschliff-Abschnitten der Kapitel 01–16. Das meiste ist mechanisch:
+   Geh dann jede Komponente durch und ersetze die rohen Palettenklassen, die die Feinschliff-Abschnitte der
+   Kapitel 01 bis 16 eingeführt haben. Das meiste ist mechanisch:
 
    | Vorher | Nachher |
    | --- | --- |
    | `bg-white` | `bg-surface` |
-   | `bg-slate-50`, `bg-slate-100` (auch `hover:`) | `bg-surface-2` |
+   | `bg-slate-50`, `bg-slate-100` (auch mit `hover:`) | `bg-surface-2` |
    | `text-slate-800`, `text-slate-900` | `text-ink` |
    | `text-slate-400` … `text-slate-600` | `text-ink-soft` |
    | `border-slate-*`, `ring-slate-*`, `divide-slate-*` | `border-line`, `ring-line`, `divide-line` |
    | `text-sky-700` | `text-link` |
    | `bg-slate-800 hover:bg-slate-700` (primärer Button) | `bg-brand-600 hover:bg-brand-700` |
    | `bg-emerald-50 text-emerald-700` / `bg-amber-50 text-amber-700` | `bg-ok/12 text-ok` / `bg-warn/12 text-warn` |
-   | `rounded-lg` | `rounded-card` (auch ein Token: `--radius-card`) |
+   | `rounded-lg` | `rounded-card` (auch das ist ein Token: `--radius-card`) |
 
-   `bg-ok/12` ist das Token mit 12 % Deckkraft — eine Farbe, einmal gedämpft als Hintergrund und
-   einmal in voller Stärke als Text. Danach sollte
-   `grep -r "slate-\|sky-\|emerald-\|amber-" src/` leer zurückkommen. Diese Suche ist der Moment,
-   in dem du merkst, an wie vielen Stellen ein Theme-Wechsel angesetzt hätte.
+   Die Schreibweise `bg-ok/12` bedeutet das Token mit 12 % Deckkraft. Eine Farbe wird so zweimal genutzt,
+   gedämpft als Hintergrund und in voller Stärke für den Text. Wenn du fertig bist, sollte
+   `grep -r "slate-\|sky-\|emerald-\|amber-" src/` nichts mehr finden. Diese Suche zeigt dir auch, an wie
+   vielen Stellen ein Themenwechsel sonst hätte ansetzen müssen.
 
-   Ein Token, das man leicht zusammenlegt und später bereut: `--color-link` muss getrennt von
-   `--color-brand-600` bleiben. Brand-600 muss weißen Text tragen (Buttons) **und** als
-   Textfarbe auf heller Fläche lesbar bleiben. Ein Wert kann nicht beides.
+   Ein Paar von Tokens verlockt zum Zusammenlegen, und du würdest es später bereuen: `--color-link` muss
+   von `--color-brand-600` getrennt bleiben. Die Markenfarbe muss auf Buttons weißen Text tragen, und ein
+   Link muss als Text auf heller Fläche lesbar sein. Ein einziger Wert kann nicht in jedem Theme beides.
 
-4. **Notenfarben** `--color-grade-1` bis `-5`. In `GradeBadge` und im Diagramm braucht das eine
-   ausgeschriebene Zuordnung:
+4. **Definiere Farben für die Noten,** `--color-grade-1` bis `--color-grade-5`. `GradeBadge` und das
+   Diagramm brauchen dann eine Tabelle, in der jede Klasse vollständig ausgeschrieben ist:
 
    ```ts
    const GRADE_CLASSES: Record<Grade, string> = { 1: 'bg-grade-1', … }
    ```
 
-   Klassennamen dürfen **nicht** zur Laufzeit zusammengesetzt werden. `bg-grade-${grade}` taucht
-   im fertigen CSS schlicht nicht auf, weil Tailwind den Quelltext nur nach vollständigen
-   Klassennamen durchsucht.
+   Klassennamen dürfen **nicht** zur Laufzeit zusammengesetzt werden. Tailwind baut sein CSS, indem es die
+   Quelldateien nach vollständigen Klassennamen durchsucht. Ein Name wie `bg-grade-${grade}` landet deshalb
+   nie im fertigen Stylesheet.
 
-   `GradeBadge` verliert hier seinen Block `<style scoped>` aus Kapitel 02: Notenfarbe, Größe und
-   der Ring für `highlight` (`ring-2 ring-brand-600 ring-offset-2`) sind jetzt alles Utilities.
+   `GradeBadge` verliert nun den Block `<style scoped>` aus Kapitel 02, weil Notenfarbe, Größe und der Ring
+   zum Hervorheben (`ring-2 ring-brand-600 ring-offset-2`) jetzt alle Utility-Klassen sind.
 
-5. **Layout mit den drei Werkzeugen, die reichen:** ein zentrierter Container
-   (`mx-auto max-w-5xl px-4`), `grid` für Kachelreihen, `flex` für Zeilen. Mobile first, dann
-   `sm:` und `md:`.
+5. **Baue das Layout mit den drei Werkzeugen, die reichen:** einem zentrierten Container
+   (`mx-auto max-w-5xl px-4`), `grid` für Reihen von Kacheln und `flex` für Zeilen. Entwirf zuerst für den
+   kleinen Bildschirm und ergänze für größere Varianten mit `sm:` und `md:`.
 
-6. **`components/AcademyBanner.vue`** — ein Band in `bg-brand-600` mit Name und Motto der
-   Akademie, überschreibbar über die optionalen Props `title` und `subtitle`. Es ersetzt die
-   schlichten Überschriften in Fächerliste und Dashboard (dort mit `Hello …` als Titel).
-   `AppNav` bekommt denselben Container `max-w-5xl` wie `<main>`, `flex-wrap` für schmale
-   Bildschirme und einen durchscheinenden Hintergrund: `bg-surface/85 backdrop-blur`.
+6. **Lege `components/AcademyBanner.vue` an,** ein Band in `bg-brand-600` mit Name und Motto der Akademie,
+   die sich über die optionalen Props `title` und `subtitle` überschreiben lassen. Es ersetzt die schlichten
+   Überschriften in der Fächerliste und im Dashboard, wo der Titel ein Gruß wie `Hello …` ist. `AppNav`
+   bekommt denselben Container `max-w-5xl` wie `<main>`, `flex-wrap` für schmale Bildschirme und mit
+   `bg-surface/85 backdrop-blur` einen durchscheinenden Hintergrund.
 
-7. **Barrierefreiheit nebenbei:** ein sichtbarer Fokusring (nicht `outline: none`), mindestens
-   4,5:1 Kontrast, und Zustände nie allein über die Farbe unterscheiden — deshalb trägt das
-   Fortschritts-Badge Text und nicht nur Grün oder Gelb.
+7. **Denke beim Arbeiten an Barrierefreiheit.** Behalte einen sichtbaren Fokusrahmen und schreibe nie
+   einfach `outline: none`, strebe einen Kontrast von mindestens 4,5:1 an und drücke einen Zustand nie
+   allein durch Farbe aus. Deshalb trägt das Fortschritts-Badge Text und ist nicht bloß grün oder gelb.
 
 ## Was noch vereinfacht ist
 
+An dieser Stelle sieht es für alle gleich aus.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Es gibt genau eine Palette | die vier Akademien sind das nächste Kapitel | [Kapitel 18](18-academy-themes.md) |
-| Kein Dark Mode | die dunklen Akademien übernehmen diese Rolle | [Kapitel 18](18-academy-themes.md) |
-| Die Wappen fehlen | sie gehören zum Theme | [Kapitel 18](18-academy-themes.md) |
+| Es gibt genau eine Farbpalette. | Die vier Akademien sind das nächste Kapitel. | [Kapitel 18](18-academy-themes.md) |
+| Es gibt keinen Dark Mode. | Diese Rolle übernehmen die dunklen Akademien. | [Kapitel 18](18-academy-themes.md) |
+| Die Wappen fehlen. | Sie gehören zum Theme. | [Kapitel 18](18-academy-themes.md) |
 
 ## Review
 
-- [ ] `assets/main.css` enthält einen `@theme`-Block, und es gibt **keine** `tailwind.config.js`
-- [ ] Eine Änderung an `--color-surface` färbt die ganze App um
-- [ ] In keiner Komponente steht mehr `bg-gray-…`, nur noch semantische Tokens
-- [ ] Bei 375 px Breite scrollt nichts seitwärts
-- [ ] Beim Durchtabben ist der Fokus bei jedem Schritt sichtbar
-- [ ] Die Suche nach `` `bg-grade-${ `` findet nichts
+Bevor du weitermachst, prüfe, ob dein Projekt diese Punkte erfüllt.
+
+- [ ] `assets/main.css` enthält einen `@theme`-Block, und es gibt **keine** `tailwind.config.js`.
+- [ ] Eine Änderung von `--color-surface` färbt die ganze App um.
+- [ ] Keine Komponente verwendet mehr eine Klasse wie `bg-gray-…`, sondern nur die Tokens.
+- [ ] Bei 375 px Breite scrollt nichts seitwärts.
+- [ ] Gehst du mit Tab durch die Seite, ist der Fokus bei jedem Schritt sichtbar.
+- [ ] Eine Suche nach `` `bg-grade-${ `` findet nichts.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Deine App hat nun ein einheitliches Aussehen, das du an einer Stelle ändern kannst. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "style: Design-Tokens und Layout mit Tailwind"
@@ -117,8 +122,10 @@ git add -A && git commit -m "style: Design-Tokens und Layout mit Tailwind"
 
 ## Zum Nachlesen
 
-- [Konzepte: Styling mit Tailwind](../konzepte/12-styling-tailwind.md) — Tokens, Utilities, Layout, Barrierefreiheit
-- [`steps/17-tailwind-layout/src/assets/main.css`](../../../steps/17-tailwind-layout/src/assets/main.css) — der `@theme`-Block mit einer Palette
+- [Konzepte: Styling mit Tailwind](../konzepte/12-styling-tailwind.md) behandelt Tokens, Utilities, Layout
+  und Barrierefreiheit.
+- [`steps/17-tailwind-layout/src/assets/main.css`](../../../steps/17-tailwind-layout/src/assets/main.css)
+  zeigt den `@theme`-Block mit einer einzigen Palette.
 
 ## Code am Ende dieses Kapitels
 

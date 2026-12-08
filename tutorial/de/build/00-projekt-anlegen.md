@@ -5,15 +5,17 @@
 
 ## Wo du stehst
 
-Podman läuft (`podman machine start`), VS Code hat die Extension *Dev Containers*, und in deinen
-Benutzereinstellungen steht `"dev.containers.dockerPath": "podman"`. Node brauchst du auf deinem
-Rechner **nicht**.
+Bevor du anfängst, sollten auf deinem Rechner drei Dinge bereit sein. Podman läuft (du startest es mit
+`podman machine start`), in VS Code ist die Extension *Dev Containers* installiert, und in deinen
+Benutzereinstellungen steht `"dev.containers.dockerPath": "podman"`. Node musst du auf deinem Rechner
+**nicht** installieren, denn alles, was Node braucht, läuft später in einem Container.
 
 ## Was dazukommt
 
-Ein leeres Vue-3-Projekt mit Vite und TypeScript, das in einem DevContainer läuft — und Tailwind
-als erstes Paket, das du selbst hinzufügst. Sonst nichts: Router, Store, Tests und Linter kommen
-in dem Kapitel, das sie braucht.
+Am Ende dieses Kapitels hast du ein leeres Vue-3-Projekt mit Vite und TypeScript, das in einem
+DevContainer läuft. Außerdem fügst du Tailwind hinzu, das erste Paket, das du selbst installierst.
+Dabei belassen wir es absichtlich. Router, Store, Tests und Linter kommen jeweils in dem Kapitel dazu,
+das sie zum ersten Mal braucht. So weißt du bei jedem Werkzeug, warum es in deinem Projekt ist.
 
 ```mermaid
 flowchart TD
@@ -27,7 +29,9 @@ flowchart TD
 
 ## Der Weg
 
-1. **Den Projektordner anlegen — neben diesem Repository, nicht darin.**
+1. **Lege den Projektordner neben diesem Repository an, nicht darin.** Dein Nachbau verdient eine
+   eigene Git-Historie, und du sollst ihn löschen und neu beginnen können, ohne das Tutorial anzufassen.
+   Die beiden Ordner liegen nebeneinander:
 
    ```
    ~/projects/nodejs/
@@ -35,136 +39,155 @@ flowchart TD
      my-gradebook/         ← dein Nachbau, ein eigenes Repository
    ```
 
-   Nenn ihn `my-gradebook`. Der Name wird zum Paketnamen in der `package.json`, und mit
-   demselben Namen wie in den Snapshots bleibt dein `diff` gegen sie sauber.
+   Nenne den Ordner bitte `my-gradebook`. Aus dem Ordnernamen wird der Paketname in der `package.json`,
+   und weil die Snapshots in diesem Repository denselben Namen verwenden, zeigt ein `diff` zwischen
+   deinem Projekt und einem Snapshot nur echte Unterschiede.
 
-2. **Die Vorlage kopieren.** Alles aus [`tutorial/vorlagen/`](../../vorlagen/) kommt in deinen
-   leeren Ordner — achte auf den Punkt-Ordner:
+2. **Kopiere die Vorlage.** Der Ordner [`tutorial/vorlagen/`](../../vorlagen/) enthält die wenigen
+   Dateien, die dein Projekt braucht, bevor es starten kann. Kopiere sie alle in deinen leeren Ordner
+   und achte darauf, dass auch der Ordner mitkommt, dessen Name mit einem Punkt beginnt:
 
    ```bash
    mkdir -p ~/projects/nodejs/my-gradebook
    cp -a ~/projects/nodejs/galactic-gradebook/tutorial/vorlagen/. ~/projects/nodejs/my-gradebook/
    ```
 
-   Das sind zwei Dinge: `.devcontainer/` (der Container) und `vite.config.ts` (Vite, schon für
-   den Container eingerichtet). *Warum* jede Zeile da steht, erklärt die Seite
-   [Setup](../konzepte/00-setup.md) — lies sie, während der Container baut.
+   Damit bekommst du zwei Dinge: `.devcontainer/`, das den Container beschreibt, und `vite.config.ts`,
+   das Vite bereits so einstellt, dass es darin funktioniert. Die Seite
+   [Setup](../konzepte/00-setup.md) erklärt, warum jede Zeile da steht. Die Minuten, in denen der
+   Container baut, sind eine gute Gelegenheit, sie zu lesen.
 
-3. **Den Ordner in VS Code öffnen → Befehlspalette → *Dev Containers: Reopen in Container*.**
+3. **Öffne den Ordner in VS Code, rufe die Befehlspalette auf und wähle *Dev Containers: Reopen in
+   Container*.** Der erste Start dauert ein paar Minuten, und es lohnt sich, dabei das Log zu
+   verfolgen.
 
-   Der erste Start dauert ein paar Minuten. Schau ins Log: Sobald der Container läuft, startet
-   `.devcontainer/post-create.sh` und merkt, dass es noch keine `package.json` gibt. Das ist das
-   Henne-Ei-Problem — ohne Node kein Projekt, und außerhalb des Containers hast du kein Node.
-   Also legt das Skript das Projekt **im** Container an:
+   Sobald der Container läuft, startet das Skript `.devcontainer/post-create.sh` und stellt fest, dass
+   es noch keine `package.json` gibt. Damit löst es ein Henne-Ei-Problem: Um ein Projekt anzulegen,
+   brauchst du Node, Node gibt es aber nur im Container, und der Container wird normalerweise für ein
+   Projekt gebaut, das schon existiert. Das Skript legt das Projekt deshalb **im** Container an, mit
+   einem Befehl wie diesem:
 
    ```bash
    npx create-vite@9 my-gradebook --template vue-ts --no-interactive
    ```
 
-   Das passiert in `/tmp`, danach wird das Ergebnis herüberkopiert, **ohne etwas zu
-   überschreiben** — deine `vite.config.ts` aus der Vorlage gewinnt gegen die schlichte aus dem
-   Gerüst. Dann `npm install`. Erneut starten kannst du das jederzeit mit
-   `bash .devcontainer/post-create.sh`; liegt schon eine `package.json` da, wird nur installiert.
+   Es erzeugt das Projekt zuerst in einem temporären Ordner und kopiert das Ergebnis dann in deinen,
+   **ohne etwas zu überschreiben**. Deine `vite.config.ts` aus der Vorlage hat also Vorrang vor der
+   schlichten, die das Gerüst erzeugt. Zum Schluss führt es `npm install` aus. Du kannst das Skript
+   jederzeit mit `bash .devcontainer/post-create.sh` erneut starten. Gibt es schon eine `package.json`,
+   installiert es nur die Abhängigkeiten.
 
-4. **Starten.** Terminal in VS Code (das ist im Container):
+4. **Starte den Entwicklungsserver.** Öffne in VS Code ein Terminal, das automatisch im Container
+   läuft, und gib ein:
 
    ```bash
    npm run dev
    ```
 
-   Öffne <http://localhost:5173> auf deinem Rechner. Du siehst die Startseite von Vite.
+   Öffne nun <http://localhost:5173> im Browser auf deinem Rechner. Du solltest die Startseite sehen,
+   die Vite mitliefert.
 
-5. **Erst umschauen, dann ändern.** Öffne `index.html`, `src/main.ts` und `src/App.vue`, in
-   dieser Reihenfolge — das ist der Weg, den der Browser nimmt.
-   [Projektanatomie und npm](../konzepte/16-projektanatomie.md) geht jede Datei durch, die das
-   Gerüst angelegt hat, auch die drei `tsconfig`-Dateien.
+5. **Schau dich um, bevor du etwas änderst.** Öffne `index.html`, dann `src/main.ts`, dann
+   `src/App.vue`. In dieser Reihenfolge lädt auch der Browser die Dateien, und beim Lesen siehst du so,
+   wie die Seite zum Leben erwacht. Die Seite
+   [Projektanatomie und npm](../konzepte/16-projektanatomie.md) geht jede Datei durch, die das Gerüst
+   angelegt hat, einschließlich der drei `tsconfig`-Dateien.
 
-6. **Aufräumen.** Du willst eine leere Fläche:
+6. **Räume auf.** Die Startseite ist eine Vorführung, und wir wollen mit einer leeren Fläche beginnen,
+   damit du jede Zeile im Projekt verstehst. Entferne die Beispieldateien:
 
    ```bash
    rm -r src/components src/assets src/style.css public/icons.svg README.md
    ```
 
-   `public/favicon.svg` bleibt — der Browser-Tab braucht ein Icon.
+   `public/favicon.svg` behalten wir, weil der Browser-Tab weiterhin ein Icon braucht.
 
-7. **Ein `type-check`-Script ergänzen.** Das Gerüst prüft Typen nur als Teil von `build`. Du
-   willst diese Prüfung auch einzeln laufen lassen, also bekommt die `package.json` unter
-   `scripts` eine Zeile mehr:
+7. **Ergänze ein `type-check`-Skript.** Das Gerüst prüft deine Typen nur als Teil von `build`. Im
+   Verlauf des Tutorials willst du diese Prüfung auch allein ausführen können, ohne gleich einen Build
+   zu erzeugen. Füge deshalb im Abschnitt `scripts` der `package.json` eine Zeile hinzu:
 
    ```json
    "type-check": "vue-tsc --build"
    ```
 
-8. **Tailwind hinzufügen — dein erstes Paket.** Das ist das Muster, das du ab jetzt für jede
-   Bibliothek wiederholst: installieren, einhängen, benutzen.
+8. **Füge Tailwind hinzu, dein erstes Paket.** Eine Bibliothek hinzuzufügen läuft immer in denselben
+   drei Schritten ab: Du installierst sie, bindest sie ins Projekt ein und benutzt sie dann. Beginne
+   mit der Installation:
 
    ```bash
    npm install -D tailwindcss @tailwindcss/vite
    ```
 
-   `-D` legt es unter `devDependencies` ab: Tailwind läuft beim Bauen, nichts davon wird als
-   Bibliothek an den Browser ausgeliefert. Dann zwei Stellen:
+   Mit der Option `-D` landet das Paket unter `devDependencies`, weil Tailwind seine Arbeit beim Bauen
+   erledigt und keine Tailwind-Bibliothek an den Browser geschickt wird. Binde es anschließend an zwei
+   Stellen ein. Ergänze in `vite.config.ts` die Zeile `import tailwindcss from '@tailwindcss/vite'` und
+   ändere die Pluginliste zu `plugins: [vue(), tailwindcss()]`. Lege dann eine neue Datei
+   `src/assets/main.css` an, die nur eine Zeile enthält: `@import 'tailwindcss';`.
 
-   - `vite.config.ts`: `import tailwindcss from '@tailwindcss/vite'` und
-     `plugins: [vue(), tailwindcss()]`
-   - eine neue `src/assets/main.css` mit einer einzigen Zeile, `@import 'tailwindcss';`
+   Mehr braucht Tailwind 4 nicht. Es gibt **keine** `tailwind.config.js`. Legt ein Tutorial, das du im
+   Netz findest, eine an, wurde es für Version 3 geschrieben.
 
-   Das ist das ganze Setup von Tailwind 4. Eine `tailwind.config.js` gibt es **nicht** — legt
-   ein Tutorial im Netz eine an, ist es für Version 3.
+9. **Verbinde alles miteinander.** Ändere `src/main.ts` so, dass es die neue CSS-Datei anstelle der
+   gelöschten `style.css` importiert, und kürze `src/App.vue` auf eine Überschrift. Beide Dateien findest
+   du im Listing am Ende dieses Kapitels. Setze in `index.html` den `<title>` auf `Galactic Gradebook`,
+   damit der Browser-Tab den Namen deiner App trägt.
 
-9. **Verdrahten.** `src/main.ts` importiert die CSS-Datei statt der gelöschten `style.css`, und
-   `src/App.vue` wird zu einer Überschrift. Beides steht im Listing am Ende dieses Kapitels. In
-   `index.html` wird der `<title>` zu `Galactic Gradebook`.
-
-10. **Das Repository anlegen.** Ab jetzt endet jedes Kapitel mit einem Commit:
+10. **Lege das Repository an.** Ab jetzt endet jedes Kapitel mit einem Commit. So hast du immer einen
+    funktionierenden Stand, zu dem du zurückkehren kannst, wenn ein Experiment schiefgeht:
 
     ```bash
     git init
     git add -A && git commit -m "chore: Vue-Projekt mit Vite, TypeScript und Tailwind"
     ```
 
-    Wirf vor dem ersten Commit einen Blick in die `.gitignore` — das Gerüst schließt
-    `node_modules` und `dist` schon aus. Was einmal in der Historie landet, wird man nur mühsam
-    wieder los.
+    Wirf vor diesem ersten Commit einen Blick in die `.gitignore`. Das Gerüst schließt `node_modules`
+    und `dist` bereits aus, die sich beide jederzeit neu erzeugen lassen. Das ist wichtig, weil sich
+    Dateien, die einmal in der Historie stehen, nur mühsam wieder entfernen lassen.
 
 ### Feinschliff
 
-Zu polieren gibt es noch nichts, aber die Überschrift in `App.vue` trägt schon fünf
-Tailwind-Klassen: `text-3xl font-bold text-slate-800` am `<h1>`, `mx-auto max-w-3xl p-8` an
-`<main>`. Ist die Überschrift im Browser groß und dunkelgrau, funktioniert Tailwind. Ist sie
-klein und schwarz, fehlt der CSS-Import oder das Vite-Plugin. Was die Klassen bedeuten:
+Viel zu polieren gibt es noch nicht, aber die Überschrift gibt dir schon einen ersten Eindruck von
+Tailwind. Das `<h1>` in `App.vue` trägt `text-3xl font-bold text-slate-800`, und `<main>` trägt
+`mx-auto max-w-3xl p-8`. Die Klassen dienen zugleich als Test. Erscheint die Überschrift im Browser groß
+und dunkelgrau, funktioniert Tailwind. Ist sie klein und schwarz, fehlt entweder der CSS-Import oder das
+Vite-Plugin. Was die Klassen bedeuten, liest du unter
 [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#tailwind-grundlagen).
 
 ## Was noch vereinfacht ist
 
+Dein Projekt ist absichtlich karg. Die Tabelle zeigt, was fehlt und wo es dazukommt.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Kein Formatter, kein Linter | es gibt kaum Code zu prüfen | [Kapitel 02](02-erste-komponente.md) |
-| Keine Vue DevTools | noch nichts Reaktives zum Anschauen | [Kapitel 01](01-erste-noten.md) |
-| Kein Import-Alias `@/` | alles liegt neben `App.vue` | [Kapitel 04](04-seed-und-typen.md) |
-| Router, Pinia, Vitest fehlen | jedes kommt mit seinem ersten echten Einsatz | [06](06-router-zwei-views.md), [08](08-auth-store.md), [19](19-tests-vitest.md) |
+| Es gibt weder einen Formatter noch einen Linter. | Noch gibt es kaum Code zu prüfen. | [Kapitel 02](02-erste-komponente.md) |
+| Die Vue DevTools sind nicht installiert. | Die App hat noch keinen reaktiven Zustand, den man ansehen könnte. | [Kapitel 01](01-erste-noten.md) |
+| Es gibt keinen Import-Alias `@/`. | Alle Dateien liegen noch nah bei `App.vue`. | [Kapitel 04](04-seed-und-typen.md) |
+| Router, Pinia und Vitest fehlen. | Jedes kommt mit seinem ersten echten Einsatz. | [06](06-router-zwei-views.md), [08](08-auth-store.md), [19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] `npm run dev` läuft im Container, <http://localhost:5173> zeigt „Galactic Gradebook"
-- [ ] <http://127.0.0.1:5173> antwortet **auch** — sonst hast du zwei Port-Forwards (siehe
-  [Setup](../konzepte/00-setup.md))
-- [ ] Die Überschrift ist groß und grau: Tailwind funktioniert
-- [ ] Du änderst den Text in `App.vue`, speicherst, und der Browser aktualisiert sich **ohne**
-  Reload
-- [ ] `npm run type-check` und `npm run build` laufen durch
-- [ ] Eine im Container angelegte Datei gehört auf dem Host dir (`ls -l`)
+Bevor du weitermachst, prüfe, ob sich dein Projekt so verhält.
+
+- [ ] `npm run dev` läuft im Container, und <http://localhost:5173> zeigt „Galactic Gradebook".
+- [ ] <http://127.0.0.1:5173> antwortet **ebenfalls**. Wenn nicht, konkurrieren zwei
+      Port-Weiterleitungen miteinander (siehe [Setup](../konzepte/00-setup.md)).
+- [ ] Die Überschrift ist groß und grau. Daran erkennst du, dass Tailwind funktioniert.
+- [ ] Änderst du den Text in `App.vue` und speicherst, aktualisiert sich der Browser **ohne** Reload.
+- [ ] `npm run type-check` und `npm run build` laufen ohne Fehler durch.
+- [ ] Eine Datei, die du im Container anlegst, gehört auf dem Host deinem Benutzer (prüfe das mit
+      `ls -l`).
 
 ## Commit
 
-Schon in Schritt 10 erledigt — der Commit dieses Kapitels ist der erste.
+Den Commit dieses Kapitels hast du schon in Schritt 10 gemacht. Es ist der erste in deiner Historie.
 
 ## Zum Nachlesen
 
-- [Konzepte: Setup](../konzepte/00-setup.md) — warum ein Container, warum ein Volume für
-  `node_modules`, warum `host: '0.0.0.0'` und Polling
-- [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) — was jede Datei des
-  Gerüsts tut, `dependencies` vs. `devDependencies`, die Lockfile, Semver-Bereiche
+- [Konzepte: Setup](../konzepte/00-setup.md) erklärt, warum wir einen Container verwenden, warum
+  `node_modules` in einem Volume liegt und warum Vite `host: '0.0.0.0'` und Polling braucht.
+- [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) erklärt, was jede Datei des
+  Gerüsts tut, worin sich `dependencies` und `devDependencies` unterscheiden, wozu die Lockfile dient und
+  wie Versionsbereiche funktionieren.
 
 ## Code am Ende dieses Kapitels
 

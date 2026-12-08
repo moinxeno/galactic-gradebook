@@ -5,13 +5,14 @@
 
 ## Wo du stehst
 
-Der Login-Bildschirm funktioniert als Ablauf, prüft aber nichts. Der State ist ein loser `ref`
-in `src/session.ts`.
+Der Anmeldebildschirm funktioniert als Ablauf, prüft aber nichts. Das Einzige, was die App sich merkt,
+ist ein loser `ref` in `src/session.ts`.
 
 ## Was dazukommt
 
-Pinia, ein `auth`-Store und eine Prüfung gegen die Stammdaten. Dazu die zweite Rolle: Bisher gab
-es nur Lehrende, jetzt gibt es auch Lernende.
+Du fügst Pinia hinzu, die Vue-Bibliothek für Zustand, den die ganze App teilt, und legst einen
+`auth`-Store an, der die Anmeldung gegen die Stammdaten prüft. Nebenbei kommt eine zweite Rolle dazu.
+Bisher gab es nur Lehrende, jetzt gibt es auch Lernende.
 
 ```mermaid
 flowchart TD
@@ -25,9 +26,10 @@ flowchart TD
 
 ## Der Weg
 
-1. **Die Stammdaten erweitern.** `src/data/lecturers.ts` mit **einer** lehrenden Person (Yoda)
-   und die Rolle in `types/domain.ts`. `firstName` und `lastName` ziehen in ein gemeinsames
-   `Person`:
+1. **Erweitere die Stammdaten.** Um eine Anmeldung zu prüfen, muss die App wissen, wen es gibt. Ergänze
+   `src/data/lecturers.ts` mit **einer** lehrenden Person, Yoda, und beschreibe die Rollen in
+   `types/domain.ts`. Die Felder, die jede Person hat, `firstName` und `lastName`, wandern in einen
+   gemeinsamen Typ `Person`:
 
    ```ts
    export type Role = 'lecturer' | 'student'
@@ -51,21 +53,26 @@ flowchart TD
    export type User = Student | Lecturer
    ```
 
-   Dazu die beiden Type Guards `isStudent(user)` und `isLecturer(user)`. `students.ts` ergänzt
-   in seinem `map` ein `role: 'student'`. In `seed.ts` kommt
-   `users: readonly User[] = [...LECTURERS, ...STUDENTS]` dazu — die Anmeldung durchsucht
-   **eine** Liste.
+   Durch die Union `User` kann Code beide Arten von Personen gleich behandeln, während das Feld `role`
+   sie weiterhin unterscheidet. Dafür ergänzt du die beiden Type Guards `isStudent(user)` und
+   `isLecturer(user)`. In `students.ts` fügst du dort, wo die Liste abgebildet wird, `role: 'student'`
+   hinzu. In `seed.ts` ergänzt du `users: readonly User[] = [...LECTURERS, ...STUDENTS]`, damit die
+   Anmeldung **eine** Liste zu durchsuchen hat.
 
-2. **`src/lib/strings.ts`** mit `toUsername(lastName)`: Kleinbuchstaben, `ä→ae`, `ß→ss`, dann
-   Akzente über `normalize('NFD')` entfernen. Aus `Sabé` wird `sabe`. Und `fullName(person)`, das
-   `Yoda Yoda` zu `Yoda` zusammenfasst — Mononyme gibt es auch in der echten Welt.
+2. **Lege `src/lib/strings.ts` an.** Namen lassen sich nicht immer leicht tippen, deshalb macht die
+   Funktion `toUsername(lastName)` aus einem Nachnamen einen Anmeldenamen. Sie wandelt in Kleinbuchstaben
+   um, ersetzt Zeichen wie `ä` durch `ae` und `ß` durch `ss` und entfernt Akzente mit `normalize('NFD')`.
+   Aus dem Namen `Sabé` wird zum Beispiel `sabe`. Dieselbe Datei bekommt `fullName(person)`, das `Yoda`
+   statt `Yoda Yoda` zeigt, denn Menschen mit nur einem Namen gibt es auch in der echten Welt.
 
-3. **`npm install pinia`** (eine Laufzeitabhängigkeit, also ohne `-D`), dann
-   `app.use(createPinia())` in `main.ts`, **vor** `app.use(router)`. Die Reihenfolge zählt ab
-   Kapitel 09, wenn der Guard des Routers einen Store benutzt.
+3. **Installiere Pinia** mit `npm install pinia`. Es gehört zur Anwendung, die im Browser läuft, also
+   lässt du `-D` weg. Ergänze dann in `main.ts` `app.use(createPinia())`, und zwar **vor**
+   `app.use(router)`. Die Reihenfolge wird in Kapitel 09 wichtig, wenn der Router einen Store fragen muss,
+   wer angemeldet ist.
 
-4. **`src/stores/auth.ts`** als Setup-Store — die Funktion ist gebaut wie ein `<script setup>`:
-   `ref`s sind State, `computed`s sind Getter, normale Funktionen sind Actions.
+4. **Schreibe `src/stores/auth.ts`.** Wir verwenden einen sogenannten Setup-Store, der sich ähnlich wie
+   ein Block `<script setup>` liest: Ein `ref` hält Zustand, ein `computed` leitet daraus einen Wert ab,
+   und eine gewöhnliche Funktion ändert ihn.
 
    ```ts
    export const useAuthStore = defineStore('auth', () => {
@@ -107,69 +114,76 @@ flowchart TD
    })
    ```
 
-   > **Das ist keine echte Authentifizierung.** Benutzername und Passwort sind beide der
-   > Nachname, geprüft im Browser. Eine Lernübung — echte Anmeldung passiert auf dem Server
-   > gegen gehashte Passwörter. Schreib diesen Vorbehalt als Kommentar in die Datei, damit die
-   > Einschränkung später nicht still zum Feature wird.
+   > **Das ist keine echte Authentifizierung.** Benutzername und Passwort sind beide der Nachname, und die
+   > Prüfung läuft im Browser, wo jeder sie lesen kann. Es ist eine Übung. Eine echte Anmeldung wird auf
+   > einem Server gegen gehashte Passwörter geprüft. Schreibe diese Warnung als Kommentar in die Datei,
+   > damit die Einschränkung später nie für eine Funktion gehalten wird.
 
-   Warum nur die ID im State steht und `currentUser` abgeleitet wird: Das ganze Objekt zu
-   speichern ergäbe eine zweite Quelle der Wahrheit, die nach jeder Datenänderung veraltet.
+   Zwei Entscheidungen in diesem Code verdienen eine Erklärung. Erstens wird nur die ID gespeichert, und
+   `currentUser` wird daraus abgeleitet. Würden wir das ganze Benutzerobjekt speichern, hätten wir eine
+   zweite Kopie der Personendaten, die veraltet, sobald sich die Stammdaten ändern. Zweitens gibt `login`
+   `false` zurück, statt einen Fehler zu werfen, denn ein falsches Passwort ist ein normales Ergebnis und
+   kein Ausnahmefall.
 
-   Und warum `login` `false` zurückgibt, statt zu werfen: Ein falsches Passwort ist ein normales
-   Ergebnis, keine Ausnahme.
+   Die Fassung im Listing enthält außerdem `isLecturer`, `isStudent` und `clearError()`.
 
-   Im Listing stehen noch drei kleine Teile: `isLecturer`, `isStudent` und `clearError()`.
+5. **Baue `LoginView` um.** Rufe `auth.login(username, password)` auf. Kommt `false` zurück, leerst du
+   das Passwortfeld und zeigst die Meldung aus `error`; kommt `true` zurück, navigierst du weiter. Tippt
+   jemand in das Feld für den Benutzernamen, sollte `auth.clearError()` aufgerufen werden, damit eine alte
+   Meldung nicht stehen bleibt, während die Eingabe korrigiert wird. Der Abmelde-Button in `App.vue` ruft
+   nun `auth.logout()` auf und prüft `auth.isAuthenticated`. Danach kannst du `src/session.ts` löschen.
 
-5. **`LoginView` umbauen:** `auth.login(username, password)`, bei `false` das Passwortfeld
-   leeren und `error` anzeigen, bei `true` weiternavigieren. Tippen im Benutzernamenfeld ruft
-   `auth.clearError()` auf, damit die alte Meldung verschwindet. Der Abmelde-Button in `App.vue`
-   ruft jetzt `auth.logout()` auf und prüft `auth.isAuthenticated`. Lösch `src/session.ts`.
+6. **Biete eine Liste der Zugänge an.** Zehn Nachnamen errät niemand, baue deshalb eine aufklappbare
+   Liste aller Zugänge, in der ein Klick beide Felder ausfüllt. Ein `ref(false)`, das ein Button
+   umschaltet, und die Liste hinter `v-if` genügen. Dafür bekommt `seed.ts` die Funktion
+   `accessEntries()`, die **Rohdaten** liefert (`{ id, name, login, isLecturer }`) statt eines fertigen
+   Textes. Wie eine solche Zeile formuliert wird, hängt von der Sprache ab und ist deshalb Sache der View.
+   Der `name` wird mit `fullName` gebildet und der `login` mit `toUsername`.
 
-6. **Eine Zugangsliste anbieten.** Niemand errät zehn Nachnamen. Bau eine aufklappbare Liste
-   aller Zugänge, bei der ein Klick beide Felder füllt — ein `ref(false)`, umgeschaltet von
-   einem Button, die Liste hinter `v-if`. `seed.ts` bekommt dafür `accessEntries()`, das
-   **Rohdaten** liefert (`{ id, name, login, isLecturer }`), keinen fertigen Anzeigetext — der
-   hängt von der Sprache ab und gehört in die View. `name` benutzt `fullName`, `login` benutzt
-   `toUsername`.
-
-7. **`storeToRefs` benutzen**, sobald du State aus dem Store destrukturierst:
-   `const { error } = storeToRefs(auth)`. Ohne geht die Reaktivität verloren. Actions dagegen
-   destrukturierst du ganz normal.
+7. **Verwende `storeToRefs`, wenn du Zustand aus dem Store herausholst,** zum Beispiel
+   `const { error } = storeToRefs(auth)`. Destrukturierst du den Store direkt, kopierst du den momentanen
+   Wert und verlierst die Verbindung zu späteren Änderungen. Funktionen kannst du dagegen wie gewohnt
+   destrukturieren.
 
 ### Feinschliff
 
-- Der Fehlerzustand des Passwortfelds:
-  `:class="error ? 'border-red-500' : 'border-slate-300'"` plus eine Meldung `text-sm text-red-600`
-  darunter. Farbe allein reicht nicht — die Meldung sagt, *was* falsch ist.
-- Die Zugangsliste benutzt wieder `divide-y`; die Login-Namen stehen in
-  `<code class="font-mono text-xs">` — Festbreitenschrift sagt „genau das eintippen".
+Das Passwortfeld braucht nun einen Fehlerzustand. Sein Rahmen wechselt mit
+`:class="error ? 'border-red-500' : 'border-slate-300'"`, und darunter erscheint eine Meldung in
+`text-sm text-red-600`. Farbe allein würde nicht reichen, denn erst die Meldung sagt, *was*
+schiefgegangen ist. Die Liste der Zugänge verwendet wieder `divide-y`, und die Anmeldenamen stehen in
+`<code class="font-mono text-xs">`, weil eine Schrift mit fester Zeichenbreite nahelegt: „Tippe genau
+das."
 
 ## Was noch vereinfacht ist
 
+Die Anmeldung prüft jetzt echte Daten, mit den folgenden Einschränkungen.
+
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Klartext-Passwort, im Browser geprüft | ein Lernprojekt ohne Backend — bleibt so, aber kommentiert | — |
-| Die Rolle ändert die Ansicht noch nicht | die Ansicht der Lernenden gibt es noch nicht | [Kapitel 13](13-student-dashboard.md) |
-| Geschützte URLs sind noch offen | Guards sind das nächste Kapitel | [Kapitel 09](09-router-guards.md) |
-| Beim Reload bist du abgemeldet | `useLocalStorage` kommt später | [Kapitel 12](12-localstorage-composable.md) |
-| Alle Personen in einem Topf | ohne Akademien gibt es nichts zu trennen | [Kapitel 15](15-vier-akademien.md) |
-| `users.find(...)` von Hand | eine `Collection<T>` lohnt erst, wenn gefiltert wird | [Kapitel 15](15-vier-akademien.md) |
+| Ein Passwort im Klartext wird im Browser geprüft. | Dies ist ein Lernprojekt ohne Backend. Das bleibt so, ist aber in einem Kommentar festgehalten. | — |
+| Die Rolle ändert noch nicht, was du siehst. | Eine Ansicht für Lernende gibt es nicht. | [Kapitel 13](13-student-dashboard.md) |
+| Geschützte URLs stehen noch offen. | Guards sind das nächste Kapitel. | [Kapitel 09](09-router-guards.md) |
+| Ein Neuladen meldet dich ab. | Das Speichern der Sitzung kommt später. | [Kapitel 12](12-localstorage-composable.md) |
+| Alle Personen stehen in einer großen Liste. | Ohne Akademien gibt es nichts zu trennen. | [Kapitel 15](15-vier-akademien.md) |
+| Der Store sucht mit `users.find(...)`. | Eine Sammlungsklasse lohnt erst, wenn wir filtern. | [Kapitel 15](15-vier-akademien.md) |
 
 ## Review
 
-- [ ] `tano` / `tano` meldet an, `tano` / `wrong` nicht
-- [ ] Bei einem Fehler steht eine Meldung am Feld, und das Passwort ist geleert
-- [ ] Die Meldung für einen unbekannten Benutzernamen ist **dieselbe** wie für ein falsches
-      Passwort
-- [ ] Ein Klick auf einen Eintrag der Zugangsliste füllt beide Felder
-- [ ] `sabe` funktioniert als Login für `Sabé`
-- [ ] Die Vue DevTools zeigen den `auth`-Store mit `currentUserId`
-- [ ] `npm run type-check` ist sauber — die Union `User` zwingt dich an ein, zwei Stellen zu
-      einer Fallunterscheidung, und das ist Absicht
+Bevor du weitermachst, prüfe, ob sich deine App so verhält.
+
+- [ ] Die Anmeldung mit `tano` / `tano` gelingt, `tano` / `wrong` wird abgewiesen.
+- [ ] Nach einem Fehlversuch erscheint am Feld eine Meldung, und das Passwort ist geleert.
+- [ ] Ein unbekannter Benutzername erzeugt **dieselbe** Meldung wie ein falsches Passwort.
+- [ ] Ein Klick auf einen Eintrag der Zugangsliste füllt beide Felder aus.
+- [ ] `toUsername('Sabé')` liefert `'sabe'`. Keiner der jetzigen Zugänge hat einen Akzent, in Kapitel 15
+      kommt aber einer dazu.
+- [ ] Die Vue DevTools zeigen den `auth`-Store mit seiner `currentUserId`.
+- [ ] `npm run type-check` läuft ohne Fehler durch. Die Union `User` zwingt dich an ein, zwei Stellen, die
+      beiden Rollen zu unterscheiden, und das ist so gewollt.
 
 ## Commit
 
-Der Stand läuft — sichere ihn, bevor du weitermachst.
+Die App weiß nun, wer angemeldet ist. Sichere diesen Stand.
 
 ```bash
 git add -A && git commit -m "feat: Anmeldung gegen die Stammdaten mit Pinia"
@@ -177,10 +191,11 @@ git add -A && git commit -m "feat: Anmeldung gegen die Stammdaten mit Pinia"
 
 ## Zum Nachlesen
 
-- [Konzepte: Pinia](../konzepte/08-pinia.md) — Setup-Stores, `storeToRefs`
-- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md#der-login-name) — `toUsername` im Detail
-- `reference/src/stores/auth.ts`, `reference/src/lib/strings.ts` — dein aktueller Stand, bis auf
-  `academy` und `useLocalStorage`
+- [Konzepte: Pinia](../konzepte/08-pinia.md) erklärt Setup-Stores und `storeToRefs`.
+- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md#der-login-name) betrachtet `toUsername` im
+  Detail.
+- `reference/src/stores/auth.ts` und `reference/src/lib/strings.ts` entsprechen deinem jetzigen Stand,
+  abgesehen von der Akademie und dem Speichern der Daten, die später kommen.
 
 ## Code am Ende dieses Kapitels
 
