@@ -1,14 +1,7 @@
 # 09 — Composables
 
-> **Time:** about 2–3 hours · the generic `useLocalStorage` needs a calm head
-
-## Goal
-
-You write your own composables: bundled statistics for a list of assessments, a generic
-`useLocalStorage<T>` and a random generator. Afterwards sign-in and assessments survive a
-reload.
-
----
+This page explains composables: how logic with state moves out of components, using bundled
+statistics for a list of assessments, a generic `useLocalStorage<T>` and a random generator.
 
 ## What a composable is
 
@@ -240,39 +233,7 @@ nothing to say — and you couldn't tell whether your distribution maths is righ
 The technique: take a random number in [0,1) and subtract the weights until it goes negative.
 Each grade's probability is then exactly its weight.
 
----
-
-## Your task
-
-1. `src/composables/useLocalStorage.ts` — generic, with a `parse` parameter.
-2. `src/composables/useGradeStats.ts` — with `MaybeRefOrGetter` and `toValue`.
-3. `src/composables/useRandomGrades.ts`.
-4. `src/composables/useAcademyTheme.ts` — with a **module-level** `previewAcademyId` and the
-   switching via `data-academy`. More on that in [Styling and theming](12-styling-tailwind.md).
-5. Switch both stores to `useLocalStorage`: `auth` stores only the ID, `grades` the book with
-   `mergeWithSeed`.
-6. Check in the browser: sign in, reload the page — you're still signed in.
-
-## Pitfalls
-
-- A composable without `MaybeRefOrGetter` — then the value freezes.
-- Forgetting `deep: true` — the book is never saved.
-- No `try`/`catch` on read. Try it: run
-  `localStorage.setItem('gradebook.grades', 'broken')` in the devtools and reload. With the
-  `catch` the app carries on; without it the page stays white.
-- Calling a composable in a callback instead of at the top level.
-- In tests: `watch` fires only on the next tick. Without `await nextTick()` there's nothing in
-  `localStorage` yet.
-
-## Self-check
-
-- [ ] Sign in, reload — still signed in
-- [ ] Record assessments, save, reload — they're still there
-- [ ] `localStorage` holds only the user **ID**, not name and role
-- [ ] Fill `localStorage` with junk and reload: the app still starts
-- [ ] `useGradeStats` fed with a `ref`: the numbers update
-- [ ] You can explain why `previewAcademyId` sits outside the function while `useGradeStats`
-      creates its state inside
+**Symptoms and causes:** [Troubleshooting → Composables and persistence](../lookup/troubleshooting.md#composables-and-persistence)
 
 ## In the reference
 

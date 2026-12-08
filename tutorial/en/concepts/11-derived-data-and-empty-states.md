@@ -1,16 +1,15 @@
-# 11 — The trainee view
+# 11 — Derived data and empty states
 
-> **Time:** about 3–4 hours · the chart costs more time than it looks
+This page explains how the trainee's screens are computed from the grade book, how the cohort
+comparison stays anonymous by construction, how a bar chart works without a library, and why
+"nothing yet" needs its own design. You build it in chapters
+[13](../build/13-trainee-dashboard.md) and [14](../build/14-cohort-comparison-chart.md).
 
-## Goal
+## One source, several views
 
-Own assessments with an average, and per subject the **cohort comparison**: the anonymous
-distribution as a bar chart, your own assessment highlighted. Without a chart library — and
-strictly limited to your own academy.
-
----
-
-## The dashboard
+The dashboard, the comparison and the subject list all read the same grade book and compute what
+they show. Nothing is copied or cached, so a grade an instructor saves is simply there for the
+trainee.
 
 <!-- from: reference/src/views/student/DashboardView.vue -->
 ```ts
@@ -207,50 +206,10 @@ Four of six subjects are unassessed. That's the normal case, not the exception:
 
 A chart made of five zero-height bars is not a good answer to "there's nothing yet".
 
----
+The subject ID in the comparison's URL is checked in the same way as in the instructor's form, see
+[Drafts and derived state](10-drafts-and-derived-state.md#an-id-from-the-url-is-a-question).
 
-## Your task
-
-**`views/student/DashboardView.vue`:**
-1. A greeting with first name, role label and matriculation number.
-2. Stats: average, assessed subjects, pass rate.
-3. A table of all subjects with `GradeBadge`, the rating text and a link to the comparison.
-4. An `EmptyState` while nothing is assessed.
-
-**`components/GradeBadge.vue`:**
-5. The grade as a coloured box, `null` as `–`, optional highlighting, `title` with the rating
-   text.
-
-**`components/GradeDistributionChart.vue`:**
-6. Props `distribution` and `ownGrade`. Five bars with a fixed track, count and percentage, the
-   own grade outlined, an `aria-label` per bar.
-
-**`views/student/SubjectMirrorView.vue`:**
-7. `subjectId` as a prop, catching an unknown subject.
-8. Stats: own assessment, cohort average, assessed count, standing.
-9. Chart or `EmptyState`.
-
-## Pitfalls
-
-- A percentage height without a parent that has a fixed height.
-- Assembling class names at runtime.
-- Scaling against the total instead of the tallest bar.
-- Passing names into the comparison and filtering them out in the template.
-- Division by zero on an empty distribution.
-
-## Self-check
-
-- [ ] Sign in as `tano`: assessments in the two pre-filled subjects, `–` in the rest
-- [ ] **Only** the 6 Jedi subjects appear, none of the other 18
-- [ ] The comparison shows **visible** bars over **10** assessments, not 40
-- [ ] The bars sum to the number of assessments given
-- [ ] The own assessment is outlined and also appears as a stat
-- [ ] The percentages add up to roughly 100
-- [ ] An unassessed subject shows the empty state, not a chart made of zeroes
-- [ ] No foreign name appears anywhere
-- [ ] `/student/grades/f99` doesn't crash
-- [ ] Nor does a subject from a foreign academy — and it shows **no** foreign data
-- [ ] Visiting `/lecturer/subjects` as a trainee → the guard sends you back
+**Symptoms and causes:** [Troubleshooting → Forms, drafts and charts](../lookup/troubleshooting.md#forms-drafts-and-charts)
 
 ## In the reference
 

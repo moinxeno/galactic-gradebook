@@ -1,14 +1,8 @@
 # 07 — Vue Router
 
-> **Time:** about 1.5–2 hours
-
-## Goal
-
-Your app gets real addresses: `/login`, `/lecturer/subjects`, `/student/grades/f03`. A guard makes
-sure nobody without a sign-in, or with the wrong role, ends up somewhere they have no business
-being.
-
----
+This page explains how the app gets real addresses such as `/login` or
+`/lecturer/subjects`, and how a guard keeps people without a sign-in, or with the wrong role, out
+of places they have no business being.
 
 ## What the router does
 
@@ -24,13 +18,8 @@ rendered inside `<RouterView />` — without the browser reloading.
 
 ## Installing it
 
-The router isn't part of the scaffold; [chapter 06](../build/06-router-two-views.md) adds it:
-
-```bash
-npm install vue-router
-```
-
-It's a regular `dependency` — it ships to the browser. `src/router/index.ts` exports the router
+The router isn't part of the scaffold; [chapter 06](../build/06-router-two-views.md) adds it as a
+regular `dependency`, because it ships to the browser. `src/router/index.ts` exports the router
 (below), `main.ts` registers it with `app.use(router)` before `mount`, and `App.vue` gets a
 `<RouterView />` where the current page should appear.
 
@@ -209,7 +198,7 @@ onBeforeRouteLeave(confirmDiscard)
 onBeforeRouteUpdate(confirmDiscard)
 ```
 
-You'll need this in [The instructor view](10-instructor-view.md): someone who entered ten
+You'll need this in [Drafts and derived state](10-drafts-and-derived-state.md): someone who entered ten
 assessments and didn't save shouldn't lose everything to a stray click. The guard hangs off the
 component and disappears with it.
 
@@ -241,34 +230,7 @@ import AppNav from '@/components/AppNav.vue'
 Whatever is the same on every page (navigation, frame) lives in `App.vue`. Whatever changes is
 rendered by `<RouterView />`.
 
----
-
-## Your task
-
-1. `src/router/index.ts` with all routes: `login`, `home` (which redirects), the two instructor
-   routes, the two trainee routes, `not-found`.
-2. Type `meta` via declaration merging.
-3. Write the `beforeEach` guard (the auth store arrives in [Pinia](08-pinia.md) — until then
-   you can work with a hard-coded `const role = 'lecturer'`).
-4. Rebuild `App.vue` around `<RouterView />` and `AppNav`.
-5. Create placeholder views that just display their name for now.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| "no active Pinia" | store fetched outside the guard |
-| Infinite redirect loop | the guard redirects to a route it redirects again — the exception for `public`/`login` is missing |
-| Route param is `undefined` | forgot `props: true` |
-| Direct URL gives a 404 in production | server configuration, see [Build and deployment](14-build-deployment.md) |
-| View doesn't change when switching subjects | the component is reused — you need a watcher on the param, see [The instructor view](10-instructor-view.md) |
-
-## Self-check
-
-- [ ] Visiting `/lecturer/subjects/f03` directly shows the right view
-- [ ] Without signing in you land on `/login?redirect=/lecturer/subjects/f03`
-- [ ] `/does-not-exist` shows the 404 view
-- [ ] `npm run build` produces several files in `dist/assets/` (lazy loading works)
+**Symptoms and causes:** [Troubleshooting → Router](../lookup/troubleshooting.md#router)
 
 ## In the reference
 

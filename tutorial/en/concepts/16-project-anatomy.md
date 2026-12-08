@@ -1,14 +1,8 @@
 # 16 — Project anatomy and npm
 
-> **Time:** about 45 minutes · come back whenever a chapter installs a package
-
-## Goal
-
-You know what each file the scaffold created is for, how a request for `/` turns into a running
-Vue app, and what happens to `package.json` and `package-lock.json` when you install something.
-When `npm install` complains, you can read the complaint.
-
----
+This page explains what each file of the scaffold is for, how a request for `/` turns into a
+running Vue app, and what happens to `package.json` and `package-lock.json` when you install
+something.
 
 ## The files after chapter 00
 
@@ -148,53 +142,20 @@ installed directly.
 - **`npm ci`** installs **exactly** what's in it, deletes `node_modules` first, and fails if
   the lockfile doesn't match `package.json`. That's what CI and the Containerfile use.
 
-## Adding a package — the pattern of every chapter
+## What installing a package changes
 
-```bash
-npm install vue-router      # or -D for a build tool
-```
+npm resolves a version, downloads it into `node_modules`, adds a `^…` entry to `package.json` and
+records the whole tree in the lockfile. The package does nothing until it is wired up: a Vite
+plugin in `vite.config.ts`, a Vue plugin with `app.use(…)` in `main.ts`. The steps are in
+[Add a package](../how-to/add-a-package.md).
 
-1. npm resolves a version within the newest major, downloads it into `node_modules`, adds a
-   `^…` entry to `package.json`, and records the whole tree in the lockfile.
-2. `git diff package.json` shows one new line. `git diff --stat package-lock.json` shows how
-   much came along with it — often surprisingly much.
-3. Wire it up: a Vite plugin goes into `plugins` in `vite.config.ts`, a Vue plugin into
-   `app.use(…)` in `main.ts`.
-
-Removing works the same way backwards: `npm uninstall x`.
-
-## When `npm install` refuses: `ERESOLVE`
+## Why `npm install` can refuse
 
 Some packages declare **peer dependencies**: "I work with `eslint` 9 — bring your own." If two
-packages want incompatible versions of the same peer, npm stops with `ERESOLVE` and prints both
-sides of the conflict.
+packages want incompatible versions of the same peer, npm stops with `ERESOLVE` rather than
+guessing. What to do then: [Add a package](../how-to/add-a-package.md#if-npm-install-stops-with-eresolve).
 
-- **Clean fix:** read the two lines that disagree and bring the versions together — usually by
-  pinning one package to a version whose peer range fits. For a while `oxlint` and
-  `eslint-plugin-oxlint` had to be kept on the same minor version — that kind of case.
-- **Quick fix:** `npm install --legacy-peer-deps`. It skips the peer check for **all** packages,
-  not just the broken one — the next real conflict goes unnoticed.
-
-Conflicts like this in freshly generated projects are normal, not your mistake.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| `vite: command not found` in the terminal | binaries live in `node_modules/.bin`; use `npm run dev` or `npx vite` |
-| A type error in the browser? Never. | Vite doesn't type-check — run `npm run type-check` |
-| `Cannot find module '@/…'` in the editor, but the app runs | alias declared in `vite.config.ts` only, `paths` missing in `tsconfig.app.json` |
-| `npm ci` fails with "lock file out of sync" | `package.json` was edited by hand without `npm install` afterwards |
-| A colleague gets different versions | `package-lock.json` not committed |
-| `import.meta.env.API_URL` is `undefined` | only `VITE_*` variables reach the browser |
-
-## Self-check
-
-- [ ] You can trace `/` → `index.html` → `main.ts` → `App.vue` without looking
-- [ ] You know why there are three `tsconfig` files, and which one checks `vite.config.ts`
-- [ ] You can say what `^` and `~` accept for a given version
-- [ ] You know when to use `npm ci` instead of `npm install`
-- [ ] After installing a package you look at the diff of `package.json` — and know what it means
+**Symptoms and causes:** [Troubleshooting → npm, Vite and TypeScript](../lookup/troubleshooting.md#npm-vite-and-typescript)
 
 ## In the reference
 

@@ -1,14 +1,7 @@
 # 04 — Vue: reactivity and templates
 
-> **Time:** about 1.5–2 hours · lots of reading, little typing
-
-## Goal
-
-You understand how a single-file component is built, know the difference between `ref`,
-`computed` and `watch`, and can write a template. The result is your first own screen running
-in the app.
-
----
+This page explains how a single-file component is built, how `ref`, `computed` and `watch`
+differ, and what a template can do.
 
 ## The basic idea
 
@@ -296,39 +289,7 @@ onMounted(async () => {
 When several components need the same data, the fetch moves into a Pinia store action or a
 composable — the three refs travel with it.
 
----
-
-## Your task
-
-Build a first screen — still without router, store or sign-in. Replace the contents of
-`src/App.vue`:
-
-1. A `ref` with a few hard-coded grades (`[1, 3, 2, 5]`).
-2. A `computed` for the average that returns `null` for an empty list.
-3. A `computed` for the distribution (how often each grade occurs).
-4. An input with `v-model` and a button that adds the grade.
-5. A `v-for` list of the grades with `:key`, each with a button to remove it.
-6. A `watch` that logs the count to the console on every change.
-
-Once that runs you have the building blocks the rest of the app is made of.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| Value doesn't change | forgot `.value` in the script |
-| `[object Object]` in the template | *added* `.value` in the template |
-| Wrong row keeps the input | `:key="index"` instead of `:key="subject.id"` |
-| `watch` never fires | passed a value instead of a getter |
-| `watch` doesn't fire on nested changes | `deep: true` missing |
-| List doesn't update | mutated the array where an assignment was needed |
-
-## Self-check
-
-- [ ] Adding a grade updates list, average and distribution at once
-- [ ] An empty list shows `–` instead of `NaN`
-- [ ] You can explain when `computed` and when `watch` is right
-- [ ] The browser updates without a reload (otherwise see [Setup](00-setup.md), `usePolling`)
+**Symptoms and causes:** [Troubleshooting → Vue reactivity and templates](../lookup/troubleshooting.md#vue-reactivity-and-templates)
 
 ## In the reference
 

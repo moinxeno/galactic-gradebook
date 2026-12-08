@@ -1,14 +1,7 @@
 # 17 — Debugging
 
-> **Time:** about 45 minutes · worth it in week one, not after the first lost afternoon
-
-## Goal
-
-When something doesn't work, you know where to look first: the error overlay, the console, the
-Vue DevTools, a breakpoint. You can read a `vue-tsc` error message, and you've stopped
-debugging by staring at code.
-
----
+This page explains where to look when something doesn't work: the error overlay, the console,
+the Vue DevTools, a breakpoint, and how to read a `vue-tsc` message.
 
 ## The order that saves time
 
@@ -123,21 +116,7 @@ Restart Vue and TS servers*) — the command line is the truth.
 | A watcher fires once and never again | it watches a value (`watch(count.value, …)`) instead of a source (`watch(count, …)` or `() => count.value`) |
 | Component doesn't reload when the route param changes | same component instance is reused — `watch` the prop, don't load in `onMounted` |
 
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| Breakpoints don't stop | DevTools closed, or the file in *Sources* is the bundled one — open the `.vue` file via `Cmd+P` |
-| The Vue logo doesn't appear | `vueDevTools()` missing in `plugins`, or you're on `npm run preview` — DevTools run in dev only |
-| Logged object shows a different value than expected | the console evaluates on expand — log a copy |
-| Type error in the editor, `type-check` is green (or vice versa) | stale language server — restart it |
-
-## Self-check
-
-- [ ] You've set a breakpoint in a `.vue` file and stepped through a function
-- [ ] You've changed a `ref` in the Vue DevTools and watched the page follow
-- [ ] You can find which component renders a given element in under ten seconds
-- [ ] Given a `vue-tsc` error, you can say which line is the actual mismatch
+**Symptoms and causes:** [Troubleshooting → Debugging tools](../lookup/troubleshooting.md#debugging-tools)
 
 ## In the reference
 

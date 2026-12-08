@@ -1,13 +1,7 @@
 # 13 — Tests with Vitest
 
-> **Time:** about 2–3 hours
-
-## Goal
-
-You test the four layers of your app with one representative each: pure functions, a store, a
-composable and a component.
-
----
+This page explains what is worth testing and how the four layers of the app are tested: pure
+functions, stores, composables and components.
 
 ## What's worth testing
 
@@ -281,74 +275,7 @@ the stand-in disappears by itself.
 - Working towards a coverage number. 100 % across display components is worth less than five
   good tests on `parseGrade`.
 
----
-
-## Your task
-
-Write at least one test per layer:
-
-1. **`src/lib/__tests__/grades.spec.ts`** — `parseGrade` (all three cases), `average` (with
-   `null` and empty), `distribution` (no missing keys), `passRate`.
-2. **`src/lib/__tests__/strings.spec.ts`** — `toUsername` with `Müller`, `Groß`, a name with an
-   accent and one with an apostrophe.
-3. **`src/lib/__tests__/collection.spec.ts`** — `byId`, `require` throws, `filter` leaves the
-   original alone, `sortBy` sorts strings alphabetically and numbers numerically.
-4. **`src/stores/__tests__/auth.spec.ts`** — sign-in right and wrong, accent spellings, signing
-   out, persistence (with `await nextTick()`), and the right academy per user. For the four
-   academies `it.each` pays off:
-
-   <!-- example -->
-   ```ts
-   it.each([['yoda','jedi'], ['bane','sith'], ['thrawn','empire'], ['organa','rebels']])(
-     'maps %s to academy %s',
-     (login, academyId) => { … },
-   )
-   ```
-5. **`src/composables/__tests__/useGradeStats.spec.ts`** — the reactivity test above.
-6. **`src/components/__tests__/GradeInput.spec.ts`** — valid, empty, invalid, change from
-   outside.
-7. **`src/components/__tests__/BaseDialog.spec.ts`** — opening, closing, and above all: that a
-   native `close` event resets the model.
-8. **`src/composables/__tests__/useAcademyTheme.spec.ts`** — default, selection, the signed-in
-   academy beating the preview, and the preview staying put after signing out.
-9. **`src/data/__tests__/academies.spec.ts`** — the most important new test: that
-   `createGradeBook()` contains **exactly** the trainees of the subject's own academy per
-   subject, none foreign and none missing. Plus the uniqueness of the login names.
-
-   <!-- from: reference/src/data/__tests__/academies.spec.ts -->
-   ```ts
-   for (const subject of subjects) {
-     const ownIds = studentsOf(subject.academyId).map((student) => student.id)
-     const rowIds = Object.keys(book[subject.id] ?? {})
-     expect(rowIds.sort()).toEqual([...ownIds].sort())
-   }
-   ```
-
-   Tests like that are worth their weight: they check a **promise of the data structure**, not
-   the behaviour of a function. Anyone who later softens the separation by accident goes red
-   here.
-
-Then: `npm run test:unit` has to be green, and `npm run build` (which runs `type-check`) too.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| "no active Pinia" | `setActivePinia(createPinia())` missing in `beforeEach` |
-| A test depends on the previous one | store or `localStorage` not reset |
-| `localStorage` empty although it was saved | `await nextTick()` missing |
-| The DOM shows the old state | `await` before `trigger`/`setValue`/`setProps` missing |
-| `Property 'at' does not exist` | `tsconfig.vitest.json` has `"lib": []` — set it to `["ESNext"]` |
-| `showModal is not a function` | jsdom gap — stand-in in `vitest.setup.ts`, not in the component |
-| "no active effect scope" in a composable test | composable with watchers called outside a component — wrap it in `effectScope()` |
-| Mounting throws as soon as a component uses `useI18n()` | i18n plugin missing — provide it globally once in `vitest.setup.ts` via `config.global.plugins` |
-
-## Self-check
-
-- [ ] `npm run test:unit` is green
-- [ ] A test run on its own is green on its own
-- [ ] A test goes red when you deliberately break `average`
-- [ ] `npm run build` completes
+**Symptoms and causes:** [Troubleshooting → Tests](../lookup/troubleshooting.md#tests)
 
 ## In the reference
 

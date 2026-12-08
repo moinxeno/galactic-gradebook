@@ -1,13 +1,9 @@
 # 00 — Setup: dev container, Podman, project
 
-> **Time:** about 30 minutes of reading · the hands-on part is [chapter 00](../build/00-scaffold.md)
-
-## Goal
-
-You understand why the project lives in a container, what every line of the template's
+This page explains why the project lives in a container, what each line of the template's
 `devcontainer.json` and `post-create.sh` does, and why `vite.config.ts` needs
-`host: '0.0.0.0'`. The steps themselves are in [chapter 00](../build/00-scaffold.md); this page
-is the *why* behind them.
+`host: '0.0.0.0'`. The steps are in [chapter 00](../build/00-scaffold.md) and in
+[Use the dev container](../how-to/use-the-dev-container.md).
 
 ## Two repositories, not one
 
@@ -199,19 +195,10 @@ where it solves a problem you've just had — ESLint in chapter 02, the router i
 
 ## Pointing VS Code at Podman
 
-Once, in your user settings (`settings.json`):
-
-<!-- example -->
-```json
-"dev.containers.dockerPath": "podman"
-```
-
-Without it, *Reopen in Container* simply does nothing, or you get "Docker not found". Without VS
-Code the CLI does the same job:
-
-```bash
-npx @devcontainers/cli up --workspace-folder . --docker-path podman
-```
+The Dev Containers extension expects Docker, so it has to be told once to call `podman` instead.
+Without that setting *Reopen in Container* does nothing, or reports "Docker not found". The
+setting and the way without VS Code are in
+[Use the dev container](../how-to/use-the-dev-container.md).
 
 ## Vite in a container
 
@@ -262,28 +249,7 @@ the lockfile and `-D` mean is on [Project anatomy and npm](16-project-anatomy.md
 > `npm run dev` does **not build**. The browser gets your source files almost unchanged; only
 > what it requests is transformed. That's why it doesn't matter how large the project gets.
 
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| *Reopen in Container* does nothing | `dev.containers.dockerPath` not set to `podman` |
-| `Cannot connect to Podman` | forgot `podman machine start` |
-| Container is up, but the folder has no `package.json` | the scaffold failed (no network) — read the post-create output, then `bash .devcontainer/post-create.sh` |
-| Files on the host don't belong to you | rootless machine without `--userns=keep-id` — check with `podman info --format '{{.Host.Security.Rootless}}'` |
-| `EACCES` during `npm install` | volume still belongs to `root` — that's what `post-create.sh` is for |
-| Browser can't reach 5173 | `host: '0.0.0.0'` missing — not even VS Code gets at `localhost` |
-| `localhost:5173` works, `127.0.0.1:5173` hangs | two competing forwards — `appPort` alongside VS Code's own |
-| Changes don't show up | `watch.usePolling` missing |
-| `Cannot find module 'esbuild-linux-arm64'` | `node_modules` passed through from the host instead of a named volume |
-
-## Self-check
-
-- [ ] You can explain why the scaffold runs in the container and not on your machine
-- [ ] You know why the script copies with `cp -n` and not `cp`
-- [ ] <http://127.0.0.1:5173> answers **too** — otherwise you have two forwards
-- [ ] `lsof -nP -iTCP:5173 -sTCP:LISTEN` shows exactly **one** line
-- [ ] A file created in the container belongs to you on the host (`ls -l`)
-- [ ] You can say what breaks if `host: '0.0.0.0'` or `usePolling` is missing
+**Symptoms and causes:** [Troubleshooting → Dev container](../lookup/troubleshooting.md#dev-container)
 
 ## In the reference
 

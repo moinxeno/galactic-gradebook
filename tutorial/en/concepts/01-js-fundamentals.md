@@ -1,16 +1,9 @@
 # 01 — JavaScript fundamentals
 
-> **Time:** about 2–3 hours · a good half of it in the exercises
-
-## Goal
-
-You know the places where JavaScript behaves differently from what you expect, and you work
-with arrays through methods rather than loops. Afterwards you solve the exercises in
-`playground/uebungen/01-arrays.ts` and `02-objects.ts`.
-
-This chapter does not explain programming basics. It explains **differences**.
-
----
+This page is about the places where JavaScript behaves differently from what you expect, and
+about working with arrays through methods rather than loops. It does not explain programming
+basics. It explains **differences**. To practise them, there is a
+[lesson with exercises](../fundamentals/01-arrays-and-objects.md).
 
 ## Variables: `const` as the default
 
@@ -226,39 +219,7 @@ from a list — you'll need it again in [Domain model](06-domain-model.md).
 
 Backticks, multi-line allowed, `${...}` evaluates. Use them instead of string concatenation.
 
----
-
-## Your task
-
-```bash
-cd playground
-npm install
-npm run test:watch
-```
-
-Work on `uebungen/01-arrays.ts` and `uebungen/02-objects.ts`. Every function starts with
-`throw new Error('TODO: ...')` — replace that with a solution until the tests go green.
-
-Rule for `01-arrays.ts`: **no `for` loop**. Not out of principle, but because in Vue templates
-you can only use the methods anyway.
-
-> The exercise files and their task descriptions are in German (`uebungen` = exercises). The
-> function names and the tests are language-neutral, so you can follow along either way.
-
-## Pitfalls
-
-- `sort` without copying first — the first test for it checks exactly that.
-- `reduce` without an initial value.
-- `||` instead of `??`.
-- `filter(...)` **always** returns an array, even for a single match. For one element: `find`.
-- `map` over an array of arrays where `flatMap` was meant.
-
-## Self-check
-
-- [ ] `npm test` in `playground/` is green for 01 and 02
-- [ ] You can explain why `nachDurchschnitt` needs a copy
-- [ ] You can explain when `??` and when `||` is right
-- [ ] You know why `{ ...subject }` doesn't protect the nested `lecturer` object
+**Symptoms and causes:** [Troubleshooting → JavaScript](../lookup/troubleshooting.md#javascript)
 
 ## In the reference
 

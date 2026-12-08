@@ -1,14 +1,7 @@
 # 08 — Pinia: state across components
 
-> **Time:** about 1.5–2 hours
-
-## Goal
-
-Sign-in and the grade book live in stores that any component can reach. At the end signing in
-works, the navigation shows the name, and the guard from [Router](07-router.md) works with real
-data.
-
----
+This page explains where state lives when several components need it: sign-in and the grade
+book are in Pinia stores.
 
 ## What a store is for
 
@@ -28,20 +21,17 @@ A store is state that lives outside the component tree.
 
 Both are the same technique — a store is a composable that Pinia keeps as a singleton for you.
 
-## Installing it
+## Where it is registered
 
-Pinia arrives in [chapter 08](../build/08-auth-store.md), the first time two components need
-the same state:
-
-```bash
-npm install pinia
-```
+Pinia arrives in [chapter 08](../build/08-auth-store.md), the first time two components need the
+same state. `main.ts` registers it once, **before** the router, because a route guard may use a
+store:
 
 <!-- from: reference/src/main.ts -->
 ```ts
 // main.ts
 import { createPinia } from 'pinia'
-app.use(createPinia())   // before app.use(router): a route guard may use a store
+app.use(createPinia())
 ```
 
 ## A setup store
@@ -237,41 +227,7 @@ const { currentUser, academy, isLecturer } = storeToRefs(auth)
 </template>
 ```
 
----
-
-## Your task
-
-1. `src/stores/auth.ts`: `currentUserId`, `error`, the derived values `currentUser`,
-   **`academy`**, `isAuthenticated`, `role`, `isLecturer`, `isStudent`, plus
-   `login`, `logout`, `clearError`.
-2. `src/stores/grades.ts`: `book`, `rosterFor`, `gradesForSubject`, `gradeMapForSubject`,
-   `gradesForStudent`, `gradeOf`, `saveSubject`, `resetAll`, `studentCountOf` and a `computed`
-   `gradedCountBySubject` for the progress display.
-3. Switch the guard from [Router](07-router.md) to the real store.
-4. `LoginView` with `BaseInput`, `BaseButton`, `BaseCard` and a real `<form>` using
-   `@submit.prevent`.
-5. `AppNav` shows a greeting, a link that depends on the role, and a sign-out button.
-
-The greeting uses only the **first name**: "Hello Ahsoka". A role label like "Padawan" isn't
-stored on the person — it follows from role plus academy (`academy.lecturerLabel`).
-
-## Pitfalls
-
-- Destructuring the store without `storeToRefs`.
-- Fetching the store at the top level of the router module.
-- A `<div>` with a click handler instead of a `<form>`: then Enter in the field doesn't work,
-  and password managers don't recognise the form.
-- Keeping the whole user object in the store instead of the ID.
-
-## Self-check
-
-- [ ] Signing in with `yoda`/`yoda` leads to the subject list, `tano`/`tano` to the assessments
-- [ ] `Sabé`, `sabé` and `sabe` all work
-- [ ] `auth.academy?.id` gives `'sith'` for `bane` and `'empire'` for `thrawn`
-- [ ] A wrong password shows a message, clears the password field, and grants no access
-- [ ] After signing in the navigation shows the name immediately (otherwise `storeToRefs` is missing)
-- [ ] Enter in the password field submits the form
-- [ ] Signing out returns to `/login`, and `/lecturer/subjects` is locked again
+**Symptoms and causes:** [Troubleshooting → Pinia](../lookup/troubleshooting.md#pinia)
 
 ## In the reference
 

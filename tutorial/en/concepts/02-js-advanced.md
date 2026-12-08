@@ -1,13 +1,8 @@
 # 02 — Functions, modules, async
 
-> **Time:** about 2–3 hours · a good half of it in the exercises
-
-## Goal
-
-You understand arrow functions and `this`, know ES modules, and can work with promises and
-`async`/`await`. Exercises: `playground/uebungen/03-arrow-this.ts` and `04-async.ts`.
-
----
+This page explains arrow functions and `this`, ES modules, and how promises and
+`async`/`await` work. To practise, there is a
+[lesson with exercises](../fundamentals/02-functions-and-async.md).
 
 ## Functions are values
 
@@ -104,8 +99,6 @@ function sum(...numbers) { return numbers.reduce((a, b) => a + b, 0) }
 
 The default applies for `undefined`, **not** for `null`.
 
----
-
 ## Modules
 
 Every file is its own namespace. Nothing is global.
@@ -140,8 +133,6 @@ Conventions in this project:
 > of your code is not conditional execution. If you really want conditional or deferred
 > loading you need `await import('./module.js')` — which is exactly what the router does when
 > lazy-loading views.
-
----
 
 ## Asynchronous
 
@@ -225,21 +216,7 @@ try {
 > rejection"). If you call an `async` function without waiting for it, attach at least a
 > `.catch()`.
 
----
-
-## Your task
-
-Work on `playground/uebungen/03-arrow-this.ts` and `04-async.ts`.
-
-The test *"ladeAlle lädt wirklich parallel"* ("loads genuinely in parallel") measures time —
-with `await` inside a loop it goes red. That's exactly the point of the exercise.
-
-## Self-check
-
-- [ ] Exercises 03 and 04 are green
-- [ ] You can explain why `[1].map(this.format)` fails
-- [ ] You can name the difference between `Promise.all` and `Promise.allSettled`
-- [ ] You know why `await` inside a loop is usually a mistake
+**Symptoms and causes:** [Troubleshooting → JavaScript](../lookup/troubleshooting.md#javascript)
 
 ## In the reference
 

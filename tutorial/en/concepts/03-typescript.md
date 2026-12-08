@@ -1,13 +1,8 @@
 # 03 — TypeScript
 
-> **Time:** about 2–3 hours · the generics exercise is the longest one in the playground
-
-## Goal
-
-You can read and write types, know union and literal types, understand narrowing, and can
-build **generic functions and classes**. Exercise: `playground/uebungen/05-generics.ts`.
-
----
+This page explains what TypeScript checks and what it doesn't: types, union and literal
+types, narrowing, and generics. To practise generics, there is a
+[lesson with exercises](../fundamentals/03-generics.md).
 
 ## What TypeScript is — and what it isn't
 
@@ -158,8 +153,6 @@ const given = grades.filter((n): n is Grade => n !== null)
 Without the annotation the type would stay wide, even though the code already filters
 correctly.
 
----
-
 ## Generics
 
 A generic is a **parameter for types**. Instead of duplicating a function for every type, you
@@ -277,7 +270,7 @@ if (firstGrade !== undefined) { ... }
 const value = map[id] ?? null
 ```
 
-You'll trip over exactly this in [The instructor view](10-instructor-view.md), when `v-model` on
+You'll trip over exactly this in [Drafts and derived state](10-drafts-and-derived-state.md), when `v-model` on
 an index access doesn't type-check.
 
 ## Dealing with `as`
@@ -285,28 +278,7 @@ an index access doesn't type-check.
 `value as Subject` turns checking off. Sometimes necessary, often a warning sign. Two
 alternatives that are almost always better: a **type guard** (see above) or `satisfies`.
 
----
-
-## Your task
-
-Work on `playground/uebungen/05-generics.ts`. The `Register<T>` part is exactly the class that
-holds the master data in the reference project as `Collection<T>` — here you build it once
-yourself.
-
-## Pitfalls
-
-- `any` as a quick fix. Use `unknown` and narrow.
-- `as` instead of a type guard.
-- Forgetting the `(n): n is Grade =>` annotation in `filter`.
-- Creating an incomplete `Record<Grade, number>`.
-
-## Self-check
-
-- [ ] `playground` is fully green (`npm test`)
-- [ ] You can explain what `T extends WithId` is needed for
-- [ ] You can explain why `map<R>` has a second type parameter
-- [ ] You can name the difference between `#field` and `private field`
-- [ ] You know when `satisfies` beats `:`
+**Symptoms and causes:** [Troubleshooting → npm, Vite and TypeScript](../lookup/troubleshooting.md#npm-vite-and-typescript)
 
 ## In the reference
 

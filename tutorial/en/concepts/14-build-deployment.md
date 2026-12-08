@@ -1,16 +1,8 @@
 # 14 — Build and deployment
 
-> **Time:** about 1–1.5 hours · familiar ground for you
-
-## Goal
-
-Your project becomes a production build, that becomes a container image with nginx, and you
-know why visiting a route directly gives a 404 without extra configuration.
-
-Here you're back on familiar ground — so the focus is on what's different about an **SPA**
-compared to what you usually roll out.
-
----
+This page explains how the project becomes a production build and a container image with
+nginx, and why visiting a route directly gives a 404 without extra configuration. The focus is on
+what's different about an **SPA** compared with what you usually roll out.
 
 ## The build
 
@@ -158,31 +150,10 @@ Only variables with the `VITE_` prefix end up in the result.
 
 ## A pipeline
 
-<!-- from: reference/.github/workflows/ci.yml -->
-```yaml
-# .github/workflows/ci.yml — a sketch, not a template
-name: CI
-on: [push, pull_request]
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run type-check
-      - run: npm run test:unit
-      - run: npm run build
-```
-
-`cache: npm` caches based on `package-lock.json` and saves half the time on every run.
-
-The order is deliberate: **fastest first**. Lint aborts in seconds, the build takes longest.
+A pipeline runs the same four checks as your machine on every push: lint, type check, tests,
+build. The order is deliberate, **fastest first**: lint aborts in seconds, the build takes
+longest. Caching npm's downloads, keyed on `package-lock.json`, saves much of the time on every
+run. The workflow file is in [Set up CI](../how-to/set-up-ci.md).
 
 ## If it should become a backend after all
 
@@ -198,32 +169,6 @@ What you'd have to touch — and what you wouldn't:
 
 That the last row looks like that is exactly the pay-off from the separation in
 [Domain model](06-domain-model.md). The views talk to stores, not to data sources.
-
----
-
-## Your task
-
-1. `npm run build`, then `npm run preview`, and click through the app at
-   <http://localhost:4173>.
-2. Create `Containerfile`, `nginx.conf` and `.containerignore`.
-3. `podman build` and `podman run`.
-4. **Prove the fallback:** open `http://localhost:8080/lecturer/subjects/f03` directly. Then
-   comment out `try_files`, rebuild — and look at the 404. This is a bug you want to have seen
-   on purpose once.
-5. Check the headers:
-   ```bash
-   curl -sI http://localhost:8080/assets/<file>.js | grep -i cache-control
-   curl -sI http://localhost:8080/index.html | grep -i cache-control
-   ```
-
-## Self-check
-
-- [ ] `npm run build` runs without errors or warnings
-- [ ] `npm run preview` shows the complete app
-- [ ] The image is under 100 MB
-- [ ] Visiting a deep route directly works
-- [ ] Assets: `max-age=31536000, immutable`; `index.html`: `no-cache`
-- [ ] There's no `node_modules` in the image (`podman run --rm ... ls /usr/share/nginx/html`)
 
 ## In the reference
 

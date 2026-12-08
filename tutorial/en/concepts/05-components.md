@@ -1,13 +1,7 @@
 # 05 — Components
 
-> **Time:** about 2–3 hours · four components of your own
-
-## Goal
-
-You can write components that take data in (props), report events (emits) and accept foreign
-markup (slots). At the end your reusable building blocks live in `src/components/base/`.
-
----
+This page explains how components take data in (props), report events (emits) and accept
+markup from outside (slots), and why the app has base components in `src/components/base/`.
 
 ## Props: data in
 
@@ -111,8 +105,7 @@ const model = defineModel<string>({ required: true })
 `model` is an ordinary `ref`: read with `model.value`, write with `model.value = x` — Vue
 raises the event upwards for you.
 
-It's worth knowing the spelled-out form. You'll need it in [The instructor
-view](10-instructor-view.md), because there you have to normalise the value on the way in.
+It's worth knowing the spelled-out form. You'll need it in [Drafts and derived state](10-drafts-and-derived-state.md), because there you have to normalise the value on the way in.
 
 ## Slots: markup in
 
@@ -319,41 +312,7 @@ const inputId = useId()
 twice on the page — then the label points at the wrong field. In the assessment table
 `GradeInput` appears ten times. `useId()` gives a unique ID per instance.
 
----
-
-## Your task
-
-Create `src/components/base/` and build:
-
-1. **`BaseButton.vue`** — props `variant`, `type`, `disabled`, `block`; default slot. Put the
-   per-variant classes in a `Record<Variant, string>` in the script, not an `if` chain in the
-   template.
-2. **`BaseInput.vue`** — `defineModel<string>()`, props `label`, `type`, `placeholder`,
-   `error`; `useId()` for the label association; error message underneath.
-3. **`BaseCard.vue`** — props `title`, `subtitle`; default slot plus a named `header` slot.
-4. **`EmptyState.vue`** — props `title`, `description`, slot for an action.
-5. **`BaseDialog.vue`** — `defineModel<boolean>()` for open/closed, prop `title`, default slot.
-   Then check by hand: Escape closes, a click beside it closes, Tab stays inside.
-
-Use them in your screen from [Vue reactivity](04-vue-reactivity.md) and check that `@click` works
-on `BaseButton` even though the component declares no `click` emit.
-
-## Pitfalls
-
-- Changing a prop in the child — read-only, copy it into a `ref`.
-- Writing `modelValue` in the template instead of `model-value`. Templates use kebab-case, the
-  script camelCase.
-- Forgetting to check the slot (`$slots.header`) and producing an empty frame.
-- Assembling class names at runtime (`bg-grade-${grade}`). Tailwind never finds those — more on
-  that in [Styling and theming](12-styling-tailwind.md).
-
-## Self-check
-
-- [ ] `BaseButton` looks different in three variants
-- [ ] `v-model` on `BaseInput` works both ways
-- [ ] `BaseCard` without a `header` slot shows no empty card header
-- [ ] Two `BaseInput`s on one page: clicking the label focuses the *right* field
-- [ ] `BaseDialog` opens centred, Escape closes it, and it can be opened again afterwards
+**Symptoms and causes:** [Troubleshooting → Components](../lookup/troubleshooting.md#components)
 
 ## In the reference
 

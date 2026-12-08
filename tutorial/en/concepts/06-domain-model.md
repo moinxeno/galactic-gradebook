@@ -1,14 +1,8 @@
 # 06 — Domain model and data
 
-> **Time:** about 2–3 hours · roughly an hour of that is plain fixture typing
-
-## Goal
-
-You build the domain: types, fixed sample data and functions for working with assessments —
-**without a single line of Vue**. Along the way you make the most important design decision in
-the whole app: **how four academies are kept apart.**
-
----
+This page explains the domain: its types, the fixed sample data and the functions that work
+with assessments — **without a single line of Vue**. At its centre is the most important design
+decision in the app: **how four academies are kept apart.**
 
 ## Why Vue has no business here
 
@@ -361,42 +355,7 @@ instead of `ue` — and `Müller` would sign in as `muller`.
 > the accent case: she becomes `sabe`. Sample data and tests cover different things here, and
 > that's fine.
 
----
-
-## Your task
-
-1. `src/types/domain.ts` with the types, `AcademyId`, `Academy` and the type guards.
-2. `src/lib/collection.ts` — your `Collection<T>` (use your solution from the playground).
-3. `src/lib/strings.ts` with `toUsername` and `fullName`.
-4. `src/lib/grades.ts` with the functions from the table above.
-5. `src/data/academies.ts` with four academies including labels and grade labels.
-6. `src/data/` with four instructors, 40 trainees, 24 subjects, `studentsOf`, `subjectsOf` and
-   `createGradeBook()`.
-7. Check in the browser: print `subjectsOf('sith').map(s => s.name)` and
-   `studentsOf('jedi').length` from `App.vue` for a moment.
-
-Feel free to invent your own characters and subjects — four factions of your choosing work just
-as well. All that matters: unique last names, and at least one with an accent or umlaut.
-
-## Pitfalls
-
-- `Number('')` is `0`. The empty check has to come first.
-- `normalize` before the umlaut replacement.
-- The grade book as an exported constant instead of a function.
-- Starting `distribution` from an empty object — then keys are missing and the chart has gaps.
-- `sortBy` without a copy.
-
-## Self-check
-
-- [ ] `average([1, 2, null])` gives `1.5`, not `1`
-- [ ] `average([])` gives `null`, not `NaN`
-- [ ] `parseGrade('')`, `parseGrade('7')` and `parseGrade('3')` return three different things
-- [ ] `toUsername('Sabé')` gives `'sabe'`, `toUsername('Müller')` gives `'mueller'`
-- [ ] Calling `createGradeBook()` twice gives two independent objects
-- [ ] `studentsOf('jedi')` gives 10 people, `subjectsOf('sith')` 6 subjects
-- [ ] `createGradeBook()['f13']` (an Imperial subject) contains **no** Jedi key
-- [ ] All last names are unique
-- [ ] Nothing in `lib/`, `types/`, `data/` imports from `vue`
+**Symptoms and causes:** [Troubleshooting → JavaScript](../lookup/troubleshooting.md#javascript)
 
 ## In the reference
 
