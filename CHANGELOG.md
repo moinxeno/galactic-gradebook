@@ -23,6 +23,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `scripts/check-docs.mjs`: checks that quoted code, paths and links in the tutorial still match
   `reference/` and the snapshots. Every code block says where it comes from, or that it is an
   example. `scripts/verify-steps.sh` runs it together with the listing check.
+- English tutorial: **how-to guides** (`tutorial/en/how-to/`), **lookup pages**
+  (`tutorial/en/lookup/`: the app, commands, tools by chapter, troubleshooting, glossary) and
+  three **fundamentals lessons** (`tutorial/en/fundamentals/`).
 - German translation of everything above: chapter 00 (`00-projekt-anlegen.md`), chapters
   01–21, the concept pages *Projektanatomie und npm* and *Debugging*, the new concept sections
   and the READMEs. `scripts/listings.mjs` writes German labels into the German listings.
@@ -45,6 +48,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Setup concept page is pure explanation; the steps moved to chapter 00.
 - Build chapters 01–21 show every step concretely instead of only pointing at `reference/`.
 - The English tutorial is now the source; the German one is a translation of it.
+- The English tutorial is organised along Diátaxis. Concept pages only explain: their tasks,
+  self-checks, time estimates and symptom tables moved into the build chapters' review lists, the
+  fundamentals lessons and the troubleshooting page. The cheat sheet moved to `lookup/`. *The
+  instructor view* and *The trainee view* became *Drafts and derived state* and *Derived data and
+  empty states*. The German version follows.
 - The prose of all build chapters, English and German, is rewritten as a learning-oriented
   tutorial: full sentences, transitions and the reason behind each step. Code blocks and listings
   are unchanged.
@@ -69,6 +77,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   languages: among others the `Academy` type, the auth and grades stores, sign-out, the router
   leave guards, the bar chart and several test examples. The German grades store example saved
   every trainee instead of only the subject's own.
+- The root READMEs named the German tutorial as the original; it is the translation.
 - The previous 17 topic-based tutorial pages now live under `tutorial/de/konzepte/` and
   `tutorial/en/concepts/`, to make room for the build track.
 - Reference app routes translated to English: `/dozent/faecher` → `/lecturer/subjects`,

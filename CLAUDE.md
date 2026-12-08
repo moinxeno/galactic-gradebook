@@ -7,14 +7,19 @@ tutorial, the snapshots and the reference consistent.
 ## Layout
 
 ```
-tutorial/en/build/NN-slug.md   English build track, chapters 00–21 (source of truth)
-tutorial/en/concepts/*.md      English concept pages (explanation, cut by topic)
-tutorial/de/build, de/konzepte German translation of the above
+tutorial/en/build/NN-slug.md   English build track, chapters 00–21 (source of truth) - tutorial
+tutorial/en/fundamentals/*.md  JS/TS lessons around the playground                    - tutorial
+tutorial/en/how-to/*.md        one task per page                                      - how-to
+tutorial/en/lookup/*.md        facts, commands, symptoms, glossary                    - reference
+tutorial/en/concepts/*.md      why things work, cut by topic                          - explanation
+tutorial/de/build, de/konzepte German translation (how-to, lookup, fundamentals still missing)
 tutorial/vorlagen/             template for the learner's own project (.devcontainer + vite.config.ts)
 steps/NN-slug/                 complete project after chapter NN (00–20)
 reference/                     the finished app = state after chapter 21
 scripts/listings.mjs           generates "Code at the end of this chapter" from steps/ + reference/
-scripts/verify-steps.sh        npm ci, type-check, lint (no changes allowed), test:unit, build per snapshot
+scripts/check-docs.mjs         checks quoted code, tables of facts, paths and links against the code
+scripts/verify-steps.sh        npm ci, type-check, lint (no changes allowed), test:unit, build per
+                               snapshot, then both doc checks
 scripts/try-step.sh            run one snapshot from a /tmp copy
 tutorial/playground/           JS/TS exercises for the fundamentals pages
 .devcontainer/                 the repository's own dev container (reference + playground)
@@ -46,10 +51,26 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
    translation. Listings are language-neutral and generated for both.
 9. **Package name `my-gradebook`** everywhere, matching the folder the tutorial recommends, so
    `diff -ru` against a learner's project shows only real differences.
+10. **Each page is one Diátaxis type.** `build/` and `fundamentals/` teach, `how-to/` does,
+    `lookup/` states, `concepts/` explains. No tasks, check lists or symptom tables on concept
+    pages. How-to and lookup pages link to explanations instead of repeating them.
+11. **Docs match the code.** `node scripts/check-docs.mjs` must pass. Every `ts`, `js`, `vue`,
+    `css`, `html`, `json`, `yaml`, `nginx` and `dockerfile` block has one of these on the line
+    above:
+    - `<!-- from: reference/src/stores/grades.ts -->` — every line of the block occurs in that
+      file, in order. Comments, indentation, wrapping, `…` and (if the block has none) `class`
+      attributes are ignored. Build chapter N may only quote `steps/N`, `steps/N−1` or the
+      templates; concept pages quote `reference/`, or a snapshot when they show an earlier stage
+      (say so in the text).
+    - `<!-- example -->` — free-standing example code. Don't use it to silence a mismatch.
+    Tables under `<!-- facts: … -->` in `lookup/` are compared with `reference/` in both
+    directions. Prose about behaviour isn't checked: read it against the code when you change
+    either.
 
 ## Working here
 
 - No Node on the host is assumed. Run npm through the dev container or a throwaway Podman
   container (`scripts/verify-steps.sh` does this by itself).
 - Chapters link concept pages by title, never by number; "chapter N" always means a build page.
+- Run the doc checks with `node scripts/check-docs.mjs` and `node scripts/listings.mjs --check`.
 - Commit messages in German. Update `CHANGELOG.md` under `[Unreleased]`.

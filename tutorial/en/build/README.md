@@ -1,24 +1,20 @@
 # The build track — the project in 22 chapters
 
-The pages in [`concepts/`](../concepts/) are cut by **topic**: one page, one concept. That's
-good for learning and good for looking things up — but it doesn't tell you in what order you
-actually build the app. Open [Drafts and derived state](../concepts/10-drafts-and-derived-state.md) and
-you're facing draft state, watchers, `isDirty`, and an access check all at once.
+This is the tutorial of the set: chapters that cut **work** into steps. Every chapter ends in a
+state you can see in the browser, and every one deliberately leaves something simplified that a
+later chapter cleans up. Assessments start hardcoded in `App.vue`. Then they come from a seed.
+Then from a store. Then they survive a reload. And right at the end there are four academies
+instead of one.
 
-The chapters here do the opposite: they cut **work**, not topics. Every chapter is a state you
-can see in the browser, and every one deliberately leaves something simplified that a later
-chapter cleans up. Assessments start hardcoded in `App.vue`. Then they come from a seed. Then
-from a store. Then they survive a reload. And right at the end there are four academies instead
-of one.
-
-## How to read both tracks together
+## How to use a chapter
 
 ```
 open a chapter  →  read "What's new"  →  read the linked concept page  →  build  →  review
 ```
 
 The chapter tells you **what, and in what order**. The concept page explains **why and how**.
-You need both; neither replaces the other.
+For single tasks there are [how-to guides](../how-to/README.md), and for facts and symptoms the
+[lookup pages](../lookup/README.md).
 
 ## Snapshots: the code after every chapter
 
@@ -102,10 +98,8 @@ flowchart TD
 | [20 — Build and deployment](20-build-deployment.md) | a production build in a container | 1–1.5 h | [Build and deployment](../concepts/14-build-deployment.md) |
 | [21 — i18n](21-i18n.md) | the app speaks two languages | 2–3 h | [Internationalisation](../concepts/15-i18n.md) |
 
-**Roughly 29–42 hours in total** — the same work the concept pages from *Vue reactivity* to
-*Internationalisation* estimate at 24–35 hours, plus the setup. The difference is the surcharge for touching
-some files twice: once simplified, once for real. That's not wasted effort — it's the point of
-the exercise.
+**Roughly 28–41 hours in total.** That includes the surcharge for touching some files twice: once
+simplified, once for real. That's not wasted effort — it's the point of the exercise.
 
 [Chapter 00](00-scaffold.md) creates the project; you don't need Node on your machine for it.
 
@@ -122,7 +116,7 @@ where it solves a problem you've just had, and you install it yourself. The full
 | [Setup](../concepts/00-setup.md) | [00](00-scaffold.md) |
 | [Project anatomy and npm](../concepts/16-project-anatomy.md) | [00](00-scaffold.md), [02](02-first-component.md), [06](06-router-two-views.md), and every chapter that installs a package |
 | [Debugging](../concepts/17-debugging.md) | [01](01-first-grades.md), and whenever something doesn't work |
-| [JavaScript fundamentals](../concepts/01-js-fundamentals.md) through [TypeScript](../concepts/03-typescript.md) | none; `playground/` instead of the app |
+| [JavaScript fundamentals](../concepts/01-js-fundamentals.md) through [TypeScript](../concepts/03-typescript.md) | the [fundamentals lessons](../fundamentals/README.md), before chapter 00 |
 | [Vue reactivity](../concepts/04-vue-reactivity.md) | [01](01-first-grades.md), [03](03-raw-input.md) |
 | [Components](../concepts/05-components.md) | [02](02-first-component.md), [03](03-raw-input.md), [16](16-base-components.md) |
 | [Domain model](../concepts/06-domain-model.md) | [04](04-seed-and-types.md), [05](05-subject-list.md), [15](15-four-academies.md) |

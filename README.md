@@ -13,7 +13,7 @@ The repository holds **three things**:
 
 | Folder | What's inside |
 | --- | --- |
-| [`tutorial/`](tutorial/) | 22 chapters (00–21) that walk you through building the app **yourself**, concept pages, and runnable exercises |
+| [`tutorial/`](tutorial/) | 22 chapters (00–21) that walk you through building the app **yourself**, plus concept pages, how-to guides, lookup pages and runnable exercises |
 | [`steps/`](steps/README.md) | the complete project after every chapter, to compare your code with |
 | [`reference/`](reference/) | the finished app — the state after the last chapter |
 
@@ -107,6 +107,6 @@ Everything is available in German and English:
 | Reference | [`reference/README.md`](reference/README.md) | [`reference/README.de.md`](reference/README.de.md) |
 | The app itself | switchable at runtime | switchable at runtime |
 
-The German tutorial is the original, the English one a translation; where they differ, the
-German text applies. The app's interface language is switched in the navigation bar — adding
+The English tutorial is the source, the German one a translation; where they differ, the
+English text applies. The app's interface language is switched in the navigation bar — adding
 another language means adding one file under `reference/src/i18n/locales/`.

@@ -108,7 +108,7 @@ Alles liegt auf Deutsch und Englisch vor:
 | Referenz | [`reference/README.de.md`](reference/README.de.md) | [`reference/README.md`](reference/README.md) |
 | Die App selbst | zur Laufzeit umschaltbar | zur Laufzeit umschaltbar |
 
-Die deutsche Fassung des Tutorials ist das Original, die englische eine Übersetzung; bei
-Abweichungen gilt die deutsche. Die Oberflächensprache der App wechselst du in der
+Die englische Fassung des Tutorials ist die Quelle, die deutsche eine Übersetzung; bei
+Abweichungen gilt die englische. Die Oberflächensprache der App wechselst du in der
 Navigationsleiste — eine weitere Sprache ist eine Datei unter
 `reference/src/i18n/locales/`.
