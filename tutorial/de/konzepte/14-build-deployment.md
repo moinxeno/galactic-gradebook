@@ -1,19 +1,11 @@
 # 14 — Build und Deployment
 
-> **Zeitbedarf:** ca. 1–1,5 Stunden · vertrautes Terrain für dich
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu Build-Kapitel
 > [20](../build/20-build-deployment.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Aus deinem Projekt wird ein Produktions-Build, daraus ein Container-Image mit nginx, und du
-weißt, warum der direkte Aufruf einer Route ohne Zusatzkonfiguration einen 404 ergibt.
-
-Hier bist du wieder auf vertrautem Gelände — deshalb liegt der Schwerpunkt auf dem, was an
-einer **SPA** anders ist als an dem, was du sonst ausrollst.
-
----
+Diese Seite erklärt, wie aus dem Projekt ein Produktions-Build und ein Container-Image mit
+nginx wird und warum der direkte Aufruf einer Route ohne Zusatzkonfiguration einen 404 ergibt.
+Der Schwerpunkt liegt auf dem, was an einer **SPA** anders ist als an dem, was du sonst ausrollst.
 
 ## Der Build
 
@@ -164,32 +156,11 @@ Nur Variablen mit dem Präfix `VITE_` landen im Ergebnis.
 
 ## Eine Pipeline
 
-<!-- from: reference/.github/workflows/ci.yml -->
-```yaml
-# .github/workflows/ci.yml — als Skizze, nicht als Vorlage
-name: CI
-on: [push, pull_request]
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run type-check
-      - run: npm run test:unit
-      - run: npm run build
-```
-
-`cache: npm` cacht anhand der `package-lock.json` und spart bei jedem Lauf die halbe Zeit.
-
-Die Reihenfolge ist Absicht: **das Schnellste zuerst**. Lint bricht in Sekunden ab, der Build
-braucht am längsten.
+Eine Pipeline führt bei jedem Push dieselben vier Prüfungen aus wie dein Rechner: Lint,
+Typprüfung, Tests, Build. Die Reihenfolge ist Absicht, **das Schnellste zuerst**: Lint bricht in
+Sekunden ab, der Build braucht am längsten. npms Downloads anhand der `package-lock.json` zu
+cachen spart bei jedem Lauf viel Zeit. Die Workflow-Datei steht unter
+[CI einrichten](../how-to/ci-einrichten.md).
 
 ## Wenn es doch ein Backend werden soll
 
@@ -205,32 +176,6 @@ Was du dafür anfassen müsstest — und was nicht:
 
 Dass die letzte Zeile so aussieht, ist genau der Ertrag der Trennung aus
 [Domänenmodell](06-domaenenmodell.md). Die Views sprechen mit Stores, nicht mit Datenquellen.
-
----
-
-## Deine Aufgabe
-
-1. `npm run build`, dann `npm run preview`, und die App unter <http://localhost:4173>
-   durchklicken.
-2. `Containerfile`, `nginx.conf` und `.containerignore` anlegen.
-3. `podman build` und `podman run`.
-4. **Den Fallback beweisen:** ruf `http://localhost:8080/lecturer/subjects/f03` direkt auf. Dann
-   kommentier `try_files` aus, bau neu — und sieh dir den 404 an. Diesen Fehler willst du
-   einmal bewusst gesehen haben.
-5. Prüf die Header:
-   ```bash
-   curl -sI http://localhost:8080/assets/<datei>.js | grep -i cache-control
-   curl -sI http://localhost:8080/index.html | grep -i cache-control
-   ```
-
-## Selbstcheck
-
-- [ ] `npm run build` läuft ohne Fehler und Warnungen
-- [ ] `npm run preview` zeigt die vollständige App
-- [ ] Das Image ist unter 100 MB
-- [ ] Direktaufruf einer tiefen Route funktioniert
-- [ ] Assets: `max-age=31536000, immutable`; `index.html`: `no-cache`
-- [ ] Im Image ist kein `node_modules` (`podman run --rm ... ls /usr/share/nginx/html`)
 
 ## In der Referenz
 

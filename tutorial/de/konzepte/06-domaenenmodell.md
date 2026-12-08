@@ -1,18 +1,12 @@
 # 06 — Domänenmodell und Daten
 
-> **Zeitbedarf:** ca. 2–3 Stunden · davon rund eine Stunde reines Fixture-Tippen
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [04](../build/04-seed-und-typen.md), [05](../build/05-fachliste.md) und
 > [15](../build/15-vier-akademien.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Du legst die Fachlichkeit an: Typen, feste Testdaten und Funktionen zum Rechnen mit
-Bewertungen — **ohne eine Zeile Vue**. Dabei entsteht die wichtigste Entwurfsentscheidung der
-ganzen App: **wie vier Akademien voneinander getrennt werden.**
-
----
+Diese Seite erklärt die Fachlichkeit: ihre Typen, die festen Testdaten und die Funktionen zum
+Rechnen mit Bewertungen — **ohne eine Zeile Vue**. Im Mittelpunkt steht die wichtigste
+Entwurfsentscheidung der App: **wie vier Akademien voneinander getrennt werden.**
 
 ## Warum Vue hier nichts zu suchen hat
 
@@ -91,8 +85,8 @@ export function studentsOf(academyId: AcademyId): readonly Student[] {
 export function subjectsOf(academyId: AcademyId): readonly Subject[] { … }
 ```
 
-`filter` und `sortBy` sind deine eigenen Methoden aus `Collection<T>` — du hast sie in
-[TypeScript](03-typescript.md) gebaut und brauchst hier keine Zeile neuen Infrastruktur-Code.
+`filter` und `sortBy` sind eigene Methoden der App auf `Collection<T>`, einer generischen Klasse
+(siehe [TypeScript](03-typescript.md)); neuen Infrastruktur-Code braucht es hier nicht.
 Genau dafür lohnt sich eine kleine, gut geschnittene Klasse.
 
 ### Alles Sprachliche an einem Ort
@@ -115,8 +109,10 @@ export interface Academy extends Identifiable {
 }
 ```
 
-Der Test dafür: **eine fünfte Akademie hinzuzufügen darf keine Komponente berühren.** Ein
-Eintrag in `academies.ts`, die Texte dazu, Fixtures, eine Farbpalette — fertig. Wenn du irgendwo ein
+Der Test dafür: **eine fünfte Akademie hinzuzufügen darf keine View berühren.** Es braucht
+Daten und Aussehen: die Union `AcademyId`, einen Eintrag in `academies.ts`, die Texte dazu,
+Fixtures, eine Farbpalette und ein Wappen — die eine Komponente, die sich ändert, ist die
+Wappen-Zuordnung. Wenn du irgendwo ein
 `if (academy === 'sith')` schreiben musst, gehört dieser Wert stattdessen in die Akademie.
 
 Sobald mehrere Sprachen dazukommen (Kapitel 21), wandern genau diese Felder in die
@@ -184,7 +180,7 @@ einem Namen lässt sich so etwas nicht erschließen, also wird es auch nicht ver
 
 > **Vorgriff auf [Mehrsprachigkeit](15-mehrsprachigkeit.md):** In der fertigen Referenz stehen
 > diese Bezeichnungen in den Sprachdateien, weil ein „Großmeister" auf Englisch „Grand Master"
-> heißt. Bau sie fürs Erste als Feld — der Grundsatz bleibt derselbe, nur der Ort ändert sich
+> heißt. Bis Kapitel 21 sind es Felder — der Grundsatz bleibt derselbe, nur der Ort ändert sich
 > später.
 
 **`User` ist eine Discriminated Union.** Nach `if (user.role === 'student')` weiß der
@@ -371,43 +367,7 @@ U+0300–U+036F entfernt dann die Akzente. Stünde das **vor** der Umlaut-Ersetz
 > namens `Sabé` den Akzent-Fall: aus ihr wird `sabe`. Testdaten und Tests decken hier
 > unterschiedliche Dinge ab, und das ist in Ordnung.
 
----
-
-## Deine Aufgabe
-
-1. `src/types/domain.ts` mit den Typen, `AcademyId`, `Academy` und den Type Guards.
-2. `src/lib/collection.ts` — deine `Collection<T>` (nutze deine Lösung aus dem Playground).
-3. `src/lib/strings.ts` mit `toUsername` und `fullName`.
-4. `src/lib/grades.ts` mit den Funktionen aus der Tabelle oben.
-5. `src/data/academies.ts` mit vier Akademien inklusive Bezeichnungen und Notenlabels.
-6. `src/data/` mit vier Lehrenden, 40 Lernenden, 24 Fächern, `studentsOf`, `subjectsOf` und
-   `createGradeBook()`.
-7. Prüfe im Browser: gib in `App.vue` testweise `subjectsOf('sith').map(f => f.name)` und
-   `studentsOf('jedi').length` aus.
-
-Erfinde ruhig eigene Figuren und Fächer — vier Fraktionen deiner Wahl tun es auch. Wichtig
-sind nur: eindeutige Nachnamen und mindestens einer mit Akzent oder Umlaut.
-
-## Stolperfallen
-
-- `Number('')` ist `0`. Die Leerprüfung muss davor stehen.
-- `normalize` vor der Umlaut-Ersetzung.
-- Notenmatrix als exportierte Konstante statt als Funktion.
-- `distribution` als leeres Objekt starten — dann fehlen Schlüssel, und das Diagramm hat
-  Lücken.
-- `sortBy` ohne Kopie.
-
-## Selbstcheck
-
-- [ ] `average([1, 2, null])` ergibt `1.5`, nicht `1`
-- [ ] `average([])` ergibt `null`, nicht `NaN`
-- [ ] `parseGrade('')`, `parseGrade('7')` und `parseGrade('3')` liefern drei verschiedene Dinge
-- [ ] `toUsername('Sabé')` ergibt `'sabe'`, `toUsername('Müller')` ergibt `'mueller'`
-- [ ] `createGradeBook()` zweimal aufgerufen liefert zwei unabhängige Objekte
-- [ ] `studentsOf('jedi')` liefert 10 Personen, `subjectsOf('sith')` 6 Fächer
-- [ ] In `createGradeBook()['f13']` (imperiales Fach) steht **kein** Jedi-Schlüssel
-- [ ] Alle Nachnamen sind eindeutig
-- [ ] Nichts in `lib/`, `types/`, `data/` importiert aus `vue`
+**Symptome und Ursachen:** [Fehlerbilder → JavaScript](../nachschlagen/fehlerbilder.md#javascript)
 
 ## In der Referenz
 

@@ -1,13 +1,8 @@
 # 03 — TypeScript
 
-> **Zeitbedarf:** ca. 2–3 Stunden · die Generics-Übung ist die längste im Playground
-
-## Ziel
-
-Du kannst Typen lesen und schreiben, kennst Union- und Literal-Typen, verstehst Narrowing und
-kannst **generische Funktionen und Klassen** bauen. Übung: `playground/uebungen/05-generics.ts`.
-
----
+Diese Seite erklärt, was TypeScript prüft und was nicht: Typen, Union- und Literal-Typen,
+Narrowing und Generics. Zum Üben der Generics gibt es eine
+[Lektion mit Aufgaben](../grundlagen/03-generics.md).
 
 ## Was TypeScript ist — und was nicht
 
@@ -157,8 +152,6 @@ const vergeben = noten.filter((n): n is Grade => n !== null)
 
 Ohne die Annotation bliebe der Typ breit, obwohl der Code schon richtig filtert.
 
----
-
 ## Generics
 
 Ein Generic ist ein **Parameter für Typen**. Statt eine Funktion für jeden Typ zu
@@ -276,7 +269,7 @@ if (erste !== undefined) { ... }
 const wert = map[id] ?? null
 ```
 
-Genau daran wirst du in [Ansicht der Lehrenden](10-dozenten-view.md) noch stolpern, wenn `v-model`
+Genau daran wirst du in [Entwürfe und abgeleiteter Zustand](10-entwuerfe-und-abgeleiteter-zustand.md) noch stolpern, wenn `v-model`
 auf einem Index-Zugriff nicht typprüft.
 
 ## Umgang mit `as`
@@ -284,28 +277,7 @@ auf einem Index-Zugriff nicht typprüft.
 `wert as Fach` schaltet die Prüfung aus. Manchmal nötig, oft ein Warnzeichen. Zwei
 Alternativen, die fast immer besser sind: ein **Type Guard** (siehe oben) oder `satisfies`.
 
----
-
-## Deine Aufgabe
-
-Bearbeite `playground/uebungen/05-generics.ts`. Der `Register<T>`-Teil ist genau die Klasse,
-die im Referenzprojekt als `Collection<T>` die Stammdaten hält — du baust sie hier einmal
-selbst.
-
-## Stolperfallen
-
-- `any` als schnelle Lösung. Nimm `unknown` und grenze ein.
-- `as` statt eines Type Guards.
-- Bei `filter` die Annotation `(n): n is Grade =>` vergessen.
-- `Record<Grade, number>` unvollständig anlegen.
-
-## Selbstcheck
-
-- [ ] `playground` ist komplett grün (`npm test`)
-- [ ] Du kannst erklären, wofür `T extends MitId` gebraucht wird
-- [ ] Du kannst erklären, warum `map<R>` einen zweiten Typparameter hat
-- [ ] Du kannst den Unterschied zwischen `#feld` und `private feld` benennen
-- [ ] Du weißt, wann `satisfies` besser ist als `:`
+**Symptome und Ursachen:** [Fehlerbilder → npm, Vite und TypeScript](../nachschlagen/fehlerbilder.md#npm-vite-und-typescript)
 
 ## In der Referenz
 

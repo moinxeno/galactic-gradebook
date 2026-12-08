@@ -161,6 +161,8 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Nach einem Neuladen auf der Liste zeigt der Netzwerk-Tab, dass `GradeEntryView.vue` erst
       angefordert wird, wenn du zum ersten Mal ein Fach öffnest.
 - [ ] `vue-router` steht in der `package.json` unter `dependencies`, nicht unter `devDependencies`.
+- [ ] Nach der Installation eines Pakets siehst du dir den Diff von `package.json` an und weißt, was jede
+      neue Zeile bedeutet.
 
 ## Commit
 
@@ -176,6 +178,7 @@ git add -A && git commit -m "feat: Router mit Fächerliste und Bewertungsformula
   Loading ausführlicher.
 - [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) erklärt den Unterschied
   zwischen `dependencies` und `devDependencies`.
+- [How-to: Paket hinzufügen](../how-to/paket-hinzufuegen.md), samt dem Vorgehen bei `ERESOLVE`.
 
 ## Code am Ende dieses Kapitels
 

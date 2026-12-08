@@ -192,6 +192,8 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Die Vue DevTools zeigen den `auth`-Store mit seiner `currentUserId`.
 - [ ] `npm run type-check` läuft ohne Fehler durch. Die Union `User` zwingt dich an ein, zwei Stellen, die
       beiden Rollen zu unterscheiden, und das ist so gewollt.
+- [ ] `toUsername('Müller')` liefert `'mueller'`.
+- [ ] Enter im Passwortfeld meldet dich an.
 
 ## Commit
 

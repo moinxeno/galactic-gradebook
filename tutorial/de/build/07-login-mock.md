@@ -141,6 +141,7 @@ git add -A && git commit -m "feat: Login-Bildschirm ohne Prüfung"
 - [Konzepte: Vue Router](../konzepte/07-router.md) erklärt, wie man aus dem Code heraus navigiert und
   warum wir benannte Routen verwenden.
 - [Konzepte: Komponenten](../konzepte/05-komponenten.md) enthält mehr zu Formularen und Ereignissen.
+- [How-to: Mit einem Snapshot vergleichen](../how-to/mit-snapshot-vergleichen.md), falls sich dein Projekt anders verhält.
 
 ## Code am Ende dieses Kapitels
 

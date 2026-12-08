@@ -102,8 +102,9 @@ export interface Academy extends Identifiable {
 }
 ```
 
-The test for it: **adding a fifth academy must not touch a single component.** One entry in
-`academies.ts`, its texts, fixtures, a colour palette — done. If you find yourself writing
+The test for it: **adding a fifth academy must not touch a single view.** It takes data and
+looks: the `AcademyId` union, an entry in `academies.ts`, its texts, fixtures, a colour palette
+and a crest — the one component that changes is the crest mapping. If you find yourself writing
 `if (academy === 'sith')` somewhere, that value belongs in the academy instead.
 
 Once several languages arrive (chapter 21), exactly these fields move into the locale files

@@ -1,16 +1,10 @@
 # 13 — Tests mit Vitest
 
-> **Zeitbedarf:** ca. 2–3 Stunden
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu Build-Kapitel
 > [19](../build/19-tests-vitest.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Du testest die vier Schichten deiner App mit je einem Vertreter: reine Funktionen, einen
-Store, ein Composable und eine Komponente.
-
----
+Diese Seite erklärt, was zu testen sich lohnt und wie die vier Schichten der App getestet
+werden: reine Funktionen, Stores, Composables und Komponenten.
 
 ## Was zu testen sich lohnt
 
@@ -285,74 +279,7 @@ verschwindet der Ersatz von selbst.
 - Auf eine Abdeckungszahl hinarbeiten. 100 % über Anzeigekomponenten sind weniger wert als
   fünf gute Tests über `parseGrade`.
 
----
-
-## Deine Aufgabe
-
-Schreib mindestens je einen Test pro Schicht:
-
-1. **`src/lib/__tests__/grades.spec.ts`** — `parseGrade` (alle drei Fälle), `average` (mit
-   `null` und leer), `distribution` (keine fehlenden Schlüssel), `passRate`.
-2. **`src/lib/__tests__/strings.spec.ts`** — `toUsername` mit `Müller`, `Groß`, einem Namen mit
-   Akzent und einem mit Apostroph.
-3. **`src/lib/__tests__/collection.spec.ts`** — `byId`, `require` wirft, `filter` lässt das
-   Original in Ruhe, `sortBy` sortiert Strings alphabetisch und Zahlen numerisch.
-4. **`src/stores/__tests__/auth.spec.ts`** — Login richtig und falsch, Akzent-Schreibweisen,
-   Abmelden, Persistenz (mit `await nextTick()`), und je Akademie die richtige Zuordnung.
-   Für die vier Akademien lohnt sich `it.each`:
-
-   <!-- example -->
-   ```ts
-   it.each([['yoda','jedi'], ['bane','sith'], ['thrawn','empire'], ['organa','rebels']])(
-     'ordnet %s der Akademie %s zu',
-     (login, academyId) => { … },
-   )
-   ```
-5. **`src/composables/__tests__/useGradeStats.spec.ts`** — der Reaktivitätstest oben.
-6. **`src/components/__tests__/GradeInput.spec.ts`** — gültig, leer, ungültig, Änderung von
-   außen.
-7. **`src/components/__tests__/BaseDialog.spec.ts`** — öffnen, schließen, und vor allem:
-   dass ein natives `close`-Ereignis das Model zurücksetzt.
-8. **`src/composables/__tests__/useAcademyTheme.spec.ts`** — Standard, Auswahl, angemeldete
-   Akademie schlägt die Vorschau, und dass die Vorschau nach dem Abmelden stehen bleibt.
-9. **`src/data/__tests__/academies.spec.ts`** — der wichtigste neue Test: dass
-   `createGradeBook()` je Fach **genau** die Lernenden der eigenen Akademie enthält, keine
-   fremden und keine fehlenden. Dazu die Eindeutigkeit der Login-Namen.
-
-   <!-- from: reference/src/data/__tests__/academies.spec.ts -->
-   ```ts
-   for (const subject of subjects) {
-     const ownIds = studentsOf(subject.academyId).map((student) => student.id)
-     const rowIds = Object.keys(book[subject.id] ?? {})
-     expect(rowIds.sort()).toEqual([...ownIds].sort())
-   }
-   ```
-
-   Solche Tests sind Gold wert: Sie prüfen eine **Zusage der Datenstruktur**, nicht das
-   Verhalten einer Funktion. Wer die Trennung später versehentlich aufweicht, wird hier rot.
-
-Dann: `npm run test:unit` muss grün sein, und `npm run build` (der `type-check` mit ausführt)
-ebenfalls.
-
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| „no active Pinia“ | `setActivePinia(createPinia())` im `beforeEach` fehlt |
-| Test hängt vom vorigen ab | Store oder `localStorage` nicht zurückgesetzt |
-| `localStorage` leer, obwohl gespeichert wurde | `await nextTick()` fehlt |
-| DOM zeigt den alten Stand | `await` vor `trigger`/`setValue`/`setProps` fehlt |
-| `Property 'at' does not exist` | `tsconfig.vitest.json` hat `"lib": []` — setz es auf `["ESNext"]` |
-| `showModal is not a function` | jsdom-Lücke — Ersatz in `vitest.setup.ts`, nicht in der Komponente |
-| „no active effect scope" beim Composable-Test | Composable mit Watchern außerhalb einer Komponente aufgerufen — in `effectScope()` verpacken |
-| Mounten wirft, sobald eine Komponente `useI18n()` nutzt | i18n-Plugin fehlt — einmal global in `vitest.setup.ts` über `config.global.plugins` bereitstellen |
-
-## Selbstcheck
-
-- [ ] `npm run test:unit` ist grün
-- [ ] Ein einzeln laufender Test ist auch einzeln grün
-- [ ] Ein Test wird rot, wenn du absichtlich `average` kaputt machst
-- [ ] `npm run build` läuft durch
+**Symptome und Ursachen:** [Fehlerbilder → Tests](../nachschlagen/fehlerbilder.md#tests)
 
 ## In der Referenz
 

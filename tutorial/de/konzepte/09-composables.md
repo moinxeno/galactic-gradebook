@@ -1,18 +1,12 @@
 # 09 — Composables
 
-> **Zeitbedarf:** ca. 2–3 Stunden · das generische `useLocalStorage` braucht Ruhe
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [12](../build/12-localstorage-composable.md) und [14](../build/14-klassenspiegel-chart.md) —
 > dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Du schreibst eigene Composables: gebündelte Statistik zu einer Notenliste, ein generisches
-`useLocalStorage<T>` und einen Zufallsgenerator. Danach überleben Anmeldung und Noten einen
-Reload.
-
----
+Diese Seite erklärt Composables: wie Logik mit Zustand aus den Komponenten herauswandert, am
+Beispiel gebündelter Statistik zu einer Notenliste, eines generischen `useLocalStorage<T>` und
+eines Zufallsgenerators.
 
 ## Was ein Composable ist
 
@@ -249,39 +243,7 @@ stimmt.
 Das Verfahren: eine Zufallszahl in [0,1) laufen lassen und die Gewichte abziehen, bis sie
 negativ wird. Die Trefferwahrscheinlichkeit jeder Note ist dann genau ihr Gewicht.
 
----
-
-## Deine Aufgabe
-
-1. `src/composables/useLocalStorage.ts` — generisch, mit `parse`-Parameter.
-2. `src/composables/useGradeStats.ts` — mit `MaybeRefOrGetter` und `toValue`.
-3. `src/composables/useRandomGrades.ts`.
-4. `src/composables/useAcademyTheme.ts` — mit **modulweitem** `previewAcademyId` und der
-   Umschaltung über `data-academy`. Mehr dazu in [Styling mit Tailwind](12-styling-tailwind.md).
-5. Beide Stores auf `useLocalStorage` umstellen: `auth` speichert nur die ID,
-   `grades` die Matrix mit `mergeWithSeed`.
-6. Im Browser prüfen: anmelden, Seite neu laden — du bist noch angemeldet.
-
-## Stolperfallen
-
-- Composable ohne `MaybeRefOrGetter`, dann friert der Wert ein.
-- `deep: true` vergessen — die Matrix wird nie gespeichert.
-- Kein `try`/`catch` beim Lesen. Probier es aus: schreib in den DevTools
-  `localStorage.setItem('gradebook.grades', 'kaputt')` und lade neu. Mit `catch` läuft
-  die App weiter, ohne bleibt sie weiß.
-- Composable in einem Callback aufrufen statt auf oberster Ebene.
-- In Tests: `watch` feuert erst im nächsten Tick. Ohne `await nextTick()` steht im
-  `localStorage` noch nichts.
-
-## Selbstcheck
-
-- [ ] Anmelden, Reload — noch angemeldet
-- [ ] Noten eintragen, speichern, Reload — Noten sind da
-- [ ] `localStorage` enthält nur die User-**ID**, nicht Name und Rolle
-- [ ] `localStorage` mit Müll füllen und neu laden: App startet trotzdem
-- [ ] `useGradeStats` mit einem `ref` gefüttert: Zahlen aktualisieren sich
-- [ ] Du kannst erklären, warum `previewAcademyId` außerhalb der Funktion steht und
-      `useGradeStats` seinen Zustand innerhalb erzeugt
+**Symptome und Ursachen:** [Fehlerbilder → Composables und Persistenz](../nachschlagen/fehlerbilder.md#composables-und-persistenz)
 
 ## In der Referenz
 

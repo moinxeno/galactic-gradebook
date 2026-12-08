@@ -1,14 +1,7 @@
 # 17 — Debugging
 
-> **Zeit:** ca. 45 Minuten · lohnt sich in der ersten Woche, nicht erst nach dem ersten verlorenen Nachmittag
-
-## Ziel
-
-Wenn etwas nicht funktioniert, weißt du, wo du zuerst hinschaust: das Fehler-Overlay, die
-Konsole, die Vue DevTools, ein Breakpoint. Du kannst eine Fehlermeldung von `vue-tsc` lesen, und
-du hast aufgehört, durch Anstarren von Code zu debuggen.
-
----
+Diese Seite erklärt, wo du hinschaust, wenn etwas nicht funktioniert: Fehler-Overlay, Konsole,
+Vue DevTools, Breakpoint, und wie man eine Meldung von `vue-tsc` liest.
 
 ## Die Reihenfolge, die Zeit spart
 
@@ -129,22 +122,7 @@ Restart Vue and TS servers*) — die Kommandozeile hat recht.
 | Ein Watcher feuert einmal und nie wieder | er beobachtet einen Wert (`watch(count.value, …)`) statt einer Quelle (`watch(count, …)` oder `() => count.value`) |
 | Komponente lädt nicht neu, wenn sich der Routenparameter ändert | dieselbe Instanz wird weiterverwendet — das Prop per `watch` beobachten, nicht in `onMounted` laden |
 
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| Breakpoints halten nicht | DevTools geschlossen, oder die Datei in *Sources* ist die gebündelte — öffne die `.vue`-Datei über `Cmd+P` |
-| Das Vue-Logo erscheint nicht | `vueDevTools()` fehlt in `plugins`, oder du bist auf `npm run preview` — die DevTools laufen nur im Dev-Modus |
-| Geloggtes Objekt zeigt einen anderen Wert als erwartet | die Konsole wertet beim Aufklappen aus — logge eine Kopie |
-| Typfehler im Editor, `type-check` ist grün (oder umgekehrt) | veralteter Language Server — neu starten |
-
-## Selbstcheck
-
-- [ ] Du hast einen Breakpoint in einer `.vue`-Datei gesetzt und dich durch eine Funktion
-      geschrittet
-- [ ] Du hast einen `ref` in den Vue DevTools geändert und zugesehen, wie die Seite folgt
-- [ ] Du findest in unter zehn Sekunden heraus, welche Komponente ein bestimmtes Element rendert
-- [ ] Bei einem Fehler von `vue-tsc` kannst du sagen, welche Zeile der eigentliche Widerspruch ist
+**Symptome und Ursachen:** [Fehlerbilder → Debugging-Werkzeuge](../nachschlagen/fehlerbilder.md#debugging-werkzeuge)
 
 ## In der Referenz
 

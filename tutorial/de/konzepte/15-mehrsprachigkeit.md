@@ -1,21 +1,13 @@
 # 15 — Mehrsprachigkeit
 
-> **Zeitbedarf:** ca. 2–3 Stunden · davon die Hälfte Übersetzen
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu Build-Kapitel
 > [21](../build/21-i18n.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
+Diese Seite erklärt, wie die App Deutsch und Englisch spricht und warum eine dritte Sprache
+**eine Datei und sonst nichts** ist: kein Import, kein Eintrag in einer Liste, keine Codeänderung.
 
-Die App spricht Deutsch und Englisch, umschaltbar über ein Menü — und eine dritte Sprache
-hinzuzufügen ist **eine Datei und sonst nichts**. Kein Import, kein Eintrag in einer Liste,
-keine Codeänderung.
-
-Dies ist ein Erweiterungskapitel: Die App ist nach [Build und Deployment](14-build-deployment.md)
-fertig. Hier kommt eine Eigenschaft dazu, die man in echten Projekten fast immer nachrüstet statt
-von Anfang an einzuplanen — mit allem, was das an Aufräumarbeit bedeutet.
-
----
+Übersetzung ist etwas, das echte Projekte fast immer nachrüsten statt einzuplanen — mit allem, was
+das an Aufräumarbeit bedeutet.
 
 ## Erst die Frage: Bibliothek oder selbst bauen?
 
@@ -65,8 +57,6 @@ Welche Form bei welcher Zahl gilt, weiß die Bibliothek je Sprache.
 > Domäne triffst, in der jahrzehntelang Sonderfälle gesammelt wurden. Sprache, Zeitzonen,
 > Kalender, Zeichenkodierung, Verschlüsselung: Da gewinnt die Bibliothek, und zwar nicht
 > knapp. Die Kunst ist, den Unterschied zu erkennen, bevor der Bug im Produktivbetrieb steht.
-
----
 
 ## Sprachdateien finden statt aufzählen
 
@@ -122,8 +112,6 @@ export const AVAILABLE_LOCALES = Object.entries(messages)
 **Die Regel dahinter:** Wenn das Hinzufügen von etwas an *zwei* Stellen gepflegt werden muss,
 wird eine davon irgendwann vergessen. Leite die zweite aus der ersten ab.
 
----
-
 ## Der Test, der das Versprechen einlöst
 
 „Eine neue Sprache ist einfach eine Datei" — schön gesagt. Aber was passiert, wenn jemand
@@ -170,11 +158,8 @@ Test** ist es, der aus „theoretisch erweiterbar" ein belastbares Versprechen m
 `ueberzaehlig` ist genauso wichtig: Es fängt Tippfehler in Schlüsselnamen. Wer
 `login.passwort` schreibt, sieht einen fehlenden *und* einen überzähligen Schlüssel.
 
-> **Probier es aus.** Kopier deine `de.json` nach `klingon.json`, lösch drei Schlüssel, lass
-> den Test laufen. Genau dieses Gefühl — der Test sagt dir, was du vergessen hast — willst du
-> in jedem Projekt haben, das erweiterbar sein soll.
-
----
+> Ein Test, der dir sagt, was du vergessen hast, gehört in jedes Projekt, das erweiterbar sein
+> soll. [Sprache hinzufügen](../how-to/sprache-hinzufuegen.md) zeigt ihn bei der Arbeit.
 
 ## Was übersetzt wird und was nicht
 
@@ -215,8 +200,6 @@ Bezeichnung folgt aus Rolle plus Akademie und lebt jetzt in den Sprachdateien.
 > hieß es: alles Sprachliche gehört an einen Ort und wird nicht aus dem Namen abgeleitet. Der
 > Ort war die Akademie-Datei, jetzt sind es die Sprachdateien. Und aus dem Namen abgeleitet
 > wird nach wie vor nichts.
-
----
 
 ## Der Zugriff aus den Views
 
@@ -271,8 +254,6 @@ reine Funktion soll keinen Übersetzer hereingereicht bekommen. Die View setzt z
 Der Gewinn zeigt sich im Test: `accessEntriesFor` bleibt ohne Übersetzer, ohne Komponente und
 ohne Store prüfbar.
 
----
-
 ## Zwei Details, die man übersieht
 
 ### `<html lang>` ist kein Detail
@@ -303,46 +284,7 @@ hat sie in einer Sprache falsch:
 Genau dafür gibt es `<q>`. Ein Element, das die meisten nie benutzen — und das hier eine echte
 Aufgabe hat.
 
----
-
-## Deine Aufgabe
-
-1. `npm install vue-i18n`, dann `src/i18n/index.ts` mit `import.meta.glob`, `fallbackLocale`
-   und der abgeleiteten `AVAILABLE_LOCALES`.
-2. `src/i18n/locales/de.json` anlegen und **alle** Oberflächentexte dorthin ziehen.
-3. **Den Vollständigkeitstest zuerst schreiben**, bevor die zweite Sprache existiert. Dann
-   sagt er dir beim Übersetzen, was noch fehlt, statt hinterher zu prüfen.
-4. `academies.ts` auf die IDs eindampfen und die Fachnamen verschieben.
-5. `useAcademyLabels` schreiben, Views umstellen, Plurale reparieren.
-6. `useLocale` mit Persistenz über `useLocalStorage`, Browsersprache als Startwert,
-   `<html lang>` und Seitentitel.
-7. `LanguageSelect` in die Navigation — sie ist auch **vor** der Anmeldung sichtbar, und ohne
-   Sprachwahl auf dem Anmeldebildschirm hilft die beste Übersetzung nichts.
-8. `en.json` übersetzen.
-9. Gegenprobe: eine dritte Sprachdatei mit absichtlichen Lücken anlegen, Test laufen lassen,
-   Datei wieder löschen.
-
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| Roher Schlüssel in der Oberfläche (`login.title`) | Schlüssel fehlt oder ist vertippt — genau das fängt der Vollständigkeitstest |
-| Plural stimmt in einer Sprache nicht | `\|`-Form in der Sprachdatei vergessen, oder `t(key)` ohne Anzahl aufgerufen |
-| Komponententests werfen beim Mounten | i18n-Plugin fehlt — global im Test-Setup bereitstellen, nicht in jedem Test |
-| Sprachwahl nach Reload weg | Persistenz vergessen |
-| Screenreader liest falsch | `<html lang>` nicht mitgeführt |
-| Typfehler in `createI18n` | vue-i18n leitet aus der ersten Sprachdatei ein festes Schema ab; bei per Glob gefundenen Dateien muss man den Typ lockern |
-
-## Selbstcheck
-
-- [ ] Umschalten ändert Navigation, Karten, Tabellen, Leerzustände und Fehlermeldungen
-- [ ] Sith zeigt „Lehre"/„Lehren", Imperium „Ausbildungsfach"/„Ausbildungsfächer"
-- [ ] Alle vier Akademien in beiden Sprachen: Name, Motto, Notenbezeichnungen
-- [ ] Die Sprachwahl überlebt den Reload, `<html lang>` und der Seitentitel passen
-- [ ] Das Menü ist auch vor der Anmeldung erreichbar
-- [ ] Eine Sprachdatei mit fehlenden Schlüsseln lässt den Test rot werden — **und er nennt
-      die fehlenden Schlüssel beim Namen**
-- [ ] `grep` findet keinen fest verdrahteten Oberflächentext mehr in `.vue`-Dateien
+**Symptome und Ursachen:** [Fehlerbilder → Übersetzungen](../nachschlagen/fehlerbilder.md#übersetzungen)
 
 ## In der Referenz
 

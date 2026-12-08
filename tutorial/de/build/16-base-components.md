@@ -107,6 +107,11 @@ Bevor du weitermachst, prüfe, ob dein Projekt diese Punkte erfüllt.
 - [ ] Jedes `BaseInput` hat ein verbundenes `<label>`, was du in der Barrierefreiheitsansicht prüfen
       kannst.
 - [ ] `npm run type-check` und `npm run lint` laufen ohne Fehler durch.
+- [ ] `BaseButton` sieht in jeder Variante anders aus.
+- [ ] `v-model` auf `BaseInput` funktioniert in beide Richtungen, und bei zweien auf einer Seite
+      fokussiert ein Klick auf das Label das richtige Feld.
+- [ ] Eine `BaseCard` ohne Titel und `header`-Slot zeigt keinen leeren Kartenkopf.
+- [ ] `BaseDialog` öffnet sich zentriert und lässt sich nach Escape erneut öffnen.
 
 ## Commit
 

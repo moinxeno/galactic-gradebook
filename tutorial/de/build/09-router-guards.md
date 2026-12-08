@@ -156,6 +156,9 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Rufst du angemeldet `/login` auf, wirst du direkt auf deine eigene Startseite weitergeleitet.
 - [ ] `/does-not-exist` zeigt die 404-Seite, auch wenn du nicht angemeldet bist.
 - [ ] Nach dem Abmelden bringt dich der Zurück-Button nicht wieder in die geschützte View.
+- [ ] Nach der Anmeldung zeigt die Navigation sofort deinen Namen. Erscheint er erst nach einem Neuladen,
+      fehlt `storeToRefs`.
+- [ ] Nach dem Abmelden ist `/lecturer/subjects` wieder gesperrt.
 
 ## Commit
 

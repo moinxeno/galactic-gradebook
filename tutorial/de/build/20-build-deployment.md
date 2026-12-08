@@ -110,6 +110,10 @@ Bevor du weitermachst, prüfe, ob sich dein Build so verhält.
 - [ ] Ein Neuladen auf einer solchen tiefen Adresse funktioniert.
 - [ ] Laut den Antwort-Headern wird `index.html` **nicht** lange zwischengespeichert.
 - [ ] Die CI-Pipeline schlägt fehl, wenn du einen Test kaputt machst.
+- [ ] `npm run build` läuft ohne Warnungen, und das CSS ist ein paar Dutzend Kilobyte groß, nicht mehrere
+      hundert.
+- [ ] Das Image ist kleiner als 100 MB und enthält keine `node_modules`.
+- [ ] Die Dateien unter `/assets/` antworten mit `max-age=31536000, immutable`.
 
 ## Commit
 
@@ -124,6 +128,7 @@ git add -A && git commit -m "build: Produktions-Build und Container mit nginx"
 - [Konzepte: Build und Deployment](../konzepte/14-build-deployment.md) behandelt den Build, das
   Containerfile, nginx und CI.
 - `reference/Containerfile` und `reference/nginx.conf` zeigen die fertigen Dateien.
+- [How-to: Das Produktions-Image ausführen](../how-to/produktionsimage-ausfuehren.md) und [CI einrichten](../how-to/ci-einrichten.md).
 
 ## Code am Ende dieses Kapitels
 

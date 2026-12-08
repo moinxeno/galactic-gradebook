@@ -2,7 +2,7 @@
 
 > **Zeit:** ca. 1,5–2 h
 > **Konzepte:** [Composables](../konzepte/09-composables.md),
-> [Ansicht der Lernenden](../konzepte/11-studierenden-view.md)
+> [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md)
 
 ## Wo du stehst
 
@@ -140,6 +140,9 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Im Bewertungsformular ändern sich die Kennzahlen **während des Tippens**, nicht erst nach dem
       Speichern.
 - [ ] Im DOM des Diagramms stehen weder Namen noch Matrikelnummern.
+- [ ] Die Balken summieren sich zur Zahl der vergebenen Noten, die Prozentwerte auf rund 100.
+- [ ] Deine eigene Note erscheint zusätzlich als Kennzahl über dem Diagramm.
+- [ ] `/student/grades/f99` zeigt eine Meldung, statt abzustürzen.
 
 ## Commit
 
@@ -152,7 +155,7 @@ git add -A && git commit -m "feat: Klassenspiegel mit Notenverteilung"
 ## Zum Nachlesen
 
 - [Konzepte: Composables](../konzepte/09-composables.md) erklärt `MaybeRefOrGetter` und `toValue`.
-- [Konzepte: Ansicht der Lernenden](../konzepte/11-studierenden-view.md) erörtert den Vergleich und das
+- [Konzepte: Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) erörtert den Vergleich und das
   Diagramm.
 - `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` enthält das Diagramm mit
   erklärenden Kommentaren.

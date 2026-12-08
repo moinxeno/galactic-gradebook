@@ -1,16 +1,9 @@
 # 01 — JavaScript-Grundlagen
 
-> **Zeitbedarf:** ca. 2–3 Stunden · gut die Hälfte davon in den Übungen
-
-## Ziel
-
-Du kennst die Stellen, an denen JavaScript sich anders verhält, als du es erwartest, und
-arbeitest mit Arrays über Methoden statt über Schleifen. Danach löst du die Übungen
-`playground/uebungen/01-arrays.ts` und `02-objects.ts`.
-
-Dieses Kapitel erklärt keine Grundlagen des Programmierens. Es erklärt **Unterschiede**.
-
----
+Diese Seite handelt von den Stellen, an denen JavaScript sich anders verhält, als du es
+erwartest, und von der Arbeit mit Arrays über Methoden statt über Schleifen. Sie erklärt keine
+Grundlagen des Programmierens, sondern **Unterschiede**. Zum Üben gibt es eine
+[Lektion mit Aufgaben](../grundlagen/01-arrays-und-objekte.md).
 
 ## Variablen: `const` als Normalfall
 
@@ -229,37 +222,7 @@ einen Index zu bauen — das brauchst du beim [Domänenmodell](06-domaenenmodell
 
 Backticks, mehrzeilig erlaubt, `${...}` wertet aus. Nutze sie statt String-Verkettung.
 
----
-
-## Deine Aufgabe
-
-```bash
-cd playground
-npm install
-npm run test:watch
-```
-
-Bearbeite `uebungen/01-arrays.ts` und `uebungen/02-objects.ts`. Jede Funktion beginnt mit
-`throw new Error('TODO: ...')` — ersetze das durch eine Lösung, bis die Tests grün werden.
-
-Regel für `01-arrays.ts`: **keine `for`-Schleife**. Nicht aus Prinzip, sondern weil du in
-Vue-Templates ohnehin nur die Methoden verwenden kannst.
-
-## Stolperfallen
-
-- `sort` ohne vorherige Kopie — der erste Test dazu prüft genau das.
-- `reduce` ohne Startwert.
-- `||` statt `??`.
-- `filter(...)` liefert **immer** ein Array, auch bei einem Treffer. Für ein einzelnes
-  Element: `find`.
-- `map` auf ein Array of Arrays, wenn `flatMap` gemeint war.
-
-## Selbstcheck
-
-- [ ] `npm test` im `playground/` ist für 01 und 02 grün
-- [ ] Du kannst erklären, warum `nachDurchschnitt` eine Kopie braucht
-- [ ] Du kannst erklären, wann `??` und wann `||` richtig ist
-- [ ] Du weißt, warum `{ ...fach }` das verschachtelte `dozent`-Objekt nicht schützt
+**Symptome und Ursachen:** [Fehlerbilder → JavaScript](../nachschlagen/fehlerbilder.md#javascript)
 
 ## In der Referenz
 

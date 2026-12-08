@@ -12,7 +12,8 @@ tutorial/en/fundamentals/*.md  JS/TS lessons around the playground              
 tutorial/en/how-to/*.md        one task per page                                      - how-to
 tutorial/en/lookup/*.md        facts, commands, symptoms, glossary                    - reference
 tutorial/en/concepts/*.md      why things work, cut by topic                          - explanation
-tutorial/de/build, de/konzepte German translation (how-to, lookup, fundamentals still missing)
+tutorial/de/...                German translation: build, grundlagen (fundamentals), how-to,
+                               nachschlagen (lookup), konzepte (concepts)
 tutorial/vorlagen/             template for the learner's own project (.devcontainer + vite.config.ts)
 steps/NN-slug/                 complete project after chapter NN (00–20)
 reference/                     the finished app = state after chapter 21

@@ -112,6 +112,7 @@ Bevor du weitermachst, prüfe, ob dein Projekt diese Punkte erfüllt.
 - [ ] Bei 375 px Breite scrollt nichts seitwärts.
 - [ ] Gehst du mit Tab durch die Seite, ist der Fokus bei jedem Schritt sichtbar.
 - [ ] Eine Suche nach `` `bg-grade-${ `` findet nichts.
+- [ ] `bg-brand-600` und `bg-grade-3` wirken.
 
 ## Commit
 

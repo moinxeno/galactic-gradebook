@@ -1,18 +1,11 @@
 # 08 — Pinia: Zustand über Komponenten hinweg
 
-> **Zeitbedarf:** ca. 1,5–2 Stunden
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [08](../build/08-auth-store.md), [09](../build/09-router-guards.md) und
 > [10](../build/10-grades-store-und-draft.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Anmeldung und Notenmatrix leben in Stores, auf die jede Komponente zugreifen kann. Am Ende
-funktioniert der Login, die Navigation zeigt den Namen, und der Guard aus [Vue
-Router](07-router.md) arbeitet mit echten Daten.
-
----
+Diese Seite erklärt, wo Zustand lebt, den mehrere Komponenten brauchen: Anmeldung und
+Notenmatrix liegen in Pinia-Stores.
 
 ## Wozu ein Store
 
@@ -32,20 +25,17 @@ Ein Store ist Zustand, der außerhalb des Komponentenbaums lebt.
 
 Beides ist dieselbe Technik — ein Store ist ein Composable, das Pinia für dich einmalig hält.
 
-## Installieren
+## Wo Pinia registriert wird
 
 Pinia kommt in [Kapitel 08](../build/08-auth-store.md), wenn zum ersten Mal zwei Komponenten
-denselben State brauchen:
-
-```bash
-npm install pinia
-```
+denselben State brauchen. `main.ts` registriert es einmal, **vor** dem Router, weil ein
+Route-Guard einen Store benutzen darf:
 
 <!-- from: reference/src/main.ts -->
 ```ts
 // main.ts
 import { createPinia } from 'pinia'
-app.use(createPinia())   // before app.use(router): a route guard may use a store
+app.use(createPinia())
 ```
 
 ## Ein Setup-Store
@@ -243,41 +233,7 @@ const { currentUser, academy, isLecturer } = storeToRefs(auth)
 </template>
 ```
 
----
-
-## Deine Aufgabe
-
-1. `src/stores/auth.ts`: `currentUserId`, `error`, die abgeleiteten Werte `currentUser`,
-   **`academy`**, `isAuthenticated`, `role`, `isLecturer`, `isStudent` sowie
-   `login`, `logout`, `clearError`.
-2. `src/stores/grades.ts`: `book`, `rosterFor`, `gradesForSubject`, `gradeMapForSubject`,
-   `gradesForStudent`, `gradeOf`, `saveSubject`, `resetAll`, `studentCountOf` und ein
-   `computed` `gradedCountBySubject` für die Fortschrittsanzeige.
-3. Guard aus [Vue Router](07-router.md) auf den echten Store umstellen.
-4. `LoginView` mit `BaseInput`, `BaseButton`, `BaseCard` und einem echten `<form>` mit
-   `@submit.prevent`.
-5. `AppNav` zeigt eine Begrüßung, einen Link, der von der Rolle abhängt, und einen Abmelden-Knopf.
-
-Die Begrüßung nutzt nur den **Vornamen**: „Hello Ahsoka". Eine Rollenbezeichnung wie „Padawan"
-steht nicht an der Person — sie folgt aus Rolle plus Akademie (`academy.lecturerLabel`).
-
-## Stolperfallen
-
-- Store destrukturieren ohne `storeToRefs`.
-- Store im Router-Modul auf oberster Ebene holen.
-- Ein `<div>` mit Klick-Handler statt eines `<form>`: dann funktioniert Enter im Feld nicht,
-  und Passwortmanager erkennen das Formular nicht.
-- Das ganze User-Objekt im Store halten statt der ID.
-
-## Selbstcheck
-
-- [ ] Login mit `yoda`/`yoda` führt zur Fächerliste, mit `tano`/`tano` zu den Bewertungen
-- [ ] `Sabé`, `sabé` und `sabe` funktionieren alle drei
-- [ ] `auth.academy?.id` liefert bei `bane` den Wert `'sith'`, bei `thrawn` `'empire'`
-- [ ] Falsches Passwort zeigt eine Meldung, das Passwortfeld wird geleert, kein Zugang
-- [ ] Nach dem Login zeigt die Navigation sofort den Namen (sonst fehlt `storeToRefs`)
-- [ ] Enter im Passwortfeld sendet das Formular ab
-- [ ] Abmelden führt zurück auf `/login`, und `/lecturer/subjects` ist wieder gesperrt
+**Symptome und Ursachen:** [Fehlerbilder → Pinia](../nachschlagen/fehlerbilder.md#pinia)
 
 ## In der Referenz
 

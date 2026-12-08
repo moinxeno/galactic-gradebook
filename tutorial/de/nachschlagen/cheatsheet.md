@@ -1,6 +1,7 @@
-# 99 — Spickzettel
+# Spickzettel
 
-Nachschlagen, nicht lesen.
+Nachschlagen, nicht lesen. Siehe auch [Befehle](befehle.md) und
+[Fehlerbilder](fehlerbilder.md).
 
 ---
 
@@ -306,41 +307,3 @@ w.emitted('update:modelValue')?.at(-1)
 ```
 
 `await` vor jeder DOM-Interaktion. `await nextTick()` bevor du `watch`-Wirkungen prüfst.
-
-## Befehle
-
-```bash
-npm run dev          # :5173, Hot Reload
-npm run build        # type-check + Build nach dist/
-npm run preview      # :4173, liefert dist/
-npm run type-check   npm run lint   npm run format   npm run test:unit
-
-npm install x        # Laufzeitabhängigkeit     npm install -D x   # Build-/Testwerkzeug
-npm ci               # exakt nach Lockfile (CI, Containerfile)
-
-npx @devcontainers/cli up --workspace-folder . --docker-path podman
-podman build -t app:1.0 -f Containerfile .
-podman run --rm -p 8080:80 app:1.0
-```
-
-## Die häufigsten Fehler
-
-1. `.value` im Skript vergessen (oder im Template hinzugefügt)
-2. Store destrukturiert ohne `storeToRefs`
-3. `watch(props.id, …)` statt `watch(() => props.id, …)`
-4. Kein Watcher auf den Route-Parameter → Komponente wird wiederverwendet, alte Daten bleiben
-5. `:key="index"` statt `:key="item.id"`
-6. `sort()` ohne vorherige Kopie
-7. `reduce` ohne Startwert
-8. `||` statt `??`
-9. Tailwind-Klassennamen zusammengebaut
-10. Prozenthöhe ohne Elternelement mit fester Höhe
-11. `await` in einer Schleife statt `Promise.all`
-12. Composable ohne `toValue` → Wert eingefroren
-13. Zwei Portweiterleitungen im DevContainer → `localhost` geht, `127.0.0.1` hängt
-14. Bezeichner aus der URL ungeprüft nachschlagen → fremde Daten sichtbar
-15. Kontrast geschätzt statt gemessen → auf dunklem Grund fällt Text durch
-16. `@close` am `<dialog>` vergessen → nach Escape geht es nicht mehr auf
-17. `ref` außerhalb der Funktion, wo eigener Zustand gemeint war → Werte überleben die Seite
-18. Plural durch Anhängen eines Buchstabens → „Lehree"; nimm `"Lehre | Lehren"` und `t(key, n)`
-19. Sprachdateien im Code aufzählen statt finden → die neue Sprache fehlt in der Liste

@@ -152,6 +152,12 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] In den dunklen Themes sind auch Scrollbalken und Formularelemente dunkel.
 - [ ] Beim Neuladen blitzt keine Seite ohne Theme auf.
 - [ ] Keine Komponente prüft die Akademie, um Farben zu wählen.
+- [ ] Die Anmeldung als `yoda`, `bane`, `thrawn` und `organa` zeigt vier deutlich verschiedene
+      Erscheinungsbilder.
+- [ ] Vor der Anmeldung zeigt der Anmeldebildschirm das Jedi-Design, nicht die neutrale Palette.
+- [ ] Jede Textfarbe erreicht in allen vier Akademien einen Kontrast von 4,5:1, gemessen statt geschätzt.
+- [ ] Du kannst erklären, warum `previewAcademyId` außerhalb der Composable-Funktion steht, während
+      `useGradeStats` seinen Zustand darin anlegt.
 
 ## Commit
 
@@ -168,6 +174,7 @@ git add -A && git commit -m "feat: vier Akademie-Themes über data-academy"
 - `reference/src/assets/main.css` und `reference/src/composables/useAcademyTheme.ts` zeigen die fertigen
   Fassungen.
 - `reference/src/components/emblems/` enthält die vier Wappen.
+- [How-to: Akademie-Theme hinzufügen](../how-to/akademie-theme-hinzufuegen.md).
 
 ## Code am Ende dieses Kapitels
 

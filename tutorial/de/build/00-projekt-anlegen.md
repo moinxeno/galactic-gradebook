@@ -177,6 +177,12 @@ Bevor du weitermachst, prüfe, ob sich dein Projekt so verhält.
 - [ ] `npm run type-check` und `npm run build` laufen ohne Fehler durch.
 - [ ] Eine Datei, die du im Container anlegst, gehört auf dem Host deinem Benutzer (prüfe das mit
       `ls -l`).
+- [ ] `lsof -nP -iTCP:5173 -sTCP:LISTEN` zeigt auf deinem Rechner genau **eine** Zeile.
+- [ ] Du kannst erklären, warum das Gerüst im Container entsteht und warum das Skript mit `cp -n` statt
+      mit `cp` kopiert.
+- [ ] Du kannst sagen, was kaputtgeht, wenn `host: '0.0.0.0'` oder `usePolling` in `vite.config.ts` fehlt.
+- [ ] Du kannst den Weg von `/` über `index.html` und `main.ts` zu `App.vue` nachzeichnen und sagen, warum
+      es drei `tsconfig`-Dateien gibt und welche `vite.config.ts` prüft.
 
 ## Commit
 
@@ -189,6 +195,7 @@ Den Commit dieses Kapitels hast du schon in Schritt 10 gemacht. Es ist der erste
 - [Konzepte: Projektanatomie und npm](../konzepte/16-projektanatomie.md) erklärt, was jede Datei des
   Gerüsts tut, worin sich `dependencies` und `devDependencies` unterscheiden, wozu die Lockfile dient und
   wie Versionsbereiche funktionieren.
+- [How-to: DevContainer nutzen](../how-to/dev-container-nutzen.md) beschreibt Neubauen und Zurücksetzen.
 
 ## Code am Ende dieses Kapitels
 

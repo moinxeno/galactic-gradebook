@@ -193,6 +193,12 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Dasselbe gilt für `/student/grades/f07`, wenn du als lernende Person der Jedi angemeldet bist.
 - [ ] `npm run type-check` läuft ohne Fehler durch, und du hast nirgends `as` verwendet, um das zu
       erzwingen.
+- [ ] `studentsOf('jedi')` liefert 10 Personen, `subjectsOf('sith')` 6 Fächer, und alle Nachnamen sind
+      eindeutig.
+- [ ] `createGradeBook()['f13']`, ein imperiales Fach, enthält **keinen** Jedi-Schlüssel.
+- [ ] `Sabé`, `sabé` und `sabe` melden sich alle an.
+- [ ] `auth.academy?.id` ist für `bane` `'sith'` und für `thrawn` `'empire'`.
+- [ ] Eine lernende Person der Jedi sieht nur die sechs Jedi-Fächer.
 
 ## Commit
 

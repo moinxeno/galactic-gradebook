@@ -1,19 +1,18 @@
-# 11 — Die Ansicht der Lernenden
-
-> **Zeitbedarf:** ca. 3–4 Stunden · das Diagramm kostet mehr Zeit als es aussieht
+# 11 — Abgeleitete Daten und leere Zustände
 
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [13](../build/13-student-dashboard.md) und [14](../build/14-klassenspiegel-chart.md) — dort
 > steht, wann du was davon brauchst.
 
-## Ziel
+Diese Seite erklärt, wie die Ansichten der Lernenden aus dem Notenbuch berechnet werden, wie der
+Klassenspiegel durch seine Bauart anonym bleibt, wie ein Balkendiagramm ohne Bibliothek
+funktioniert und warum „noch nichts da" ein eigenes Design braucht.
 
-Eigene Noten mit Durchschnitt, und je Fach der **Klassenspiegel**: die anonyme Notenverteilung
-als Balkendiagramm, die eigene Note hervorgehoben. Ohne Chart-Bibliothek.
+## Eine Quelle, mehrere Ansichten
 
----
-
-## Das Dashboard
+Dashboard, Klassenspiegel und Fächerliste lesen dasselbe Notenbuch und berechnen, was sie zeigen.
+Keine von ihnen hält eine eigene Kopie, deshalb ist eine gespeicherte Note für die lernende Person
+einfach da.
 
 <!-- from: reference/src/views/student/DashboardView.vue -->
 ```ts
@@ -212,50 +211,10 @@ Vier von sechs Fächern sind unbewertet. Das ist der Normalfall, nicht die Ausna
 
 Ein Diagramm aus fünf Nullbalken ist keine gute Antwort auf „es gibt noch nichts“.
 
----
+Die Fach-ID in der URL des Klassenspiegels wird genauso geprüft wie im Formular der Lehrenden,
+siehe [Entwürfe und abgeleiteter Zustand](10-entwuerfe-und-abgeleiteter-zustand.md#eine-id-aus-der-url-ist-eine-frage).
 
-## Deine Aufgabe
-
-**`views/student/DashboardView.vue`:**
-1. Begrüßung mit Vorname, Rollenbezeichnung und Matrikelnummer.
-2. Kennzahlen: Durchschnitt, benotete Fächer, Bestehensquote.
-3. Tabelle aller Fächer mit `GradeBadge`, Bewertungstext und Link zum Klassenspiegel.
-4. `EmptyState`, solange nichts benotet ist.
-
-**`components/GradeBadge.vue`:**
-5. Note als farbiges Kästchen, `null` als `–`, optionale Hervorhebung, `title` mit dem
-   Bewertungstext.
-
-**`components/GradeDistributionChart.vue`:**
-6. Props `distribution` und `ownGrade`. Fünf Balken mit fester Schiene, Anzahl und Prozentwert,
-   eigene Note umrandet, `aria-label` je Balken.
-
-**`views/student/SubjectMirrorView.vue`:**
-7. `subjectId` als Prop, unbekanntes Fach abfangen.
-8. Kennzahlen: eigene Note, Kursdurchschnitt, benotet, Platzierung.
-9. Diagramm bzw. `EmptyState`.
-
-## Stolperfallen
-
-- Prozenthöhe ohne Elternelement mit fester Höhe.
-- Klassennamen zur Laufzeit zusammensetzen.
-- Auf die Gesamtzahl statt auf den größten Balken skalieren.
-- Namen in den Klassenspiegel geben und erst im Template herausfiltern.
-- Division durch null bei leerer Verteilung.
-
-## Selbstcheck
-
-- [ ] Als `tano` anmelden: Bewertungen in den zwei vorbelegten Fächern, `–` in den übrigen
-- [ ] Es erscheinen **nur** die 6 Jedi-Fächer, keine der anderen 18
-- [ ] Der Vergleich zeigt **sichtbare** Balken über **10** Bewertungen, nicht 40
-- [ ] Die Summe der Balken entspricht der Anzahl vergebener Bewertungen
-- [ ] Die eigene Note ist umrandet und steht zusätzlich als Kennzahl da
-- [ ] Prozentwerte ergeben zusammen ungefähr 100
-- [ ] Unbenotetes Fach zeigt den leeren Zustand, kein Diagramm aus Nullen
-- [ ] Nirgends steht ein fremder Name
-- [ ] `/student/grades/f99` stürzt nicht ab
-- [ ] Ein Fach einer fremden Akademie ebenfalls nicht — und zeigt **keine** fremden Daten
-- [ ] Als Studentin `/lecturer/subjects` aufrufen → Guard leitet zurück
+**Symptome und Ursachen:** [Fehlerbilder → Formulare, Entwürfe und Diagramme](../nachschlagen/fehlerbilder.md#formulare-entwürfe-und-diagramme)
 
 ## In der Referenz
 

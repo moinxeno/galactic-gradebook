@@ -2,7 +2,7 @@
 
 > **Zeit:** ca. 1,5–2 h
 > **Konzepte:** [Pinia](../konzepte/08-pinia.md),
-> [Ansicht der Lehrenden](../konzepte/10-dozenten-view.md)
+> [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md)
 
 ## Wo du stehst
 
@@ -180,7 +180,7 @@ git add -A && git commit -m "feat: Noten im Store speichern, Draft im Formular"
 
 ## Zum Nachlesen
 
-- [Konzepte: Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) erörtert den Unterschied zwischen
+- [Konzepte: Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) erörtert den Unterschied zwischen
   Draft und gespeichertem Stand und erklärt den Watcher im Detail.
 - [Konzepte: Pinia](../konzepte/08-pinia.md) erklärt Setup-Stores.
 - `reference/src/stores/grades.ts` enthält dieselben Funktionen, ergänzt um `rosterFor` für die

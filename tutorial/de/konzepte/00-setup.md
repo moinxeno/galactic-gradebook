@@ -1,13 +1,9 @@
 # 00 — Setup: DevContainer, Podman, Projekt
 
-> **Zeit:** ca. 30 Minuten Lesen · der praktische Teil ist [Kapitel 00](../build/00-projekt-anlegen.md)
-
-## Ziel
-
-Du verstehst, warum das Projekt in einem Container lebt, was jede Zeile von `devcontainer.json`
-und `post-create.sh` aus der Vorlage tut, und warum `vite.config.ts` `host: '0.0.0.0'` braucht.
-Die Schritte selbst stehen in [Kapitel 00](../build/00-projekt-anlegen.md); diese Seite ist das
-*Warum* dahinter.
+Diese Seite erklärt, warum das Projekt in einem Container lebt, was jede Zeile von
+`devcontainer.json` und `post-create.sh` aus der Vorlage tut, und warum `vite.config.ts`
+`host: '0.0.0.0'` braucht. Die Schritte stehen in [Kapitel 00](../build/00-projekt-anlegen.md)
+und unter [DevContainer nutzen](../how-to/dev-container-nutzen.md).
 
 ## Zwei Repos, nicht eins
 
@@ -201,19 +197,10 @@ Tabelle in der [README der Build-Spur](../build/README.md) zeigt, welches Kapite
 
 ## VS Code auf Podman umstellen
 
-Einmalig, in deinen Benutzereinstellungen (`settings.json`):
-
-<!-- example -->
-```json
-"dev.containers.dockerPath": "podman"
-```
-
-Ohne das tut *Reopen in Container* schlicht nichts, oder du bekommst „Docker not found". Ohne
-VS Code erledigt die CLI dieselbe Arbeit:
-
-```bash
-npx @devcontainers/cli up --workspace-folder . --docker-path podman
-```
+Die Erweiterung Dev Containers erwartet Docker, man muss ihr also einmal sagen, dass sie `podman`
+aufrufen soll. Ohne diese Einstellung tut *Reopen in Container* nichts oder meldet „Docker not
+found". Die Einstellung und der Weg ohne VS Code stehen unter
+[DevContainer nutzen](../how-to/dev-container-nutzen.md).
 
 ## Vite im Container
 
@@ -265,28 +252,7 @@ Lockfile und `-D` bedeuten, steht in [Projektanatomie und npm](16-projektanatomi
 > `npm run dev` **baut nicht**. Der Browser bekommt deine Quelldateien fast unverändert; nur
 > was er anfordert, wird umgewandelt. Deshalb ist es egal, wie groß das Projekt wird.
 
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| *Reopen in Container* tut nichts | `dev.containers.dockerPath` nicht auf `podman` gesetzt |
-| `Cannot connect to Podman` | `podman machine start` vergessen |
-| Container läuft, aber im Ordner liegt keine `package.json` | das Anlegen ist gescheitert (kein Netz) — Ausgabe von post-create lesen, dann `bash .devcontainer/post-create.sh` |
-| Dateien auf dem Host gehören nicht dir | rootless Maschine ohne `--userns=keep-id` — prüfen mit `podman info --format '{{.Host.Security.Rootless}}'` |
-| `EACCES` bei `npm install` | Volume gehört noch `root` — dafür ist `post-create.sh` da |
-| Browser erreicht 5173 nicht | `host: '0.0.0.0'` fehlt — nicht einmal VS Code kommt an `localhost` |
-| `localhost:5173` geht, `127.0.0.1:5173` hängt | zwei konkurrierende Weiterleitungen — `appPort` neben VS Codes eigener |
-| Änderungen erscheinen nicht | `watch.usePolling` fehlt |
-| `Cannot find module 'esbuild-linux-arm64'` | `node_modules` vom Host durchgereicht statt eines Named Volumes |
-
-## Selbstcheck
-
-- [ ] Du kannst erklären, warum das Gerüst im Container entsteht und nicht auf deinem Rechner
-- [ ] Du weißt, warum das Skript mit `cp -n` kopiert und nicht mit `cp`
-- [ ] <http://127.0.0.1:5173> antwortet **auch** — sonst hast du zwei Weiterleitungen
-- [ ] `lsof -nP -iTCP:5173 -sTCP:LISTEN` zeigt genau **eine** Zeile
-- [ ] Eine im Container angelegte Datei gehört auf dem Host dir (`ls -l`)
-- [ ] Du kannst sagen, was kaputtgeht, wenn `host: '0.0.0.0'` oder `usePolling` fehlt
+**Symptome und Ursachen:** [Fehlerbilder → DevContainer](../nachschlagen/fehlerbilder.md#devcontainer)
 
 ## In der Referenz
 

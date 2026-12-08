@@ -1,18 +1,11 @@
 # 04 — Vue: Reaktivität und Templates
 
-> **Zeitbedarf:** ca. 1,5–2 Stunden · viel Lesen, wenig Tippen
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [01](../build/01-erste-noten.md) und [03](../build/03-eingabe-roh.md) — dort steht, wann du was
 > davon brauchst.
 
-## Ziel
-
-Du verstehst, wie eine Single-File-Komponente aufgebaut ist, kennst den Unterschied zwischen
-`ref`, `computed` und `watch` und kannst ein Template schreiben. Als Ergebnis läuft ein
-erster eigener Bildschirm in deiner App.
-
----
+Diese Seite erklärt, wie eine Single-File-Komponente aufgebaut ist, worin sich `ref`,
+`computed` und `watch` unterscheiden und was ein Template kann.
 
 ## Das Grundprinzip
 
@@ -302,39 +295,7 @@ onMounted(async () => {
 Brauchen mehrere Komponenten dieselben Daten, zieht der Fetch in eine Action eines Pinia-Stores
 oder in ein Composable — die drei Refs ziehen mit.
 
----
-
-## Deine Aufgabe
-
-Baue einen ersten Bildschirm — noch ohne Router, ohne Store, ohne Login. Ersetze den Inhalt
-von `src/App.vue`:
-
-1. Ein `ref` mit ein paar hartcodierten Noten (`[1, 3, 2, 5]`).
-2. Ein `computed` für den Durchschnitt, das bei leerer Liste `null` liefert.
-3. Ein `computed` für die Verteilung (wie oft kommt jede Note vor).
-4. Ein Eingabefeld mit `v-model` und einen Knopf, der die Note hinzufügt.
-5. Eine `v-for`-Liste der Noten mit `:key`, jede mit einem Knopf zum Entfernen.
-6. Ein `watch`, der bei jeder Änderung die Anzahl auf die Konsole schreibt.
-
-Sobald das läuft, hast du die Bausteine, aus denen der Rest der App besteht.
-
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| Wert ändert sich nicht | `.value` im Skript vergessen |
-| `[object Object]` im Template | `.value` im Template *hinzugefügt* |
-| Falsche Zeile behält Eingabe | `:key="index"` statt `:key="fach.id"` |
-| `watch` feuert nie | Wert statt Getter übergeben |
-| `watch` feuert bei verschachtelten Änderungen nicht | `deep: true` fehlt |
-| Liste aktualisiert sich nicht | Array mutiert, wo eine Zuweisung nötig war |
-
-## Selbstcheck
-
-- [ ] Note hinzufügen aktualisiert Liste, Durchschnitt und Verteilung gleichzeitig
-- [ ] Bei leerer Liste steht `–` statt `NaN`
-- [ ] Du kannst erklären, wann `computed` und wann `watch` richtig ist
-- [ ] Der Browser aktualisiert ohne Reload (sonst siehe [Setup](00-setup.md), `usePolling`)
+**Symptome und Ursachen:** [Fehlerbilder → Vue-Reaktivität und Templates](../nachschlagen/fehlerbilder.md#vue-reaktivität-und-templates)
 
 ## In der Referenz
 

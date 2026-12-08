@@ -1,7 +1,7 @@
 # Kapitel 13 — Die Ansicht der Lernenden
 
 > **Zeit:** ca. 1–1,5 h
-> **Konzepte:** [Ansicht der Lernenden](../konzepte/11-studierenden-view.md)
+> **Konzepte:** [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md)
 
 ## Wo du stehst
 
@@ -124,8 +124,8 @@ git add -A && git commit -m "feat: Dashboard mit den eigenen Noten"
 
 ## Zum Nachlesen
 
-- [Konzepte: Ansicht der Lernenden](../konzepte/11-studierenden-view.md) betrachtet die Anwendung aus Sicht der
-  Lernenden.
+- [Konzepte: Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) erklärt, wie die Ansichten der
+  Lernenden aus dem Notenbuch berechnet werden.
 - `reference/src/views/student/DashboardView.vue` zeigt das fertige Dashboard.
 
 ## Code am Ende dieses Kapitels

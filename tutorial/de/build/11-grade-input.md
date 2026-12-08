@@ -1,7 +1,7 @@
 # Kapitel 11 — Eine Eingabe, die man nicht kaputt kriegt
 
 > **Zeit:** ca. 1,5–2 h
-> **Konzepte:** [Ansicht der Lehrenden](../konzepte/10-dozenten-view.md)
+> **Konzepte:** [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md)
 
 ## Wo du stehst
 
@@ -222,6 +222,7 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Öffne ein Fach, dann über die Übersicht ein anderes, und ändere dort eine Note. Führe in der
       Browserkonsole `history.go(-2)` aus. Du wirst gefragt, bevor das erste Fach erscheint.
 - [ ] Ein Screenreader oder die Barrierefreiheitsansicht der DevTools liest den Namen jedes Felds vor.
+- [ ] `parseGrade('')`, `parseGrade('7')` und `parseGrade('3')` liefern drei verschiedene Dinge.
 
 ## Commit
 
@@ -233,8 +234,8 @@ git add -A && git commit -m "feat: GradeInput mit Prüfung und Zufallsfüllung"
 
 ## Zum Nachlesen
 
-- [Konzepte: Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) geht `GradeInput` Zeile für Zeile
-  durch.
+- [Konzepte: Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) erklärt, wie `GradeInput`
+  zwischen Text und Note übersetzt.
 - `reference/src/components/GradeInput.vue` zeigt die fertige Komponente.
 - `reference/src/composables/useRandomGrades.ts` zeigt die gewichtete Ziehung.
 

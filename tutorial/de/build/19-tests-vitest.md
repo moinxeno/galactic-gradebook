@@ -123,6 +123,7 @@ Bevor du weitermachst, prüfe, ob sich deine Tests so verhalten.
       Trennung fehl.
 - [ ] Die Tests laufen in jeder Reihenfolge durch, und jeder auch einzeln (mit `-t`).
 - [ ] Kein Test verwendet den `localStorage`, ohne ihn vorher zu leeren.
+- [ ] `npm run build` läuft weiterhin durch.
 
 ## Commit
 
@@ -138,6 +139,7 @@ git add -A && git commit -m "test: Vitest für lib, Stores und Komponenten"
   Komponententests.
 - Das Listing unten enthält alle zehn Testdateien. Lies sie nicht nur wegen ihrer Assertions, sondern auch
   wegen ihrer Kommentare.
+- [How-to: Eine geroutete View testen](../how-to/geroutete-view-testen.md) erklärt den Test für ungespeicherte Noten.
 
 ## Code am Ende dieses Kapitels
 

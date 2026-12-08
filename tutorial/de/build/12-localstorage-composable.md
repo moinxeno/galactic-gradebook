@@ -115,6 +115,7 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
       unverändert.
 - [ ] Setzt du eine Note von Hand auf `9` und lädst neu, wird sie zu `null`, und nichts stürzt ab.
 - [ ] Der Link zum Zurücksetzen bringt dich zum ausgelieferten Stand zurück.
+- [ ] Im Local Storage steht nur die **ID** der Person, nicht Name oder Rolle.
 
 ## Commit
 

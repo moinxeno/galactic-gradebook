@@ -1,18 +1,12 @@
 # 07 — Vue Router
 
-> **Zeitbedarf:** ca. 1,5–2 Stunden
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [06](../build/06-router-zwei-views.md), [07](../build/07-login-mock.md) und
 > [09](../build/09-router-guards.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Deine App bekommt echte Adressen: `/login`, `/lecturer/subjects`, `/student/grades/f03`. Ein
-Guard sorgt dafür, dass niemand ohne Anmeldung oder mit der falschen Rolle irgendwo landet,
-wo er nichts zu suchen hat.
-
----
+Diese Seite erklärt, wie die App echte Adressen bekommt, etwa `/login` oder
+`/lecturer/subjects`, und wie ein Guard Menschen ohne Anmeldung oder mit der falschen Rolle von
+dort fernhält, wo sie nichts zu suchen haben.
 
 ## Was der Router tut
 
@@ -28,14 +22,8 @@ Eine SPA lädt **eine** HTML-Seite. Der Router entscheidet anhand der URL, welch
 
 ## Installieren
 
-Der Router ist nicht Teil des Gerüsts; [Kapitel 06](../build/06-router-zwei-views.md) fügt ihn
-hinzu:
-
-```bash
-npm install vue-router
-```
-
-Er ist eine normale `dependency` — er wird an den Browser ausgeliefert. `src/router/index.ts`
+Der Router ist nicht Teil des Gerüsts; [Kapitel 06](../build/06-router-zwei-views.md) fügt ihn als
+normale `dependency` hinzu, weil er an den Browser ausgeliefert wird. `src/router/index.ts`
 exportiert den Router (unten), `main.ts` registriert ihn mit `app.use(router)` vor `mount`, und
 `App.vue` bekommt ein `<RouterView />` dort, wo die aktuelle Seite erscheinen soll.
 
@@ -217,7 +205,7 @@ onBeforeRouteLeave(confirmDiscard)
 onBeforeRouteUpdate(confirmDiscard)
 ```
 
-Das brauchst du in [Ansicht der Lehrenden](10-dozenten-view.md): wer 15 Noten eingetragen und
+Das brauchst du in [Entwürfe und abgeleiteter Zustand](10-entwuerfe-und-abgeleiteter-zustand.md): wer 15 Noten eingetragen und
 nicht gespeichert hat, soll nicht mit einem Fehlklick alles verlieren. Der Guard hängt an der
 Komponente und verschwindet mit ihr.
 
@@ -250,34 +238,7 @@ import AppNav from '@/components/AppNav.vue'
 Was auf jeder Seite gleich ist (Navigation, Rahmen), steht in `App.vue`. Was sich ändert,
 rendert `<RouterView />`.
 
----
-
-## Deine Aufgabe
-
-1. `src/router/index.ts` mit allen Routen: `login`, `home` (leitet weiter), die beiden
-   Dozenten-Routen, die beiden Studierenden-Routen, `not-found`.
-2. `meta` per Declaration Merging typisieren.
-3. `beforeEach`-Guard schreiben (der Auth-Store kommt in [Pinia](08-pinia.md) — bis dahin
-   kannst du mit einem hartcodierten `const role = 'lecturer'` arbeiten).
-4. `App.vue` auf `<RouterView />` und `AppNav` umbauen.
-5. Platzhalter-Views anlegen, die erst mal nur ihren Namen anzeigen.
-
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| „no active Pinia“ | Store außerhalb des Guards geholt |
-| Endlosschleife beim Umleiten | Guard leitet auf eine Route um, die er selbst wieder umleitet — die Ausnahme für `public`/`login` fehlt |
-| Route-Parameter ist `undefined` | `props: true` vergessen |
-| Direkter URL-Aufruf ergibt 404 im Produktivbetrieb | Server-Konfiguration, siehe [Build und Deployment](14-build-deployment.md) |
-| Ansicht ändert sich beim Fachwechsel nicht | Komponente wird wiederverwendet — Watcher auf den Parameter nötig, siehe [Ansicht der Lehrenden](10-dozenten-view.md) |
-
-## Selbstcheck
-
-- [ ] Direkter Aufruf von `/lecturer/subjects/f03` zeigt die richtige View
-- [ ] Ohne Anmeldung landest du auf `/login?redirect=/lecturer/subjects/f03`
-- [ ] `/gibtsnicht` zeigt die 404-View
-- [ ] `npm run build` erzeugt mehrere Dateien in `dist/assets/` (Lazy Loading wirkt)
+**Symptome und Ursachen:** [Fehlerbilder → Router](../nachschlagen/fehlerbilder.md#router)
 
 ## In der Referenz
 

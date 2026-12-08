@@ -1,13 +1,8 @@
 # 02 — Funktionen, Module, async
 
-> **Zeitbedarf:** ca. 2–3 Stunden · gut die Hälfte davon in den Übungen
-
-## Ziel
-
-Du verstehst Arrow-Funktionen und `this`, kennst ES-Module und kannst mit Promises und
-`async`/`await` umgehen. Übungen: `playground/uebungen/03-arrow-this.ts` und `04-async.ts`.
-
----
+Diese Seite erklärt Arrow-Funktionen und `this`, ES-Module und wie Promises und
+`async`/`await` funktionieren. Zum Üben gibt es eine
+[Lektion mit Aufgaben](../grundlagen/02-funktionen-und-async.md).
 
 ## Funktionen sind Werte
 
@@ -104,8 +99,6 @@ function summe(...zahlen) { return zahlen.reduce((a, b) => a + b, 0) }
 
 Der Standardwert greift bei `undefined`, **nicht** bei `null`.
 
----
-
 ## Module
 
 Jede Datei ist ein eigener Namensraum. Nichts ist global.
@@ -140,8 +133,6 @@ Konventionen in diesem Projekt:
 > Ein Import mitten im Code ist keine bedingte Ausführung. Willst du wirklich bedingt oder
 > verzögert laden, brauchst du `await import('./modul.js')` — genau das macht der Router beim
 > Lazy Loading von Views.
-
----
 
 ## Asynchron
 
@@ -226,21 +217,7 @@ try {
 > („unhandled rejection“). Rufst du eine `async`-Funktion auf, ohne auf sie zu warten,
 > hänge mindestens ein `.catch()` an.
 
----
-
-## Deine Aufgabe
-
-Bearbeite `playground/uebungen/03-arrow-this.ts` und `04-async.ts`.
-
-Der Test *„ladeAlle lädt wirklich parallel"* misst die Zeit — mit `await` in einer Schleife
-wird er rot. Genau das ist der Punkt der Aufgabe.
-
-## Selbstcheck
-
-- [ ] Übungen 03 und 04 sind grün
-- [ ] Du kannst erklären, warum `[1].map(this.formatieren)` scheitert
-- [ ] Du kannst den Unterschied zwischen `Promise.all` und `Promise.allSettled` benennen
-- [ ] Du weißt, warum `await` in einer Schleife meist ein Fehler ist
+**Symptome und Ursachen:** [Fehlerbilder → JavaScript](../nachschlagen/fehlerbilder.md#javascript)
 
 ## In der Referenz
 

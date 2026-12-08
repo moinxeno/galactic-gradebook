@@ -180,6 +180,8 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] `<GradeBadge :grade="null" />` zeigt `–`.
 - [ ] Ein fehlendes Pflicht-Prop meldet `npm run type-check`, nicht erst der Browser.
 - [ ] `npm run lint` meldet nichts, und ein zweiter Lauf von `npm run format` ändert nichts mehr.
+- [ ] Du kannst sagen, was `^` und `~` bei einer gegebenen Version zulassen und wann man `npm ci` statt
+      `npm install` nimmt.
 
 ## Commit
 

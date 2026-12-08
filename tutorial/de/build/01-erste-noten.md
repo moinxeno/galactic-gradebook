@@ -178,6 +178,11 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 - [ ] Leerst du das Array im Quelltext, wird der Durchschnitt als `–` angezeigt und **nicht** als `NaN`.
 - [ ] Die Vue DevTools zeigen `grades` in der Komponente `App`.
 - [ ] `npm run type-check` läuft ohne Fehler durch.
+- [ ] Du kannst erklären, wann `computed` richtig ist und wann `watch`.
+- [ ] Du hast in einer `.vue`-Datei einen Breakpoint gesetzt und eine Funktion Schritt für Schritt
+      durchlaufen.
+- [ ] Du hast in den Vue DevTools ein `ref` geändert und gesehen, wie die Seite folgt, und du findest die
+      Komponente, die ein bestimmtes Element rendert.
 
 ## Commit
 
@@ -197,6 +202,7 @@ git add -A && git commit -m "feat: Notenliste mit Durchschnitt und Verteilung"
 
 Wenn du dir aus diesem Kapitel nur eines merkst, dann diese Regel: *Was sich ableiten lässt, wird
 abgeleitet.*
+- [How-to: Einen Fehler finden](../how-to/fehler-finden.md), wenn etwas nicht funktioniert.
 
 ## Code am Ende dieses Kapitels
 

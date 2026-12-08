@@ -1,18 +1,12 @@
 # 05 — Komponenten
 
-> **Zeitbedarf:** ca. 2–3 Stunden · vier eigene Komponenten
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [02](../build/02-erste-komponente.md), [03](../build/03-eingabe-roh.md) und
 > [16](../build/16-base-components.md) — dort steht, wann du was davon brauchst.
 
-## Ziel
-
-Du kannst Komponenten schreiben, die Daten entgegennehmen (Props), Ereignisse melden (Emits)
-und fremdes Markup aufnehmen (Slots). Am Ende stehen deine wiederverwendbaren Bausteine in
-`src/components/base/`.
-
----
+Diese Seite erklärt, wie Komponenten Daten entgegennehmen (Props), Ereignisse melden (Emits)
+und fremdes Markup aufnehmen (Slots), und warum die App Basiskomponenten in
+`src/components/base/` hat.
 
 ## Props: Daten hinein
 
@@ -117,7 +111,7 @@ const model = defineModel<string>({ required: true })
 — das Ereignis nach oben löst Vue selbst aus.
 
 Es lohnt sich, die ausgeschriebene Form zu kennen. In
-[Ansicht der Lehrenden](10-dozenten-view.md) brauchst du sie, weil du den Wert beim Hineinreichen
+[Entwürfe und abgeleiteter Zustand](10-entwuerfe-und-abgeleiteter-zustand.md) brauchst du sie, weil du den Wert beim Hineinreichen
 normalisieren musst.
 
 ## Slots: Markup hinein
@@ -327,41 +321,7 @@ const inputId = useId()
 Komponente zweimal auf der Seite steht — dann zeigt das Label auf das falsche Feld. In der
 Notentabelle steht `GradeInput` fünfzehnmal. `useId()` liefert pro Instanz eine eindeutige ID.
 
----
-
-## Deine Aufgabe
-
-Lege `src/components/base/` an und baue:
-
-1. **`BaseButton.vue`** — Props `variant`, `type`, `disabled`, `block`; Standard-Slot. Die
-   Klassen je Variante als `Record<Variant, string>` im Skript, nicht als `if`-Kette im
-   Template.
-2. **`BaseInput.vue`** — `defineModel<string>()`, Props `label`, `type`, `placeholder`,
-   `error`; `useId()` für die Label-Verknüpfung; Fehlermeldung darunter.
-3. **`BaseCard.vue`** — Props `title`, `subtitle`; Standard-Slot plus benannter Slot `header`.
-4. **`EmptyState.vue`** — Props `title`, `description`, Slot für eine Aktion.
-5. **`BaseDialog.vue`** — `defineModel<boolean>()` für offen/zu, Prop `title`, Standard-Slot.
-   Prüf danach zu Fuß: Escape schließt, Klick daneben schließt, Tab bleibt im Fenster.
-
-Baue sie in deinem Bildschirm aus [Vue-Reaktivität](04-vue-reactivity.md) ein und prüfe, dass
-`@click` auf `BaseButton` funktioniert, obwohl die Komponente kein `click`-Emit deklariert.
-
-## Stolperfallen
-
-- Prop im Kind ändern — schreibgeschützt, kopiere sie in ein `ref`.
-- Im Template `modelValue` schreiben statt `model-value`. Im Template gilt kebab-case, im
-  Skript camelCase.
-- Slot vergessen zu prüfen (`$slots.header`) und einen leeren Rahmen erzeugen.
-- Klassennamen zur Laufzeit zusammenbauen (`bg-grade-${note}`). Tailwind findet die nie —
-  mehr dazu in [Styling mit Tailwind](12-styling-tailwind.md).
-
-## Selbstcheck
-
-- [ ] `BaseButton` in drei Varianten sieht unterschiedlich aus
-- [ ] `v-model` auf `BaseInput` funktioniert in beide Richtungen
-- [ ] `BaseCard` ohne `header`-Slot zeigt keinen leeren Kartenkopf
-- [ ] Zwei `BaseInput` auf einer Seite: Klick aufs Label fokussiert das *richtige* Feld
-- [ ] `BaseDialog` öffnet zentriert, Escape schließt, danach lässt es sich erneut öffnen
+**Symptome und Ursachen:** [Fehlerbilder → Komponenten](../nachschlagen/fehlerbilder.md#komponenten)
 
 ## In der Referenz
 

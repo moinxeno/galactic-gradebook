@@ -1,25 +1,20 @@
 # Die Build-Spur — das Projekt in 22 Kapiteln
 
-Die Seiten in [`konzepte/`](../konzepte/) sind nach **Themen** geschnitten: eine Seite, ein
-Konzept. Das ist gut zum Lernen und gut zum Nachschlagen — aber es sagt dir nicht, in welcher
-Reihenfolge du die App tatsächlich baust. Wer die
-[Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) aufschlägt, steht vor Draft-State,
-Watchern, `isDirty` und einer Zugriffsprüfung auf einmal.
-
-Die Kapitel hier machen das Gegenteil: sie schneiden **Arbeit** zu, nicht Themen. Jedes Kapitel
-ist ein Stand, den du im Browser sehen kannst, und jedes lässt bewusst etwas vereinfacht, das
-ein späteres aufräumt. Erst stehen die Noten hartcodiert in `App.vue`. Dann kommen sie aus einem
-Seed. Dann aus einem Store. Dann überleben sie den Reload. Und ganz am Ende gibt es vier
+Hier ist das Tutorial der Sammlung: Kapitel, die **Arbeit** in Schritte schneiden. Jedes Kapitel
+endet in einem Stand, den du im Browser sehen kannst, und jedes lässt bewusst etwas vereinfacht,
+das ein späteres aufräumt. Erst stehen die Noten hartcodiert in `App.vue`. Dann kommen sie aus
+einem Seed. Dann aus einem Store. Dann überleben sie den Reload. Und ganz am Ende gibt es vier
 Akademien statt einer.
 
-## Wie du beide Spuren zusammen liest
+## So benutzt du ein Kapitel
 
 ```
 Kapitel aufschlagen  →  „Was dazukommt" lesen  →  Konzeptseite lesen  →  bauen  →  Review
 ```
 
 Das Kapitel sagt **was und in welcher Reihenfolge**. Die Konzeptseite erklärt **warum und wie**.
-Beides brauchst du; keins von beidem ersetzt das andere.
+Für einzelne Aufgaben gibt es die [How-tos](../how-to/README.md), für Fakten und Fehlerbilder die
+[Nachschlageseiten](../nachschlagen/README.md).
 
 ## Snapshots: der Code nach jedem Kapitel
 
@@ -45,11 +40,6 @@ selbst versuchen, und das Listing aufschlagen, wenn du feststeckst oder fertig b
 > **Zwei Wörter, zwei Bedeutungen.** *Kapitel* heißt in diesem Tutorial immer eine Seite von
 > hier — die Nummern 00 bis 21. Die Erklärseiten in [`konzepte/`](../konzepte/) haben ihre
 > eigenen Nummern und werden deshalb mit ihrem Titel genannt, nie mit einer Nummer.
-
-> **Zu den Begriffen.** Fließtext ist deutsch, Fachbegriffe bleiben englisch: Store, Draft,
-> Guard, Composable, Props, Slots, Seed, Theme, Layout, localStorage. Die
-> [Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) schreibt an einigen Stellen
-> „Entwurf", wo hier „Draft" steht — gemeint ist dasselbe.
 
 > **Am Ende jedes Kapitels steht ein Commit.** Ein Kapitel, ein Commit: dein Nachbau bekommt
 > damit eine Historie, in der du jeden Zwischenstand wiederfindest — und du kannst jederzeit
@@ -100,11 +90,11 @@ flowchart TD
 | [07 — Login-Mock](07-login-mock.md) | ein Login-Bildschirm, der noch nichts prüft | 0,5–1 h | [Vue Router](../konzepte/07-router.md) |
 | [08 — Auth-Store](08-auth-store.md) | echter Login gegen die Stammdaten, mit Pinia | 1–1,5 h | [Pinia](../konzepte/08-pinia.md) |
 | [09 — Guards](09-router-guards.md) | geschützte Routen, Rollen, Logout | 1–1,5 h | [Vue Router](../konzepte/07-router.md), [Pinia](../konzepte/08-pinia.md) |
-| [10 — Grades-Store und Draft](10-grades-store-und-draft.md) | Noten eintragen, speichern, verwerfen | 1,5–2 h | [Pinia](../konzepte/08-pinia.md), [Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) |
-| [11 — GradeInput](11-grade-input.md) | robuste Eingabe, Zufallswerte, Rückfrage beim Verlassen | 1,5–2 h | [Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) |
+| [10 — Grades-Store und Draft](10-grades-store-und-draft.md) | Noten eintragen, speichern, verwerfen | 1,5–2 h | [Pinia](../konzepte/08-pinia.md), [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) |
+| [11 — GradeInput](11-grade-input.md) | robuste Eingabe, Zufallswerte, Rückfrage beim Verlassen | 1,5–2 h | [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) |
 | [12 — localStorage](12-localstorage-composable.md) | alles überlebt den Reload | 1–1,5 h | [Composables](../konzepte/09-composables.md) |
-| [13 — Student-Dashboard](13-student-dashboard.md) | die eigenen Noten über alle Fächer | 1–1,5 h | [Ansicht der Lernenden](../konzepte/11-studierenden-view.md) |
-| [14 — Klassenspiegel](14-klassenspiegel-chart.md) | anonymer Vergleich mit Balkendiagramm | 1,5–2 h | [Composables](../konzepte/09-composables.md), [Ansicht der Lernenden](../konzepte/11-studierenden-view.md) |
+| [13 — Student-Dashboard](13-student-dashboard.md) | die eigenen Noten über alle Fächer | 1–1,5 h | [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) |
+| [14 — Klassenspiegel](14-klassenspiegel-chart.md) | anonymer Vergleich mit Balkendiagramm | 1,5–2 h | [Composables](../konzepte/09-composables.md), [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) |
 | [15 — Vier Akademien](15-vier-akademien.md) | die Akademie als Dimension im Datenmodell | 2–3 h | [Domänenmodell](../konzepte/06-domaenenmodell.md) |
 | [16 — Base-Components](16-base-components.md) | `components/base/`, Slots, generische Tabelle | 2–3 h | [Komponenten](../konzepte/05-komponenten.md) |
 | [17 — Tailwind-Layout](17-tailwind-layout.md) | Design-Tokens, Navigation, Banner | 1,5–2,5 h | [Styling mit Tailwind](../konzepte/12-styling-tailwind.md) |
@@ -113,10 +103,9 @@ flowchart TD
 | [20 — Build und Deployment](20-build-deployment.md) | Produktions-Build im Container | 1–1,5 h | [Build und Deployment](../konzepte/14-build-deployment.md) |
 | [21 — i18n](21-i18n.md) | die App spricht zwei Sprachen | 2–3 h | [Mehrsprachigkeit](../konzepte/15-mehrsprachigkeit.md) |
 
-**Zusammen rund 29–42 Stunden** — dieselbe Arbeit, die die Konzeptseiten von
-*Vue-Reaktivität* bis *Mehrsprachigkeit* mit 24–35 Stunden veranschlagen, plus das Setup. Der Unterschied ist
-der Aufschlag dafür, dass du manche Datei zweimal anfasst: einmal vereinfacht, einmal richtig.
-Das ist kein verlorener Aufwand, sondern der Punkt der Übung.
+**Zusammen rund 28–41 Stunden.** Darin steckt der Aufschlag dafür, dass du manche Datei zweimal
+anfasst: einmal vereinfacht, einmal richtig. Das ist kein verlorener Aufwand, sondern der Punkt
+der Übung.
 
 [Kapitel 00](00-projekt-anlegen.md) legt das Projekt an; Node brauchst du dafür auf deinem
 Rechner nicht.
@@ -124,20 +113,8 @@ Rechner nicht.
 ## Werkzeuge kommen, wenn sie gebraucht werden
 
 Das Gerüst ist Vue 3 + Vite + TypeScript, sonst nichts. Jedes weitere Werkzeug kommt in dem
-Kapitel, in dem es ein Problem löst, das du gerade hattest, und du installierst es selbst:
-
-| Kapitel | Kommt dazu |
-| --- | --- |
-| [00](00-projekt-anlegen.md) | create-vite `vue-ts` (vue, vite, typescript, vue-tsc), dann Tailwind als dein erstes `npm install` |
-| [01](01-erste-noten.md) | `vite-plugin-vue-devtools` |
-| [02](02-erste-komponente.md) | Prettier, ESLint mit `eslint-plugin-vue`, oxlint, `npm-run-all2`, `.editorconfig` |
-| [04](04-seed-und-typen.md) | der Alias `@`, in `vite.config.ts` **und** `tsconfig.app.json` |
-| [06](06-router-zwei-views.md) | `vue-router` |
-| [08](08-auth-store.md) | `pinia` |
-| [17](17-tailwind-layout.md) | kein Paket: Design-Tokens mit `@theme` ersetzen die rohen Palettenfarben |
-| [19](19-tests-vitest.md) | `vitest`, `@vue/test-utils`, `jsdom`, `@vitest/eslint-plugin` |
-| [20](20-build-deployment.md) | `Containerfile`, `nginx.conf`, ein CI-Workflow |
-| [21](21-i18n.md) | `vue-i18n` |
+Kapitel, in dem es ein Problem löst, das du gerade hattest, und du installierst es selbst. Die
+ganze Liste: [Werkzeuge je Kapitel](../nachschlagen/werkzeuge-je-kapitel.md).
 
 ## Konzepte → Kapitel
 
@@ -146,15 +123,15 @@ Kapitel, in dem es ein Problem löst, das du gerade hattest, und du installierst
 | [Setup](../konzepte/00-setup.md) | [00](00-projekt-anlegen.md) |
 | [Projektanatomie und npm](../konzepte/16-projektanatomie.md) | [00](00-projekt-anlegen.md), [02](02-erste-komponente.md), [06](06-router-zwei-views.md) und jedes Kapitel, das ein Paket installiert |
 | [Debugging](../konzepte/17-debugging.md) | [01](01-erste-noten.md), und immer dann, wenn etwas nicht funktioniert |
-| [JavaScript-Grundlagen](../konzepte/01-js-grundlagen.md) bis [TypeScript](../konzepte/03-typescript.md) | keine; `playground/` statt App |
+| [JavaScript-Grundlagen](../konzepte/01-js-grundlagen.md) bis [TypeScript](../konzepte/03-typescript.md) | die [Grundlagen-Lektionen](../grundlagen/README.md), vor Kapitel 00 |
 | [Vue-Reaktivität](../konzepte/04-vue-reactivity.md) | [01](01-erste-noten.md), [03](03-eingabe-roh.md) |
 | [Komponenten](../konzepte/05-komponenten.md) | [02](02-erste-komponente.md), [03](03-eingabe-roh.md), [16](16-base-components.md) |
 | [Domänenmodell](../konzepte/06-domaenenmodell.md) | [04](04-seed-und-typen.md), [05](05-fachliste.md), [15](15-vier-akademien.md) |
 | [Vue Router](../konzepte/07-router.md) | [06](06-router-zwei-views.md), [07](07-login-mock.md), [09](09-router-guards.md) |
 | [Pinia](../konzepte/08-pinia.md) | [08](08-auth-store.md), [09](09-router-guards.md), [10](10-grades-store-und-draft.md) |
 | [Composables](../konzepte/09-composables.md) | [12](12-localstorage-composable.md), [14](14-klassenspiegel-chart.md) |
-| [Ansicht der Lehrenden](../konzepte/10-dozenten-view.md) | [10](10-grades-store-und-draft.md), [11](11-grade-input.md) |
-| [Ansicht der Lernenden](../konzepte/11-studierenden-view.md) | [13](13-student-dashboard.md), [14](14-klassenspiegel-chart.md) |
+| [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) | [10](10-grades-store-und-draft.md), [11](11-grade-input.md) |
+| [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) | [13](13-student-dashboard.md), [14](14-klassenspiegel-chart.md) |
 | [Styling mit Tailwind](../konzepte/12-styling-tailwind.md) | [17](17-tailwind-layout.md), [18](18-academy-themes.md) |
 | [Tests mit Vitest](../konzepte/13-tests-vitest.md) | [19](19-tests-vitest.md) |
 | [Build und Deployment](../konzepte/14-build-deployment.md) | [20](20-build-deployment.md) |

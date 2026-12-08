@@ -1,22 +1,15 @@
 # 12 — Styling mit Tailwind CSS 4
 
-> **Zeitbedarf:** ca. 3–4 Stunden · Design frisst Zeit, das ist normal
-
 > **Baust du Schritt für Schritt mit?** Diese Seite gehört zu den Build-Kapiteln
 > [17](../build/17-tailwind-layout.md) und [18](../build/18-academy-themes.md) — dort steht, wann
 > du was davon brauchst.
 
-## Ziel
-
-Du verstehst, wie Tailwind 4 konfiguriert wird (nämlich in CSS), definierst eigene
-Design-Tokens — und baust **vier komplett verschiedene Erscheinungsbilder, die an einem
-einzigen HTML-Attribut hängen**. Keine Komponente muss dafür wissen, in welcher Akademie sie
-gerade gerendert wird.
+Diese Seite erklärt, wie Tailwind 4 konfiguriert wird (nämlich in CSS), wozu Design-Tokens da
+sind und wie **vier komplett verschiedene Erscheinungsbilder an einem einzigen HTML-Attribut
+hängen**, ohne dass eine Komponente wissen muss, in welcher Akademie sie gerendert wird.
 
 Der erste Abschnitt, *Tailwind-Grundlagen*, ist das, worauf die Feinschliff-Abschnitte der
 Kapitel 00–16 aufbauen. Alles danach gehört zu den Kapiteln 17 und 18.
-
----
 
 ## Tailwind-Grundlagen
 
@@ -557,52 +550,7 @@ Die Tabelle scrollt **in sich**, statt die ganze Seite breit zu machen. Das nega
 gegen das `px-5` lässt den Scrollbereich bis an den Kartenrand laufen, während der Inhalt
 eingerückt bleibt.
 
----
-
-## Deine Aufgabe
-
-1. `src/assets/main.css` mit `@import 'tailwindcss'` und einem `@theme`-Block: die
-   semantischen Tokens aus der Tabelle oben.
-2. **Prüf zuerst nach**, dass `bg-brand-600` zu `var(…)` kompiliert. Alles Weitere hängt daran.
-3. Vier `[data-academy='…']`-Blöcke, die dieselben Tokens neu belegen — Farbe, Radius,
-   Schrift.
-4. `useAcademyTheme()` schreiben und in `App.vue` aufrufen. Startwert `data-academy="jedi"`
-   zusätzlich fest ins `index.html`.
-5. Alle Komponenten durchgehen: feste Farben (`bg-white`, `text-slate-500`, `dark:*`) durch
-   semantische Tokens ersetzen.
-6. Vier Wappen als Inline-SVG, Auswahl über ein `Record<AcademyId, …>`.
-7. Kopfband mit Bild und Abdunklung.
-8. Kontrast messen — alle vier Akademien, Links und Statusfarben.
-9. Bei 375 px Breite prüfen: nichts läuft über den Rand.
-
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| Farbe wirkt nicht | Klassenname zusammengebaut |
-| Alles unformatiert | `@import 'tailwindcss'` fehlt oder `main.css` nicht in `main.ts` importiert |
-| `tailwind.config.js` wird ignoriert | Version 4 liest sie nicht mehr |
-| Farbe ändert sich beim Akademiewechsel nicht | feste Farbe statt Token, oder Token nicht im `[data-academy]`-Block überschrieben |
-| Sith und Imperium sehen gleich aus | nur der Farbton unterscheidet sich — Fläche, Form und Schrift müssen mit |
-| Text auf dem Kopfband kaum lesbar | Abdunklung fehlt oder zu schwach; gegen das **hellste** Pixel prüfen |
-| Beim Laden blitzt kurz eine andere Palette auf | `data-academy` fehlt im `index.html` |
-| Modal klebt oben links statt zentriert | `m-auto` fehlt — Tailwinds Preflight setzt `margin: 0` |
-| Ganze Seite scrollt horizontal | Tabelle ohne `overflow-x-auto` |
-| Zahlen springen | `tabular-nums` fehlt |
-
-## Selbstcheck
-
-- [ ] `bg-brand-600` und `bg-grade-3` wirken
-- [ ] Anmelden als `yoda`, `bane`, `thrawn`, `organa` — vier klar verschiedene Bilder
-- [ ] Sith und Imperium nebeneinander: unterscheiden sich in Fläche, Form **und** Schrift
-- [ ] Alle Textfarben erreichen 4,5:1 in allen vier Akademien (gemessen, nicht geschätzt)
-- [ ] Der Anmeldebildschirm zeigt beim Laden das Jedi-Design, nicht die neutrale Palette
-- [ ] Eine andere Akademie anklicken schaltet sofort um
-- [ ] Nach dem Abmelden bleibt das Design der zuletzt angemeldeten Akademie stehen
-- [ ] Beim harten Neuladen blitzt nichts auf
-- [ ] Mit Tab durch das Login-Formular: der Fokus ist überall sichtbar
-- [ ] Bei 375 px Breite kein horizontales Scrollen der Seite
-- [ ] `npm run build`: das CSS ist ein paar Dutzend Kilobyte, nicht mehrere hundert
+**Symptome und Ursachen:** [Fehlerbilder → Styling](../nachschlagen/fehlerbilder.md#styling)
 
 ## In der Referenz
 

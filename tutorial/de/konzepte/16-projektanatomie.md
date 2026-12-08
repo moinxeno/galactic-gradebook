@@ -1,14 +1,8 @@
 # 16 — Projektanatomie und npm
 
-> **Zeit:** ca. 45 Minuten · komm immer dann zurück, wenn ein Kapitel ein Paket installiert
-
-## Ziel
-
-Du weißt, wofür jede Datei ist, die das Gerüst angelegt hat, wie aus einem Aufruf von `/` eine
-laufende Vue-App wird, und was mit `package.json` und `package-lock.json` passiert, wenn du etwas
-installierst. Wenn `npm install` sich beschwert, kannst du die Beschwerde lesen.
-
----
+Diese Seite erklärt, wofür jede Datei des Gerüsts da ist, wie aus einem Aufruf von `/` eine
+laufende Vue-App wird und was mit `package.json` und `package-lock.json` passiert, wenn du etwas
+installierst.
 
 ## Die Dateien nach Kapitel 00
 
@@ -153,56 +147,21 @@ installiert hast.
 - **`npm ci`** installiert **genau** das, was darin steht, löscht vorher `node_modules` und
   scheitert, wenn die Lockfile nicht zur `package.json` passt. Das benutzen CI und Containerfile.
 
-## Ein Paket hinzufügen — das Muster jedes Kapitels
+## Was die Installation eines Pakets ändert
 
-```bash
-npm install vue-router      # oder -D für ein Build-Werkzeug
-```
+npm sucht eine Version, lädt sie nach `node_modules`, trägt einen Eintrag `^…` in die
+`package.json` ein und hält den ganzen Baum im Lockfile fest. Wirken tut das Paket erst, wenn es
+eingehängt ist: ein Vite-Plugin in `vite.config.ts`, ein Vue-Plugin mit `app.use(…)` in `main.ts`.
+Die Schritte stehen unter [Paket hinzufügen](../how-to/paket-hinzufuegen.md).
 
-1. npm sucht eine Version innerhalb der neuesten Hauptversion, lädt sie nach `node_modules`,
-   trägt einen Eintrag `^…` in die `package.json` ein und hält den ganzen Baum in der Lockfile
-   fest.
-2. `git diff package.json` zeigt eine neue Zeile. `git diff --stat package-lock.json` zeigt, wie
-   viel mitgekommen ist — oft überraschend viel.
-3. Verdrahten: Ein Vite-Plugin kommt in `plugins` in `vite.config.ts`, ein Vue-Plugin in
-   `app.use(…)` in `main.ts`.
+## Warum `npm install` verweigern kann
 
-Entfernen geht genauso rückwärts: `npm uninstall x`.
+Manche Pakete deklarieren **Peer Dependencies**: „Ich funktioniere mit `eslint` 9 — bring es
+selbst mit." Wollen zwei Pakete unverträgliche Versionen desselben Peers, hält npm mit `ERESOLVE`
+an, statt zu raten. Was dann zu tun ist:
+[Paket hinzufügen](../how-to/paket-hinzufuegen.md#wenn-npm-install-mit-eresolve-abbricht).
 
-## Wenn `npm install` verweigert: `ERESOLVE`
-
-Manche Pakete deklarieren **Peer-Dependencies**: „Ich funktioniere mit `eslint` 9 — bring es
-selbst mit." Wollen zwei Pakete unverträgliche Versionen desselben Peers, hält npm mit
-`ERESOLVE` an und gibt beide Seiten des Konflikts aus.
-
-- **Saubere Lösung:** Lies die beiden Zeilen, die sich widersprechen, und bring die Versionen
-  zusammen — meist, indem du ein Paket auf eine Version festlegst, deren Peer-Bereich passt. Eine
-  Zeit lang mussten `oxlint` und `eslint-plugin-oxlint` auf derselben Minor-Version stehen — so
-  ein Fall.
-- **Schnelle Lösung:** `npm install --legacy-peer-deps`. Das überspringt die Peer-Prüfung für
-  **alle** Pakete, nicht nur für das kaputte — der nächste echte Konflikt fällt nicht auf.
-
-Konflikte wie dieser sind in frisch erzeugten Projekten normal, nicht dein Fehler.
-
-## Stolperfallen
-
-| Symptom | Ursache |
-| --- | --- |
-| `vite: command not found` im Terminal | Programme liegen in `node_modules/.bin`; nimm `npm run dev` oder `npx vite` |
-| Ein Typfehler im Browser? Nie. | Vite prüft keine Typen — führ `npm run type-check` aus |
-| `Cannot find module '@/…'` im Editor, aber die App läuft | Alias nur in `vite.config.ts` deklariert, `paths` fehlt in `tsconfig.app.json` |
-| `npm ci` scheitert mit „lock file out of sync" | `package.json` von Hand geändert, ohne danach `npm install` |
-| Eine Kollegin bekommt andere Versionen | `package-lock.json` nicht committet |
-| `import.meta.env.API_URL` ist `undefined` | nur `VITE_*`-Variablen erreichen den Browser |
-
-## Selbstcheck
-
-- [ ] Du kannst `/` → `index.html` → `main.ts` → `App.vue` ohne Nachschauen nachzeichnen
-- [ ] Du weißt, warum es drei `tsconfig`-Dateien gibt und welche `vite.config.ts` prüft
-- [ ] Du kannst sagen, was `^` und `~` für eine gegebene Version akzeptieren
-- [ ] Du weißt, wann `npm ci` statt `npm install` dran ist
-- [ ] Nach einer Installation schaust du dir den Diff der `package.json` an — und weißt, was er
-      bedeutet
+**Symptome und Ursachen:** [Fehlerbilder → npm, Vite und TypeScript](../nachschlagen/fehlerbilder.md#npm-vite-und-typescript)
 
 ## In der Referenz
 
