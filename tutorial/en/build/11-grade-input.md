@@ -5,13 +5,14 @@
 
 ## Where you stand
 
-The draft works, saving and discarding too. But a `9` in a field lands right in the draft, and
-navigating away with unsaved changes loses them without a word.
+The draft works, and saving and discarding work too. However, a `9` typed into a field goes straight
+into the draft, and if you leave the page with unsaved changes, they are lost without a word.
 
 ## What's new
 
-`GradeInput` as its own component with a clear promise: **invalid input is displayed, but never
-reported upward.** Plus "fill at random" and a confirmation before leaving.
+You turn the input into its own component, `GradeInput`, which makes one clear promise: **invalid
+input is shown to the user but never passed on.** You also add a button that fills the fields with
+random grades, and a question that protects unsaved work.
 
 ```mermaid
 flowchart TD
@@ -24,19 +25,21 @@ flowchart TD
 
 ## The path
 
-1. **`parseGrade` in `lib/grades.ts`** — three return cases, and the distinction is the whole
-   trick:
+1. **Write `parseGrade` in `lib/grades.ts`.** The text from a field can mean three different things,
+   and keeping them apart is the key to the whole component:
 
    ```ts
    /** '' -> null (not assessed) · '3' -> 3 · '9' -> undefined (error) */
    export function parseGrade(input: string): Grade | null | undefined
    ```
 
-   "Field cleared" is a valid action, "field contains 9" is an error the UI has to report.
-   Watch out for `Number('')`, which is `0` — the empty check has to come first.
+   Clearing a field is a perfectly valid action, whereas a field containing 9 is a mistake that the
+   interface has to report. Watch out for one JavaScript trap: `Number('')` is `0`, so you have to
+   check for an empty string first.
 
-2. **`components/GradeInput.vue`.** An `<input>` always produces a string, the model wants
-   `Grade | null`. So the component keeps its own text `ref` and translates in both directions:
+2. **Create `components/GradeInput.vue`.** An `<input>` always produces text, while the rest of the app
+   wants a `Grade | null`. The component therefore keeps its own `ref` for the text and translates in
+   both directions:
 
    ```ts
    const model = defineModel<Grade | null>({ required: true })
@@ -64,18 +67,21 @@ flowchart TD
    })
    ```
 
-   That keeps the model valid at **every** point in time. Type a 9 and "only 1–5" appears at
-   the field, while the previous grade stays untouched.
+   `defineModel` declares the value that the parent binds with `v-model`. The first watcher handles
+   changes that come from outside, such as random filling, and the second one handles typing. Because
+   invalid text is never written to `model`, the value that the parent sees is valid at **every**
+   moment. If you type a 9 over an existing grade, the message "only 1–5" appears at the field and the
+   previous grade stays untouched.
 
-3. **Accessibility that costs you nothing extra.** Ten fields with no visible label need an
-   `aria-label` (`Assessment for Ahsoka Tano`), or a screen reader announces "text field" ten
-   times over. And the error message needs a unique ID from `useId()` — ten fields sharing one
-   fixed ID would all point at the same message.
+3. **Add accessibility that costs you almost nothing.** Ten fields without a visible label each need an
+   `aria-label` such as `Assessment for Ahsoka Tano`, or a screen reader would announce "text field"
+   ten times in a row. The error message needs an ID of its own, which `useId()` generates. If all ten
+   fields shared one fixed ID, they would all point to the same message.
 
-4. **Use it in `GradeEntryView`.** The bare `<input>` goes. And here you run into
-   `noUncheckedIndexedAccess` from [TypeScript](../concepts/03-typescript.md):
-   `draft[student.id]` is `Grade | null | undefined`, but `GradeInput`'s model is
-   `Grade | null`. So `v-model` gets written out in its two halves:
+4. **Use the component in `GradeEntryView`** in place of the plain input. Here you run into the option
+   `noUncheckedIndexedAccess` from [TypeScript](../concepts/03-typescript.md): `draft[student.id]` has
+   the type `Grade | null | undefined`, but `GradeInput` expects `Grade | null`. For this reason you
+   write `v-model` out in its two halves:
 
    ```vue
    <GradeInput
@@ -85,14 +91,14 @@ flowchart TD
    />
    ```
 
-   That's all `v-model` on a component ever was: a `modelValue` prop plus an
-   `update:modelValue` event. Written out, you get to normalize the value on the way in.
+   This shows what `v-model` on a component really is: a prop called `modelValue` and an event called
+   `update:modelValue`. Writing the two halves yourself lets you normalise the value on the way in.
 
-5. **`composables/useRandomGrades.ts`.** A weighted distribution instead of
-   `Math.random() * 5`: a real exam rarely produces as many ones as fives. The method
-   ("roulette wheel"): take a random number in `[0, 1)` and subtract the weights from it until
-   it drops to zero or below — each grade's chance of being hit is exactly its weight. The full
-   file is in the listing.
+5. **Create `composables/useRandomGrades.ts`.** Rather than picking every grade with equal probability,
+   it uses a weighted distribution, because a real exam rarely produces as many fives as threes. The
+   method works like a wheel of fortune: take a random number between 0 and 1 and subtract the weights
+   from it, one grade after the other, until it reaches zero. Each grade is then chosen with exactly the
+   probability of its weight. The complete file is in the listing. The view uses it like this:
 
    ```ts
    function fillRandom() {
@@ -100,13 +106,14 @@ flowchart TD
    }
    ```
 
-   **One new object instead of ten individual assignments:** one assignment, one render. And it
-   writes into the *draft*, not the store — the generator fills the fields, you see the result
-   and confirm it.
+   Notice that the function assigns **one new object** instead of ten single values, so Vue only has to
+   update the page once. It also writes into the *draft* and not into the store: the generator fills the
+   fields, and you look at the result before you confirm it.
 
-   A "Fill at random" button next to the other three calls it.
+   Add a button labelled *Fill at random* next to the other three.
 
-6. **`onBeforeRouteLeave`** with a confirmation when `isDirty`:
+6. **Ask before leaving with unsaved changes.** `onBeforeRouteLeave` registers a guard that belongs to
+   this component and disappears together with it:
 
    ```ts
    onBeforeRouteLeave(() => {
@@ -115,39 +122,42 @@ flowchart TD
    })
    ```
 
-   It's a guard attached to *this component* — it disappears along with it.
-
 ### Polish
 
-- `focus:ring-2 focus:ring-sky-500 focus:outline-none` on the input: a clearly visible focus
-  ring instead of the browser default. Never remove the outline without putting something
-  visible in its place — keyboard users navigate by it.
-- The error state switches the border with `:class`, exactly like the password field in
-  chapter 08.
-- "Fill at random" is a *secondary* button: `border border-slate-300 bg-white` instead of the
-  dark fill. One primary action per area (Save), everything else quieter.
+The focus ring of the input uses `focus:ring-2 focus:ring-sky-500 focus:outline-none`, which gives a
+clearly visible ring in place of the browser's default. Never remove the outline without putting
+something visible in its place, because people who use the keyboard find their way by it. The error
+state changes the border through `:class`, just like the password field in chapter 08. *Fill at random*
+is a *secondary* button, styled with `border border-slate-300 bg-white` instead of the dark fill. Each
+area should have one primary action, here *Save*, and everything else should be quieter.
 
 ## What's still simplified
 
+The input is now reliable. A few points remain.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| The component brings its own markup | `BaseInput` doesn't exist yet | [Chapter 16](16-base-components.md) |
-| The confirmation is a `window.confirm` | stays this way — even in the reference | — |
-| No test for the central promise | tests get their own chapter | [Chapter 19](19-tests-vitest.md) |
+| The component brings its own markup and styling. | A base input component does not exist yet. | [Chapter 16](16-base-components.md) |
+| The question is a plain `window.confirm`. | It stays this way, even in the finished app. | — |
+| No test protects the component's promise. | Tests get their own chapter. | [Chapter 19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] *Fill at random* on an empty subject fills **ten** fields, "unsaved" appears
-- [ ] The store is still unchanged afterward
-- [ ] Type a `9` → hint at the field, **previous value stays intact**
-- [ ] Clear a field → saved as "not assessed", with no error message
-- [ ] Switching subjects swaps the fields, with none left stuck
-- [ ] Navigating away with unsaved changes → confirmation prompt
-- [ ] A screen reader (or the devtools' accessibility view) reads out each field's name
+Before you continue, check that your app behaves as follows.
+
+- [ ] *Fill at random* on an empty subject fills all **ten** fields, and the hint about unsaved changes
+      appears.
+- [ ] The store is still unchanged at that point.
+- [ ] Select an existing grade and type a `9` over it. A message appears at the field, and the
+      **previous value is kept**.
+- [ ] Clearing a field saves it as "not assessed", without an error message.
+- [ ] Switching to another subject replaces all the fields, and none keeps an old value.
+- [ ] Leaving the page with unsaved changes asks for confirmation.
+- [ ] A screen reader, or the accessibility view of the DevTools, reads the name of every field.
 
 ## Commit
 
-The state runs — save it before you move on.
+Input can no longer corrupt the data, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: GradeInput with validation and random fill"
@@ -155,9 +165,10 @@ git add -A && git commit -m "feat: GradeInput with validation and random fill"
 
 ## Further reading
 
-- [Concepts: The instructor view](../concepts/10-instructor-view.md) — `GradeInput` line by line
-- `reference/src/components/GradeInput.vue` — your final version
-- `reference/src/composables/useRandomGrades.ts` — the weighted draw
+- [Concepts: The instructor view](../concepts/10-instructor-view.md) walks through `GradeInput` line by
+  line.
+- `reference/src/components/GradeInput.vue` shows the finished component.
+- `reference/src/composables/useRandomGrades.ts` shows the weighted draw.
 
 ## Code at the end of this chapter
 

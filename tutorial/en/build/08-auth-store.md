@@ -5,13 +5,14 @@
 
 ## Where you stand
 
-The sign-in screen works as a flow but checks nothing. State is a loose `ref` in
-`src/session.ts`.
+The sign-in screen works as a flow, but it checks nothing. The only thing the app remembers is a
+loose `ref` in `src/session.ts`.
 
 ## What's new
 
-Pinia, an `auth` store, and a check against the master data. Plus the second role: so far
-there've only been instructors, now there are trainees too.
+You add Pinia, Vue's library for state that is shared across the app, and create an `auth` store that
+checks the sign-in against the master data. Along the way a second role appears. So far there have
+only been instructors, and now there are trainees as well.
 
 ```mermaid
 flowchart TD
@@ -25,8 +26,10 @@ flowchart TD
 
 ## The path
 
-1. **Extend the master data.** `src/data/lecturers.ts` with **one** instructor (Yoda), and the
-   role in `types/domain.ts`. `firstName` and `lastName` move into a shared `Person`:
+1. **Extend the master data.** To check a sign-in, the app needs to know who exists. Add
+   `src/data/lecturers.ts` with **one** instructor, Yoda, and describe the roles in
+   `types/domain.ts`. The fields that every person has, `firstName` and `lastName`, move into a shared
+   `Person` type:
 
    ```ts
    export type Role = 'lecturer' | 'student'
@@ -50,20 +53,26 @@ flowchart TD
    export type User = Student | Lecturer
    ```
 
-   Plus the two type guards `isStudent(user)` and `isLecturer(user)`. `students.ts` adds
-   `role: 'student'` in its `map`. In `seed.ts`, add
-   `users: readonly User[] = [...LECTURERS, ...STUDENTS]` — sign-in searches **one** list.
+   The union `User` lets code treat both kinds of people alike, while the `role` field still tells them
+   apart. Add the two type guards `isStudent(user)` and `isLecturer(user)` for this. In
+   `students.ts`, add `role: 'student'` where the list is mapped. In `seed.ts`, add
+   `users: readonly User[] = [...LECTURERS, ...STUDENTS]`, so that the sign-in has **one** list to
+   search.
 
-2. **`src/lib/strings.ts`** with `toUsername(lastName)`: lowercase, `ä→ae`, `ß→ss`, then strip
-   accents via `normalize('NFD')`. `Sabé` becomes `sabe`. And `fullName(person)`, which
-   collapses `Yoda Yoda` down to `Yoda` — mononyms exist in the real world too.
+2. **Create `src/lib/strings.ts`.** Names are not always easy to type, so the function
+   `toUsername(lastName)` turns a last name into a login name. It converts to lowercase, replaces
+   characters such as `ä` with `ae` and `ß` with `ss`, and removes accents with `normalize('NFD')`.
+   The name `Sabé`, for example, becomes `sabe`. The same file gets `fullName(person)`, which shows
+   `Yoda` instead of `Yoda Yoda`, because people with a single name exist in the real world too.
 
-3. **`npm install pinia`** (a runtime dependency, so no `-D`), then
-   `app.use(createPinia())` in `main.ts`, **before** `app.use(router)`. The order matters from
-   chapter 09 on, when the router's guard uses a store.
+3. **Install Pinia** with `npm install pinia`. It is part of the application that runs in the browser,
+   so you leave out `-D`. Then add `app.use(createPinia())` in `main.ts`, **before**
+   `app.use(router)`. The order will matter in chapter 09, when the router needs to ask a store who is
+   signed in.
 
-4. **`src/stores/auth.ts`** as a setup store — the function is shaped like a `<script setup>`:
-   `ref`s are state, `computed`s are getters, plain functions are actions.
+4. **Write `src/stores/auth.ts`.** We use a so-called setup store, which reads much like a
+   `<script setup>` block: a `ref` holds state, a `computed` derives a value from it, and a plain
+   function changes it.
 
    ```ts
    export const useAuthStore = defineStore('auth', () => {
@@ -105,67 +114,75 @@ flowchart TD
    })
    ```
 
-   > **This is not real authentication.** Username and password are both the last name,
-   > checked in the browser. A learning exercise — real sign-in happens server-side against
-   > hashed passwords. Write that caveat as a comment in the file, so the limitation doesn't
-   > quietly turn into a feature down the line.
+   > **This is not real authentication.** The username and the password are both the last name, and
+   > the check runs in the browser, where anyone can read it. It is an exercise. A real sign-in is
+   > checked on a server against hashed passwords. Write this warning as a comment into the file, so
+   > that the limitation is never mistaken for a feature later on.
 
-   Why only the ID sits in state and `currentUser` is derived: storing the whole object would
-   give you a second source of truth that goes stale after every data change.
+   Two decisions in this code deserve an explanation. First, only the ID is stored, and `currentUser`
+   is derived from it. If we stored the whole user object, we would have a second copy of the person's
+   data that becomes outdated as soon as the master data changes. Second, `login` returns `false`
+   instead of throwing an error, because a wrong password is a normal outcome and not an exceptional
+   one.
 
-   And why `login` returns `false` instead of throwing: a wrong password is a normal outcome,
-   not an exceptional one.
+   The version in the listing also contains `isLecturer`, `isStudent` and `clearError()`.
 
-   The listing has three more small pieces: `isLecturer`, `isStudent` and `clearError()`.
+5. **Rework `LoginView`.** Call `auth.login(username, password)`. If it returns `false`, clear the
+   password field and show the `error` message; if it returns `true`, navigate onwards. Typing in the
+   username field should call `auth.clearError()`, so that an old message does not linger while the
+   user is correcting their input. The sign-out button in `App.vue` now calls `auth.logout()` and
+   checks `auth.isAuthenticated`. After that you can delete `src/session.ts`.
 
-5. **Rework `LoginView`:** `auth.login(username, password)`, clear the password field and show
-   `error` on `false`, navigate on on `true`. Typing in the username field calls
-   `auth.clearError()`, so the old message disappears. `App.vue`'s sign-out button now calls
-   `auth.logout()` and checks `auth.isAuthenticated`. Delete `src/session.ts`.
+6. **Offer a list of accounts.** Nobody can guess ten last names, so build a collapsible list of all
+   accounts in which a click fills both fields. A `ref(false)` that a button toggles, with the list
+   behind `v-if`, is enough. For this, `seed.ts` gets `accessEntries()`, which returns **raw data**
+   (`{ id, name, login, isLecturer }`) rather than a finished piece of text. How such a line is worded
+   depends on the language and is therefore the view's business. The `name` is built with `fullName`
+   and the `login` with `toUsername`.
 
-6. **Offer an accounts list.** Nobody guesses ten last names. Build a collapsible list of every
-   account whose click fills both fields — a `ref(false)` toggled by a button, the list behind
-   `v-if`. `seed.ts` gets `accessEntries()` for this, returning **raw data**
-   (`{ id, name, login, isLecturer }`), not a finished display string — that depends on the
-   language and belongs in the view. `name` uses `fullName`, `login` uses `toUsername`.
-
-7. **Use `storeToRefs`** whenever you destructure state out of the store:
-   `const { error } = storeToRefs(auth)`. Without it, reactivity is gone. Actions, by contrast,
-   you destructure normally.
+7. **Use `storeToRefs` when you take state out of the store,** for example
+   `const { error } = storeToRefs(auth)`. If you destructure the store directly, you copy the current
+   value and lose the connection to later changes. Functions, on the other hand, can be destructured
+   as usual.
 
 ### Polish
 
-- The error state of the password field: `:class="error ? 'border-red-500' : 'border-slate-300'"`
-  plus a `text-sm text-red-600` message underneath. Color alone isn't enough — the message
-  says *what* is wrong.
-- The account list reuses `divide-y`; the login names sit in `<code class="font-mono text-xs">`
-  — monospace says "type exactly this".
+The password field now needs an error state. Its border changes with
+`:class="error ? 'border-red-500' : 'border-slate-300'"`, and a message in `text-sm text-red-600`
+appears below it. Colour alone would not be enough, because the message is what tells the user *what*
+went wrong. The account list reuses `divide-y`, and the login names are set in
+`<code class="font-mono text-xs">`, since a fixed-width font suggests "type exactly this".
 
 ## What's still simplified
 
+The sign-in checks real data now, with the following limitations.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Plain-text password checked in the browser | a learning project with no backend — stays this way, but commented | — |
-| The role doesn't change the view yet | the trainee view doesn't exist yet | [Chapter 13](13-trainee-dashboard.md) |
-| Protected URLs are still open | guards are the next chapter | [Chapter 09](09-router-guards.md) |
-| A reload signs you out | `useLocalStorage` comes later | [Chapter 12](12-localstorage-composable.md) |
-| Every user in one pot | with no academies there's nothing to separate | [Chapter 15](15-four-academies.md) |
-| `users.find(...)` by hand | a `Collection<T>` only pays off once you filter | [Chapter 15](15-four-academies.md) |
+| A plain-text password is checked in the browser. | This is a learning project without a backend. It stays this way, but it is documented in a comment. | — |
+| The role does not change what you see yet. | There is no view for trainees. | [Chapter 13](13-trainee-dashboard.md) |
+| Protected URLs are still open. | Guards are the next chapter. | [Chapter 09](09-router-guards.md) |
+| A reload signs you out. | Saving the session comes later. | [Chapter 12](12-localstorage-composable.md) |
+| All users are in one big list. | Without academies there is nothing to separate. | [Chapter 15](15-four-academies.md) |
+| The store searches with `users.find(...)`. | A collection class only pays off once we filter. | [Chapter 15](15-four-academies.md) |
 
 ## Review
 
-- [ ] `tano` / `tano` signs in, `tano` / `wrong` doesn't
-- [ ] On failure, a message shows at the field and the password is cleared
-- [ ] The message for an unknown username is **the same** as for a wrong password
-- [ ] Clicking an entry in the accounts list fills both fields
-- [ ] `sabe` works as the login for `Sabé`
-- [ ] The Vue devtools show the `auth` store with `currentUserId`
-- [ ] `npm run type-check` is clean — the `User` union forces you to branch in one or two
-      places, and that's intentional
+Before you continue, check that your app behaves as follows.
+
+- [ ] Signing in with `tano` / `tano` works, and `tano` / `wrong` is rejected.
+- [ ] After a failed attempt, a message appears at the field and the password is cleared.
+- [ ] An unknown username produces **the same** message as a wrong password.
+- [ ] Clicking an entry in the list of accounts fills in both fields.
+- [ ] `toUsername('Sabé')` returns `'sabe'`. None of the current accounts has an accent yet, but one
+      will in chapter 15.
+- [ ] The Vue DevTools show the `auth` store with its `currentUserId`.
+- [ ] `npm run type-check` finishes without errors. The `User` union will make you distinguish the two
+      roles in one or two places, and that is intended.
 
 ## Commit
 
-The state runs — save it before you move on.
+The app now knows who is signed in, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: sign-in against the master data with Pinia"
@@ -173,10 +190,11 @@ git add -A && git commit -m "feat: sign-in against the master data with Pinia"
 
 ## Further reading
 
-- [Concepts: Pinia](../concepts/08-pinia.md) — setup stores, `storeToRefs`
-- [Concepts: Domain model](../concepts/06-domain-model.md#the-login-name) — `toUsername` in detail
-- `reference/src/stores/auth.ts`, `reference/src/lib/strings.ts` — your current state, except
-  for `academy` and `useLocalStorage`
+- [Concepts: Pinia](../concepts/08-pinia.md) explains setup stores and `storeToRefs`.
+- [Concepts: Domain model](../concepts/06-domain-model.md#the-login-name) looks at `toUsername` in
+  detail.
+- `reference/src/stores/auth.ts` and `reference/src/lib/strings.ts` correspond to your current state,
+  apart from the academy and the saving of data, which come later.
 
 ## Code at the end of this chapter
 

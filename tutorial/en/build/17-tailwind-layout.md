@@ -5,13 +5,13 @@
 
 ## Where you stand
 
-The app can do everything and looks like a form from 1998. The base components are in place —
-now it's worth giving them a look that's defined in **one** place.
+The app does everything it should, yet it looks like a form from 1998. The base components are in
+place, so now it is worth giving them an appearance that is defined in **one** place.
 
 ## What's new
 
-Tailwind 4 configuration in CSS, semantic tokens instead of color names, and a layout that
-doesn't fall apart on a phone.
+You configure Tailwind 4 in CSS, replace colour names with *design tokens* that describe a purpose, and
+build a layout that still works on a phone.
 
 ```mermaid
 flowchart TD
@@ -25,90 +25,96 @@ flowchart TD
 
 ## The path
 
-1. **Tailwind 4 is configured CSS-first** — no `tailwind.config.js` anymore. Every tutorial you
-   find online describes version 3. Read
+1. **Understand how Tailwind 4 is configured.** It is configured in CSS, and there is no
+   `tailwind.config.js` any more. Most tutorials you find online describe version 3, so read
    [Styling and theming](../concepts/12-styling-tailwind.md#tailwind-4-is-different-from-every-tutorial-youll-find)
-   before you start, or you'll spend an hour hunting for a file that isn't supposed to exist.
+   before you start. Otherwise you may spend an hour looking for a file that is not supposed to exist.
 
-2. **`@theme` in `assets/main.css`.** Whatever lives there turns into CSS custom properties
-   **and** utility classes: `--color-grade-1` produces `bg-grade-1`, `text-grade-1`, and so on.
+2. **Add an `@theme` block to `assets/main.css`.** Everything you define there becomes both a CSS custom
+   property **and** a set of utility classes. For example, `--color-grade-1` gives you `bg-grade-1`,
+   `text-grade-1` and more.
 
-3. **Semantic tokens instead of color names.** `--color-surface`, `--color-ink`,
-   `--color-line`, `--color-link` — not `--color-gray-100`. The difference is what makes
-   [chapter 18](18-academy-themes.md) possible: a surface named `bg-surface` can differ per
-   academy; one named `bg-gray-100` can't.
+3. **Name tokens by their purpose, not by their colour.** Use names such as `--color-surface`,
+   `--color-ink`, `--color-line` and `--color-link`, and not `--color-gray-100`. This difference is what
+   makes [chapter 18](18-academy-themes.md) possible: a surface called `bg-surface` can look different in
+   each academy, while one called `bg-gray-100` cannot.
 
-   Then go through every component and replace the raw palette classes from the Polish
-   sections of chapters 01–16. Most of it is mechanical:
+   Then go through every component and replace the raw palette classes that the Polish sections of
+   chapters 01 to 16 introduced. Most of this is mechanical:
 
    | Before | After |
    | --- | --- |
    | `bg-white` | `bg-surface` |
-   | `bg-slate-50`, `bg-slate-100` (also `hover:`) | `bg-surface-2` |
+   | `bg-slate-50`, `bg-slate-100` (also with `hover:`) | `bg-surface-2` |
    | `text-slate-800`, `text-slate-900` | `text-ink` |
    | `text-slate-400` … `text-slate-600` | `text-ink-soft` |
    | `border-slate-*`, `ring-slate-*`, `divide-slate-*` | `border-line`, `ring-line`, `divide-line` |
    | `text-sky-700` | `text-link` |
    | `bg-slate-800 hover:bg-slate-700` (primary button) | `bg-brand-600 hover:bg-brand-700` |
    | `bg-emerald-50 text-emerald-700` / `bg-amber-50 text-amber-700` | `bg-ok/12 text-ok` / `bg-warn/12 text-warn` |
-   | `rounded-lg` | `rounded-card` (a token too: `--radius-card`) |
+   | `rounded-lg` | `rounded-card` (this is a token too: `--radius-card`) |
 
-   `bg-ok/12` is the token at 12 % opacity — one color, used once muted as a background and
-   once at full strength as text. Afterwards, `grep -r "slate-\|sky-\|emerald-\|amber-" src/`
-   should come back empty. That search is the moment you notice how many places a theme change
-   would have touched.
+   The notation `bg-ok/12` means the token at 12 % opacity. One colour is therefore used twice, muted as
+   a background and at full strength for the text. When you are done,
+   `grep -r "slate-\|sky-\|emerald-\|amber-" src/` should find nothing. Running that search also shows you
+   how many places a change of theme would otherwise have had to touch.
 
-   A token that's easy to collapse into one and regret later: `--color-link` has to stay
-   separate from `--color-brand-600`. Brand-600 needs to carry white text (buttons) **and**
-   stay readable as text color on a light surface. One value can't do both.
+   One pair of tokens is tempting to merge, and you would regret it later: `--color-link` has to stay
+   separate from `--color-brand-600`. The brand colour must carry white text on buttons, and a link must
+   be readable as text on a light surface. A single value cannot do both in every theme.
 
-4. **Grade colors** `--color-grade-1` through `-5`. In `GradeBadge` and the chart, that needs a
-   spelled-out mapping:
+4. **Define colours for the grades,** `--color-grade-1` to `--color-grade-5`. `GradeBadge` and the chart
+   then need a table in which every class is written out in full:
 
    ```ts
    const GRADE_CLASSES: Record<Grade, string> = { 1: 'bg-grade-1', … }
    ```
 
-   Class names must **not** be assembled at runtime. `bg-grade-${grade}` simply doesn't appear
-   in the compiled CSS, because Tailwind only scans the source for complete class names.
+   Class names must **not** be assembled while the app runs. Tailwind builds its CSS by searching the
+   source files for complete class names, so a name such as `bg-grade-${grade}` never makes it into the
+   finished stylesheet.
 
-   `GradeBadge` loses its `<style scoped>` block from chapter 02 here: grade color, size and the
-   `highlight` ring (`ring-2 ring-brand-600 ring-offset-2`) are all utilities now.
+   `GradeBadge` now loses the `<style scoped>` block from chapter 02, because the grade colour, the size
+   and the highlight ring (`ring-2 ring-brand-600 ring-offset-2`) are all utility classes now.
 
-5. **Layout with the three tools that suffice:** a centered container
-   (`mx-auto max-w-5xl px-4`), `grid` for tile rows, `flex` for lines. Mobile first, then `sm:`
-   and `md:`.
+5. **Build the layout with the three tools that are enough:** a centred container
+   (`mx-auto max-w-5xl px-4`), `grid` for rows of tiles and `flex` for lines. Design for the small screen
+   first, and add `sm:` and `md:` variants for larger ones.
 
-6. **`components/AcademyBanner.vue`** — a `bg-brand-600` band with the academy's name and motto,
-   overridable through optional `title` and `subtitle` props. It replaces the plain headings in
-   the subject list and the dashboard (there with `Hello …` as the title). `AppNav` gets the
-   same `max-w-5xl` container as `<main>`, `flex-wrap` for narrow screens, and a translucent
-   background: `bg-surface/85 backdrop-blur`.
+6. **Create `components/AcademyBanner.vue`,** a band in `bg-brand-600` with the academy's name and
+   motto, which the optional `title` and `subtitle` props can override. It replaces the plain headings
+   in the subject list and in the dashboard, where the title is a greeting such as `Hello …`. `AppNav`
+   gets the same `max-w-5xl` container as `<main>`, `flex-wrap` for narrow screens and a translucent
+   background with `bg-surface/85 backdrop-blur`.
 
-7. **Accessibility along the way:** a visible focus ring (not `outline: none`), at least 4.5:1
-   contrast, and never distinguish states by color alone — that's why the progress badge
-   carries text and not just green or yellow.
+7. **Think about accessibility while you work.** Keep a visible focus ring and never just write
+   `outline: none`, aim for a contrast of at least 4.5:1, and never express a state through colour alone.
+   That is why the progress badge carries text and is not merely green or yellow.
 
 ## What's still simplified
 
+There is one look for everyone at this stage.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| There's exactly one palette | the four academies are the next chapter | [Chapter 18](18-academy-themes.md) |
-| No dark mode | the dark academies take on that role | [Chapter 18](18-academy-themes.md) |
-| The crests are missing | they belong to the theme | [Chapter 18](18-academy-themes.md) |
+| There is exactly one colour palette. | The four academies are the next chapter. | [Chapter 18](18-academy-themes.md) |
+| There is no dark mode. | The dark academies will take on that role. | [Chapter 18](18-academy-themes.md) |
+| The crests are missing. | They belong to the theme. | [Chapter 18](18-academy-themes.md) |
 
 ## Review
 
-- [ ] `assets/main.css` contains a `@theme` block, and there's **no** `tailwind.config.js`
-- [ ] Changing `--color-surface` recolors the whole app
-- [ ] No more `bg-gray-…` in any component, only semantic tokens
-- [ ] Nothing scrolls sideways at 375 px width
-- [ ] Focus is visible at every step when tabbing through
-- [ ] Searching for `` `bg-grade-${ `` finds nothing
+Before you continue, check that your project meets these points.
+
+- [ ] `assets/main.css` contains an `@theme` block, and there is **no** `tailwind.config.js`.
+- [ ] Changing `--color-surface` recolours the whole app.
+- [ ] No component uses a class such as `bg-gray-…` any more, only the tokens.
+- [ ] Nothing scrolls sideways at a width of 375 px.
+- [ ] When you move through the page with Tab, the focus is visible at every step.
+- [ ] A search for `` `bg-grade-${ `` finds nothing.
 
 ## Commit
 
-The state runs — save it before you move on.
+Your app now has a consistent look that you can change in one place, so save this state.
 
 ```bash
 git add -A && git commit -m "style: design tokens and layout with Tailwind"
@@ -116,8 +122,10 @@ git add -A && git commit -m "style: design tokens and layout with Tailwind"
 
 ## Further reading
 
-- [Concepts: Styling and theming](../concepts/12-styling-tailwind.md) — tokens, utilities, layout, accessibility
-- [`steps/17-tailwind-layout/src/assets/main.css`](../../../steps/17-tailwind-layout/src/assets/main.css) — the `@theme` block with one palette
+- [Concepts: Styling and theming](../concepts/12-styling-tailwind.md) covers tokens, utilities, layout
+  and accessibility.
+- [`steps/17-tailwind-layout/src/assets/main.css`](../../../steps/17-tailwind-layout/src/assets/main.css)
+  shows the `@theme` block with a single palette.
 
 ## Code at the end of this chapter
 

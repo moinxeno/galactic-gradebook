@@ -5,13 +5,13 @@
 
 ## Where you stand
 
-The instructor side is done and survives a reload. A trainee who signs in still lands in the
-instructor's subject list — the second role has no view of its own yet.
+The instructor's side is complete and survives a reload. A trainee who signs in, however, has nowhere
+to go, because the second role does not have a view of its own yet.
 
 ## What's new
 
-A dashboard with **your own** grades across every subject, and the role finally decides where
-you land after signing in.
+You build a dashboard that shows a trainee **their own** grades in all subjects, and the role finally
+decides where you land after signing in.
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,8 @@ flowchart TD
 
 ## The path
 
-1. **`gradesForStudent(studentId)` in the store** — every subject with its own grade attached:
+1. **Add `gradesForStudent(studentId)` to the store.** It returns every subject together with this
+   person's grade. Give the result a named type:
 
    ```ts
    export interface StudentGradeRow {
@@ -35,19 +36,19 @@ flowchart TD
    }
    ```
 
-   A dedicated type instead of an anonymous object, because the view needs it in `v-for` and
-   you'll want to test it in [chapter 19](19-tests-vitest.md).
+   A named type is clearer than an anonymous object, since the view uses it in `v-for` and anyone
+   reading the store can see at a glance what the function returns.
 
-2. **`views/student/DashboardView.vue`** with the route `/student/grades`, named
-   `student-dashboard`, and `meta: { role: 'student' }`. `homeRouteFor` from
-   [chapter 09](09-router-guards.md) has been sending trainees to `not-found` so far; now it
-   returns something sensible for both roles:
+2. **Create `views/student/DashboardView.vue`** with the route `/student/grades`, the name
+   `student-dashboard` and `meta: { role: 'student' }`. Up to now, the function `homeRouteFor` from
+   [chapter 09](09-router-guards.md) sent trainees to the page for unknown addresses. It can now return
+   a sensible destination for both roles:
 
    ```ts
    return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
    ```
 
-3. **The person comes from the store, not the URL.** That's the important decision in this
+3. **Take the person from the store, not from the URL.** This is the most important decision of the
    chapter:
 
    ```ts
@@ -58,52 +59,59 @@ flowchart TD
    })
    ```
 
-   Had the route been `/student/grades/:studentId` instead, a foreign ID in the address bar
-   could read someone else's grades. Whatever never comes from the URL can't be manipulated
-   either.
+   If the route were `/student/grades/:studentId` instead, anyone could type another person's ID into
+   the address bar and read their grades. Information that never comes from the URL cannot be
+   manipulated through it.
 
-   `currentUser` can in theory be `null` — the guard rules that out in practice, but the
-   compiler doesn't know that. Handle the case cleanly instead of pushing it away with `!`.
+   In theory, `currentUser` can be `null`. In practice the guard rules that out, but the compiler cannot
+   know that, so handle the case properly instead of silencing it with `!`.
 
-4. **Metrics up top:** three `StatTile`s — own average, assessed subjects as `3 / 6`, subjects
-   still open. Computed by hand with `average` and `gradedCount` from `lib/grades.ts` for now.
+4. **Show three key figures** with `StatTile`: the trainee's average, the number of assessed subjects
+   (for example `3 / 6`) and the number of subjects still open. For now, calculate them directly with
+   `average` and `gradedCount` from `lib/grades.ts`.
 
-5. **`components/EmptyState.vue`** for when nothing's been assessed yet — props `title` and
-   optional `description`, plus a default slot for an action. An empty table looks like a bug;
-   a sentence that says what's going on doesn't.
+5. **Create `components/EmptyState.vue`** for the case that nothing has been assessed yet. It takes a
+   `title`, an optional `description` and a default slot for an action. An empty table looks like a
+   mistake, while a sentence explaining the situation does not.
 
-6. **`AppNav`, role-aware.** One `RouterLink` whose target depends on `isLecturer` from the
-   auth store: instructors get "Subjects", trainees "My assessments". `active-class` styles the
-   link while its route is active — the router sets the class, you don't track it yourself.
+6. **Make `AppNav` aware of the role.** Add one `RouterLink` whose target depends on `isLecturer` from
+   the auth store, so that instructors see *Subjects* and trainees see *My assessments*. Use
+   `active-class` to style the link while its route is active. The router adds and removes that class
+   for you, so you do not need to keep track of it yourself.
 
 ### Polish
 
-The table sits in a white card: `rounded-lg border border-slate-200 bg-white`. Header cells
-`px-4 py-2 font-medium`, body rows separated with `divide-y divide-slate-200` on `<tbody>` —
-one class on the parent instead of a border on every row. The active nav link gets
-`bg-slate-100 font-medium text-slate-900` through `active-class`.
+The table sits in a white card styled with `rounded-lg border border-slate-200 bg-white`. The header
+cells use `px-4 py-2 font-medium`, and the rows in the body are separated by
+`divide-y divide-slate-200` on the `<tbody>`, which means one class on the parent instead of a border on
+every row. The active navigation link gets `bg-slate-100 font-medium text-slate-900` through
+`active-class`.
 
 ## What's still simplified
 
+The dashboard is a first version.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| No cohort comparison | that's the next chapter | [Chapter 14](14-cohort-comparison-chart.md) |
-| Metrics computed by hand | `useGradeStats` is coming right up | [Chapter 14](14-cohort-comparison-chart.md) |
-| Every trainee sees all six subjects | there's only one academy | [Chapter 15](15-four-academies.md) |
-| The grade label ("good") is missing | it arrives with the stats | [Chapter 14](14-cohort-comparison-chart.md) |
+| There is no comparison with the cohort. | That is the next chapter. | [Chapter 14](14-cohort-comparison-chart.md) |
+| The key figures are calculated by hand. | A composable for this comes right up. | [Chapter 14](14-cohort-comparison-chart.md) |
+| Every trainee sees all six subjects. | There is only one academy. | [Chapter 15](15-four-academies.md) |
+| A grade has no label such as "good". | Labels arrive together with the statistics. | [Chapter 14](14-cohort-comparison-chart.md) |
 
 ## Review
 
-- [ ] `tano` / `tano` lands on `/student/grades` after signing in
-- [ ] `yoda` / `yoda` still lands on `/lecturer/subjects`
-- [ ] The dashboard shows six subjects, two of them graded
-- [ ] Visiting `/lecturer/subjects` as a trainee → sent back to your own dashboard
-- [ ] Save a grade as instructor, sign out, sign in as trainee → the grade is there
-- [ ] Clear every grade → `EmptyState` instead of an empty table
+Before you continue, check that your app behaves as follows.
+
+- [ ] Signing in with `tano` / `tano` takes you to `/student/grades`.
+- [ ] Signing in with `yoda` / `yoda` still takes you to `/lecturer/subjects`.
+- [ ] The dashboard shows six subjects, two of them with a grade.
+- [ ] Opening `/lecturer/subjects` as a trainee sends you back to your own dashboard.
+- [ ] A grade that an instructor saves is visible when you sign in as the trainee afterwards.
+- [ ] When all grades are cleared, the empty state appears instead of an empty table.
 
 ## Commit
 
-The state runs — save it before you move on.
+Both roles now have their own view, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: dashboard with your own grades"
@@ -111,8 +119,9 @@ git add -A && git commit -m "feat: dashboard with your own grades"
 
 ## Further reading
 
-- [Concepts: The trainee view](../concepts/11-trainee-view.md) — the trainee's view
-- `reference/src/views/student/DashboardView.vue`
+- [Concepts: The trainee view](../concepts/11-trainee-view.md) looks at the application from the
+  trainee's side.
+- `reference/src/views/student/DashboardView.vue` shows the finished dashboard.
 
 ## Code at the end of this chapter
 

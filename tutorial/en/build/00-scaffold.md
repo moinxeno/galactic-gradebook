@@ -5,15 +5,17 @@
 
 ## Where you stand
 
-Podman runs (`podman machine start`), VS Code has the *Dev Containers* extension, and
-`"dev.containers.dockerPath": "podman"` is in your user settings. You do **not** need Node on
-your machine.
+Before you start, three things should be in place on your machine. Podman is running (you can start
+it with `podman machine start`), VS Code has the *Dev Containers* extension installed, and your user
+settings contain `"dev.containers.dockerPath": "podman"`. You do **not** need to install Node on
+your machine, because everything that needs it will run inside a container.
 
 ## What's new
 
-An empty Vue 3 project with Vite and TypeScript, running in a dev container — and Tailwind as the
-first package you add yourself. Nothing else: router, store, tests and linters arrive in the
-chapter that needs them.
+By the end of this chapter you will have an empty Vue 3 project with Vite and TypeScript that runs
+in a dev container. You will also add Tailwind, which is the first package you install yourself. We
+deliberately stop there. The router, the store, the tests and the linters each arrive in the chapter
+that first needs them, so that you always know why a tool is part of your project.
 
 ```mermaid
 flowchart TD
@@ -27,7 +29,9 @@ flowchart TD
 
 ## The path
 
-1. **Create the project folder — next to this repository, not inside it.**
+1. **Create the project folder next to this repository, not inside it.** Your rebuild deserves its
+   own Git history, and you should be able to delete it and start over without touching the
+   tutorial. The two folders should sit side by side:
 
    ```
    ~/projects/nodejs/
@@ -35,133 +39,153 @@ flowchart TD
      my-gradebook/         ← your rebuild, its own repository
    ```
 
-   Name it `my-gradebook`. The name becomes the package name in `package.json`, and with the
-   same name as the snapshots your `diff` against them stays clean.
+   Please name the folder `my-gradebook`. The folder name becomes the package name in
+   `package.json`, and because the snapshots in this repository use the same name, a `diff` between
+   your project and a snapshot will only show real differences.
 
-2. **Copy the template.** Everything in [`tutorial/vorlagen/`](../../vorlagen/) goes into your
-   empty folder — note the dot folder:
+2. **Copy the template.** The folder [`tutorial/vorlagen/`](../../vorlagen/) contains the few files
+   your project needs before it can start. Copy all of them into your empty folder, and make sure
+   that the folder whose name begins with a dot comes along:
 
    ```bash
    mkdir -p ~/projects/nodejs/my-gradebook
    cp -a ~/projects/nodejs/galactic-gradebook/tutorial/vorlagen/. ~/projects/nodejs/my-gradebook/
    ```
 
-   That's two things: `.devcontainer/` (the container) and `vite.config.ts` (Vite, already set
-   up for the container). *Why* each line is there is on the [Setup](../concepts/00-setup.md)
-   page — read it while the container builds.
+   This gives you two things: `.devcontainer/`, which describes the container, and `vite.config.ts`,
+   which already configures Vite to work inside it. The page on [Setup](../concepts/00-setup.md)
+   explains why every line is there, and the minutes while the container builds are a good time to
+   read it.
 
-3. **Open the folder in VS Code → command palette → *Dev Containers: Reopen in Container*.**
+3. **Open the folder in VS Code, open the command palette and choose *Dev Containers: Reopen in
+   Container*.** The first start takes a few minutes, and it is worth watching the log.
 
-   The first start takes a few minutes. Watch the log: once the container is up,
-   `.devcontainer/post-create.sh` runs and notices there is no `package.json` yet. That's the
-   chicken-and-egg problem — you can't scaffold without Node, and you have no Node outside the
-   container. So the script scaffolds **inside** the container:
+   Once the container is up, the script `.devcontainer/post-create.sh` runs and notices that there
+   is no `package.json` yet. This solves a chicken-and-egg problem: you need Node to create a
+   project, but you only have Node inside the container, and the container is normally built for a
+   project that already exists. The script therefore creates the project from **inside** the
+   container, using a command like this one:
 
    ```bash
    npx create-vite@9 my-gradebook --template vue-ts --no-interactive
    ```
 
-   It does that in `/tmp` and copies the result over, **without overwriting** anything — your
-   `vite.config.ts` from the template wins over the scaffold's plain one. Then `npm install`.
-   Start it again any time with `bash .devcontainer/post-create.sh`; with a `package.json` in
-   place, it only installs.
+   It creates the project in a temporary folder first and then copies the result into yours
+   **without overwriting** anything, so the `vite.config.ts` from the template takes precedence over
+   the plain one that the scaffold generates. Finally it runs `npm install`. You can run the script
+   again at any time with `bash .devcontainer/post-create.sh`. If a `package.json` already exists,
+   it only installs the dependencies.
 
-4. **Start it.** Terminal in VS Code (that's inside the container):
+4. **Start the development server.** Open a terminal in VS Code, which automatically runs inside the
+   container, and enter:
 
    ```bash
    npm run dev
    ```
 
-   Open <http://localhost:5173> on your machine. You see the Vite starter page.
+   Now open <http://localhost:5173> in the browser on your machine. You should see the starter page
+   that Vite provides.
 
-5. **Look around before you change anything.** Open `index.html`, `src/main.ts` and
-   `src/App.vue`, in that order — that's the path the browser takes.
-   [Project anatomy and npm](../concepts/16-project-anatomy.md) walks you through every file
-   the scaffold created, including the three `tsconfig` files.
+5. **Look around before you change anything.** Open `index.html`, then `src/main.ts`, then
+   `src/App.vue`. This is the same order in which the browser loads them, so reading them this way
+   shows you how the page comes to life. The page on
+   [Project anatomy and npm](../concepts/16-project-anatomy.md) walks you through every file the
+   scaffold created, including the three `tsconfig` files.
 
-6. **Clean up.** You want a blank canvas:
+6. **Clean up.** The starter page is a demonstration, and we want to begin with a blank canvas so
+   that every line in the project is one you understand. Remove the example files:
 
    ```bash
    rm -r src/components src/assets src/style.css public/icons.svg README.md
    ```
 
-   `public/favicon.svg` stays — the browser tab needs an icon.
+   We keep `public/favicon.svg`, because the browser tab still needs an icon.
 
-7. **Add a `type-check` script.** The scaffold checks types only as part of `build`. You want to
-   run that check on its own, so `package.json` gets one more line under `scripts`:
+7. **Add a `type-check` script.** The scaffold only checks your types as part of `build`. During the
+   tutorial you will want to run that check on its own, without producing a build, so add one more
+   line to the `scripts` section of `package.json`:
 
    ```json
    "type-check": "vue-tsc --build"
    ```
 
-8. **Add Tailwind — your first package.** This is the pattern you'll repeat for every library
-   from here on: install, plug in, use.
+8. **Add Tailwind, your first package.** Adding a library always follows the same three moves: you
+   install it, you connect it to the project, and then you use it. Start with the installation:
 
    ```bash
    npm install -D tailwindcss @tailwindcss/vite
    ```
 
-   `-D` puts it under `devDependencies`: Tailwind runs at build time, nothing of it ships as a
-   library to the browser. Then two places:
+   The `-D` option records the package under `devDependencies`, because Tailwind does its work while
+   the project is built and no Tailwind library is sent to the browser. Next, connect it in two
+   places. In `vite.config.ts`, add `import tailwindcss from '@tailwindcss/vite'` and change the
+   plugin list to `plugins: [vue(), tailwindcss()]`. Then create a new file `src/assets/main.css`
+   that contains a single line, `@import 'tailwindcss';`.
 
-   - `vite.config.ts`: `import tailwindcss from '@tailwindcss/vite'` and
-     `plugins: [vue(), tailwindcss()]`
-   - a new `src/assets/main.css` with a single line, `@import 'tailwindcss';`
+   That is the whole setup of Tailwind 4. There is **no** `tailwind.config.js`; if a tutorial you
+   find online creates one, it was written for version 3.
 
-   That's all of Tailwind 4's setup. There is **no** `tailwind.config.js` — if a tutorial
-   online creates one, it's for version 3.
+9. **Wire everything together.** Change `src/main.ts` so that it imports the new CSS file instead of
+   the `style.css` you deleted, and reduce `src/App.vue` to a heading. You will find both files in
+   the listing at the end of this chapter. In `index.html`, set the `<title>` to
+   `Galactic Gradebook`, so the browser tab carries the name of your app.
 
-9. **Wire it up.** `src/main.ts` imports the CSS instead of the deleted `style.css`, and
-   `src/App.vue` becomes a heading. Both are in the listing at the end of this chapter. In
-   `index.html` the `<title>` becomes `Galactic Gradebook`.
-
-10. **Create the repository.** From now on every chapter ends with a commit:
+10. **Create the repository.** From now on, every chapter ends with a commit, which gives you a
+    working state to return to whenever an experiment goes wrong:
 
     ```bash
     git init
     git add -A && git commit -m "chore: Vue project with Vite, TypeScript and Tailwind"
     ```
 
-    Take a look at `.gitignore` before the first commit — the scaffold already excludes
-    `node_modules` and `dist`. Anything that ends up in the history is a pain to remove again.
+    Have a look at `.gitignore` before this first commit. The scaffold already excludes
+    `node_modules` and `dist`, which can both be recreated at any time. This matters because files
+    that have entered the history are tedious to remove again.
 
 ### Polish
 
-There's nothing to polish yet, but the heading in `App.vue` already carries five Tailwind
-classes: `text-3xl font-bold text-slate-800` on the `<h1>`, `mx-auto max-w-3xl p-8` on
-`<main>`. If the heading is large and dark grey in the browser, Tailwind works. If it's small
-and black, the CSS import or the Vite plugin is missing. What the classes mean:
+There is not much to polish yet, but the heading already gives you a first taste of Tailwind. The
+`<h1>` in `App.vue` carries `text-3xl font-bold text-slate-800`, and `<main>` carries
+`mx-auto max-w-3xl p-8`. These classes also serve as a test. If the heading appears large and dark
+grey in the browser, Tailwind is working. If it is small and black, either the CSS import or the Vite
+plugin is missing. To learn what the classes mean, read
 [Styling and theming](../concepts/12-styling-tailwind.md#tailwind-basics).
 
 ## What's still simplified
 
+Your project is intentionally bare. The table shows what is missing and where it arrives.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| No formatter, no linter | there's hardly any code to check | [Chapter 02](02-first-component.md) |
-| No Vue DevTools | nothing reactive to look at yet | [Chapter 01](01-first-grades.md) |
-| No `@/` import alias | everything sits next to `App.vue` | [Chapter 04](04-seed-and-types.md) |
-| Router, Pinia, Vitest missing | each comes with its first real use | [06](06-router-two-views.md), [08](08-auth-store.md), [19](19-tests-vitest.md) |
+| There is no formatter and no linter. | There is hardly any code to check yet. | [Chapter 02](02-first-component.md) |
+| The Vue DevTools are not installed. | The app has no reactive state to inspect yet. | [Chapter 01](01-first-grades.md) |
+| There is no `@/` import alias. | All files still sit close to `App.vue`. | [Chapter 04](04-seed-and-types.md) |
+| The router, Pinia and Vitest are missing. | Each of them arrives with its first real use. | [06](06-router-two-views.md), [08](08-auth-store.md), [19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] `npm run dev` runs in the container, <http://localhost:5173> shows "Galactic Gradebook"
-- [ ] <http://127.0.0.1:5173> answers **too** — otherwise you have two port forwards (see
-  [Setup](../concepts/00-setup.md))
-- [ ] The heading is large and grey: Tailwind works
-- [ ] You change the text in `App.vue`, save, and the browser updates **without** a reload
-- [ ] `npm run type-check` and `npm run build` complete
-- [ ] A file created in the container belongs to you on the host (`ls -l`)
+Before you continue, check that your project behaves as follows.
+
+- [ ] `npm run dev` runs in the container, and <http://localhost:5173> shows "Galactic Gradebook".
+- [ ] <http://127.0.0.1:5173> answers **as well**. If it does not, two port forwards are competing
+      with each other (see [Setup](../concepts/00-setup.md)).
+- [ ] The heading is large and grey, which tells you that Tailwind works.
+- [ ] When you change the text in `App.vue` and save, the browser updates **without** a reload.
+- [ ] Both `npm run type-check` and `npm run build` finish without errors.
+- [ ] A file that you create inside the container belongs to your user on the host (check with
+      `ls -l`).
 
 ## Commit
 
-Already done in step 10 — this chapter's commit is the first one.
+You already made this chapter's commit in step 10, and it is the first one in your history.
 
 ## Further reading
 
-- [Concepts: Setup](../concepts/00-setup.md) — why a container, why a volume for
-  `node_modules`, why `host: '0.0.0.0'` and polling
-- [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) — what each scaffold
-  file does, `dependencies` vs. `devDependencies`, the lockfile, semver ranges
+- [Concepts: Setup](../concepts/00-setup.md) explains why we use a container, why `node_modules`
+  lives in a volume, and why Vite needs `host: '0.0.0.0'` and polling.
+- [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) explains what each file of
+  the scaffold does, how `dependencies` differ from `devDependencies`, what the lockfile is for and
+  how version ranges work.
 
 ## Code at the end of this chapter
 

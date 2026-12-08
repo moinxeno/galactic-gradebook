@@ -5,12 +5,13 @@
 
 ## Where you stand
 
-One palette, semantic tokens, a tidy layout. Jedi and Sith look identical.
+You have one palette, tokens with meaningful names and a tidy layout. The Jedi and the Sith, however,
+look exactly the same.
 
 ## What's new
 
-Four themes. Switching happens through **one** attribute on the `<html>` element — no
-component needs to know which academy it's currently rendering for.
+You add four themes. Switching between them happens through **one** attribute on the `<html>` element,
+and no component needs to know which academy it is currently drawing.
 
 ```mermaid
 flowchart LR
@@ -22,28 +23,29 @@ flowchart LR
 
 ## The observation everything rests on
 
-Tailwind outputs its utilities as a **reference**, not a baked-in value:
+Tailwind writes its utilities as a **reference** to a variable and not as a fixed value:
 
 ```css
 .bg-brand-600 { background-color: var(--color-brand-600) }
 ```
 
-So it's enough to redefine the custom property under a different selector to recolor every use
-on the page.
+It is therefore enough to give the custom property a new value under a different selector, and every use
+of it on the page changes colour.
 
 ## The path
 
-1. **Four blocks in `main.css`:** `[data-academy='jedi'] { --color-brand-600: …; … }` and so on.
-   All four define **the same** properties.
+1. **Add four blocks to `main.css`,** one for each academy, in the form
+   `[data-academy='jedi'] { --color-brand-600: …; … }`. All four must define **the same** properties,
+   so that no theme accidentally inherits a value from another.
 
-2. **Tell them apart on several levels.** Color alone isn't enough to distinguish Empire from
-   Sith — both are dark. Bring in radius (`--radius-card`), typeface (`--font-display`), and
-   letter spacing (`--tracking-display`) as well. A design is more than a color.
+2. **Distinguish the themes on several levels.** Colour alone does not separate the Empire from the Sith,
+   because both are dark. Vary the corner radius (`--radius-card`), the typeface (`--font-display`) and
+   the letter spacing (`--tracking-display`) as well. A design is more than a colour.
 
-3. **Don't forget `color-scheme`.** On the dark academies, `color-scheme: dark` belongs in the
-   block, or scrollbars and native form elements stay light.
+3. **Do not forget `color-scheme`.** For the dark academies, add `color-scheme: dark`. Otherwise
+   scrollbars and the browser's own form controls remain light.
 
-4. **`composables/useAcademyTheme.ts`.** There's a subtlety here worth seeing once:
+4. **Create `composables/useAcademyTheme.ts`.** It contains a subtlety that is worth seeing once:
 
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
@@ -55,9 +57,10 @@ on the page.
    }
    ```
 
-   A `ref` **inside** a composable function (like in `useGradeStats`) creates a fresh one on
-   every call. Both are correct — you just need to know which one you're writing. Same
-   distinction as the module `ref` in [chapter 07](07-login-mock.md).
+   This `ref` is declared **outside** the function, so it exists exactly once and is shared by everyone
+   who calls `useAcademyPreview`. A `ref` declared **inside** a composable, as in `useGradeStats`, is
+   created anew on every call. Both are correct; you only need to know which of the two you are writing.
+   It is the same distinction as with the module-level `ref` in [chapter 07](07-login-mock.md).
 
 5. **Set the attribute:**
 
@@ -67,68 +70,71 @@ on the page.
    })
    ```
 
-   `watchEffect` instead of `watch`, because its dependencies are detected on the first run,
-   and that first run happens immediately. Called once in `App.vue` — so it applies to the
-   whole app.
+   We use `watchEffect` rather than `watch` here, because it runs immediately and finds out by itself
+   which values it depends on. The function is called once in `App.vue`, so it applies to the whole app.
 
-6. **The preview on the sign-in screen.** The academy selector from
-   [chapter 15](15-four-academies.md) becomes the same `previewAcademyId` — replace the local
-   `ref` in `LoginView`:
+6. **Connect the preview on the sign-in screen.** The academy chosen on that screen, from
+   [chapter 15](15-four-academies.md), becomes this shared `previewAcademyId`. Replace the local `ref` in
+   `LoginView` with:
 
    ```ts
    const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
    ```
 
-   The template keeps its `v-model="selectedAcademyId"`, and the recoloring happens on its own.
+   The template keeps its `v-model="selectedAcademyId"`, and the page changes colour on its own.
 
-   Plus a detail you only notice once you try it: after signing in, the real academy has to be
-   remembered as the preview. Otherwise signing out is a visual jump — someone signing out of
-   Sith would otherwise land back in the bright Jedi design.
+   There is also a detail that you only notice when you try it: after signing in, the signed-in academy
+   has to be remembered as the preview. Otherwise signing out would cause a visual jump, and someone
+   leaving the Sith academy would suddenly find themselves in the bright Jedi design.
 
-7. **The flash on load.** Between the first paint and Vue's first tick, the page briefly sits
-   in the default palette. The fix is in the HTML, not in JavaScript:
-   `<html lang="en" data-academy="jedi">` in `index.html` sets the palette before the first line
-   of script runs — see
-   [Styling and theming](../concepts/12-styling-tailwind.md#the-flash-on-load). (Someone
-   signed in as Sith still sees Jedi for a split second on reload. Fixing that needs an inline
-   script that reads the session before the bundle loads — not worth it here.)
+7. **Prevent a flash while the page loads.** Between the first time the browser paints the page and the
+   moment Vue starts running, the page would briefly appear without a theme. The fix belongs in the HTML
+   and not in JavaScript: `<html lang="en" data-academy="jedi">` in `index.html` chooses a palette before
+   a single line of script has run (see
+   [Styling and theming](../concepts/12-styling-tailwind.md#the-flash-on-load)). Someone signed in as
+   Sith will still see the Jedi colours for a split second after a reload. Fixing that would require an
+   inline script that reads the session before the app loads, which is not worth it here.
 
-8. **The crests as inline SVG** per academy, with `fill="currentColor"`. That way they inherit
-   the text color and follow the theme automatically — you don't need an icon library for four
-   symbols. One component per crest in `components/emblems/`, and `AcademyEmblem.vue` picks one
-   through a `Record<AcademyId, …>` and `<component :is>`. Copy the four SVGs from
-   [`steps/18-academy-themes/src/components/emblems/`](../../../steps/18-academy-themes/src/components/emblems/);
-   drawing paths by hand is not the lesson. They appear in the nav, on the sign-in cards, and
-   in the banner.
+8. **Add the crests as inline SVG,** one per academy, with `fill="currentColor"`. They then take on the
+   text colour and follow the theme automatically, so you do not need an icon library for four symbols.
+   Create one component per crest in `components/emblems/`, and let `AcademyEmblem.vue` choose one with a
+   `Record<AcademyId, …>` and `<component :is>`. Copy the four SVG files from
+   [`steps/18-academy-themes/src/components/emblems/`](../../../steps/18-academy-themes/src/components/emblems/),
+   since drawing paths by hand is not what this chapter teaches. The crests appear in the navigation, on
+   the cards of the sign-in screen and in the banner.
 
-9. **A photo in the banner.** Copy the four images from
+9. **Add a photo to the banner.** Copy the four images from
    [`steps/18-academy-themes/public/backgrounds/`](../../../steps/18-academy-themes/public/backgrounds/)
-   into your `public/backgrounds/`. Files in `public/` are served as they are, at the root:
-   `/backgrounds/sith.jpg`. `AcademyBanner` puts the image underneath, a `bg-black/55` overlay
-   on top so white text stays readable, and the crest next to the name. The `<img>` gets
-   `alt=""` — it's decoration, and the name is right there as text.
+   into your own `public/backgrounds/`. Files in `public/` are served unchanged from the root of the
+   site, for example as `/backgrounds/sith.jpg`. In `AcademyBanner`, the image lies at the bottom, an
+   overlay with `bg-black/55` on top of it keeps white text readable, and the crest stands next to the
+   name. The `<img>` gets `alt=""`, because it is decoration and the name is already there as text.
 
 ## What's still simplified
 
+The themes are complete. A few things remain.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Names and mottos still live in the master data | they're language-dependent | [Chapter 21](21-i18n.md) |
-| No test that all four palettes are complete | tests are the next chapter | [Chapter 19](19-tests-vitest.md) |
-| Themes don't respond to `prefers-color-scheme` | the academy deliberately wins | — |
+| Names and mottos are still in the master data. | They depend on the language. | [Chapter 21](21-i18n.md) |
+| No test checks that all four themes are consistent. | Tests are the next chapter. | [Chapter 19](19-tests-vitest.md) |
+| The themes ignore the `prefers-color-scheme` setting. | The academy deliberately takes precedence. | — |
 
 ## Review
 
-- [ ] On the sign-in screen, the **whole** look changes when you switch academies
-- [ ] After signing in, the signed-in person's academy applies
-- [ ] Signing out doesn't cause a color jump
-- [ ] Empire and Sith are distinguishable with no labels at all
-- [ ] On the dark themes, scrollbars and date fields are dark
-- [ ] A reload shows no flash of the light palette
-- [ ] No component checks the academy to choose colors
+Before you continue, check that your app behaves as follows.
+
+- [ ] Choosing another academy on the sign-in screen changes the **whole** appearance.
+- [ ] After signing in, the theme of the signed-in person's academy applies.
+- [ ] Signing out does not cause a sudden change of colours.
+- [ ] You can tell the Empire and the Sith apart even without reading any text.
+- [ ] In the dark themes, scrollbars and form controls are dark too.
+- [ ] A reload does not flash an unthemed page.
+- [ ] No component checks the academy in order to choose colours.
 
 ## Commit
 
-The state runs — save it before you move on.
+Four academies now have their own look, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: four academy themes via data-academy"
@@ -136,9 +142,11 @@ git add -A && git commit -m "feat: four academy themes via data-academy"
 
 ## Further reading
 
-- [Concepts: Styling and theming](../concepts/12-styling-tailwind.md) — the four themes in detail
-- `reference/src/assets/main.css`, `reference/src/composables/useAcademyTheme.ts`
-- `reference/src/components/emblems/` — the four crests
+- [Concepts: Styling and theming](../concepts/12-styling-tailwind.md) looks at the four themes in
+  detail.
+- `reference/src/assets/main.css` and `reference/src/composables/useAcademyTheme.ts` show the finished
+  versions.
+- `reference/src/components/emblems/` contains the four crests.
 
 ## Code at the end of this chapter
 

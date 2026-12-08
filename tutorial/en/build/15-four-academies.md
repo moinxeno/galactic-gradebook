@@ -5,15 +5,15 @@
 
 ## Where you stand
 
-The app is functionally done: sign-in, roles, recording grades, cohort comparison, everything
-survives a reload. And all of it knows exactly **one** academy — it appears nowhere in the code,
-because there was nothing to tell apart.
+The application is functionally complete. It has a sign-in, two roles, grade entry and a cohort
+comparison, and everything survives a reload. All of it, however, knows exactly **one** academy. The
+academy does not even appear in the code, because there was nothing to tell apart.
 
 ## What's new
 
-The academy as a **dimension in the data model**. This is the most demanding chapter, and not
-because of its size — because a dimension pulled in after the fact surfaces in surprisingly
-many places.
+You make the academy a **dimension of the data model**. This is the most demanding chapter, not because
+of the amount of code but because a dimension that is added afterwards shows up in surprisingly many
+places. Experiencing that is one of the goals.
 
 ```mermaid
 flowchart TD
@@ -43,59 +43,59 @@ flowchart LR
 
 ## The path
 
-1. **`AcademyId` as a union, not a `string`:**
+1. **Define `AcademyId` as a union type, not as a `string`:**
 
    ```ts
    export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
    ```
 
-   That forces every mapping — color palette, crest, labels — to be complete, or the compiler
-   complains. A typo shows up at build time, not at runtime.
+   This forces every mapping, whether it is a colour palette, a crest or a set of labels, to cover all
+   four academies, or the compiler complains. A typo then shows up when you build, not while someone
+   uses the app.
 
-   The `Academy` itself carries everything worded as **data**: `name`, `shortName`, `motto`,
-   `lecturerLabel` ("Grand Master"), `studentLabel` / `studentPlural` ("Padawan" /
-   "Padawans"), `subjectLabel` ("Path"), and `gradeLabels: Record<Grade, string>`. A view then
-   reads `academy.studentPlural` instead of branching on the academy with `if`.
+   The `Academy` type holds everything that is wording, as **data**: `name`, `shortName`, `motto`,
+   `lecturerLabel` (for example "Grand Master"), `studentLabel` and `studentPlural` ("Padawan" and
+   "Padawans"), `subjectLabel` ("Path") and `gradeLabels: Record<Grade, string>`. A view can then read
+   `academy.studentPlural` instead of asking with `if` which academy it is dealing with.
 
-2. **`academyId` on `Person` and `Subject`.** From here on `npm run type-check` will show you
-   itself where something's still missing. Work the list down — that's the core of this
-   chapter.
+2. **Add `academyId` to `Person` and `Subject`.** From this point on, `npm run type-check` shows you
+   every place where something is still missing. Work through that list; it is the core of this chapter.
 
-3. **The grade book stays unchanged.** Two levels, no academy layer: the subject already
-   determines the academy, and a person belongs to exactly one. A third level of nesting would
-   be redundant and would have to be kept consistent on every change. If that surprises you,
-   read
-   [Domain model](../concepts/06-domain-model.md#why-the-grade-book-stays-as-it-is).
+3. **Leave the grade book unchanged.** It keeps its two levels, without a level for the academy. A
+   subject already determines the academy, and a person belongs to exactly one. A third level would
+   repeat information and would have to be kept consistent with every change. If that surprises you,
+   read [Domain model](../concepts/06-domain-model.md#why-the-grade-book-stays-as-it-is).
 
-4. **The central dividing line** — two functions in `seed.ts` that everything routes through:
+4. **Draw the dividing line in one place** with two functions in `seed.ts` that everything else goes
+   through:
 
    ```ts
    export function studentsOf(academyId: AcademyId): readonly Student[]
    export function subjectsOf(academyId: AcademyId): readonly Subject[]
    ```
 
-   Whenever "every trainee" is needed anywhere from now on, it almost always means
-   `studentsOf`.
+   From now on, whenever some code needs "all trainees", it almost always means `studentsOf`.
 
-5. **Adjust `createGradeBook`** (it now loops over `studentsOf(subject.academyId)`, and
-   `PREFILLED` gets two subjects per academy): for a subject, only **trainees from its own academy** get
-   entered. A Padawan never even shows up in an Imperial subject — the separation becomes a
-   property of the data structure instead of a matter of diligence in the views.
+5. **Adjust `createGradeBook`.** It now loops over `studentsOf(subject.academyId)`, and `PREFILLED`
+   gets two subjects for each academy. A subject only ever contains **trainees from its own academy**, so
+   a Padawan cannot even appear in an Imperial subject. The separation is now a property of the data
+   structure rather than something each view has to remember.
 
-6. **`lib/collection.ts` — the generic collection finally pays off.** So far you've been
-   writing `.filter().sort()` by hand everywhere. With four academies that turns into a
+6. **Write `lib/collection.ts`, now that a generic collection pays off.** So far you have written
+   `.filter().sort()` by hand wherever you needed it. With four academies this becomes a recurring
    pattern:
 
    ```ts
    students.filter((s) => s.academyId === id).sortBy((s) => s.lastName).all()
    ```
 
-   A generic class with `byId`, `find`, `filter`, `sortBy`, `map`, and `[Symbol.iterator]`. How
-   to build one is covered in [TypeScript](../concepts/03-typescript.md) and
-   [Domain model](../concepts/06-domain-model.md#the-generic-collection). Pull it in **after**
-   the first five steps, not before — that way you know exactly which methods you need.
+   Build a generic class with the methods `byId`, `find`, `filter`, `sortBy` and `map`, and with
+   `[Symbol.iterator]` so that it can be used in loops. The [TypeScript](../concepts/03-typescript.md)
+   and [Domain model](../concepts/06-domain-model.md#the-generic-collection) pages show how. Add it
+   **after** the first five steps and not before, because by then you know exactly which methods you
+   need.
 
-7. **`academy` in the `auth` store**, derived and never stored:
+7. **Add `academy` to the `auth` store,** derived and never stored:
 
    ```ts
    const academy = computed(() => {
@@ -104,16 +104,16 @@ flowchart LR
    })
    ```
 
-   This is the app's pivot point: which subjects are visible, who shows up in the cohort
-   comparison, what the design looks like later — it all follows from here.
+   This value is the pivot of the application. Which subjects are visible, who appears in the comparison
+   and, later, how the page looks all follow from it.
 
-8. **`rosterFor(subjectId)` in the `grades` store:** exactly one place that says which trainees
-   belong to a subject. `gradesForSubject`, `gradeMapForSubject` and `saveSubject` all route
-   through it. An unknown subject yields an empty list instead of a crash. Two more changes in
-   the store: `gradesForStudent(studentId, academyId)` lists only that academy's subjects, and
+8. **Add `rosterFor(subjectId)` to the `grades` store.** It is the one place that says which trainees
+   belong to a subject, and `gradesForSubject`, `gradeMapForSubject` and `saveSubject` all use it. For
+   an unknown subject it returns an empty list instead of crashing. Two further changes belong to the
+   store: `gradesForStudent(studentId, academyId)` only lists the subjects of that academy, and
    `studentCountOf(academyId)` gives the subject list its denominator.
 
-9. **The access check — the most important point in this chapter.** In both detail views:
+9. **Check access. This is the most important point of the chapter.** Both detail views need it:
 
    ```ts
    const subject = computed(() => {
@@ -124,69 +124,73 @@ flowchart LR
    })
    ```
 
-   In `GradeEntryView`, the trainee list becomes a `computed` as well — `roster` follows the
-   subject instead of being the fixed `students` array.
+   In `GradeEntryView`, the list of trainees also becomes a `computed` called `roster`, which follows the
+   subject instead of being a fixed array.
 
-   > **This is not a hypothetical case.** While building the reference, this exact check was
-   > missing at first: `byId` finds *any* subject, and the ID comes from the URL. A recruit
-   > could view the Sith cohort comparison through the address bar. Whenever an identifier
-   > comes from the URL, it comes with the question: *is this person even allowed to see it?*
+   > **This is not a hypothetical problem.** While the reference app was being built, exactly this check
+   > was missing at first. `byId` finds *any* subject, and the ID comes from the URL, so a recruit could
+   > view the comparison of a Sith class by typing its address. Whenever an identifier comes from the
+   > URL, ask: *is this person allowed to see it at all?*
 
-10. **Fill in the master data:** four academies, one instructor each, ten trainees each, six
-    subjects each. Last names must be **unique across academies** — sign-in searches a single
-    collection. Typing 40 names teaches nothing: copy `academies.ts`, `lecturers.ts`,
-    `students.ts` and `subjects.ts` from
-    [`steps/15-four-academies/src/data/`](../../../steps/15-four-academies/src/data/).
+10. **Fill in the master data:** four academies with one instructor, ten trainees and six subjects each.
+    Last names have to be **unique across all academies**, because the sign-in searches a single list.
+    Typing forty names teaches you nothing, so copy `academies.ts`, `lecturers.ts`, `students.ts` and
+    `subjects.ts` from [`steps/15-four-academies/src/data/`](../../../steps/15-four-academies/src/data/).
 
-11. **Make the academy selectable on the sign-in screen.** Four real radio buttons
-    (`<input type="radio">` inside a `<fieldset>` with a `<legend>`), not four `<button>`s:
-    grouping, arrow-key navigation, and focus behavior all come from the browser this way. A
-    `selectedAcademyId` ref holds the choice; the accounts list becomes
+11. **Let visitors choose an academy on the sign-in screen.** Use four real radio buttons
+    (`<input type="radio">` inside a `<fieldset>` with a `<legend>`) rather than four `<button>`
+    elements. The browser then provides the grouping, the navigation with arrow keys and the focus
+    behaviour for free. A `selectedAcademyId` ref holds the choice, the list of accounts becomes
     `computed(() => accessEntriesFor(selectedAcademyId.value))`, and the instructor's entry shows
-    `selectedAcademy.lecturerLabel` instead of "(instructor)". In
-    [chapter 18](18-academy-themes.md) the same choice switches the design.
+    `selectedAcademy.lecturerLabel` instead of "(instructor)". In [chapter 18](18-academy-themes.md) the
+    same choice will also switch the design.
 
-12. **Let the views speak the academy's language.** Table headers and tiles read
-    `academy.subjectLabel`, the comparison talks about `academy.studentPlural`, the empty
-    dashboard about `academy.lecturerLabel`, and `gradeLabel(grade, academy?.gradeLabels)`
-    passes the academy's table. The subject list and the dashboard get a heading with the
-    academy's name and motto; the nav shows its `shortName`.
+12. **Let the views use the academy's own words.** Table headers and tiles read `academy.subjectLabel`,
+    the comparison talks about `academy.studentPlural`, the empty dashboard mentions
+    `academy.lecturerLabel`, and `gradeLabel(grade, academy?.gradeLabels)` passes the academy's table
+    along. The subject list and the dashboard get a heading with the academy's name and motto, and the
+    navigation shows its `shortName`.
 
-    For plurals, the views append an `s`: `` `${academy.subjectLabel}s` ``. Sign in as
-    `organa` and look at the tile: **"Classs"**. That's deliberate — a naive plural is a
-    classic, and [chapter 21](21-i18n.md) fixes it properly.
+    For plurals, the views simply append an `s`, as in `` `${academy.subjectLabel}s` ``. Sign in as
+    `organa` and look at the tile, which reads **"Classs"**. This is deliberate: a naive plural is a
+    classic mistake, and [chapter 21](21-i18n.md) fixes it properly.
 
 ### Polish
 
-The academy cards on the sign-in screen:
-`grid gap-3 sm:grid-cols-2` lays them out — one column on a phone, two from `sm` up. The
-selected card gets `border-sky-600 ring-1 ring-sky-600`, the others `hover:bg-slate-50`. The
-`<input>` itself is `sr-only`: invisible, but still there for the keyboard and screen readers.
-The mottos are `text-xs italic text-slate-500`.
+The cards for choosing an academy are arranged with `grid gap-3 sm:grid-cols-2`, so there is one column
+on a phone and two on wider screens. The selected card gets `border-sky-600 ring-1 ring-sky-600`, and
+the others react with `hover:bg-slate-50`. The radio button itself is hidden with `sr-only`, which makes
+it invisible while keyboard users and screen readers can still reach it. The mottos are set in
+`text-xs italic text-slate-500`.
 
 ## What's still simplified
 
+The separation works. Appearance and wording come next.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| All four academies look the same | theming gets its own chapter | [Chapter 18](18-academy-themes.md) |
-| Names, mottos and labels live in `academies.ts` | one language — they move to the locale files later | [Chapter 21](21-i18n.md) |
-| Plurals are `+ 's'` ("Classs") | a real plural needs pluralization rules | [Chapter 21](21-i18n.md) |
-| Views repeat their own `<table>` and buttons | base components come next | [Chapter 16](16-base-components.md) |
-| No test locks the separation in | tests get their own chapter | [Chapter 19](19-tests-vitest.md) |
+| All four academies look the same. | Theming gets its own chapter. | [Chapter 18](18-academy-themes.md) |
+| Names, mottos and labels are written in `academies.ts`. | There is only one language. Later they move into the language files. | [Chapter 21](21-i18n.md) |
+| Plurals are formed by appending `s` ("Classs"). | A correct plural needs rules for each language. | [Chapter 21](21-i18n.md) |
+| Each view repeats its own `<table>` and buttons. | Base components come next. | [Chapter 16](16-base-components.md) |
+| No test guards the separation. | Tests get their own chapter. | [Chapter 19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] Four academies on the sign-in screen, the accounts list shows only the matching accounts
-- [ ] As a Jedi instructor you see **six** subjects, not 24
-- [ ] *Fill at random* fills **ten** fields, not 40
-- [ ] The cohort comparison shows ten grades — your own year
-- [ ] `/lecturer/subjects/f07` (a Sith subject) as a Jedi → the same message as `f99`
-- [ ] `/student/grades/f07` as a Jedi, likewise
-- [ ] `npm run type-check` is clean, and you haven't used `as` anywhere to force it green
+Before you continue, check that your app behaves as follows.
+
+- [ ] The sign-in screen offers four academies, and the list of accounts shows only the matching ones.
+- [ ] A Jedi instructor sees **six** subjects, not 24.
+- [ ] *Fill at random* fills **ten** fields, not 40.
+- [ ] The comparison covers ten grades, which is the trainee's own year.
+- [ ] As a Jedi, opening `/lecturer/subjects/f07`, which is a Sith subject, shows the same message as
+      `f99`.
+- [ ] The same is true for `/student/grades/f07` when you are signed in as a Jedi trainee.
+- [ ] `npm run type-check` finishes without errors, and you have not used `as` anywhere to force it.
 
 ## Commit
 
-The state runs — save it before you move on.
+The academy is now part of the data model, which is a milestone worth saving.
 
 ```bash
 git add -A && git commit -m "feat: four academies as a dimension in the data model"
@@ -194,8 +198,10 @@ git add -A && git commit -m "feat: four academies as a dimension in the data mod
 
 ## Further reading
 
-- [Concepts: Domain model](../concepts/06-domain-model.md) — the academy as a dimension, `Collection<T>`
-- [Concepts: TypeScript](../concepts/03-typescript.md) — generics and constraints, for `Collection<T>`
+- [Concepts: Domain model](../concepts/06-domain-model.md) discusses the academy as a dimension and the
+  `Collection<T>` class.
+- [Concepts: TypeScript](../concepts/03-typescript.md) explains generics and constraints, which you need
+  for `Collection<T>`.
 
 ## Code at the end of this chapter
 

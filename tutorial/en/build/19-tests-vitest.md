@@ -5,13 +5,13 @@
 
 ## Where you stand
 
-The app is done and looks good. Nothing is locked in — every change to `seed.ts` or a store
-gets checked by hand, by clicking around.
+The app is complete and looks good. Nothing protects it, though: after every change to `seed.ts` or a
+store, you have to check by clicking around that everything still works.
 
 ## What's new
 
-Vitest, and tests in the order that pays off most: pure functions first, then stores, then
-components last.
+You add Vitest and write tests in the order that pays off most, which is pure functions first, then
+stores and finally components.
 
 ```mermaid
 flowchart TD
@@ -25,93 +25,101 @@ flowchart TD
 
 ## The path
 
-1. **Set up.** The last batch of tools:
+1. **Set up the tools.** This is the last group of packages you install for building the app:
 
    ```bash
    npm install -D vitest @vue/test-utils jsdom @types/jsdom @vitest/eslint-plugin
    ```
 
-   Then the wiring, file by file:
+   Then connect them, one file at a time.
 
-   - `vitest.config.ts` — `mergeConfig(viteConfig, defineConfig({ test: { environment: 'jsdom', setupFiles: ['./vitest.setup.ts'] } }))`.
-     Merging keeps the plugins and the `@/` alias in one place. Import the Vite config as
-     `'./vite.config.ts'` — with `"module": "nodenext"` in `tsconfig.node.json` the extension
-     is required — and add `vitest.config.ts` to that file's `include`.
-   - `tsconfig.vitest.json` — extends `tsconfig.app.json`, includes only
-     `src/**/__tests__/*` (plus `vitest.setup.ts`), with `"types": ["node", "jsdom", "vite/client"]`.
-     Add it to the `references` in `tsconfig.json`, and exclude the tests from
-     `tsconfig.app.json` so each file is checked exactly once.
-   - `vitest.setup.ts` — see step 5.
-   - `package.json` — `"test:unit": "vitest run"` and `"test:watch": "vitest"`.
-   - Lint rules for tests: `pluginVitest.configs.recommended` for `src/**/__tests__/*` in
-     `eslint.config.ts`, `"vitest"` in the `plugins` of `.oxlintrc.json`.
-   - `.gitignore` — `coverage`.
+   - `vitest.config.ts` combines your Vite configuration with the test settings, using
+     `mergeConfig(viteConfig, defineConfig({ test: { environment: 'jsdom', setupFiles: ['./vitest.setup.ts'] } }))`.
+     Merging means that the plugins and the `@/` alias are defined in only one place. Import the Vite
+     configuration as `'./vite.config.ts'`, including the extension, which `"module": "nodenext"` in
+     `tsconfig.node.json` requires, and add `vitest.config.ts` to the `include` list of that file.
+   - `tsconfig.vitest.json` extends `tsconfig.app.json`, includes only `src/**/__tests__/*` and
+     `vitest.setup.ts`, and sets `"types": ["node", "jsdom", "vite/client"]`. Add it to the `references`
+     in `tsconfig.json`, and exclude the tests in `tsconfig.app.json`, so that every file is checked
+     exactly once and test-only types do not leak into the app.
+   - `vitest.setup.ts` is explained in step 5.
+   - In `package.json`, add the scripts `"test:unit": "vitest run"` and `"test:watch": "vitest"`.
+   - For lint rules in tests, add `pluginVitest.configs.recommended` for `src/**/__tests__/*` to
+     `eslint.config.ts`, and add `"vitest"` to the `plugins` in `.oxlintrc.json`.
+   - Add `coverage` to `.gitignore`.
 
-   Tests live next to the code in `__tests__/` folders: `src/lib/__tests__/grades.spec.ts` and
-   so on.
+   The tests live next to the code they check, in folders named `__tests__/`, for example
+   `src/lib/__tests__/grades.spec.ts`.
 
-2. **Start with `lib/`.** Pure functions, no setup, green immediately. The cases that matter
-   are the edges:
+2. **Begin with `lib/`.** Pure functions need no setup, so these tests pass quickly and give you
+   confidence. The interesting cases are the edges:
 
-   - `average([])` → `null`, not `NaN`
-   - `average([1, null, 3])` → `2` — `null` doesn't count
-   - `parseGrade('')` → `null`, `parseGrade('9')` → `undefined`, `parseGrade('2,0')` → `2`
-   - `toUsername('Sabé')` → `sabe`, `toUsername('Groß')` → `gross`
-   - `fullName({ firstName: 'Yoda', lastName: 'Yoda' })` → `Yoda`
+   - `average([])` returns `null` and not `NaN`.
+   - `average([1, null, 3])` returns `2`, because `null` does not count.
+   - `parseGrade('')` returns `null`, `parseGrade('9')` returns `undefined` and `parseGrade('2,0')`
+     returns `2`.
+   - `toUsername('Sabé')` returns `sabe`, and `toUsername('Groß')` returns `gross`.
+   - `fullName({ firstName: 'Yoda', lastName: 'Yoda' })` returns `Yoda`.
 
-3. **Then the stores.** Pinia needs a fresh instance per test:
+3. **Then test the stores.** Pinia needs a fresh instance before each test:
 
    ```ts
    beforeEach(() => setActivePinia(createPinia()))
    ```
 
-   And `localStorage` has to be empty between tests, or one test drags the previous one's state
-   along. This is exactly why it mattered that `createGradeBook()` is a **function** and not an
-   exported constant ([chapter 04](04-seed-and-types.md)).
+   `localStorage` also has to be emptied between tests, otherwise one test inherits the state of the
+   previous one. This is the reason why it mattered that `createGradeBook()` is a **function** and not an
+   exported constant, as decided in [chapter 04](04-seed-and-types.md). Good cases to test are a
+   successful sign-in, a wrong password (an error is set and nobody is signed in), an unknown username
+   (**the same** message) and signing out.
 
-   Worth testing: a successful sign-in, a wrong password (`error` set, not signed in), an
-   unknown username (**the same** message), signing out.
+4. **Write a test that protects the central rule.** The most valuable test of the project is not the one
+   for `average`. It is the test of the separation between academies: `studentsOf('jedi')` contains
+   nobody from another academy, and `createGradeBook()` never puts Sith trainees into a Jedi subject.
+   This is the rule that is most likely to break by accident during a restructuring.
 
-4. **A test that locks in the domain promise.** The most valuable test in the whole project
-   isn't the one on `average` — it's the one on academy separation: `studentsOf('jedi')`
-   contains nobody from another academy, and `createGradeBook()` never enters Sith trainees for
-   a Jedi subject. That's the rule most likely to break by accident during a refactor.
+5. **Test components last,** and only those with real behaviour.
 
-5. **Components last**, and only the ones with real behavior in them:
+   - `GradeInput` is tested for its central promise: typing a `9` produces **no** `update:modelValue`,
+     and an empty field produces one with `null`.
+   - `BaseDialog` is tested to open and close, and to report back when the browser closes it, which is
+     what the Escape key does.
 
-   - `GradeInput` — checks the central promise: a `9` produces **no** `update:modelValue`, an
-     empty input produces one with `null`.
-   - `BaseDialog` — opens and closes, and reports back when the browser closes it (that's what
-     Escape does).
+   `BaseDialog` first runs into a gap in jsdom, the simulated browser used by the tests, which has no
+   `showModal()` and no `close()`. Fill this gap with a few lines in `vitest.setup.ts`, that is, in the
+   test environment and not in the component. Production code should not carry extra weight for a
+   problem that only tests have.
 
-   `BaseDialog` hits a gap in jsdom first: it has no `showModal()` and no `close()`. Fix that
-   in `vitest.setup.ts`, the test environment, with a few lines of polyfill — not in the
-   component. Production code shouldn't carry ballast for a problem only tests have.
+   Test what a user sees and does rather than the internal structure of a component. Check the visible
+   text with `wrapper.text()` and act with `trigger('click')`, instead of reaching for internal
+   variables.
 
-   Test what the user sees and does, not the internal structure. `findByText` and
-   `trigger('click')` instead of reaching into `vm.internalCounter`.
-
-6. **Wire it into CI** — at the latest in [chapter 20](20-build-deployment.md).
+6. **Run the tests automatically** in a CI pipeline, at the latest in
+   [chapter 20](20-build-deployment.md).
 
 ## What's still simplified
 
+The test suite is deliberately modest.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| No end-to-end tests | Playwright would be its own tutorial | — |
-| No coverage threshold | a number is no substitute for judgment | — |
-| Views are untested | they're almost all presentation | — |
+| There are no end-to-end tests. | Playwright would be a tutorial of its own. | — |
+| There is no minimum coverage. | A number does not replace judgement. | — |
+| The views are not tested. | They are almost entirely presentation. | — |
 
 ## Review
 
-- [ ] `npm run test:unit` is clean and runs in a few seconds
-- [ ] Change `average` so empty lists return `0` → a test goes red
-- [ ] Move a trainee in `students.ts` to a different academy → the separation test goes red
-- [ ] Tests pass in any order, and individually (`-t`) too
-- [ ] No test touches `localStorage` without clearing it first
+Before you continue, check that your tests behave as follows.
+
+- [ ] `npm run test:unit` passes and runs in a few seconds.
+- [ ] If you change `average` so that an empty list returns `0`, a test fails.
+- [ ] If you move a trainee in `students.ts` to another academy, a test of the separation fails.
+- [ ] The tests pass in any order, and each also passes on its own (with `-t`).
+- [ ] No test uses `localStorage` without clearing it first.
 
 ## Commit
 
-The state runs — save it before you move on.
+Your app now has a safety net, so save this state.
 
 ```bash
 git add -A && git commit -m "test: Vitest for lib, stores, and components"
@@ -119,9 +127,9 @@ git add -A && git commit -m "test: Vitest for lib, stores, and components"
 
 ## Further reading
 
-- [Concepts: Tests](../concepts/13-tests-vitest.md) — Vitest, store tests, component tests
-- The listing below has all nine test files — read them for the comments, not just the
-  assertions
+- [Concepts: Tests](../concepts/13-tests-vitest.md) covers Vitest, store tests and component tests.
+- The listing below contains all nine test files. Read them for their comments as well as their
+  assertions.
 
 ## Code at the end of this chapter
 

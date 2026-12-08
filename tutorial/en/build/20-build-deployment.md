@@ -5,12 +5,13 @@
 
 ## Where you stand
 
-The app runs in the dev server and is tested. You've never shipped anything yet — and the dev
-server is not a web server.
+The app runs in the development server and is tested. You have not shipped anything yet, and the
+development server is not meant to be used as a web server for real visitors.
 
 ## What's new
 
-A production build, a container with nginx, and a CI that checks both.
+You create a production build, put it into a container with the web server nginx, and add a CI pipeline
+that checks both.
 
 ```mermaid
 flowchart LR
@@ -22,31 +23,31 @@ flowchart LR
 
 ## The path
 
-1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"` —
-   type-check, then build, one after the other. Replace it with two scripts:
+1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
+   the types and then builds, one after the other. Replace it with two scripts:
 
    ```json
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
    ```
 
-   `run-p` (from `npm-run-all2`, there since chapter 02) runs both **in parallel** and fails if
-   either fails. `{@}` passes arguments through: `npm run build -- --mode staging` reaches
-   `vite build`.
+   `run-p` comes from `npm-run-all2`, which you installed in chapter 02. It runs both tasks **in
+   parallel** and fails if either of them fails, which saves time. The placeholder `{@}` passes arguments
+   on, so that `npm run build -- --mode staging` reaches `vite build`.
 
-   Then run `npm run build` and look at the output. Look inside `dist/assets/` — you'll see the individual
-   chunks for the views, produced by the `() => import(...)` from
-   [chapter 06](06-router-two-views.md).
+   Now run `npm run build` and look into `dist/assets/`. You will find a separate file for each view,
+   which is the result of the `() => import(...)` from [chapter 06](06-router-two-views.md).
 
-2. **`npm run preview`** — that's the state real users get. Click all the way through it once.
-   This is usually where you notice what only worked in dev mode: missing assets, absolute
-   paths, a `console.log` that shouldn't be there.
+2. **Run `npm run preview`.** This shows the version that real users receive, so click through all of it
+   once. This is where you usually discover things that only worked in development, such as missing
+   assets, absolute paths or a `console.log` that should not be there.
 
-3. **The `Containerfile` in two stages**, plus a `.containerignore` that keeps `node_modules`,
-   `dist`, `.git` and friends out of the build context. Node to build first, then a lean image that only copies
-   in `dist/`. Skip that split and you drag `node_modules` into production.
+3. **Write a `Containerfile` with two stages,** and a `.containerignore` that keeps `node_modules`,
+   `dist`, `.git` and similar folders out of the build. The first stage uses Node to build the app, and
+   the second is a small image that only receives the contents of `dist/`. Without this separation you
+   would ship `node_modules` to production.
 
-4. **`nginx.conf` — and the rule without which an SPA is broken:**
+4. **Configure `nginx.conf`, including the rule without which a single-page app is broken:**
 
    ```nginx
    location / {
@@ -54,53 +55,62 @@ flowchart LR
    }
    ```
 
-   Without it, visiting `/lecturer/subjects/f01` directly gives a 404 — that file genuinely
-   doesn't exist. The router needs to get the path, not the filesystem lookup.
+   Without it, opening `/lecturer/subjects/f01` directly gives a "404 Not Found", because no such file
+   exists on the server. Only the router in the browser knows this address, so the server has to answer
+   with the app and let the router take over.
 
-5. **Set caching correctly:** the files in `assets/` carry a hash in their name and can be
-   cached for a long time; `index.html` must **not** be, or returning visitors get stuck on
-   the old app forever.
+5. **Set up caching correctly.** The files in `assets/` have a hash of their content in the name, so they
+   can be cached for a long time: if the content changes, the name changes too. `index.html` must **not**
+   be cached, because it points to those files, and returning visitors would otherwise be stuck on the
+   old version.
 
-6. **CI:** `.github/workflows/ci.yml` runs `lint`, `type-check`, `test:unit`, `build` on every
-   push — in that order, so the fastest check fails first. One extra step after `lint`:
-   `git diff --exit-code`. Your `lint` script runs with `--fix`; in CI a fix means the commit
-   wasn't clean, and that should go red rather than pass silently. The workflow is for GitHub;
-   other platforms look different but run the same four commands.
+6. **Add a CI pipeline.** The file `.github/workflows/ci.yml` runs `lint`, `type-check`, `test:unit` and
+   `build` on every push, in that order, so that the fastest check fails first. There is one extra step
+   after `lint`, namely `git diff --exit-code`. Your `lint` script runs with `--fix`, so if it changed
+   anything in CI, the commit was not clean, and the pipeline should fail rather than pass silently. The
+   workflow is written for GitHub. Other platforms look different but run the same commands.
 
-7. **Actually start it once** — on your machine, outside the dev container:
+7. **Start the result once for real,** on your machine and outside the dev container. First build the
+   image:
 
    ```bash
    podman build -t my-gradebook .
    ```
 
+   Then run it:
+
    ```bash
    podman run --rm -p 8080:80 my-gradebook
    ```
 
-   Open `http://localhost:8080`, and don't forget to visit a deep URL like
-   `http://localhost:8080/lecturer/subjects/f03` directly.
+   Open `http://localhost:8080`, and remember to open a deep address such as
+   `http://localhost:8080/lecturer/subjects/f03` directly as well.
 
 ## What's still simplified
 
+The deployment covers the essentials.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| No backend, everything in the browser | that's the project's scope | — |
-| No environment variables | there's nothing to configure | — |
-| No deployment target | starting the container is proof enough | — |
+| There is no backend, and everything happens in the browser. | That is the scope of this project. | — |
+| There are no environment variables. | There is nothing to configure. | — |
+| There is no target to deploy to. | Starting the container is proof enough. | — |
 
 ## Review
 
-- [ ] `npm run build` runs through and aborts on a type error
-- [ ] `dist/assets/` holds several JS files, not one big one
-- [ ] `npm run preview` behaves like the dev server
-- [ ] In the container: visiting `/lecturer/subjects/f01` directly serves the app, not a 404
-- [ ] Reloading on a deep URL works
-- [ ] `index.html` is **not** cached for long, per the response headers
-- [ ] CI goes red when you break a test
+Before you continue, check that your build behaves as follows.
+
+- [ ] `npm run build` completes, and it stops if there is a type error.
+- [ ] `dist/assets/` contains several JavaScript files rather than one large one.
+- [ ] `npm run preview` behaves like the development server.
+- [ ] In the container, opening `/lecturer/subjects/f01` directly shows the app and not a 404.
+- [ ] Reloading on such a deep address works.
+- [ ] According to the response headers, `index.html` is **not** cached for a long time.
+- [ ] The CI pipeline fails when you break a test.
 
 ## Commit
 
-The state runs — save it before you move on.
+Your app can now be shipped, so save this state.
 
 ```bash
 git add -A && git commit -m "build: production build and container with nginx"
@@ -108,8 +118,9 @@ git add -A && git commit -m "build: production build and container with nginx"
 
 ## Further reading
 
-- [Concepts: Build and deployment](../concepts/14-build-deployment.md) — build, Containerfile, nginx, CI
-- `reference/Containerfile`, `reference/nginx.conf`
+- [Concepts: Build and deployment](../concepts/14-build-deployment.md) covers the build, the
+  Containerfile, nginx and CI.
+- `reference/Containerfile` and `reference/nginx.conf` show the finished files.
 
 ## Code at the end of this chapter
 

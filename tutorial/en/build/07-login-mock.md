@@ -5,12 +5,15 @@
 
 ## Where you stand
 
-Two routes, both open. Whoever opens the app lands straight in the subject list.
+Your app has two routes, and both are open to everyone. Whoever visits it lands directly in the
+subject list.
 
 ## What's new
 
-A sign-in screen with two fields and a button. The button checks **nothing** — it sets a flag
-and navigates on. That's the whole point of this chapter: the flow first, the logic later.
+You add a sign-in screen with two fields and a button. The button checks **nothing** yet; it merely
+remembers that someone signed in and moves on to the list. This is intentional. By building the flow
+first and the logic later, you can concentrate on how the screens connect before you have to think
+about passwords.
 
 ```mermaid
 flowchart TD
@@ -23,7 +26,8 @@ flowchart TD
 
 ## The path
 
-1. **`src/session.ts`** — a single `ref`, deliberately outside any component:
+1. **Create `src/session.ts`.** The app needs to remember whether someone is signed in, and more than
+   one component needs to know it. For now, a single `ref` outside any component does the job:
 
    ```ts
    import { ref } from 'vue'
@@ -35,12 +39,14 @@ flowchart TD
    export const isAuthenticated = ref(false)
    ```
 
-   That a module-level `ref` behaves differently from one inside a function isn't an
-   incidental detail — you'll need the same distinction again in
+   Because the `ref` is declared at the top level of a module and not inside a function, it exists
+   exactly once, and every file that imports it sees the same value. This difference between a `ref`
+   at module level and one inside a function is not an incidental detail. You will meet it again in
    [chapter 18](18-academy-themes.md).
 
-2. **`src/views/LoginView.vue`** with a real `<form>`, two `<input>`s, and a submit button.
-   The script and the bare structure — the full file with classes is in the listing:
+2. **Create `src/views/LoginView.vue`** with a real `<form>`, two `<input>` fields and a submit
+   button. The following shows the script and the bare structure; the complete file with its classes
+   is in the listing:
 
    ```vue
    <script setup lang="ts">
@@ -68,50 +74,61 @@ flowchart TD
    </template>
    ```
 
-3. **Add the `/login` route** and redirect `/` there instead of to the subject list.
+   Using a real `<form>` matters. The browser then submits it when the user presses Enter in a field,
+   and password managers recognise it as a sign-in form. The `autocomplete` attributes tell them which
+   field is which.
 
-4. **Put a sign-out button** next to the heading in `App.vue`, shown with
-   `v-if="isAuthenticated"`: `isAuthenticated.value = false` and
-   `router.push({ name: 'login' })`. Note that the import is the same `isAuthenticated` as in
-   `LoginView` — one `ref`, two files.
+3. **Add the `/login` route,** and change the redirect for `/` so that it points there instead of to
+   the subject list. A visitor now starts at the sign-in screen.
 
-5. **Click through the flow** until it feels right: sign in → list → subject → back → sign out
-   → sign in. Only once that sits does [chapter 08](08-auth-store.md) add the actual check.
+4. **Add a sign-out button** next to the heading in `App.vue`, and show it only while someone is
+   signed in with `v-if="isAuthenticated"`. When it is clicked, set `isAuthenticated.value = false`
+   and call `router.push({ name: 'login' })`. Notice that this is the same `isAuthenticated` that
+   `LoginView` imports. The two files share one value, which is the whole point of declaring it in a
+   module of its own.
+
+5. **Click through the whole flow** until it feels right: sign in, look at the list, open a subject,
+   go back, sign out and sign in again. Only when this works smoothly does
+   [chapter 08](08-auth-store.md) add the actual check. If something about the flow bothers you, it is
+   much easier to change it now than once there is logic attached to it.
 
 ### Polish
 
-A form that looks like a form:
-
-- the card: `mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6` — `max-w-sm`
-  keeps it narrow, `mx-auto` centers it
-- `<label class="block text-sm font-medium">` around each input, the input itself
-  `mt-1 block w-full rounded border border-slate-300 px-3 py-2`. The label *wraps* the
-  input, so clicking the text focuses the field — no `for`/`id` needed.
-- `space-y-4` on the `<form>`, `w-full` on the button
+Small details make the screen look like a proper sign-in form. The card uses
+`mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6`, where `max-w-sm` keeps it narrow
+and `mx-auto` centres it. Each input is wrapped in `<label class="block text-sm font-medium">`, and
+the input itself gets `mt-1 block w-full rounded border border-slate-300 px-3 py-2`. Because the label
+*wraps* the input, clicking the text moves the cursor into the field, and you need no `for` and `id`
+attributes. Finally, `space-y-4` spaces the parts of the `<form>`, and `w-full` makes the button span
+the card.
 
 ## What's still simplified
 
+At this point the sign-in is only a stage set. The table lists what is missing.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Any input is accepted, even empty | the flow comes before the rule | [Chapter 08](08-auth-store.md) |
-| `isAuthenticated` is a loose module `ref` | a store only pays off with more than one field | [Chapter 08](08-auth-store.md) |
-| There's no role and no person | that needs the master data | [Chapter 08](08-auth-store.md) |
-| Protected URLs are still directly reachable | guards get their own chapter | [Chapter 09](09-router-guards.md) |
-| A reload signs you out | persistence comes later | [Chapter 12](12-localstorage-composable.md) |
-| No error text on the form | there's no error case yet | [Chapter 08](08-auth-store.md) |
+| Any input is accepted, even an empty one. | We are building the flow before the rules. | [Chapter 08](08-auth-store.md) |
+| `isAuthenticated` is a loose `ref` in a module. | A store only pays off once there is more than one value. | [Chapter 08](08-auth-store.md) |
+| The app knows no role and no person. | That requires the master data. | [Chapter 08](08-auth-store.md) |
+| Protected URLs can still be opened directly. | Route guards get a chapter of their own. | [Chapter 09](09-router-guards.md) |
+| A reload signs you out. | Saving data comes later. | [Chapter 12](12-localstorage-composable.md) |
+| The form shows no error message. | Nothing can fail yet. | [Chapter 08](08-auth-store.md) |
 
 ## Review
 
-- [ ] `/` lands on `/login`
-- [ ] The button leads into the subject list — even with empty fields
-- [ ] The Enter key in the password field submits the form
-- [ ] Signing out leads back to `/login`
-- [ ] `/lecturer/subjects` is directly reachable without signing in (expected — that's
-      [chapter 09](09-router-guards.md))
+Before you continue, check that your app behaves as follows.
+
+- [ ] Visiting `/` takes you to `/login`.
+- [ ] The button leads to the subject list, even when both fields are empty.
+- [ ] Pressing Enter in the password field submits the form.
+- [ ] Signing out brings you back to `/login`.
+- [ ] You can still open `/lecturer/subjects` directly without signing in. This is expected, and
+      [chapter 09](09-router-guards.md) changes it.
 
 ## Commit
 
-The state runs — save it before you move on.
+The flow works from end to end, so save this state before you add real logic.
 
 ```bash
 git add -A && git commit -m "feat: sign-in screen with no validation"
@@ -119,8 +136,9 @@ git add -A && git commit -m "feat: sign-in screen with no validation"
 
 ## Further reading
 
-- [Concepts: Router](../concepts/07-router.md) — programmatic navigation, named routes
-- [Concepts: Components](../concepts/05-components.md) — why a real `<form>` and not `@click`
+- [Concepts: Router](../concepts/07-router.md) explains how to navigate from code and why we use
+  named routes.
+- [Concepts: Components](../concepts/05-components.md) has more on forms and events.
 
 ## Code at the end of this chapter
 

@@ -5,13 +5,16 @@
 
 ## Where you stand
 
-Subject list and grade form both live in `App.vue`, switched by a `ref`. A reload throws you
-back to the list, and there's no such thing as a link to a single subject.
+The subject list and the grade form both live in `App.vue`, and a `ref` decides which of the two
+you see. This works, but the browser knows nothing about it. If you reload the page, you are thrown
+back to the list, the back button does not help, and there is no way to send someone a link to a
+single subject.
 
 ## What's new
 
-vue-router with two routes. `App.vue` becomes the shell, the two views move to `src/views/`.
-Still no sign-in.
+You solve these problems with a router, which connects URLs to views. In this chapter you add
+vue-router with two routes, move the two screens into their own files under `src/views/`, and turn
+`App.vue` into a shell that surrounds them. There is still no sign-in.
 
 ```mermaid
 flowchart TD
@@ -35,14 +38,17 @@ flowchart LR
 
 ## The path
 
-1. **Install and wire it up.** The router is a runtime library — it ships to the browser — so
-   this time **without** `-D`:
+1. **Install and wire it up.** Unlike the tools you installed so far, the router is part of the
+   application itself: its code is sent to the browser and runs there. For that reason you install
+   it **without** `-D`:
 
    ```bash
    npm install vue-router
    ```
 
-   It lands under `dependencies` in `package.json`, not `devDependencies`. Then in `main.ts`:
+   You will find it under `dependencies` in `package.json`, not under `devDependencies`. Installing
+   the package is not enough, though, because your app also has to know about the router. Register
+   it in `main.ts` before the app is mounted:
 
    ```ts
    import router from './router'
@@ -52,11 +58,15 @@ flowchart LR
    app.mount('#app')
    ```
 
-   `App.vue` shrinks to the heading and `<RouterView />` — the spot where the router renders
-   whatever view matches the URL.
+   `app.use` makes the router available to every component. `App.vue` can now shrink to the heading
+   and a single `<RouterView />`. This element is a placeholder: the router renders whichever view
+   matches the current URL in that spot, while everything around it stays on screen.
 
-2. **`src/router/index.ts`** with `createWebHistory`, a redirect from `/` to the list, and the
-   two routes. For the second one:
+2. **Define the routes.** Create `src/router/index.ts`. This file is the one place that says which
+   URL shows which view. It uses `createWebHistory`, which gives you normal-looking paths such as
+   `/lecturer/subjects` instead of paths with a `#` in them. It also contains a redirect from `/`
+   to the subject list, so that visitors of the start page do not end up on an empty screen, and
+   the two routes. The second route deserves a closer look:
 
    ```ts
    {
@@ -67,60 +77,90 @@ flowchart LR
    }
    ```
 
-   `props: true` passes the route parameter in as a prop. The view then never calls
-   `useRoute()` and stays testable in isolation — that pays off in
-   [chapter 19](19-tests-vitest.md). `() => import(...)` loads the view only on first visit; in
-   [chapter 20](20-build-deployment.md) you'll see in the build output that this really does
-   produce separate files.
+   The colon in `:subjectId` marks a parameter, a part of the path that changes from subject to
+   subject. With `props: true`, the router hands that value to the view as an ordinary prop. The
+   view therefore does not need to ask the router where it is, which keeps it independent and easy
+   to test, because a test can simply pass in a prop.
 
-3. **Create the two views** and move the content out of `App.vue`. The list links with
-   `<RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }">`
-   instead of a button — named routes with params, no strings glued together.
+   The last line, `() => import(...)`, is called *lazy loading*. The view's code is fetched only
+   when someone visits the route for the first time, so the first page load stays small. In
+   [chapter 20](20-build-deployment.md) you will see in the build output that each lazy view really
+   does become a separate file.
 
-4. **`GradeEntryView`** takes `defineProps<{ subjectId: string }>()` and looks the subject up
-   in the seed itself. Both views call `createGradeBook()` for their own read-only copy of the
-   grades — and both carry the same `gradesOf` line. That duplication is deliberate: it's the
-   itch a store scratches in [chapter 10](10-grades-store-and-draft.md).
+3. **Create the two views.** Move the content out of `App.vue` into `SubjectListView.vue` and
+   `GradeEntryView.vue` in `src/views/lecturer/`. In the list, replace the button with a link:
+   `<RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }">`.
 
-5. **Catch an unknown subject.** Visit `/lecturer/subjects/f99`. If the view crashes, that's
-   the normal first attempt: an ID from the URL is freely chosen. Show a friendly message with
-   a link back to the list instead.
+   A `RouterLink` renders a real link, so users can open it in a new tab or copy its address, and
+   the router changes the view without reloading the page. Notice that we refer to the route by its
+   name and pass the parameter separately. If the path ever changes, you only have to update the
+   router file, because no component has glued the URL together from strings.
 
-6. **The watcher you'll need soon.** Switch from `f02` to `f03` via the list. If the view had
-   local state, it would stay put — Vue reuses the component because the same route matches.
-   You won't notice anything yet; in [chapter 10](10-grades-store-and-draft.md) that's exactly
-   the bug that lets you enter grades into the wrong subject.
+4. **Let `GradeEntryView` find its subject.** The view declares
+   `defineProps<{ subjectId: string }>()` and uses the ID to look the subject up in the seed data.
+
+   Both views now call `createGradeBook()`, so each of them has its own copy of the grades, and
+   both contain a very similar line that collects the grades of one subject. This duplication is
+   deliberate. It causes no trouble while the grades are only displayed, and it becomes a real
+   problem as soon as one view changes them. That is the moment to introduce a shared store, in
+   [chapter 10](10-grades-store-and-draft.md).
+
+5. **Catch an unknown subject.** Now that the ID comes from the URL, anyone can type anything
+   there. Try `/lecturer/subjects/f99`. If your view crashes, that is a very common result of a
+   first attempt: the lookup found nothing, and the template still tried to read the name of the
+   missing subject. Check for this case and show a friendly message with a link back to the list
+   instead.
+
+6. **Remember how Vue reuses views.** There is one behaviour of the router that causes no problem
+   today but will matter soon. When you navigate *directly* from one subject URL to another, for
+   example from `f02` to `f03`, the same route matches both times. Vue then keeps the existing
+   `GradeEntryView` and only changes its `subjectId` prop, instead of creating a new one.
+
+   Anything computed from the prop follows automatically. Local state that was copied once, when
+   the view was created, would keep showing the old subject. You will not notice this yet, since
+   the view has no local state and every link in your app leads through the list, which creates a
+   fresh view. In [chapter 10](10-grades-store-and-draft.md) the form gets local state, and there
+   you will protect it with a watcher.
 
 ### Polish
 
-Mostly carried over from chapter 05. New: the back link
-`text-sm text-slate-500 hover:underline` above the heading, and a card for the "not found"
-case — `rounded-lg border border-slate-200 bg-white p-8`. `inline-block` on its link lets the
-`mt-4` margin apply; vertical margins do nothing on inline elements.
+Most of the styling is carried over from [chapter 05](05-subject-list.md). Two things are new. The
+back link above the heading uses `text-sm text-slate-500 hover:underline`, so that it is easy to
+find without competing with the heading. The "not found" message sits in a card styled with
+`rounded-lg border border-slate-200 bg-white p-8`. Its link also needs `inline-block`, because a
+link is an inline element by default, and vertical margins such as `mt-4` have no effect on inline
+elements.
 
 ## What's still simplified
 
+The router now knows your two screens, but several things are still missing. Each of them follows
+in a later chapter.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Every URL is open to everyone | with no sign-in there's nothing to protect | [Chapter 09](09-router-guards.md) |
-| No 404 route | one more route once the rest is in place | [Chapter 09](09-router-guards.md) |
-| Only the instructor side | the trainee view needs a sign-in first | [Chapter 13](13-trainee-dashboard.md) |
-| The form only displays grades | input needs the draft | [Chapter 10](10-grades-store-and-draft.md) |
-| Each view builds its own grade book | read-only, so nobody notices yet | [Chapter 10](10-grades-store-and-draft.md) |
+| Every URL is open to everyone. | Without a sign-in there is nothing to protect yet. | [Chapter 09](09-router-guards.md) |
+| There is no 404 route for unknown paths. | It is a single extra route that we add once the rest is in place. | [Chapter 09](09-router-guards.md) |
+| Only the instructor's side exists. | The trainee view needs a sign-in first. | [Chapter 13](13-trainee-dashboard.md) |
+| The form only displays grades. | Editing them requires a draft, which we have not built yet. | [Chapter 10](10-grades-store-and-draft.md) |
+| Each view builds its own grade book. | Nothing changes the grades, so the copies cannot disagree. | [Chapter 10](10-grades-store-and-draft.md) |
 
 ## Review
 
-- [ ] `/lecturer/subjects` shows the list, clicking leads to `/lecturer/subjects/f01`
-- [ ] Reloading on `/lecturer/subjects/f01` still shows the same subject
-- [ ] The browser's back button works
-- [ ] `/` redirects to the list
-- [ ] `/lecturer/subjects/f99` shows a message instead of crashing
-- [ ] In the network tab, the first click loads its own JS chunk
-- [ ] `vue-router` is under `dependencies` in `package.json`, not `devDependencies`
+Before you move on, check that your app behaves as follows.
+
+- [ ] `/lecturer/subjects` shows the list, and clicking a subject's link takes you to its own URL,
+      for example `/lecturer/subjects/f01`.
+- [ ] Reloading the page on `/lecturer/subjects/f01` shows the same subject again.
+- [ ] The browser's back button returns you to the list.
+- [ ] Visiting `/` redirects you to the list.
+- [ ] Visiting `/lecturer/subjects/f99` shows a message instead of crashing.
+- [ ] After a reload on the list, the network tab shows that `GradeEntryView.vue` is requested only
+      when you first open a subject.
+- [ ] `vue-router` is listed under `dependencies` in `package.json`, not under `devDependencies`.
 
 ## Commit
 
-The state runs — save it before you move on.
+Your app now has real URLs and still works, so save this state before you continue.
 
 ```bash
 git add -A && git commit -m "feat: router with subject list and assessment form"
@@ -128,9 +168,10 @@ git add -A && git commit -m "feat: router with subject list and assessment form"
 
 ## Further reading
 
-- [Concepts: Router](../concepts/07-router.md) — routes, params, `props: true`, lazy loading
-- [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) — `dependencies`
-  vs. `devDependencies`
+- [Concepts: Router](../concepts/07-router.md) covers routes, parameters, `props: true` and lazy
+  loading in more depth.
+- [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) explains the difference
+  between `dependencies` and `devDependencies`.
 
 ## Code at the end of this chapter
 

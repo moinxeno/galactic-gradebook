@@ -42,6 +42,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Setup concept page is pure explanation; the steps moved to chapter 00.
 - Build chapters 01–21 show every step concretely instead of only pointing at `reference/`.
 - The English tutorial is now the source; the German one is a translation of it.
+- The prose of all English build chapters is rewritten as a learning-oriented tutorial: full
+  sentences, transitions and the reason behind each step. Code blocks and listings are unchanged.
+  The German chapters still follow the earlier wording.
+
+### Fixed
+
+- English chapters: statements that did not match the code, among them the "9 slips through"
+  experiment in chapter 03 (the browser blocks it; an empty field is what slips through), view
+  reuse in chapters 06 and 10, review steps in chapters 08, 10, 14, 18 and 21, and a testing
+  helper in chapter 19 that Vue Test Utils does not have.
 - The previous 17 topic-based tutorial pages now live under `tutorial/de/konzepte/` and
   `tutorial/en/concepts/`, to make room for the build track.
 - Reference app routes translated to English: `/dozent/faecher` → `/lecturer/subjects`,

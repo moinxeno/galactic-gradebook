@@ -5,14 +5,15 @@
 
 ## Where you stand
 
-`App.vue` shows a grade list with average and distribution, plus an "Add a 3" button and a
-`watch` from the exercises. Everything lives in one file.
+`App.vue` shows a list of grades with their average and distribution, and it still contains the
+*Add a 3* button and the `watch` from the exercises. All of this lives in a single file.
 
 ## What's new
 
-Two components with props: `GradeBadge` shows a single grade, `StatTile` shows a metric. Both
-stay in the project until the end. And with more than one file, a formatter and two linters
-start paying off: Prettier, oxlint and ESLint.
+You split the page into components. `GradeBadge` shows a single grade and `StatTile` shows one key
+figure with a label. Both of them stay in the project until the very end. Because the project now
+consists of several files, this is also a good moment to add a formatter and two linters (Prettier,
+oxlint and ESLint), which keep the code consistent and point out mistakes early.
 
 ```mermaid
 flowchart TD
@@ -25,10 +26,11 @@ flowchart TD
 
 ## The path
 
-1. **Clear out the exercises.** Remove the "Add a 3" button and the `watch` from `App.vue` —
-   they did their job in chapter 01.
+1. **Clear out the exercises.** Remove the *Add a 3* button and the `watch` from `App.vue`. They
+   were there to show you how reactivity behaves, and they have done their job.
 
-2. **`src/components/GradeBadge.vue`** — takes a grade and renders it:
+2. **Create `src/components/GradeBadge.vue`.** A component is a piece of the page with its own
+   template, script and styles. This one receives a grade from its parent and displays it:
 
    ```vue
    <script setup lang="ts">
@@ -54,12 +56,17 @@ flowchart TD
    </style>
    ```
 
-   This one uses `<style scoped>` instead of Tailwind on purpose: you should have seen scoped
-   CSS once. Vue adds a unique attribute to the component's elements and to the selectors, so
-   `.badge` here can never collide with a `.badge` elsewhere. Open the DevTools *Elements* tab
-   and look for `data-v-…`.
+   `defineProps` declares what the component expects to be given. Here that is a single value called
+   `grade`, which is either a number or `null`.
 
-3. **`src/components/StatTile.vue`** — `label`, `value`, and an optional `hint`:
+   This component uses `<style scoped>` instead of Tailwind classes on purpose, so that you have seen
+   scoped CSS at least once. Vue adds a unique attribute to the component's elements and to its CSS
+   selectors, which means that `.badge` here can never collide with a `.badge` somewhere else. You
+   can see this for yourself in the *Elements* tab of the browser DevTools by looking for an
+   attribute that starts with `data-v-`.
+
+3. **Create `src/components/StatTile.vue`.** The second component takes a `label`, a `value` and an
+   optional `hint`:
 
    ```vue
    <script setup lang="ts">
@@ -72,46 +79,54 @@ flowchart TD
    </script>
    ```
 
-   The template is in the listing — three `<p>` elements, the hint with `v-if="hint"`.
+   The question mark marks `hint` as optional, so a tile can be used with or without it. You will
+   find the template in the listing. It consists of three `<p>` elements, and the one for the hint
+   only appears when a hint was given, thanks to `v-if="hint"`.
 
-4. **Use both in `App.vue`.** The `v-for` list now renders `<GradeBadge :grade="grade" />`, and
-   three `<StatTile>`s sit above the list: count, average, most common grade. "Most common" is
-   one more `computed` over `distribution`.
+4. **Use both components in `App.vue`.** The list now renders `<GradeBadge :grade="grade" />` for
+   each entry, and three `<StatTile>` components above the list show the number of grades, the
+   average and the most common grade. The last figure needs one more `computed`, based on
+   `distribution`.
 
-   `value` is a `string` — so the average goes in as `average.toFixed(1)` and the count as
-   `String(grades.length)`. Pass a number and `npm run type-check` complains.
+   Note that `value` is declared as a `string`. For this reason you pass the average as
+   `average.toFixed(1)` and the count as `String(grades.length)`. If you pass a number instead,
+   `npm run type-check` reports an error, which is exactly the kind of mistake that types are meant
+   to catch.
 
-5. **Props are one-way.** Try, deliberately, to write `grade = 4` inside the component. Vue
-   warns in the console. If data needs to flow back out, that's an emit —
-   [chapter 03](03-raw-input.md) covers it.
+5. **Props only flow in one direction.** A parent passes data down, and the child may read it but
+   not change it. To see this, try adding `@click="grade = 4"` to the badge's template. Vue refuses
+   the assignment and warns you in the browser console. When a child needs to tell its parent
+   something, it sends an *emit* instead, which [chapter 03](03-raw-input.md) introduces.
 
-6. **Add Prettier, oxlint and ESLint.** One install for all of them:
+6. **Add Prettier, oxlint and ESLint.** A formatter takes care of how the code looks, and a linter
+   looks for likely mistakes. You can install everything with a single command:
 
    ```bash
    npm install -D prettier eslint eslint-plugin-vue @vue/eslint-config-typescript \
      eslint-config-prettier oxlint eslint-plugin-oxlint jiti npm-run-all2
    ```
 
-   What each one is for:
+   Each of these packages has a specific job:
 
    | Package | Job |
    | --- | --- |
-   | `prettier` | formatting — indentation, quotes, line breaks. Not bugs. |
-   | `oxlint` | a very fast linter for the common correctness bugs |
-   | `eslint` + `eslint-plugin-vue` | slower, but understands Vue templates |
-   | `@vue/eslint-config-typescript` | ESLint rules for TypeScript in `.vue` files |
-   | `eslint-config-prettier` | turns off every ESLint rule Prettier already handles |
-   | `eslint-plugin-oxlint` | turns off every ESLint rule oxlint already handles |
-   | `jiti` | lets ESLint read a config file written in TypeScript |
-   | `npm-run-all2` | `run-s` — run several npm scripts one after another |
+   | `prettier` | Formats the code (indentation, quotes, line breaks). It does not look for bugs. |
+   | `oxlint` | A very fast linter that finds common correctness bugs. |
+   | `eslint` and `eslint-plugin-vue` | A slower linter that also understands Vue templates. |
+   | `@vue/eslint-config-typescript` | Provides ESLint rules for TypeScript inside `.vue` files. |
+   | `eslint-config-prettier` | Turns off the ESLint rules that Prettier already takes care of. |
+   | `eslint-plugin-oxlint` | Turns off the ESLint rules that oxlint already takes care of. |
+   | `jiti` | Allows ESLint to read a configuration file written in TypeScript. |
+   | `npm-run-all2` | Provides `run-s`, which runs several npm scripts one after another. |
 
-   Then the config files, all in the project root — they're in the listing at the end of this
-   chapter: `.prettierrc.json`, `.oxlintrc.json`, `eslint.config.ts`, `.editorconfig` and
-   `.gitattributes`. `tsconfig.node.json` gets `eslint.config.ts` in its `include`, so the
-   config is type-checked too. `.gitignore` gets `.eslintcache`, and `.vscode/extensions.json`
-   recommends the matching VS Code extensions.
+   Next, create the configuration files in the project root: `.prettierrc.json`, `.oxlintrc.json`,
+   `eslint.config.ts`, `.editorconfig` and `.gitattributes`. You will find all of them in the listing
+   at the end of this chapter. Three existing files change as well. `tsconfig.node.json` adds
+   `eslint.config.ts` to its `include` list, so that the configuration is type-checked too.
+   `.gitignore` gets `.eslintcache`, because a cache does not belong in the history. And
+   `.vscode/extensions.json` recommends the matching editor extensions.
 
-   And four scripts in `package.json`:
+   Finally, add four scripts to `package.json`:
 
    ```json
    "lint": "run-s \"lint:*\"",
@@ -120,43 +135,50 @@ flowchart TD
    "format": "prettier --write --experimental-cli src/"
    ```
 
-   `run-s "lint:*"` runs every script starting with `lint:`, oxlint first.
+   The `lint` script uses `run-s "lint:*"`, which runs every script whose name starts with `lint:`,
+   oxlint first. This way the fast checks report problems before the slower ones start.
 
-7. **Run them.** `npm run format`, then `npm run lint`. The dev container already formats on
-   save (`editor.formatOnSave` in `devcontainer.json`) — with `.prettierrc.json` in place, it
-   now uses *your* settings: no semicolons, single quotes, 100 columns.
+7. **Run the tools.** Execute `npm run format` and then `npm run lint`. The dev container is already
+   configured to format a file when you save it (`editor.formatOnSave` in `devcontainer.json`). With
+   `.prettierrc.json` in place, it now follows *your* settings: no semicolons, single quotes and
+   lines of up to 100 characters.
 
 ### Polish
 
-`StatTile` gets its look from Tailwind:
-
-- `rounded-lg border border-slate-200 bg-white p-4` — a card: rounded corners, a hairline
-  border, white background, padding
-- `text-xs font-medium tracking-wide text-slate-500 uppercase` on the label — small, spaced
-  capitals in grey are the classic "label above a number" look
-- `grid gap-4 sm:grid-cols-3` around the three tiles in `App.vue` — one column on a phone,
-  three from the `sm` breakpoint up. `sm:` is a variant like `hover:`, only for screen width.
+`StatTile` gets its appearance from Tailwind classes. The combination
+`rounded-lg border border-slate-200 bg-white p-4` turns it into a card with rounded corners, a thin
+border, a white background and some space inside. The label uses
+`text-xs font-medium tracking-wide text-slate-500 uppercase`, because small, widely spaced capital
+letters in grey are a familiar way to mark a caption above a number. In `App.vue`, the three tiles
+are wrapped in `grid gap-4 sm:grid-cols-3`, which shows them in one column on a phone and in three
+columns on wider screens. The `sm:` prefix is a variant like `hover:`, except that it depends on the
+width of the screen.
 
 ## What's still simplified
 
+The components work, but they are not finished. Later chapters take care of the following points.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| `grade: number \| null` instead of `Grade \| null` | the `Grade` type doesn't exist yet | [Chapter 04](04-seed-and-types.md) |
-| No color per grade | without design tokens it'd be double work | [Chapter 17](17-tailwind-layout.md) |
-| `<style scoped>` in `GradeBadge` | fine for one component, and you've seen it now | [Chapter 17](17-tailwind-layout.md) |
-| Raw palette colors like `text-slate-500` | there's no design system yet | [Chapter 17](17-tailwind-layout.md) |
-| No `title`, no `aria-label` | comes with the labels from the academy | [Chapter 15](15-four-academies.md) |
+| The grade is typed as `number \| null` instead of `Grade \| null`. | The `Grade` type does not exist yet. | [Chapter 04](04-seed-and-types.md) |
+| The grades do not have their own colours. | Without design tokens we would have to do the work twice. | [Chapter 17](17-tailwind-layout.md) |
+| `GradeBadge` uses `<style scoped>`. | This is fine for one component, and you have now seen how it works. | [Chapter 17](17-tailwind-layout.md) |
+| Raw palette colours such as `text-slate-500` appear in the markup. | There is no design system yet. | [Chapter 17](17-tailwind-layout.md) |
+| The badge has no `title` or `aria-label`. | The grade names it would show arrive with the academies. | [Chapter 15](15-four-academies.md) |
 
 ## Review
 
-- [ ] The grade list is made of `GradeBadge` components
-- [ ] Three metrics sit above the list as `StatTile`
-- [ ] `<GradeBadge :grade="null" />` shows `–`
-- [ ] A missing required prop is an error in `npm run type-check`, not just in the browser
-- [ ] `npm run lint` reports nothing, and running `npm run format` twice changes nothing the
-  second time
+Before you continue, check that your app behaves as follows.
+
+- [ ] The list of grades consists of `GradeBadge` components.
+- [ ] Three key figures appear above the list as `StatTile` components.
+- [ ] `<GradeBadge :grade="null" />` shows `–`.
+- [ ] A missing required prop is reported by `npm run type-check`, and not only by the browser.
+- [ ] `npm run lint` reports nothing, and running `npm run format` a second time changes nothing.
 
 ## Commit
+
+Your page looks the same as before but is now built from components, which is a good state to save.
 
 ```bash
 git add -A && git commit -m "refactor: GradeBadge and StatTile; Prettier, oxlint, ESLint"
@@ -164,9 +186,9 @@ git add -A && git commit -m "refactor: GradeBadge and StatTile; Prettier, oxlint
 
 ## Further reading
 
-- [Concepts: Components](../concepts/05-components.md) — props, emits, slots
-- [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) — what `-D` means,
-  and what just happened to `package.json` and `package-lock.json`
+- [Concepts: Components](../concepts/05-components.md) explains props, emits and slots.
+- [Concepts: Project anatomy and npm](../concepts/16-project-anatomy.md) explains what `-D` means
+  and what just happened to `package.json` and `package-lock.json`.
 
 ## Code at the end of this chapter
 

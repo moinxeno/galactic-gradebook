@@ -5,14 +5,15 @@
 
 ## Where you stand
 
-Four academies, every feature in place. And every view has its own `<table>`, its own
-`<button class="…">`, its own `<input>` with a `<label>`. Five times, almost the same thing.
+All four academies and all features are in place. Every view, however, brings its own `<table>`, its
+own `<button class="…">` and its own `<input>` with a `<label>`. The same thing is written five times,
+almost identically.
 
 ## What's new
 
-A `components/base/` folder with the building blocks every view is made of from now on. This is
-the moment slots and `defineModel` pay off — earlier it would have been abstraction on
-speculation.
+You create a folder `components/base/` with the building blocks that every view will use from now on.
+This is the moment when slots and `defineModel` pay off. Doing it earlier would have meant guessing
+which abstractions you would need.
 
 ```mermaid
 flowchart TD
@@ -26,23 +27,23 @@ flowchart TD
 
 ## The path
 
-1. **Take stock first, then build.** Go through your views and write down what shows up more
-   than twice. Whatever shows up only once doesn't become a base component — that's exactly
-   where most component libraries fail.
+1. **Take stock before you build.** Go through your views and write down what appears more than twice.
+   Something that appears only once should not become a base component. Trying to generalise everything
+   is exactly where many component libraries go wrong.
 
-2. **`BaseButton`** with `variant` (`primary` / `secondary` / `ghost`), `block`, and `type`.
-   Anything not declared as a prop falls through to the root element automatically — you don't
-   need to forward `disabled`, `aria-*`, or `@click` yourself.
+2. **Create `BaseButton`** with the props `variant` (`primary`, `secondary` or `ghost`), `block` and
+   `type`. Every attribute that you do not declare as a prop is passed on to the root element
+   automatically, so you do not need to forward `disabled`, `aria-*` or `@click` yourself.
 
-3. **`BaseCard`** with `title`, `subtitle`, a default slot, and a named slot `#header` for
-   buttons at the top right. The difference from props: markup goes in, not just text. Check
-   `$slots.header` so the header disappears entirely when nobody fills it.
+3. **Create `BaseCard`** with `title`, `subtitle`, a default slot and a named slot `#header` for buttons
+   in the top right corner. Unlike a prop, a slot lets the parent hand over markup and not just text.
+   Check `$slots.header`, so that the header disappears completely when nobody fills it.
 
-4. **`BaseInput`** with `label`, `error`, and `defineModel<string>()`. This is where the
-   `<label>` with `for`/`id` belongs, so you never write it by hand again — plus
-   `aria-describedby` pointing at the error message, with an ID from `useId()`.
+4. **Create `BaseInput`** with `label`, `error` and `defineModel<string>()`. The `<label>` with its
+   `for` and `id` belongs here, so you never have to write it by hand again. The component also connects
+   the input to its error message with `aria-describedby`, using an ID from `useId()`.
 
-5. **`BaseTable`, generically.** A component can have type parameters:
+5. **Create `BaseTable`.** A component can even have type parameters:
 
    ```vue
    <script setup lang="ts" generic="T">
@@ -50,58 +51,64 @@ flowchart TD
    </script>
    ```
 
-   Whether you go that far or settle for a component with a `#head` slot and a free default
-   slot is a matter of taste; the snapshot does the latter.
+   Whether you go that far or settle for a component with a `#head` slot and a free default slot is a
+   matter of taste. The snapshot does the latter.
 
-6. **`BaseDialog` on the native `<dialog>`.** No modal from a library: focus trap, Escape key,
-   backdrop, and `inert` for the background all come with the element. You need to wire
-   `showModal()` / `close()` to a `defineModel<boolean>()` — the path is shown in
+6. **Build `BaseDialog` on the native `<dialog>` element** instead of using a library. The element
+   already provides what is hard to get right: focus stays inside the dialog, the Escape key closes it,
+   there is a backdrop, and the rest of the page is made inert. What remains is to connect
+   `showModal()` and `close()` to a `defineModel<boolean>()`, as shown in
    [Components](../concepts/05-components.md#a-modal-without-a-library-the-native-dialog).
 
-7. **`BaseBadge`** (`tone`: `success` / `warning` / `neutral`), and **`EmptyState`** moves
-   from `components/`, where [chapter 13](13-trainee-dashboard.md) left it, into
-   `components/base/` — that's where it belongs now that it has more than one use.
+7. **Create `BaseBadge`** with a `tone` of `success`, `warning` or `neutral`, and move **`EmptyState`**
+   from `components/`, where [chapter 13](13-trainee-dashboard.md) left it, into `components/base/`. It
+   belongs there now that it is used in more than one place.
 
-8. **Rebuild, one view at a time:** `NotFoundView`, the subject list (progress as a `BaseBadge`
-   with text **and** color), the assessment form (its four buttons move into the card's
-   `#header` slot, the trainee list becomes a `BaseTable`), the dashboard, the comparison, and
-   the sign-in screen — where the accounts list moves out of the card into a `BaseDialog`.
-   `AppNav`'s sign-out button becomes a `BaseButton variant="ghost"`.
+8. **Rebuild the views, one at a time.** Start with `NotFoundView`, then the subject list, where the
+   progress becomes a `BaseBadge` with text **and** colour. In the assessment form, the four buttons
+   move into the `#header` slot of the card, and the list of trainees becomes a `BaseTable`. Continue
+   with the dashboard, the comparison and the sign-in screen, where the list of accounts moves out of
+   the card into a `BaseDialog`. The sign-out button in `AppNav` becomes a
+   `BaseButton variant="ghost"`.
 
-   Click through each view once you've converted it. If a view won't convert cleanly, it's usually the base component that's cut too narrow — not the view
-   that's wrong.
+   Click through each view after you have converted it. If a view cannot be converted cleanly, the
+   base component is usually too narrowly designed, and the view is not at fault.
 
 ### Polish
 
-The base components switch from `border` to `ring-1 ring-slate-200`: a ring is drawn as a
-shadow and takes no layout space, so a card with a ring and one without line up exactly.
-Two variants worth knowing from `BaseDialog`: `backdrop:bg-black/60` styles the dialog's
-`::backdrop` pseudo-element, and the `/60` is opacity. In `BaseTable`,
-`overflow-x-auto` plus `min-w-lg` lets a wide table scroll inside its card on a phone instead
-of stretching the whole page.
+The base components switch from `border` to `ring-1 ring-slate-200`. A ring is drawn as a shadow and
+takes up no space in the layout, so a card with a ring and a card without one line up exactly. Two
+variants in `BaseDialog` are worth knowing. `backdrop:bg-black/60` styles the `::backdrop`
+pseudo-element of the dialog, and `/60` sets its opacity. In `BaseTable`, `overflow-x-auto` together
+with `min-w-lg` lets a wide table scroll inside its card on a phone instead of stretching the whole
+page.
 
 ## What's still simplified
 
+The views are tidier, with these points left.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Colors and spacing are still one-off values | design tokens are the next chapter | [Chapter 17](17-tailwind-layout.md) |
-| No tests for `BaseDialog` | tests get their own chapter | [Chapter 19](19-tests-vitest.md) |
+| Colours and spacing are still individual values. | Design tokens are the next chapter. | [Chapter 17](17-tailwind-layout.md) |
+| `BaseDialog` has no tests. | Tests get their own chapter. | [Chapter 19](19-tests-vitest.md) |
 
 ## Review
 
-- [ ] `components/base/` contains only components used **at least twice** — or ones that hide
-      real complexity, like `BaseDialog`
-- [ ] No bare `<table>` left in any view, and every regular button is a `BaseButton` (list
-      entries and inline text links may stay plain `<button>`s)
-- [ ] `<BaseButton disabled>` is genuinely disabled, without you declaring `disabled` as a prop
-- [ ] The dialog closes on Escape, focus stays trapped inside, and returns to the triggering
-      element afterward
-- [ ] Every `BaseInput` has an associated `<label>` — checkable in the accessibility view
-- [ ] `npm run type-check` and `npm run lint` are clean
+Before you continue, check that your project meets these points.
+
+- [ ] `components/base/` only contains components that are used **at least twice**, or that hide real
+      complexity, as `BaseDialog` does.
+- [ ] No view contains a bare `<table>` any more, and every ordinary button is a `BaseButton`. Entries
+      in a list and links inside a sentence may remain plain `<button>` elements.
+- [ ] `<BaseButton disabled>` is really disabled, although you never declared `disabled` as a prop.
+- [ ] The dialog closes with Escape, keeps the focus inside while it is open and returns it to the
+      element that opened it.
+- [ ] Every `BaseInput` has a connected `<label>`, which you can check in the accessibility view.
+- [ ] `npm run type-check` and `npm run lint` finish without errors.
 
 ## Commit
 
-The state runs — save it before you move on.
+The app behaves as before and is much easier to change, so save this state.
 
 ```bash
 git add -A && git commit -m "refactor: recurring markup into base components"
@@ -109,8 +116,10 @@ git add -A && git commit -m "refactor: recurring markup into base components"
 
 ## Further reading
 
-- [Concepts: Components](../concepts/05-components.md) — slots, fall-through attributes, generic components
-- [`steps/16-base-components/src/components/base/`](../../../steps/16-base-components/src/components/base/) — all seven components
+- [Concepts: Components](../concepts/05-components.md) covers slots, attributes that fall through and
+  generic components.
+- [`steps/16-base-components/src/components/base/`](../../../steps/16-base-components/src/components/base/)
+  contains all seven components.
 
 ## Code at the end of this chapter
 

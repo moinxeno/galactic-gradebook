@@ -5,13 +5,14 @@
 
 ## Where you stand
 
-Six subjects and ten trainees sit in the seed, `lib/grades.ts` does the math. But only the one
-subject hardcoded in the source ever shows up.
+The seed data contains six subjects and ten trainees, and `lib/grades.ts` does the calculations. The
+page, however, only ever shows the one subject that is fixed in the source code.
 
 ## What's new
 
-A table of **every** subject with progress and average, and a click switches the subject on
-screen. Still no router — the selection is a `ref`.
+You add an overview of **all** subjects in a table that shows how far each one has been assessed and
+what its average is. A click switches to the chosen subject. For now we remember the choice in a
+`ref` and do without a router, so that you can feel what that approach is missing.
 
 ```mermaid
 flowchart TD
@@ -25,9 +26,9 @@ flowchart TD
 
 ## The path
 
-1. **The enriched row.** A table row is more than a subject — it carries progress and average
-   along with it. That enrichment belongs in a `computed`, not in the template, where it would
-   re-run on every render:
+1. **Prepare the rows.** A row of the table shows more than the subject itself, namely its progress
+   and its average. Calculate these values once in a `computed` instead of in the template, where the
+   calculation would run again every time the page is drawn:
 
    ```ts
    const rows = computed(() =>
@@ -45,24 +46,26 @@ flowchart TD
    )
    ```
 
-   `gradesOf(subjectId)` is a small helper next to it — the one line from chapter 04 that pulls
-   a subject's grades in roster order, now as a function, because the list needs it for every
-   subject.
+   The code uses a small helper, `gradesOf(subjectId)`, which collects the grades of one subject in
+   the order of the trainee list. It is the single line from chapter 04, now turned into a function
+   because the table needs it for every subject.
 
-2. **The table** with subject, semester, `graded / total`, average, and an "Assess" button.
-   `:key="row.subject.id"`. A real `<table>` with `<thead>` and `<tbody>` — it *is* tabular
-   data, and screen readers announce rows and columns.
+2. **Build the table** with columns for the subject, the semester, the progress (`graded / total`),
+   the average and an *Assess* button. Use `:key="row.subject.id"`. We use a real `<table>` with
+   `<thead>` and `<tbody>`, because this *is* tabular data and screen readers can then announce rows
+   and columns properly.
 
-3. **The selection** as `const selectedId = ref<SubjectId | null>(null)`. When it's `null`, the
-   page shows the list; otherwise the grade rows for the chosen subject plus a back button.
+3. **Remember the selection.** Declare `const selectedId = ref<SubjectId | null>(null)`. While it is
+   `null`, the page shows the list. Otherwise it shows the grades of the chosen subject together with
+   a button that leads back.
 
-4. **The metrics up top:** subject count, subjects still open, overall average across every
-   subject. For the last one, `flatMap` is the right tool — one list of all grades across all
-   subjects, then `average` on top of that.
+4. **Add key figures at the top:** the number of subjects, the number of subjects that are not yet
+   fully assessed and the overall average. For the last one, `flatMap` is the right tool, because it
+   combines the grades of all subjects into one list, to which you can then apply `average`.
 
-5. **Sort by two criteria.** Subjects should be ordered by semester, and within a semester by
-   number. That's a job for `seed.ts`, not the view. Instead of a two-step comparator, a single
-   sort key is enough:
+5. **Sort by two criteria.** The subjects should be ordered by semester and, within a semester, by
+   their number. Sorting is a property of the data, so it belongs in `seed.ts` and not in the view.
+   Instead of writing a comparison with two stages, you can build a single sort key:
 
    ```ts
    export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
@@ -72,49 +75,50 @@ flowchart TD
    }
    ```
 
-   The first criterion dominates because its contribution is always larger than anything the
-   second one can add. (`function` declarations are hoisted, so using `sortKey` above its
-   definition works.)
+   The semester dominates the result, because its contribution is always larger than anything the
+   subject number can add. Using `sortKey` above the place where it is defined works because
+   JavaScript makes `function` declarations available in the whole module.
 
 ### Polish
 
-A table that's readable without a design system:
+These classes make the table readable without a design system. The `<table>` uses
+`w-full text-left text-sm`, the header row is `text-slate-500` with a bottom border, and the body uses
+`divide-y divide-slate-200` for lines between the rows. `hover:bg-slate-100` on each row quietly
+shows which row a button belongs to. The progress is coloured according to its state with a condition
+in `:class`: `:class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"`. You can use `class`
+and `:class` on the same element, and Vue combines them. The buttons get
+`text-sky-700 hover:underline`, so that they look like links, which fits because they navigate.
 
-- `w-full text-left text-sm` on the `<table>`; the header row in `text-slate-500` with a bottom
-  border, the body with `divide-y divide-slate-200`
-- `hover:bg-slate-100` on each row — a quiet hint which row the button belongs to
-- progress colored by state, with a ternary in `:class`:
-  `:class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"`. `class` and `:class`
-  live side by side on one element; Vue merges them.
-- `text-sky-700 hover:underline` on the buttons: they look like links because they act like
-  navigation
-
-Don't start on colors and tokens beyond that — that only pays off once you know which
-components actually exist ([chapter 17](17-tailwind-layout.md)).
+Resist the urge to add more colours and styling for now. That work only pays off once you know which
+components the app actually needs, which is the subject of [chapter 17](17-tailwind-layout.md).
 
 ## What's still simplified
 
+The list works, but some of its decisions are temporary.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Switching subjects via a `ref` instead of the URL | you'll see for yourself why that isn't enough | [Chapter 06](06-router-two-views.md) |
-| List and form in one file | two views need a router first | [Chapter 06](06-router-two-views.md) |
-| `book` is a local `ref` in `App.vue` | a store comes later | [Chapter 10](10-grades-store-and-draft.md) |
-| Everyone sees every subject | there's no sign-in yet | [Chapter 08](08-auth-store.md), [Chapter 15](15-four-academies.md) |
-| Table as a bare `<table>` | `BaseTable` only pays off with several tables | [Chapter 16](16-base-components.md) |
+| The chosen subject is kept in a `ref` and not in the URL. | You will see for yourself why that is not enough. | [Chapter 06](06-router-two-views.md) |
+| The list and the detail view share one file. | Two separate views need a router first. | [Chapter 06](06-router-two-views.md) |
+| The grade book is a local variable in `App.vue`. | A shared store comes later. | [Chapter 10](10-grades-store-and-draft.md) |
+| Everyone sees every subject. | There is no sign-in yet. | [Chapter 08](08-auth-store.md), [Chapter 15](15-four-academies.md) |
+| The table is a plain `<table>`. | A reusable table component only pays off with several tables. | [Chapter 16](16-base-components.md) |
 
 ## Review
 
-- [ ] Six subjects sit in the table, sorted by semester
-- [ ] Two subjects show `10 / 10`, four show `0 / 10`
-- [ ] The overall average looks right and becomes `–` if you empty `PREFILLED`
-- [ ] Clicking "Assess" shows the ten trainees for that subject
-- [ ] **The sore spot:** hitting reload on the detail view drops you back on the list, and you
-      can't send anyone a link to a subject. Remember that — it's the reason for
+Before you continue, check that your app behaves as follows.
+
+- [ ] The table lists six subjects, ordered by semester.
+- [ ] Two subjects show `10 / 10` and four show `0 / 10`.
+- [ ] The overall average is plausible, and it becomes `–` if you empty `PREFILLED`.
+- [ ] Clicking *Assess* shows the ten trainees for that subject.
+- [ ] Now notice what is **missing**. If you reload while looking at a subject, you land on the list
+      again, and you cannot send anyone a link to a subject. This is the reason for
       [chapter 06](06-router-two-views.md).
 
 ## Commit
 
-The state runs — save it before you move on.
+The app now gives an overview of all subjects, so save this state before you continue.
 
 ```bash
 git add -A && git commit -m "feat: subject list with progress and average"
@@ -122,9 +126,10 @@ git add -A && git commit -m "feat: subject list with progress and average"
 
 ## Further reading
 
-- [Concepts: Domain model](../concepts/06-domain-model.md) — fixtures, sort keys, working with assessments
-- `reference/src/views/lecturer/SubjectListView.vue` — the same `rows` idea, just with a store
-  and an academy
+- [Concepts: Domain model](../concepts/06-domain-model.md) covers the sample data, sort keys and how
+  to calculate with assessments.
+- `reference/src/views/lecturer/SubjectListView.vue` uses the same idea of prepared rows, together
+  with a store and the academies.
 
 ## Code at the end of this chapter
 

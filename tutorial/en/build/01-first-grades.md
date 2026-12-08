@@ -5,13 +5,14 @@
 
 ## Where you stand
 
-[Chapter 00](00-scaffold.md) is done: the dev container runs, `npm run dev` shows a heading, and
-Tailwind works. `App.vue` contains nothing else.
+You finished [chapter 00](00-scaffold.md), so your dev container runs, `npm run dev` serves a page
+with a heading, and Tailwind styles it. Apart from that heading, `App.vue` is still empty.
 
 ## What's new
 
-A list of hardcoded assessments in `App.vue`, plus average and distribution as `computed` — and
-the Vue DevTools, so you can watch reactivity happen instead of believing it.
+In this chapter you put a first list of grades on the screen. The grades are written directly into
+`App.vue`, and Vue calculates their average and their distribution for you. You also install the
+Vue DevTools, which let you look inside the running app and watch these values change.
 
 ```mermaid
 flowchart TD
@@ -23,7 +24,9 @@ flowchart TD
 
 ## The path
 
-1. **Write the state.** In `App.vue`, a `ref` with eight numbers:
+1. **Write the state.** We start with the data, because everything else on the page will be
+   calculated from it. In the `<script setup>` block of `App.vue`, create a `ref` that holds eight
+   grades:
 
    ```ts
    import { computed, ref, watch } from 'vue'
@@ -32,11 +35,16 @@ flowchart TD
    const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
    ```
 
-   In `<script setup>` you write `grades.value`; in the template just `grades`. Vue unwraps
-   refs in the template for you — the most common source of confusion in the first week, so
-   read [Vue reactivity](../concepts/04-vue-reactivity.md) if that sounds odd.
+   We wrap the array in `ref` so that Vue can notice when it changes. A plain array would be shown
+   once, and the page would never learn about later changes. The wrapper has one consequence that
+   confuses almost everyone during the first week: inside `<script setup>` you reach the array
+   through `grades.value`, while in the template you simply write `grades`, because Vue unwraps
+   refs there for you. If that sounds odd, the page on
+   [Vue reactivity](../concepts/04-vue-reactivity.md) explains it in more detail.
 
-2. **Derive, don't store.** Average and distribution are `computed`:
+2. **Derive, don't store.** The average and the distribution both follow from the list of grades.
+   Instead of saving them in variables of their own, which we would then have to keep up to date by
+   hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does:
 
    ```ts
    const average = computed(() => {
@@ -52,23 +60,37 @@ flowchart TD
    })
    ```
 
-   Returning `null` for an empty list instead of `NaN` is deliberate: `null` says "there is
-   nothing", and the template can show `–`.
+   A computed value is recalculated only when something it reads has changed, so it can never fall
+   out of step with `grades`.
 
-3. **Render it.** Heading, average, the list with `v-for`, the distribution. The full template
-   is in the listing at the end of this chapter; the interesting line is
+   Two details in this code are deliberate. For an empty list, `average` returns `null`. Without
+   that check we would divide zero by zero and show `NaN` to the user, whereas `null` clearly says
+   that there is nothing to average, and the template can display `–` instead. In `distribution`,
+   we start with all five grades set to zero, so that a grade nobody received still appears in the
+   result.
+
+3. **Render it.** Now that the values exist, you can show them. The template needs a heading, the
+   average, the list of grades and the distribution. You will find the complete template in the
+   listing at the end of this chapter, but the following line is worth a closer look:
 
    ```vue
    <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
    ```
 
-   `:key="index"` is a stopgap — chapter 03 shows why.
+   `v-for` repeats the `<li>` once for every grade. The `:key` attribute gives Vue a way to
+   recognise each item again after the list has changed. Using the position in the list as the key
+   is only a temporary solution, since positions shift as soon as items are removed.
+   [Chapter 03](03-raw-input.md) shows what goes wrong and how to fix it.
 
-4. **Practice `.value`.** A button that calls `grades.value.push(3)`. Click it and watch average
-   and distribution follow along without any extra work from you. That's exactly what
-   `computed` is for.
+4. **Practice `.value`.** A page that never changes cannot show you reactivity, so give it a way
+   to change. Add a button labelled *Add a 3* whose click handler, `addThree`, calls
+   `grades.value.push(3)`. When you click it, the list grows, and the average and the distribution
+   update along with it. You did not write any code to refresh them: Vue knows that both computed
+   values read `grades`, and it recalculates them for you.
 
-5. **Add a `watch`** that logs the count to the console on every change:
+5. **Add a `watch`.** Sometimes you do not want to calculate a value but to *do* something when a
+   value changes, such as saving data or writing a log message. That is the job of `watch`. Add one
+   that logs the number of grades to the console:
 
    ```ts
    watch(
@@ -79,55 +101,83 @@ flowchart TD
    )
    ```
 
-   The app doesn't need it. It's there so you see once when a watcher fires and when it
-   doesn't: open the browser console (`Cmd+Option+I` → *Console*), click the button.
+   The first argument tells Vue what to observe. We pass a function that returns the length,
+   because the number of grades is all we are interested in here. The second argument is the code
+   that runs after that number has changed.
 
-6. **Add the Vue DevTools — your second package.**
+   The app itself does not need this watcher. It is here so that you can see for yourself when a
+   watcher runs and when it does not. Open the browser console (`Cmd+Option+I`, then the *Console*
+   tab) and click the button. Nothing is logged when the page loads, and one line appears for every
+   click.
+
+6. **Add the Vue DevTools, your second package.** So far you have judged what happens from what the
+   page shows. The Vue DevTools let you look at the state directly, which will save you a lot of
+   guessing later. Install them like this:
 
    ```bash
    npm install -D vite-plugin-vue-devtools
    ```
 
-   In `vite.config.ts`: `import vueDevTools from 'vite-plugin-vue-devtools'` and
-   `plugins: [vue(), vueDevTools(), tailwindcss()]`. Restart `npm run dev`. A small Vue logo
-   appears at the bottom of the page; click it, select `App` in the component tree, and you see
-   `grades`, `average` and `distribution` live. Click the button and watch them change. Change
-   a number **in the DevTools** and watch the page follow. More on debugging, including
-   breakpoints in `.vue` files: [Debugging](../concepts/17-debugging.md).
+   We use `-D` because this is a tool for development only; your users will never need it. To
+   activate the plugin, open `vite.config.ts`, add
+   `import vueDevTools from 'vite-plugin-vue-devtools'` and extend the plugin list to
+   `plugins: [vue(), vueDevTools(), tailwindcss()]`. Then restart `npm run dev`.
+
+   A small Vue logo now appears at the bottom of the page. Click it and select `App` in the
+   component tree, where you will see `grades`, `average` and `distribution` with their current
+   values. Click your button and watch all three change. Then try the opposite direction: edit one
+   of the numbers **in the DevTools**, and the page follows immediately. The page on
+   [Debugging](../concepts/17-debugging.md) shows what else these tools can do, including how to
+   set breakpoints in `.vue` files.
 
 ### Polish
 
-The listing uses a handful of Tailwind classes. Type them in yourself rather than pasting —
-that's how the vocabulary sticks:
+The listing styles the page with a handful of Tailwind classes. We recommend typing them yourself
+instead of pasting them, because that is how this vocabulary sticks.
 
-- `space-y-6` on `<main>`: vertical space between all children, without a margin on each
-- `tabular-nums` on numbers: all digits the same width, so columns don't jitter
-- `flex flex-wrap gap-2` on the list: side by side, wrapping, with a gap
-- on the button: `rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700` — note the
-  `hover:` prefix, a *variant*. It applies the class only while the mouse is over it.
+- On `<main>`, `space-y-6` puts vertical space between all of its children, so you do not have to
+  add a margin to each of them.
+- On the numbers, `tabular-nums` gives every digit the same width, which keeps them from shifting
+  sideways when they change.
+- On the list, `flex flex-wrap gap-2` places the grades next to each other, lets them wrap onto a
+  new line when space runs out, and keeps a gap between them.
+- On the button, use `rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700`. The `hover:`
+  prefix is called a *variant*: it applies the class only while the mouse is over the button, which
+  tells the user that the element can be clicked.
 
-Background in [Styling and theming](../concepts/12-styling-tailwind.md#tailwind-basics).
+You can read more about how these classes work in
+[Styling and theming](../concepts/12-styling-tailwind.md#tailwind-basics).
 
 ## What's still simplified
 
+This first version takes several shortcuts on purpose. Each of them is cleaned up in a later
+chapter.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Numbers live in the source | there's no data model yet | [Chapter 04](04-seed-and-types.md) |
-| `number` instead of `Grade` | a 7 would be legal here | [Chapter 04](04-seed-and-types.md) |
-| Average is formatted in the template | the `formatAverage` function doesn't exist yet | [Chapter 04](04-seed-and-types.md) |
-| `:key="index"` | the list has no IDs yet, and that bites you soon | [Chapter 03](03-raw-input.md) |
-| Everything in one file | there's nothing to split out yet | [Chapter 02](02-first-component.md) |
+| The grades are written into the source code. | We do not have a data model yet. | [Chapter 04](04-seed-and-types.md) |
+| The grades are typed as plain `number`, not as `Grade`. | Nothing here creates an invalid value, although a 7 would be accepted. | [Chapter 04](04-seed-and-types.md) |
+| The template formats the average itself. | The `formatAverage` function does not exist yet. | [Chapter 04](04-seed-and-types.md) |
+| The list uses `:key="index"`. | The grades have no IDs yet, and we never remove one. | [Chapter 03](03-raw-input.md) |
+| Everything lives in one file. | There is not enough code to split up. | [Chapter 02](02-first-component.md) |
 
 ## Review
 
-- [ ] `npm run dev` shows the heading, average, grade list and distribution
-- [ ] The button changes all three values at once
-- [ ] The console logs `grades: 8 -> 9` on the first click
-- [ ] Emptying the array in the source shows `–`, **not** `NaN`
-- [ ] The Vue DevTools show `grades` in the `App` component
-- [ ] `npm run type-check` is clean
+Before you move on, check that your app behaves as follows.
+
+- [ ] After starting `npm run dev`, the page shows the heading, the average, the list of grades and
+      the distribution.
+- [ ] Clicking the button updates the list, the average and the distribution at the same time.
+- [ ] On the first click, the console logs `grades: 8 -> 9`.
+- [ ] When you empty the array in the source code, the average is shown as `–` and **not** as
+      `NaN`.
+- [ ] The Vue DevTools show `grades` inside the `App` component.
+- [ ] `npm run type-check` finishes without errors.
 
 ## Commit
+
+Your app works, so this is a good moment to save it. A commit gives you a state you can return to
+if something breaks in the next chapter.
 
 ```bash
 git add -A && git commit -m "feat: grade list with average and distribution"
@@ -135,9 +185,13 @@ git add -A && git commit -m "feat: grade list with average and distribution"
 
 ## Further reading
 
-- [Concepts: Vue reactivity](../concepts/04-vue-reactivity.md) — `ref`, `computed`, `watch`, template syntax
-- [Concepts: Debugging](../concepts/17-debugging.md) — browser DevTools, Vue DevTools, breakpoints
-- The rule everything here hangs on: *if a value can be derived, derive it.*
+- [Concepts: Vue reactivity](../concepts/04-vue-reactivity.md) explains `ref`, `computed`, `watch`
+  and the template syntax in depth.
+- [Concepts: Debugging](../concepts/17-debugging.md) introduces the browser DevTools, the Vue
+  DevTools and breakpoints.
+
+If you remember only one thing from this chapter, let it be this rule: *if a value can be derived,
+derive it.*
 
 ## Code at the end of this chapter
 

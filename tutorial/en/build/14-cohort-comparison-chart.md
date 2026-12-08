@@ -6,13 +6,13 @@
 
 ## Where you stand
 
-Trainees see their own grades. The question that comes next — "so how's everyone else doing?"
-— the app doesn't answer yet.
+Trainees can see their own grades. The next question is obvious, namely "how is everyone else doing?",
+and the app does not answer it yet.
 
 ## What's new
 
-A detail page per subject with an anonymous comparison and a bar chart, and `useGradeStats` as
-a bundle of every metric.
+You add a page for each subject with an anonymous comparison and a bar chart. You also create
+`useGradeStats`, a composable that bundles all the key figures in one place.
 
 ```mermaid
 flowchart TD
@@ -27,15 +27,15 @@ flowchart TD
 
 ## The path
 
-1. **Three small functions in `lib/grades.ts` first:** `isPassing(grade)` (a 5 fails),
-   `passRate(grades)` (percent or `null`), and `gradeLabel(grade, labels?)` with a neutral
-   default table — `1: 'very good'` through `5: 'insufficient'`. The optional second parameter
-   is for [chapter 15](15-four-academies.md), where every academy brings its own wording.
+1. **First add three small functions to `lib/grades.ts`.** `isPassing(grade)` answers whether a grade
+   counts as passed (a 5 does not), `passRate(grades)` returns a percentage or `null`, and
+   `gradeLabel(grade, labels?)` turns a grade into words, using a neutral default table from
+   `1: 'very good'` to `5: 'insufficient'`. The optional second parameter prepares
+   [chapter 15](15-four-academies.md), in which every academy brings its own wording.
 
-2. **`composables/useGradeStats.ts`** — the metrics as a `computed` bundle: `count`, `total`,
-   `average`, `distribution`, `passRate`, `peak`, `isEmpty`, `isComplete`.
-
-   The signature is the real lesson here:
+2. **Create `composables/useGradeStats.ts`.** It returns the key figures as a bundle of `computed`
+   values: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` and
+   `isComplete`. The most instructive part is its signature:
 
    ```ts
    export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
@@ -44,95 +44,98 @@ flowchart TD
    }
    ```
 
-   `MaybeRefOrGetter<T>` is the usual shape for composable inputs: a plain value, a `ref`, or a
-   function are all allowed, and `toValue()` unwraps any of them. Take `(grades: Grade[])`
-   instead, and the value would freeze at call time, and the stats would never update.
+   `MaybeRefOrGetter<T>` is the usual shape for the input of a composable. It accepts a plain value, a
+   `ref` or a function, and `toValue()` unwraps any of them. If the parameter were simply
+   `(grades: Grade[])`, the function would receive the values as they were at the moment of the call, and
+   the statistics would never update.
 
-3. **Use `useGradeStats`** where you've been computing by hand: the dashboard (with a new
-   "Passed" tile) and the assessment form. There, with the **draft** values as the source — the
-   metrics should update live as you type, not only on save:
+3. **Use `useGradeStats` wherever you calculated by hand so far:** in the dashboard, which also gets a
+   *Passed* tile, and in the assessment form. In the form, pass it the values of the **draft**, so that
+   the figures update while the instructor types and not only after saving:
 
    ```ts
    const stats = useGradeStats(draftGrades)
    ```
 
-   The subject list stays as it is: it needs one average **per row**, inside a `map`. A
-   composable is called once in `setup`, not in a loop — for per-row values the plain function
-   `average()` is the right tool.
+   The subject list stays as it is. It needs one average for **each row** inside a `map`, and a
+   composable is meant to be called once during setup, not in a loop. For a value per row, the plain
+   function `average()` is the right tool.
 
-4. **`views/student/SubjectMirrorView.vue`** under `/student/grades/:subjectId`, named
-   `student-subject`, with `props: true`. In the dashboard, a new "Rating" column shows
-   `gradeLabel(row.grade)`, and a "Compare" link per row leads here.
+4. **Create `views/student/SubjectMirrorView.vue`** under `/student/grades/:subjectId`, with the name
+   `student-subject` and `props: true`. In the dashboard, add a *Rating* column that shows
+   `gradeLabel(row.grade)` and a *Compare* link in each row that leads to this page.
 
-5. **Anonymous means: the view never gets the names at all.**
+5. **Keep it anonymous by never handing the view the names.**
 
    ```ts
    const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
    ```
 
-   A list of grades, no attribution. What a view never receives, it can never accidentally
-   display — that's the difference between "we don't show the names" and "we don't have them".
+   The view receives a list of grades without any link to people. What a view never receives, it cannot
+   display by accident. That is the difference between "we do not show the names" and "we do not have
+   them".
 
-6. **`components/GradeDistributionChart.vue`** — five bars, deliberately without a chart
-   library. Height is a percentage, scaled against the tallest bar; that's plain CSS. A library
-   for this would be around 100 kB that nobody needs.
-
-   An inline `:style` is the right call here, because the value is computed — for everything
-   else: classes.
+6. **Create `components/GradeDistributionChart.vue`** with five bars, deliberately without a chart
+   library. The height of a bar is a percentage relative to the tallest one, which is plain CSS, and a
+   library for this would add around 100 kB that nobody needs. An inline `:style` is appropriate here,
+   because the value is calculated. For everything else, keep using classes:
 
    ```vue
    <div :style="{ height: `${(count / peak) * 100}%` }" />
    ```
 
-   And: a chart is useless to a screen reader. Give every bar an `aria-label` with the grade
-   and its count, or put a table next to it.
+   A chart conveys nothing to a screen reader by itself, so give every bar an `aria-label` that names the
+   grade and its count.
 
-7. **Highlight the trainee's own grade** — `GradeBadge` gets an optional `highlight` prop and a
-   `title` with the grade label. Destructure the props to give it a default:
+7. **Highlight the trainee's own grade.** `GradeBadge` gets an optional `highlight` prop and a `title`
+   with the label of the grade. Destructure the props so that you can give `highlight` a default value:
 
    ```ts
    const { grade, highlight = false } = defineProps<{ grade: Grade | null; highlight?: boolean }>()
    ```
 
-   The badge still uses its scoped CSS from [chapter 02](02-first-component.md); `highlight`
-   switches on one more class, `.highlight`, with an `outline`.
+   The badge still uses its scoped CSS from [chapter 02](02-first-component.md). When `highlight` is
+   set, it adds a class `.highlight` that draws an outline.
 
-8. **A rank tile:** how many cohort grades are better than your own, plus one. Equal grades
-   share a rank — say so in the tile's `hint`.
+8. **Add a tile for the rank:** the number of grades in the cohort that are better than your own, plus
+   one. People with the same grade share a rank, and the `hint` of the tile should say so.
 
 ### Polish
 
-The chart is where Tailwind does real work for the first time:
-
-- the bar track `flex h-36 w-full items-end` — a **fixed** height, because a percentage height
-  needs a parent with a definite height to refer to
-- bars `rounded-t-md transition-[height] duration-300` — the height animates when data changes
-- an empty bar gets `opacity-25`, your own `ring-2 ring-slate-900`
-- five raw palette colors in a spelled-out map: `bg-emerald-500`, `bg-lime-500`,
-  `bg-amber-400`, `bg-orange-500`, `bg-red-500`. Chapter 17 turns them into tokens.
+The chart is the first place where Tailwind does real layout work. The track of each bar uses
+`flex h-36 w-full items-end`, where the **fixed** height is essential, because a percentage height needs
+a parent whose height is known. The bars use `rounded-t-md transition-[height] duration-300`, so that
+they animate when the data changes. An empty bar gets `opacity-25`, and your own bar gets
+`ring-2 ring-slate-900`. The five colours are written out in a table: `bg-emerald-500`, `bg-lime-500`,
+`bg-amber-400`, `bg-orange-500` and `bg-red-500`. Chapter 17 turns them into design tokens.
 
 ## What's still simplified
 
+The comparison works, with these limitations.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| The comparison covers every trainee that exists | there's only one academy — later it's your own cohort | [Chapter 15](15-four-academies.md) |
-| `/student/grades/f99` only checks "does the subject exist" | the question "is this person allowed to?" arrives with the academies | [Chapter 15](15-four-academies.md) |
-| Grade labels are neutral ("good") | academy-specific labels later | [Chapter 15](15-four-academies.md), [Chapter 21](21-i18n.md) |
-| Bar colors are fixed | design tokens later | [Chapter 17](17-tailwind-layout.md) |
+| The comparison includes every trainee that exists. | With one academy that is the cohort. Later it will be the trainee's own year only. | [Chapter 15](15-four-academies.md) |
+| `/student/grades/f99` only checks whether the subject exists. | The question of whether this person may see it arrives with the academies. | [Chapter 15](15-four-academies.md) |
+| The grade labels are neutral, such as "good". | Labels specific to an academy come later. | [Chapter 15](15-four-academies.md), [Chapter 21](21-i18n.md) |
+| The colours of the bars are fixed. | Design tokens come later. | [Chapter 17](17-tailwind-layout.md) |
 
 ## Review
 
-- [ ] Clicking in the dashboard leads to `/student/grades/f01`
-- [ ] The cohort comparison shows ten grades, but **not a single name**
-- [ ] Your own grade is highlighted
-- [ ] Five bars, the tallest fills the space, empty grades have height 0
-- [ ] A subject with no grades shows an `EmptyState` instead of five zeros
-- [ ] In the assessment form, metrics change **as you type**, not only on save
-- [ ] No name and no matriculation number appears in the chart's DOM
+Before you continue, check that your app behaves as follows.
+
+- [ ] A *Compare* link in the dashboard leads to a page such as `/student/grades/f01`.
+- [ ] The comparison covers ten grades and shows **not a single name**.
+- [ ] The trainee's own grade is highlighted.
+- [ ] There are five bars. The tallest fills the available height, and grades that nobody received
+      appear as a faint stub.
+- [ ] A subject without grades shows an empty state instead of five zeros.
+- [ ] In the assessment form, the key figures change **while you type**, not only after saving.
+- [ ] Neither names nor matriculation numbers appear in the DOM of the chart.
 
 ## Commit
 
-The state runs — save it before you move on.
+Trainees can now compare themselves without exposing anyone, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: cohort comparison with grade distribution"
@@ -140,9 +143,10 @@ git add -A && git commit -m "feat: cohort comparison with grade distribution"
 
 ## Further reading
 
-- [Concepts: Composables](../concepts/09-composables.md) — `MaybeRefOrGetter`, `toValue`
-- [Concepts: The trainee view](../concepts/11-trainee-view.md) — cohort comparison and chart
-- `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` — the chart with its comments
+- [Concepts: Composables](../concepts/09-composables.md) explains `MaybeRefOrGetter` and `toValue`.
+- [Concepts: The trainee view](../concepts/11-trainee-view.md) discusses the comparison and the chart.
+- `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` contains the chart with
+  explanatory comments.
 
 ## Code at the end of this chapter
 

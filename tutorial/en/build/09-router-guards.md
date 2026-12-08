@@ -5,12 +5,14 @@
 
 ## Where you stand
 
-Sign-in checks against the master data, the `auth` store knows the person and role. Only:
-`/lecturer/subjects` is still reachable without signing in.
+The sign-in checks against the master data, and the `auth` store knows the person and their role. Yet
+anyone can still open `/lecturer/subjects` without signing in, simply by typing the address.
 
 ## What's new
 
-A global guard, roles on the routes, a 404 page, and a nav bar with sign-out.
+You protect the routes with a *guard*, a function that runs before every navigation and decides
+whether it may happen. You also give routes a required role, add a page for unknown addresses and move
+the sign-out button into a navigation bar.
 
 ```mermaid
 flowchart TD
@@ -39,8 +41,10 @@ flowchart TD
 
 ## The path
 
-1. **Make `meta` type-safe.** TypeScript lets you extend an interface from a foreign module —
-   that turns `meta: { rolle: 'x' }` into a compile error instead of a silent bug:
+1. **Make `meta` type-safe.** Routes can carry extra information in a `meta` field, and we will use it
+   to describe who may visit them. By default, TypeScript accepts anything there. You can extend the
+   library's interface so that a typo such as `meta: { rolle: 'x' }` becomes a compile error instead
+   of a silent bug:
 
    ```ts
    declare module 'vue-router' {
@@ -51,11 +55,11 @@ flowchart TD
    }
    ```
 
-2. **Set `meta` on the routes:** `/login` gets `public: true`, the instructor routes get
+2. **Set `meta` on the routes.** `/login` gets `public: true`, and the instructor's routes get
    `role: 'lecturer'`.
 
-3. **One global `beforeEach` instead of `beforeEnter` per route.** The rule applies to
-   everything; repeat it per route and the one you forget stays unprotected.
+3. **Write one global `beforeEach` guard** instead of attaching a check to each route. The rule applies
+   to everything, and if you repeated it for every route, the one you forgot would stay unprotected.
 
    ```ts
    router.beforeEach((to) => {
@@ -71,16 +75,19 @@ flowchart TD
    })
    ```
 
-   Return value: `true` or nothing lets it through, a route object redirects.
+   The guard answers by returning a value. Returning `true` or nothing lets the navigation continue,
+   and returning a route object redirects the user somewhere else.
 
-4. **`homeRouteFor(role)`** as an exported function — it answers, in exactly one place, where a
-   role lands after signing in. The guard needs it, and so does `LoginView`. There are no
-   trainee views yet, so for now a trainee lands on the 404 page. Chapter 13 fixes that.
+4. **Add a function `homeRouteFor(role)`** and export it. It answers, in exactly one place, where a
+   person of a given role should land after signing in. Both the guard and `LoginView` need that
+   answer. There are no views for trainees yet, so for now they land on the page for unknown
+   addresses. [Chapter 13](13-trainee-dashboard.md) fixes this.
 
-5. **Honor the `redirect`.** After a successful sign-in, `LoginView` sends the person to their
-   original destination. **Important:** `redirect` is a query parameter and therefore freely
-   influenced from outside — accept only paths within this app, or you've just built an open
-   redirect:
+5. **Respect the `redirect` parameter.** After a successful sign-in, `LoginView` should take the
+   person to the page they originally wanted. Be careful here: `redirect` is part of the URL, so anyone
+   can set it to anything, for instance in a link they send to someone else. Accept only addresses
+   within your own app, otherwise your sign-in page can be used to send people to a foreign website
+   (this is known as an *open redirect*):
 
    ```ts
    const redirect = route.query.redirect
@@ -91,51 +98,58 @@ flowchart TD
    router.push(homeRouteFor(auth.role!))
    ```
 
-   Why the second check: `//example.com` starts with `/` too, and browsers read it as
-   *protocol-relative* — "same scheme, other host".
+   The second check is needed because `//example.com` also starts with `/`, and browsers read it as
+   *protocol-relative*, meaning "the same protocol, but a different host".
 
-6. **Wrong role → own home route**, not an error page. A trainee landing on an instructor URL
-   made a mistake; an error message helps nobody there.
+6. **Send a user with the wrong role to their own start page,** not to an error page. A trainee who
+   ends up on an instructor's address has simply made a mistake, and an error message would not help
+   them.
 
-7. **404 route** with `path: '/:pathMatch(.*)*'` and `meta: { public: true }`.
+7. **Add a route for unknown addresses** with `path: '/:pathMatch(.*)*'` and
+   `meta: { public: true }`, so that a mistyped address shows a helpful page rather than an empty one.
 
-8. **`components/AppNav.vue`** with the app name (a `RouterLink` to `home`), the signed-in
-   person's first name and the sign-out button — moved here from `App.vue`. `App.vue` becomes
-   a frame: `<AppNav />` above, `<main>` with `<RouterView />` below.
+8. **Create `components/AppNav.vue`.** The navigation bar contains the name of the app as a link to the
+   start page, the first name of the signed-in person and the sign-out button, which moves here from
+   `App.vue`. `App.vue` then becomes a frame, with `<AppNav />` at the top and a `<main>` containing
+   `<RouterView />` below it.
 
 ### Polish
 
-The nav bar is the first full-width element:
-
-- `<header class="border-b border-slate-200 bg-white">` spans the whole width; *inside* it, a
-  `div` with the same `mx-auto max-w-3xl px-8` as `<main>` — that's how the bar's content lines
-  up with the page content
-- `ml-auto` on the right-hand group pushes it to the far right inside the flex row
-- `min-h-dvh bg-slate-50` on the outer `div` in `App.vue`: the light grey reaches the bottom of
-  the window even on a short page. `dvh` is the *dynamic* viewport height, which accounts for
-  mobile browser toolbars.
+The navigation bar is the first element that spans the full width of the page. The
+`<header class="border-b border-slate-200 bg-white">` covers the whole width, and *inside* it a `div`
+uses the same `mx-auto max-w-3xl px-8` as `<main>`. This way the content of the bar lines up with the
+content of the page. `ml-auto` on the group on the right pushes it to the far side of the row. On the
+outer `div` in `App.vue`, `min-h-dvh bg-slate-50` makes the light grey reach the bottom of the window
+even on a short page. The unit `dvh` is the *dynamic* viewport height, which takes the toolbars of
+mobile browsers into account.
 
 ## What's still simplified
 
+The routes are protected now, but a few things remain open.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| There are only routes for `role: 'lecturer'`, trainees land on the 404 page | the trainee view doesn't exist yet | [Chapter 13](13-trainee-dashboard.md) |
-| A reload signs you out, the guard sends you to sign-in | session persistence comes right up | [Chapter 12](12-localstorage-composable.md) |
-| The guard checks the role, not the academy | there's only one | [Chapter 15](15-four-academies.md) |
-| `AppNav` is a plain bar | layout and banner later | [Chapter 17](17-tailwind-layout.md) |
+| Only `role: 'lecturer'` has routes, and trainees land on the 404 page. | The trainee view does not exist yet. | [Chapter 13](13-trainee-dashboard.md) |
+| A reload signs you out, and the guard sends you to the sign-in page. | Saving the session comes soon. | [Chapter 12](12-localstorage-composable.md) |
+| The guard checks the role but not the academy. | There is only one academy. | [Chapter 15](15-four-academies.md) |
+| `AppNav` is a plain bar. | Layout and banner come later. | [Chapter 17](17-tailwind-layout.md) |
 
 ## Review
 
-- [ ] `/lecturer/subjects` with no sign-in → `/login?redirect=/lecturer/subjects`
-- [ ] After signing in you land **on the original destination**, not the home route
-- [ ] `?redirect=https://example.com` and `?redirect=//example.com` do **not** send you there
-- [ ] Signed in, visiting `/login` → immediately forwarded to your own home route
-- [ ] `/does-not-exist` shows the 404 page, even without signing in
-- [ ] Signing out and then hitting back doesn't return you to the protected view
+Before you continue, check that your app behaves as follows.
+
+- [ ] Opening `/lecturer/subjects` without signing in takes you to
+      `/login?redirect=/lecturer/subjects`.
+- [ ] After signing in, you arrive at the page you **originally** wanted, not at your start page.
+- [ ] Neither `?redirect=https://example.com` nor `?redirect=//example.com` sends you to another
+      website.
+- [ ] Visiting `/login` while signed in forwards you straight to your own start page.
+- [ ] `/does-not-exist` shows the 404 page, even if you are not signed in.
+- [ ] After signing out, the back button does not bring you back into the protected view.
 
 ## Commit
 
-The state runs — save it before you move on.
+Your app now guards its own pages, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: protect routes with a global guard"
@@ -143,8 +157,9 @@ git add -A && git commit -m "feat: protect routes with a global guard"
 
 ## Further reading
 
-- [Concepts: Router](../concepts/07-router.md) — guards, `meta`, declaration merging
-- `reference/src/router/index.ts` — the full guard, including the trainee routes
+- [Concepts: Router](../concepts/07-router.md) explains guards, `meta` and how to extend a library's
+  types.
+- `reference/src/router/index.ts` shows the finished guard, including the routes for trainees.
 
 ## Code at the end of this chapter
 

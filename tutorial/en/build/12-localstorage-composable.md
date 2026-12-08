@@ -5,12 +5,14 @@
 
 ## Where you stand
 
-Recording and saving grades works. Hitting reload wipes it all out: session gone, grades back
-to the seed.
+You can record and save grades. As soon as you reload the page, however, everything is gone: you are
+signed out, and the grades are back to the sample data.
 
 ## What's new
 
-A generic `useLocalStorage<T>` — **one** composable that serves both stores.
+You write a *composable*, a reusable function that bundles reactive logic, called
+`useLocalStorage<T>`. It keeps a value in the browser's storage, and this **one** function serves both
+stores.
 
 ```mermaid
 flowchart TD
@@ -23,8 +25,8 @@ flowchart TD
 
 ## The path
 
-1. **The signature first.** The type parameter makes the composable universal — the return
-   type follows from the fallback:
+1. **Start with the signature.** The type parameter `T` makes the composable work with any kind of
+   value, and the type of the result follows from the fallback value that you pass in:
 
    ```ts
    export function useLocalStorage<T>(
@@ -34,74 +36,84 @@ flowchart TD
    ): Ref<T>
    ```
 
+   In use, it looks like this:
+
    ```ts
    const id   = useLocalStorage<string | null>('gradebook.session', null)  // Ref<string | null>
    const book = useLocalStorage('gradebook.grades', createGradeBook())      // Ref<GradeBook>
    ```
 
-2. **Read with `try`/`catch`.** Not optional: a half-written or hand-edited entry makes
-   `JSON.parse` throw, and that would take down the app on startup. `undefined` means "nothing
-   usable stored".
+2. **Read inside a `try`/`catch`.** This is not optional. If the stored text was only half written, or
+   someone edited it by hand, `JSON.parse` throws an error, which would stop the app before it even
+   started. In that case the composable should behave as if nothing usable had been stored.
 
-3. **Write through a `watch` with `deep: true`.** Without `deep`, the nested grade book would
-   only report a whole-reference swap, not the change of a single entry. Writing needs a
-   `catch` too: private browsing or a full quota is no reason to halt the app — persistence
-   here is a convenience, not a requirement.
+3. **Write with a `watch` that uses `deep: true`.** Without `deep`, the watcher would only notice when
+   the whole grade book is replaced, not when a single grade inside it changes. Writing needs a `catch`
+   as well, because storage can be unavailable or full. Saving is a convenience here, so a failure to
+   save should never stop the app.
 
-4. **Wire it into the `auth` store.** `currentUserId` becomes a `useLocalStorage`. Note that
-   **only the ID** is still persisted and `currentUser` stays derived — otherwise you'd have
-   stale person data sitting in storage.
+4. **Use it in the `auth` store.** `currentUserId` becomes a `useLocalStorage` value. Notice that we
+   still store **only the ID**, and `currentUser` is still derived from it. Otherwise outdated data
+   about a person could remain in storage.
 
-5. **The `parse` parameter earns its keep now.** Your data model changes over time,
-   `localStorage` is persistent. Add a subject to `subjects.ts` and it's missing from old
-   states — without a merge, `book.value['f07']` would be `undefined` and the view would crash.
+5. **Now the `parse` parameter earns its place.** Your data model will change over time, while
+   `localStorage` keeps old versions. If you add a subject to `subjects.ts`, it is missing from data
+   that was saved earlier, and without special handling the view would read `undefined` and crash.
 
    ```ts
    const book = useLocalStorage('gradebook.grades', createGradeBook(), mergeWithSeed)
    ```
 
-   `mergeWithSeed` lets the seed provide the **structure** and the stored state provide the
-   **values** — and only accepts values that pass `isGrade`. One detail that's easy to get
-   wrong: "key missing" and "value is `null`" are two different things. A missing key means the
-   person is new → seed value. A stored `null` means the grade was deliberately cleared →
-   `null` stays.
+   The function `mergeWithSeed` lets the sample data provide the **structure** and the stored data
+   provide the **values**, and it only accepts values that pass `isGrade`. One detail is easy to get
+   wrong: "the key is missing" and "the value is `null`" mean different things. A missing key means
+   that the person is new, so the value from the sample data is used. A stored `null` means that someone
+   deliberately cleared the grade, so it must stay `null`.
 
-6. **Offer a reset.** `resetAll()` in the store (`book.value = createGradeBook()`), an
-   unobtrusive link on the sign-in screen with `window.confirm`. Without it you can never get
-   back to a fresh state while developing.
+6. **Offer a way to reset.** Add `resetAll()` to the store (it assigns
+   `book.value = createGradeBook()`) and a modest link on the sign-in screen that asks for confirmation
+   with `window.confirm`. Without it, you could never return to a clean starting state while you are
+   developing.
 
-7. **Look at it.** Browser DevTools → *Application* → *Local Storage* → `localhost:5173`. Two
-   keys, `gradebook.session` and `gradebook.grades`. Edit a value by hand into something
-   broken (`{"f01": 42}`), reload, and watch `mergeWithSeed` repair it.
+7. **Look at the stored data.** In the browser DevTools, open *Application*, then *Local Storage*, then
+   `localhost:5173`. You will find two keys, `gradebook.session` and `gradebook.grades`. Change a value
+   by hand into something broken, for example `{"f01": 42}`, reload the page and watch `mergeWithSeed`
+   repair it.
 
 ### Polish
 
-One small line: the reset link sits in `text-center text-xs text-slate-500` under the card,
-the button inside it `underline hover:text-slate-800`. Destructive but rare actions belong in
-small print, not next to "Sign in".
+There is only one small addition. The reset link sits below the card in
+`text-center text-xs text-slate-500`, and the button inside it uses
+`underline hover:text-slate-800`. Actions that destroy data but are rarely needed belong in the small
+print, not next to *Sign in*.
 
 ## What's still simplified
 
+Saving works well enough for this project. These limits remain.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| The `localStorage` key is a string in the module | one constant per store is enough | — |
-| No session expiry | a learning project with no backend | — |
-| Two tabs: whichever writes last wins | `storage` events would be their own exercise | — |
-| The merge only knows the grade book | there's nothing else to migrate | — |
+| The `localStorage` key is a plain string in the module. | One constant per store is enough. | — |
+| A session never expires. | This is a learning project without a backend. | — |
+| With two open tabs, whichever writes last wins. | Reacting to `storage` events would be an exercise of its own. | — |
+| The merge logic only knows the grade book. | There is nothing else to migrate. | — |
 
 ## Review
 
-- [ ] Sign in, reload → you're still signed in, on the same page
-- [ ] Save grades, reload → the grades are still there
-- [ ] In devtools, under Application → Local Storage, there are two entries
-- [ ] Corrupt the value by hand (`{{{`) and reload → the app still starts
-- [ ] Add a subject in `subjects.ts`, reload → it shows up empty, the rest is unchanged
-- [ ] Hand-set a grade to `9` and reload → it becomes `null`, no crash
-- [ ] "Reset data" returns you to the shipped state
+Before you continue, check that your app behaves as follows.
+
+- [ ] After signing in and reloading, you are still signed in and on the same page.
+- [ ] Saved grades are still there after a reload.
+- [ ] In the DevTools, *Application* and then *Local Storage* shows two entries.
+- [ ] If you break a stored value by hand (for example `{{{`) and reload, the app still starts.
+- [ ] If you add a subject to `subjects.ts` and reload, it appears without grades, and everything else
+      is unchanged.
+- [ ] If you set a grade to `9` by hand and reload, it becomes `null`, and nothing crashes.
+- [ ] The reset link brings you back to the state the app was delivered with.
 
 ## Commit
 
-The state runs — save it before you move on.
+Your data now survives a reload, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: persist session and grades in localStorage"
@@ -109,9 +121,10 @@ git add -A && git commit -m "feat: persist session and grades in localStorage"
 
 ## Further reading
 
-- [Concepts: Composables](../concepts/09-composables.md) — composables, the generic `useLocalStorage<T>`
-- `reference/src/composables/useLocalStorage.ts` — your final version
-- `reference/src/stores/grades.ts` — `mergeWithSeed` near the bottom
+- [Concepts: Composables](../concepts/09-composables.md) explains composables and the generic
+  `useLocalStorage<T>`.
+- `reference/src/composables/useLocalStorage.ts` shows the finished composable.
+- `reference/src/stores/grades.ts` contains `mergeWithSeed` near the bottom.
 
 ## Code at the end of this chapter
 

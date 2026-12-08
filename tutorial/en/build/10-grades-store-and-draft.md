@@ -6,14 +6,15 @@
 
 ## Where you stand
 
-Signed in, protected routes, subject list and form. Each view builds its own read-only grade
-book with `createGradeBook()` — the list has no idea what's happening in the form, and the
-form can't change anything yet.
+You have a sign-in, protected routes, a subject list and a view for a single subject. However, each
+view builds its own read-only grade book with `createGradeBook()`. The list has no idea what happens
+in the other view, and that view cannot change anything yet.
 
 ## What's new
 
-A `grades` store as the shared source of truth, and a **draft** in the form: a local copy that
-only moves into the store on save.
+You introduce a `grades` store as the single source of truth that both views share. You also add a
+**draft** to the form: a local copy of the grades that moves into the store only when the instructor
+saves. This lets people try things out and change their mind.
 
 ```mermaid
 flowchart TD
@@ -43,23 +44,25 @@ flowchart LR
 
 ## The path
 
-1. **`src/stores/grades.ts`** with `book = ref(createGradeBook())` and the access functions:
+1. **Create `src/stores/grades.ts`** with `book = ref(createGradeBook())` and functions to access it:
 
    | Function | Purpose |
    | --- | --- |
-   | `gradesForSubject(subjectId)` | a subject's grades, in trainee order |
-   | `gradeMapForSubject(subjectId)` | the same data as an object — a **shallow copy** for the draft |
-   | `gradeOf(subjectId, studentId)` | a single grade |
-   | `saveSubject(subjectId, draft)` | commits an entire draft — only values that pass `isGrade` |
-   | `gradedCountBySubject` | `computed`: subject ID → number of grades assigned |
+   | `gradesForSubject(subjectId)` | Returns the grades of a subject in the order of the trainees. |
+   | `gradeMapForSubject(subjectId)` | Returns the same data as an object, as a **shallow copy** for the draft. |
+   | `gradeOf(subjectId, studentId)` | Returns a single grade. |
+   | `saveSubject(subjectId, draft)` | Takes over a complete draft, accepting only values that pass `isGrade`. |
+   | `gradedCountBySubject` | A `computed` that maps each subject ID to the number of assigned grades. |
 
-   `gradeMapForSubject` deliberately returns a copy. Without it, every keystroke in the form
-   would mutate the store directly — and "discard" would be impossible.
+   It matters that `gradeMapForSubject` returns a copy. Without it, every keystroke in the form would
+   change the store directly, and there would be nothing left to go back to when someone wants to
+   discard their changes.
 
-   `saveSubject` is **one** call instead of many individual setters. One write later means
-   exactly one `localStorage` write too ([chapter 12](12-localstorage-composable.md)).
+   Saving happens through **one** call to `saveSubject` rather than many small ones. Later, this also
+   means that the data is written to `localStorage` exactly once
+   ([chapter 12](12-localstorage-composable.md)).
 
-2. **The draft in `GradeEntryView`:**
+2. **Create the draft in `GradeEntryView`:**
 
    ```ts
    const draft = ref<Record<string, Grade | null>>({})
@@ -71,20 +74,25 @@ flowchart LR
    }
    ```
 
-3. **The watcher, without which the view is broken:**
+3. **Add the watcher that reloads the draft.** Without it, the view is broken:
 
    ```ts
    watch(() => props.subjectId, loadDraft, { immediate: true })
    ```
 
-   Switch from `/lecturer/subjects/f02` to `/f03` and the component gets **reused** —
-   `<script setup>` doesn't run again, and the old draft stays put. You enter grades into the
-   wrong subject. That's the bug [chapter 06](06-router-two-views.md) warned you about.
+   Remember from [chapter 06](06-router-two-views.md) that Vue keeps the same view when the router goes
+   directly from one subject URL to another. The `<script setup>` block does not run again, so a draft
+   that was loaded only once would stay in place, and an instructor could save the grades of one
+   subject into another. Your app has no link that jumps between subjects like this yet, but the
+   browser's history can do it, and a "next subject" link added later would do it as well. The watcher
+   protects you in all of these cases.
 
-   Two pitfalls at once: `watch(props.subjectId, …)` does **not** work (you're passing the
-   value, not the source), and without `immediate: true` everything's empty on first render.
+   This line avoids two common mistakes. Writing `watch(props.subjectId, …)` does **not** work, because
+   it passes the current value instead of a way to observe it. And without `immediate: true`, the
+   watcher would only run after the first change, so the form would be empty at first.
 
-4. **Derive `isDirty` instead of maintaining it:**
+4. **Derive `isDirty` instead of maintaining it.** The view needs to know whether there are unsaved
+   changes. Rather than setting a flag by hand, compare the draft with the store:
 
    ```ts
    const isDirty = computed(() =>
@@ -92,66 +100,72 @@ flowchart LR
    )
    ```
 
-   After saving, `isDirty` is `false` on its own — it compares against the store. You don't
-   have to reset anything. That's the payoff from the rule in
-   [Vue reactivity](../concepts/04-vue-reactivity.md): derive instead of maintaining.
+   After saving, `isDirty` becomes `false` by itself, because the draft and the store now agree. There
+   is nothing you have to reset. This is the payoff of the rule from
+   [Vue reactivity](../concepts/04-vue-reactivity.md): derive values instead of maintaining them.
 
-5. **Three buttons:** *Clear*, *Discard* and *Save* (the last two active only when `isDirty`),
-   and a hint reading "Unsaved changes" or "Saved at HH:MM:SS". *Discard* simply calls
-   `loadDraft` again.
+5. **Add three buttons:** *Clear*, *Discard* and *Save*, where the last two are only enabled while
+   `isDirty` is true. A short hint shows either "Unsaved changes" or "Saved at HH:MM:SS". *Discard*
+   simply calls `loadDraft` again.
 
-6. **The input fields** stay bare `<input type="number">`s for now, one per row, bound straight
-   into the draft:
+6. **Add the input fields.** For now they are plain number inputs, one per row, bound directly to the
+   draft:
 
    ```vue
    <input v-model.number="draft[student.id]" type="number" min="1" max="5" />
    ```
 
-   `.number` is a `v-model` modifier: it converts the text to a number on the way in. It's
-   deliberately naive — type a 9 and the 9 sits in the draft. `saveSubject` filters it out on
-   save because it only accepts what passes `isGrade`, but the draft itself is wrong. That's
-   the gap [chapter 11](11-grade-input.md) closes.
+   `.number` is a modifier of `v-model` that converts the text into a number. The field is
+   deliberately naive: if you type a 9, the draft contains a 9. `saveSubject` filters it out when you
+   save, because it only accepts values that pass `isGrade`, but until then the draft is wrong. This is
+   the gap that [chapter 11](11-grade-input.md) closes.
 
-   Each field gets an `aria-label` (`Assessment for Ahsoka Tano`), since there's no visible
-   label per row.
+   Give each field an `aria-label` such as `Assessment for Ahsoka Tano`, because the rows have no
+   visible label of their own, and a screen reader would otherwise not know which field it is reading.
 
-7. **The list follows along.** `SubjectListView` now reads from the store —
-   `const { gradedCountBySubject } = storeToRefs(gradesStore)` for the state, and
-   `gradesStore.gradesForSubject(...)` for the function. Save in the form, and progress updates
-   on the way back, with nothing to synchronize by hand. Both views lose their `createGradeBook()`
-   call and the duplicated `gradesOf`.
+7. **Let the list follow along.** `SubjectListView` now reads from the store as well. Take the state
+   with `const { gradedCountBySubject } = storeToRefs(gradesStore)` and call
+   `gradesStore.gradesForSubject(...)` for the function. When you save in the form and go back, the
+   progress is already up to date, without any code that copies values between views. Both views can now
+   drop their `createGradeBook()` call and the duplicated helper.
 
 ### Polish
 
-- The status hints are colored boxes: `rounded bg-amber-50 px-3 py-2 text-sm text-amber-800`
-  for unsaved, the same with `emerald` for saved. A pale background with dark text of the same
-  hue — the standard recipe for a readable notice.
-- `disabled:opacity-50` and `disabled:cursor-not-allowed` on the buttons: one more variant
-  prefix, this time for a state of the element itself.
+The status messages are coloured boxes: `rounded bg-amber-50 px-3 py-2 text-sm text-amber-800` for
+unsaved changes, and the same with `emerald` for a successful save. A pale background with dark text of
+the same hue is a reliable recipe for a notice that is easy to read. On the buttons,
+`disabled:opacity-50` and `disabled:cursor-not-allowed` use another variant prefix, this time one that
+reacts to a state of the element itself, so that users can see which actions are currently available.
 
 ## What's still simplified
 
+Saving works, but the form is not yet robust.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| A `9` in the field corrupts the draft | robust input is the next chapter | [Chapter 11](11-grade-input.md) |
-| No "fill at random" | the draft has to exist first | [Chapter 11](11-grade-input.md) |
-| Navigating away discards unsaved changes silently | `onBeforeRouteLeave` comes right up | [Chapter 11](11-grade-input.md) |
-| A reload resets every grade to the seed | persistence gets its own chapter | [Chapter 12](12-localstorage-composable.md) |
-| The store knows every subject for every person | with no academies there's no dividing line | [Chapter 15](15-four-academies.md) |
-| Metrics computed by hand | `useGradeStats` bundles that | [Chapter 14](14-cohort-comparison-chart.md) |
+| A `9` typed into a field ends up in the draft. | Robust input is the next chapter. | [Chapter 11](11-grade-input.md) |
+| There is no way to fill the fields at random. | The draft had to exist first. | [Chapter 11](11-grade-input.md) |
+| Leaving the page silently discards unsaved changes. | A guard for this comes right up. | [Chapter 11](11-grade-input.md) |
+| A reload resets all grades to the sample data. | Saving data permanently gets its own chapter. | [Chapter 12](12-localstorage-composable.md) |
+| The store knows all subjects for everyone. | Without academies there is no dividing line. | [Chapter 15](15-four-academies.md) |
+| The key figures are calculated by hand. | A composable will bundle them. | [Chapter 14](14-cohort-comparison-chart.md) |
 
 ## Review
 
-- [ ] Open an empty subject, enter grades → "unsaved" appears
-- [ ] The store is still **unchanged** (check the Vue devtools)
-- [ ] *Discard* restores the old state
-- [ ] *Save* → the hint changes, and the subject list shows the new progress
-- [ ] Switching subjects via the list shows the **right** grades, not the previous ones
-- [ ] Visiting `/lecturer/subjects/f03` directly shows the grades immediately, not empty fields
+Before you continue, check that your app behaves as follows.
+
+- [ ] When you open a subject without grades and enter some, the hint about unsaved changes appears.
+- [ ] The store is still **unchanged** at that point, which you can confirm in the Vue DevTools.
+- [ ] *Discard* restores the previous grades.
+- [ ] After *Save*, the hint changes and the subject list shows the new progress.
+- [ ] Open `f01`, return to the list with the link *All subjects*, open `f04`, and then run
+      `history.go(-2)` in the browser console. You jump directly back to `f01`, and the form shows the
+      grades of `f01`, not those of `f04`.
+- [ ] Opening `/lecturer/subjects/f01` directly shows its grades right away and not empty fields.
 
 ## Commit
 
-The state runs — save it before you move on.
+Instructors can now record grades, which is a good state to save.
 
 ```bash
 git add -A && git commit -m "feat: save grades in the store, draft in the form"
@@ -159,9 +173,11 @@ git add -A && git commit -m "feat: save grades in the store, draft in the form"
 
 ## Further reading
 
-- [Concepts: The instructor view](../concepts/10-instructor-view.md) — draft vs. saved state, the watcher in detail
-- [Concepts: Pinia](../concepts/08-pinia.md) — setup stores
-- `reference/src/stores/grades.ts` — the same functions, plus `rosterFor` for the academies
+- [Concepts: The instructor view](../concepts/10-instructor-view.md) discusses the difference between
+  the draft and the saved state and explains the watcher in detail.
+- [Concepts: Pinia](../concepts/08-pinia.md) explains setup stores.
+- `reference/src/stores/grades.ts` contains the same functions, extended by `rosterFor` for the
+  academies.
 
 ## Code at the end of this chapter
 
