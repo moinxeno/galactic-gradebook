@@ -8,8 +8,8 @@ comparison stays anonymous by construction, how a bar chart works without a libr
 ## One source, several views
 
 The dashboard, the comparison and the subject list all read the same grade book and compute what
-they show. Nothing is copied or cached, so a grade an instructor saves is simply there for the
-trainee.
+they show. None of them keeps a copy of its own, so a grade an instructor saves is simply there
+for the trainee.
 
 <!-- from: reference/src/views/student/DashboardView.vue -->
 ```ts

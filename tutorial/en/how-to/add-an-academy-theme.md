@@ -40,7 +40,7 @@ and the counts in `src/data/__tests__/academies.spec.ts`.
 ## Check
 
 Choose the academy on the sign-in screen: surface, shape and type change, not only the accent
-colour. Sign in and reload: no other palette flashes up.
+colour. Sign in and reload: the theme is applied again.
 
 ## See also
 
