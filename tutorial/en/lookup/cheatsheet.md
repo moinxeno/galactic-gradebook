@@ -1,6 +1,7 @@
-# 99 — Cheat sheet
+# Cheat sheet
 
-For looking things up, not for reading.
+For looking things up, not for reading. See also [Commands](commands.md) and
+[Troubleshooting](troubleshooting.md).
 
 ---
 
@@ -306,42 +307,3 @@ w.emitted('update:modelValue')?.at(-1)
 ```
 
 `await` before every DOM interaction. `await nextTick()` before checking `watch` effects.
-
-## Commands
-
-```bash
-npm run dev          # :5173, hot reload
-npm run build        # type-check + build into dist/
-npm run preview      # :4173, serves dist/
-npm run type-check   npm run lint   npm run format   npm run test:unit
-
-npm install x        # runtime dependency     npm install -D x   # build/test tool
-npm ci               # exactly per lockfile (CI, Containerfile)
-
-npx @devcontainers/cli up --workspace-folder . --docker-path podman
-podman build -t app:1.0 -f Containerfile .
-podman run --rm -p 8080:80 app:1.0
-```
-
-## The most common mistakes
-
-1. Forgetting `.value` in the script (or adding it in the template)
-2. Destructuring a store without `storeToRefs`
-3. `watch(props.id, …)` instead of `watch(() => props.id, …)`
-4. No watcher on the route param → the component is reused, old data stays
-5. `:key="index"` instead of `:key="item.id"`
-6. `sort()` without copying first
-7. `reduce` without an initial value
-8. `||` instead of `??`
-9. Assembled Tailwind class names
-10. A percentage height without a parent of fixed height
-11. `await` in a loop instead of `Promise.all`
-12. A composable without `toValue` → the value freezes
-13. Two port forwards in the dev container → `localhost` works, `127.0.0.1` hangs
-14. Looking up an identifier from the URL unchecked → foreign data becomes visible
-15. Contrast guessed instead of measured → text fails on a dark background
-16. Forgetting `@close` on the `<dialog>` → it won't reopen after Escape
-17. A `ref` outside the function where own state was meant → values outlive the page
-18. Building plurals by appending a letter → German "Lehre" becomes "Lehree"; put both forms
-    in the locale file (`"Teaching | Teachings"`) and call `t(key, n)`
-19. Listing locale files in code instead of finding them → the new language is missing

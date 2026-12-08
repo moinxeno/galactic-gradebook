@@ -40,11 +40,6 @@ and open the listing when you're stuck or done.
 > numbers 00 through 21. The explainer pages in [`concepts/`](../concepts/) have their own
 > numbers and are therefore referred to by title, never by number.
 
-> **On terminology.** [The instructor view](../concepts/10-instructor-view.md) and
-> [The trainee view](../concepts/11-trainee-view.md) use "instructor" and "trainee" for the
-> humans, matching the rest of this tutorial — the code stays `lecturer`/`student`, matching
-> the reference app.
-
 > **Every chapter ends with a commit.** One chapter, one commit: your rebuild gets a history in
 > which you can find every intermediate state — and you can always go back to something that
 > runs, instead of rescuing a half-rebuilt app. A message is suggested each time;
@@ -116,21 +111,9 @@ the exercise.
 
 ## Tools arrive when they're needed
 
-The scaffold is Vue 3 + Vite + TypeScript, nothing else. Every further tool comes in the
-chapter where it solves a problem you've just had, and you install it yourself:
-
-| Chapter | Added |
-| --- | --- |
-| [00](00-scaffold.md) | create-vite `vue-ts` (vue, vite, typescript, vue-tsc), then Tailwind as your first `npm install` |
-| [01](01-first-grades.md) | `vite-plugin-vue-devtools` |
-| [02](02-first-component.md) | Prettier, ESLint with `eslint-plugin-vue`, oxlint, `npm-run-all2`, `.editorconfig` |
-| [04](04-seed-and-types.md) | the `@` alias, in `vite.config.ts` **and** `tsconfig.app.json` |
-| [06](06-router-two-views.md) | `vue-router` |
-| [08](08-auth-store.md) | `pinia` |
-| [17](17-tailwind-layout.md) | no package: design tokens with `@theme` replace the raw palette colours |
-| [19](19-tests-vitest.md) | `vitest`, `@vue/test-utils`, `jsdom`, `@vitest/eslint-plugin` |
-| [20](20-build-deployment.md) | `Containerfile`, `nginx.conf`, a CI workflow |
-| [21](21-i18n.md) | `vue-i18n` |
+The scaffold is Vue 3 + Vite + TypeScript, nothing else. Every further tool comes in the chapter
+where it solves a problem you've just had, and you install it yourself. The full list:
+[Tools by chapter](../lookup/tools-by-chapter.md).
 
 ## Concepts → Chapter
 

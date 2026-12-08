@@ -111,7 +111,7 @@ that happens in:
 | [Tests](concepts/13-tests-vitest.md) | Vitest, store tests, component tests | 2–3 h | [19](build/19-tests-vitest.md) |
 | [Build and deployment](concepts/14-build-deployment.md) | production build, Containerfile, nginx, CI | 1–1.5 h | [20](build/20-build-deployment.md) |
 | [Internationalisation](concepts/15-i18n.md) | locale files, plurals, a test that guarantees extensibility | 2–3 h | [21](build/21-i18n.md) |
-| [Cheat sheet](concepts/99-cheatsheet.md) | everything important on one page | | |
+| [Cheat sheet](lookup/cheatsheet.md) | everything important on one page | | |
 
 ## How long does this take?
 
