@@ -30,7 +30,7 @@ flowchart TD
    and its average. Calculate these values once in a `computed` instead of in the template, where the
    calculation would run again every time the page is drawn:
 
-   <!-- from: steps/05-subject-list/src/App.vue -->
+   <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
    const rows = computed(() =>
      subjects.map((subject) => {
@@ -68,7 +68,7 @@ flowchart TD
    their number. Sorting is a property of the data, so it belongs in `seed.ts` and not in the view.
    Instead of writing a comparison with two stages, you can build a single sort key:
 
-   <!-- from: steps/05-subject-list/src/data/seed.ts -->
+   <!-- from: tutorial/steps/05-subject-list/src/data/seed.ts -->
    ```ts
    export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
 
@@ -137,11 +137,11 @@ git add -A && git commit -m "feat: subject list with progress and average"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/05-subject-list/`](../../../steps/05-subject-list/) — the complete project at this point.
+Snapshot: [`tutorial/steps/05-subject-list/`](../../steps/05-subject-list/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/05-subject-list
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/05-subject-list
 ```
 
 **2 new or changed, 0 deleted** (★ new, ✎ changed):

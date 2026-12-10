@@ -37,7 +37,7 @@ flowchart TD
    values: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` and
    `isComplete`. The most instructive part is its signature:
 
-   <!-- from: steps/14-cohort-comparison-chart/src/composables/useGradeStats.ts -->
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/composables/useGradeStats.ts -->
    ```ts
    export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
      const grades = computed(() => toValue(source))
@@ -154,18 +154,18 @@ git add -A && git commit -m "feat: cohort comparison with grade distribution"
 - [Concepts: Composables](../concepts/09-composables.md) explains `MaybeRefOrGetter` and `toValue`.
 - [Concepts: Derived data and empty states](../concepts/11-derived-data-and-empty-states.md) discusses the comparison and
   the chart.
-- `steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` contains the chart with
+- `tutorial/steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue` contains the chart with
   explanatory comments.
 
 ## Code at the end of this chapter
 
 <!-- listing:start -->
 
-Snapshot: [`steps/14-cohort-comparison-chart/`](../../../steps/14-cohort-comparison-chart/) — the complete project at this point.
+Snapshot: [`tutorial/steps/14-cohort-comparison-chart/`](../../steps/14-cohort-comparison-chart/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/14-cohort-comparison-chart
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/14-cohort-comparison-chart
 ```
 
 **8 new or changed, 0 deleted** (★ new, ✎ changed):

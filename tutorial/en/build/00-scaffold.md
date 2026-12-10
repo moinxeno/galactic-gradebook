@@ -43,13 +43,13 @@ flowchart TD
    `package.json`, and because the snapshots in this repository use the same name, a `diff` between
    your project and a snapshot will only show real differences.
 
-2. **Copy the template.** The folder [`tutorial/vorlagen/`](../../vorlagen/) contains the few files
+2. **Copy the template.** The folder [`tutorial/templates/`](../../templates/) contains the few files
    your project needs before it can start. Copy all of them into your empty folder, and make sure
    that the folder whose name begins with a dot comes along:
 
    ```bash
    mkdir -p ~/projects/nodejs/my-gradebook
-   cp -a ~/projects/nodejs/galactic-gradebook/tutorial/vorlagen/. ~/projects/nodejs/my-gradebook/
+   cp -a ~/projects/nodejs/galactic-gradebook/tutorial/templates/. ~/projects/nodejs/my-gradebook/
    ```
 
    This gives you two things: `.devcontainer/`, which describes the container, and `vite.config.ts`,
@@ -199,11 +199,11 @@ You already made this chapter's commit in step 10, and it is the first one in yo
 
 <!-- listing:start -->
 
-Snapshot: [`steps/00-scaffold/`](../../../steps/00-scaffold/) — the complete project at this point.
+Snapshot: [`tutorial/steps/00-scaffold/`](../../steps/00-scaffold/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/00-scaffold
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/00-scaffold
 ```
 
 **13 new or changed, 0 deleted** (★ new, ✎ changed):

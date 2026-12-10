@@ -1,7 +1,7 @@
 # Kapitel 20 — Bauen und ausliefern
 
 > **Zeit:** ca. 1–1,5 h
-> **Konzepte:** [Build und Deployment](../konzepte/14-build-deployment.md)
+> **Konzepte:** [Build und Deployment](../concepts/14-build-deployment.md)
 
 ## Wo du stehst
 
@@ -26,7 +26,7 @@ flowchart LR
 1. **Teile das Build-Skript auf.** create-vite hat dir `"build": "vue-tsc -b && vite build"` gegeben, das
    erst die Typen prüft und dann baut, eines nach dem anderen. Ersetze es durch zwei Skripte:
 
-   <!-- from: steps/20-build-deployment/package.json -->
+   <!-- from: tutorial/steps/20-build-deployment/package.json -->
    ```json
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
@@ -37,7 +37,7 @@ flowchart LR
    reicht Argumente weiter, sodass `npm run build -- --mode staging` bei `vite build` ankommt.
 
    Führe nun `npm run build` aus und sieh dir `dist/assets/` an. Du findest für jede View eine eigene Datei,
-   das Ergebnis des `() => import(...)` aus [Kapitel 06](06-router-zwei-views.md).
+   das Ergebnis des `() => import(...)` aus [Kapitel 06](06-router-two-views.md).
 
 2. **Führe `npm run preview` aus.** Das zeigt die Fassung, die echte Nutzende bekommen, klicke sie also
    einmal vollständig durch. Hier entdeckt man meist Dinge, die nur in der Entwicklung funktioniert haben,
@@ -50,7 +50,7 @@ flowchart LR
 
 4. **Richte `nginx.conf` ein, einschließlich der Regel, ohne die eine Single-Page-App kaputt ist:**
 
-   <!-- from: steps/20-build-deployment/nginx.conf -->
+   <!-- from: tutorial/steps/20-build-deployment/nginx.conf -->
    ```nginx
    location / {
      try_files $uri $uri/ /index.html;
@@ -120,25 +120,25 @@ Bevor du weitermachst, prüfe, ob sich dein Build so verhält.
 Deine App lässt sich nun ausliefern. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "build: Produktions-Build und Container mit nginx"
+git add -A && git commit -m "build: production build and container with nginx"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Build und Deployment](../konzepte/14-build-deployment.md) behandelt den Build, das
+- [Konzepte: Build und Deployment](../concepts/14-build-deployment.md) behandelt den Build, das
   Containerfile, nginx und CI.
 - `reference/Containerfile` und `reference/nginx.conf` zeigen die fertigen Dateien.
-- [How-to: Das Produktions-Image ausführen](../how-to/produktionsimage-ausfuehren.md) und [CI einrichten](../how-to/ci-einrichten.md).
+- [How-to: Das Produktions-Image ausführen](../how-to/run-the-production-image.md) und [CI einrichten](../how-to/set-up-ci.md).
 
 ## Code am Ende dieses Kapitels
 
 <!-- listing:start -->
 
-Snapshot: [`steps/20-build-deployment/`](../../../steps/20-build-deployment/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/20-build-deployment/`](../../steps/20-build-deployment/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/20-build-deployment
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/20-build-deployment
 ```
 
 **5 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

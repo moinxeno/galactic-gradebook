@@ -1,69 +1,68 @@
 import { describe, expect, it } from 'vitest'
-import { erstes, gruppiere, nurFelder, Register } from '@target/05-generics'
+import { first, groupBy, onlyFields, Registry } from '@target/05-generics'
 
-interface Fach {
+interface Subject {
   id: string
   name: string
   semester: number
 }
 
-const faecher: Fach[] = [
-  { id: 'f01', name: 'Mathematik I', semester: 1 },
-  { id: 'f03', name: 'Datenbanken', semester: 2 },
-  { id: 'f04', name: 'Betriebssysteme', semester: 2 },
+const subjects: Subject[] = [
+  { id: 'f01', name: 'Mathematics I', semester: 1 },
+  { id: 'f03', name: 'Databases', semester: 2 },
+  { id: 'f04', name: 'Operating Systems', semester: 2 },
 ]
 
 describe('05 — Generics', () => {
-  it('erstes behält den Elementtyp', () => {
-    const wert = erstes(['a', 'b'])
+  it('first keeps the element type', () => {
+    const value = first(['a', 'b'])
 
-    // Wenn der Typ stimmt, ist das hier ohne Cast erlaubt.
-    expect(wert?.toUpperCase()).toBe('A')
-    expect(erstes([])).toBeUndefined()
+    // If the type is right, this is allowed without a cast.
+    expect(value?.toUpperCase()).toBe('A')
+    expect(first([])).toBeUndefined()
   })
 
-  it('gruppiere schlägt nach Schlüssel auf', () => {
-    const nachSemester = gruppiere(faecher, (fach) => fach.semester)
+  it('groupBy groups by key', () => {
+    const bySemester = groupBy(subjects, (subject) => subject.semester)
 
-    expect(Object.keys(nachSemester)).toEqual(['1', '2'])
-    expect(nachSemester[2]?.map((f) => f.id)).toEqual(['f03', 'f04'])
+    expect(Object.keys(bySemester)).toEqual(['1', '2'])
+    expect(bySemester[2]?.map((s) => s.id)).toEqual(['f03', 'f04'])
   })
 
-  it('nurFelder nimmt eine Teilmenge', () => {
-    expect(nurFelder(faecher[0]!, ['id', 'name'])).toEqual({ id: 'f01', name: 'Mathematik I' })
+  it('onlyFields takes a subset', () => {
+    expect(onlyFields(subjects[0]!, ['id', 'name'])).toEqual({ id: 'f01', name: 'Mathematics I' })
   })
 
-  describe('Register', () => {
-    // Bewusst eine Funktion statt einer Konstante: solange der Konstruktor
-    // noch `throw new Error('TODO')` enthaelt, soll jeder Test einzeln
-    // fehlschlagen. Stuende hier `const register = new Register(...)`, wuerde
-    // schon das Einsammeln der Tests platzen und du saehest nur einen
-    // einzigen, nichtssagenden Fehler.
-    const neu = () => new Register(faecher)
+  describe('Registry', () => {
+    // Deliberately a function instead of a constant: as long as the constructor
+    // still contains `throw new Error('TODO')`, every test should fail on its
+    // own. With `const registry = new Registry(...)` here, collecting the tests
+    // would already blow up and you would see a single, meaningless error.
+    const fresh = () => new Registry(subjects)
 
-    it('kennt seine Größe', () => {
-      expect(neu().anzahl).toBe(3)
+    it('knows its size', () => {
+      expect(fresh().size).toBe(3)
     })
 
-    it('holt über die ID', () => {
-      expect(neu().hole('f03')?.name).toBe('Datenbanken')
-      expect(neu().hole('gibtsnicht')).toBeUndefined()
+    it('looks up by ID', () => {
+      expect(fresh().get('f03')?.name).toBe('Databases')
+      expect(fresh().get('missing')).toBeUndefined()
     })
 
-    it('wirft bei holeSicher mit unbekannter ID', () => {
-      expect(() => neu().holeSicher('gibtsnicht')).toThrow(/gibtsnicht/)
+    it('require throws for an unknown ID', () => {
+      expect(() => fresh().require('missing')).toThrow(/missing/)
     })
 
-    it('filtern lässt das Original in Ruhe', () => {
-      const register = neu()
-      const zweites = register.filtern((fach) => fach.semester === 2)
+    it('filter leaves the original alone', () => {
+      const registry = fresh()
+      const second = registry.filter((subject) => subject.semester === 2)
 
-      expect(zweites.anzahl).toBe(2)
-      expect(register.anzahl).toBe(3)
+      expect(second.size).toBe(2)
+      expect(registry.size).toBe(3)
     })
 
-    it('gibt alle Einträge heraus', () => {
-      expect(neu().alle()).toHaveLength(3)
+    it('hands out all entries', () => {
+      expect(fresh().all()).toHaveLength(3)
     })
   })
 })

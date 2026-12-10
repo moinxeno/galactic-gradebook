@@ -26,7 +26,7 @@ flowchart LR
 1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
    the types and then builds, one after the other. Replace it with two scripts:
 
-   <!-- from: steps/20-build-deployment/package.json -->
+   <!-- from: tutorial/steps/20-build-deployment/package.json -->
    ```json
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
@@ -50,7 +50,7 @@ flowchart LR
 
 4. **Configure `nginx.conf`, including the rule without which a single-page app is broken:**
 
-   <!-- from: steps/20-build-deployment/nginx.conf -->
+   <!-- from: tutorial/steps/20-build-deployment/nginx.conf -->
    ```nginx
    location / {
      try_files $uri $uri/ /index.html;
@@ -133,11 +133,11 @@ git add -A && git commit -m "build: production build and container with nginx"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/20-build-deployment/`](../../../steps/20-build-deployment/) — the complete project at this point.
+Snapshot: [`tutorial/steps/20-build-deployment/`](../../steps/20-build-deployment/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/20-build-deployment
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/20-build-deployment
 ```
 
 **5 new or changed, 0 deleted** (★ new, ✎ changed):

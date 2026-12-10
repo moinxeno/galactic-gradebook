@@ -1,7 +1,7 @@
 # Kapitel 07 — Der Login, der noch nichts prüft
 
 > **Zeit:** ca. 0,5–1 h
-> **Konzepte:** [Vue Router](../konzepte/07-router.md)
+> **Konzepte:** [Vue Router](../concepts/07-router.md)
 
 ## Wo du stehst
 
@@ -29,7 +29,7 @@ flowchart TD
 1. **Lege `src/session.ts` an.** Die App muss sich merken, ob jemand angemeldet ist, und mehr als eine
    Komponente muss das wissen. Vorerst erledigt das ein einzelner `ref` außerhalb jeder Komponente:
 
-   <!-- from: steps/07-login-mock/src/session.ts -->
+   <!-- from: tutorial/steps/07-login-mock/src/session.ts -->
    ```ts
    import { ref } from 'vue'
 
@@ -49,7 +49,7 @@ flowchart TD
    Submit-Button. Das Folgende zeigt das Skript und das nackte Gerüst; die vollständige Datei mit ihren
    Klassen steht im Listing:
 
-   <!-- from: steps/07-login-mock/src/views/LoginView.vue -->
+   <!-- from: tutorial/steps/07-login-mock/src/views/LoginView.vue -->
    ```vue
    <script setup lang="ts">
    import { ref } from 'vue'
@@ -133,25 +133,25 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 Der Ablauf funktioniert von Anfang bis Ende. Sichere diesen Stand, bevor du echte Logik ergänzt.
 
 ```bash
-git add -A && git commit -m "feat: Login-Bildschirm ohne Prüfung"
+git add -A && git commit -m "feat: sign-in screen with no validation"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue Router](../konzepte/07-router.md) erklärt, wie man aus dem Code heraus navigiert und
+- [Konzepte: Vue Router](../concepts/07-router.md) erklärt, wie man aus dem Code heraus navigiert und
   warum wir benannte Routen verwenden.
-- [Konzepte: Komponenten](../konzepte/05-komponenten.md) enthält mehr zu Formularen und Ereignissen.
-- [How-to: Mit einem Snapshot vergleichen](../how-to/mit-snapshot-vergleichen.md), falls sich dein Projekt anders verhält.
+- [Konzepte: Komponenten](../concepts/05-components.md) enthält mehr zu Formularen und Ereignissen.
+- [How-to: Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md), falls sich dein Projekt anders verhält.
 
 ## Code am Ende dieses Kapitels
 
 <!-- listing:start -->
 
-Snapshot: [`steps/07-login-mock/`](../../../steps/07-login-mock/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/07-login-mock/`](../../steps/07-login-mock/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/07-login-mock
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
 ```
 
 **4 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

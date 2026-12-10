@@ -1,7 +1,7 @@
 # Kapitel 18 — Vier Erscheinungsbilder, ein Attribut
 
 > **Zeit:** ca. 1,5–2 h
-> **Konzepte:** [Styling mit Tailwind](../konzepte/12-styling-tailwind.md)
+> **Konzepte:** [Styling mit Tailwind](../concepts/12-styling-tailwind.md)
 
 ## Wo du stehst
 
@@ -49,7 +49,7 @@ Verwendung auf der Seite wechselt die Farbe.
 4. **Lege `composables/useAcademyTheme.ts` an.** Darin steckt eine Feinheit, die man einmal gesehen haben
    sollte:
 
-   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
    // every caller shares the same value.
@@ -68,7 +68,7 @@ Verwendung auf der Seite wechselt die Farbe.
 
 5. **Setze das Attribut:**
 
-   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watchEffect(() => {
      document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value
@@ -79,7 +79,7 @@ Verwendung auf der Seite wechselt die Farbe.
    Werten es abhängt. Die Funktion wird einmal in `App.vue` aufgerufen und gilt damit für die ganze App.
 
 6. **Verbinde die Vorschau auf dem Anmeldebildschirm.** Die dort gewählte Akademie aus
-   [Kapitel 15](15-vier-akademien.md) wird zu diesem gemeinsamen `previewAcademyId`. Ersetze den lokalen
+   [Kapitel 15](15-four-academies.md) wird zu diesem gemeinsamen `previewAcademyId`. Ersetze den lokalen
    `ref` in `LoginView` durch:
 
    <!-- example -->
@@ -94,7 +94,7 @@ Verwendung auf der Seite wechselt die Farbe.
    und wer die Sith-Akademie verlässt, stünde plötzlich im hellen Jedi-Design. Ergänze dafür diesen Watcher
    in `useAcademyTheme`:
 
-   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watch(
      academy,
@@ -112,7 +112,7 @@ Verwendung auf der Seite wechselt die Farbe.
    dem Start von Vue erschiene die Seite kurz ohne Theme. Die Lösung gehört ins HTML und nicht ins
    JavaScript: `<html lang="en" data-academy="jedi">` in `index.html` wählt eine Palette, bevor eine einzige
    Zeile Skript gelaufen ist (siehe
-   [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#das-aufblitzen-beim-laden)). Wer als Sith angemeldet
+   [Styling mit Tailwind](../concepts/12-styling-tailwind.md#das-aufblitzen-beim-laden)). Wer als Sith angemeldet
    ist, sieht nach einem Neuladen trotzdem für einen Sekundenbruchteil die Jedi-Farben. Das zu beheben,
    bräuchte ein Inline-Skript, das die Sitzung liest, bevor die App lädt, was sich hier nicht lohnt.
 
@@ -120,12 +120,12 @@ Verwendung auf der Seite wechselt die Farbe.
    die Textfarbe und folgen dem Theme von selbst, du brauchst also keine Icon-Bibliothek für vier Symbole.
    Lege je Wappen eine Komponente in `components/emblems/` an und lass `AcademyEmblem.vue` mit einem
    `Record<AcademyId, …>` und `<component :is>` eines auswählen. Kopiere die vier SVG-Dateien aus
-   [`steps/18-academy-themes/src/components/emblems/`](../../../steps/18-academy-themes/src/components/emblems/),
+   [`tutorial/steps/18-academy-themes/src/components/emblems/`](../../steps/18-academy-themes/src/components/emblems/),
    denn Pfade von Hand zu zeichnen ist nicht das, was dieses Kapitel vermittelt. Die Wappen erscheinen in
    der Navigation, auf den Karten des Anmeldebildschirms und im Banner.
 
 9. **Ergänze ein Foto im Banner.** Kopiere die vier Bilder aus
-   [`steps/18-academy-themes/public/backgrounds/`](../../../steps/18-academy-themes/public/backgrounds/)
+   [`tutorial/steps/18-academy-themes/public/backgrounds/`](../../steps/18-academy-themes/public/backgrounds/)
    in dein eigenes `public/backgrounds/`. Dateien in `public/` werden unverändert von der Wurzel der Website
    ausgeliefert, etwa als `/backgrounds/sith.jpg`. In `AcademyBanner` liegt das Bild ganz unten, ein
    Overlay mit `bg-black/55` darüber hält weißen Text lesbar, und das Wappen steht neben dem Namen. Das
@@ -164,27 +164,27 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 Vier Akademien haben nun ihr eigenes Aussehen. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "feat: vier Akademie-Themes über data-academy"
+git add -A && git commit -m "feat: four academy themes via data-academy"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Styling mit Tailwind](../konzepte/12-styling-tailwind.md) betrachtet die vier Themes im
+- [Konzepte: Styling mit Tailwind](../concepts/12-styling-tailwind.md) betrachtet die vier Themes im
   Detail.
 - `reference/src/assets/main.css` und `reference/src/composables/useAcademyTheme.ts` zeigen die fertigen
   Fassungen.
 - `reference/src/components/emblems/` enthält die vier Wappen.
-- [How-to: Akademie-Theme hinzufügen](../how-to/akademie-theme-hinzufuegen.md).
+- [How-to: Akademie-Theme hinzufügen](../how-to/add-an-academy-theme.md).
 
 ## Code am Ende dieses Kapitels
 
 <!-- listing:start -->
 
-Snapshot: [`steps/18-academy-themes/`](../../../steps/18-academy-themes/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/18-academy-themes/`](../../steps/18-academy-themes/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/18-academy-themes
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/18-academy-themes
 ```
 
 **16 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
@@ -273,25 +273,25 @@ vite.config.ts
 
 <details><summary><code>public/backgrounds/empire.jpg</code> — neu (binär)</summary>
 
-Binärdatei — kopiere sie aus [`steps/18-academy-themes/public/backgrounds/empire.jpg`](../../../steps/18-academy-themes/public/backgrounds/empire.jpg).
+Binärdatei — kopiere sie aus [`tutorial/steps/18-academy-themes/public/backgrounds/empire.jpg`](../../steps/18-academy-themes/public/backgrounds/empire.jpg).
 
 </details>
 
 <details><summary><code>public/backgrounds/jedi.jpg</code> — neu (binär)</summary>
 
-Binärdatei — kopiere sie aus [`steps/18-academy-themes/public/backgrounds/jedi.jpg`](../../../steps/18-academy-themes/public/backgrounds/jedi.jpg).
+Binärdatei — kopiere sie aus [`tutorial/steps/18-academy-themes/public/backgrounds/jedi.jpg`](../../steps/18-academy-themes/public/backgrounds/jedi.jpg).
 
 </details>
 
 <details><summary><code>public/backgrounds/rebels.jpg</code> — neu (binär)</summary>
 
-Binärdatei — kopiere sie aus [`steps/18-academy-themes/public/backgrounds/rebels.jpg`](../../../steps/18-academy-themes/public/backgrounds/rebels.jpg).
+Binärdatei — kopiere sie aus [`tutorial/steps/18-academy-themes/public/backgrounds/rebels.jpg`](../../steps/18-academy-themes/public/backgrounds/rebels.jpg).
 
 </details>
 
 <details><summary><code>public/backgrounds/sith.jpg</code> — neu (binär)</summary>
 
-Binärdatei — kopiere sie aus [`steps/18-academy-themes/public/backgrounds/sith.jpg`](../../../steps/18-academy-themes/public/backgrounds/sith.jpg).
+Binärdatei — kopiere sie aus [`tutorial/steps/18-academy-themes/public/backgrounds/sith.jpg`](../../steps/18-academy-themes/public/backgrounds/sith.jpg).
 
 </details>
 

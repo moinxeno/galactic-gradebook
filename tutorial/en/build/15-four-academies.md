@@ -100,7 +100,7 @@ flowchart LR
 
 7. **Add `academy` to the `auth` store,** derived and never stored:
 
-   <!-- from: steps/15-four-academies/src/stores/auth.ts -->
+   <!-- from: tutorial/steps/15-four-academies/src/stores/auth.ts -->
    ```ts
    const academy = computed<Academy | null>(() => {
      const user = currentUser.value
@@ -119,7 +119,7 @@ flowchart LR
 
 9. **Check access. This is the most important point of the chapter.** Both detail views need it:
 
-   <!-- from: steps/15-four-academies/src/views/lecturer/GradeEntryView.vue -->
+   <!-- from: tutorial/steps/15-four-academies/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    const subject = computed(() => {
      const found = subjects.byId(props.subjectId)
@@ -140,7 +140,7 @@ flowchart LR
 10. **Fill in the master data:** four academies with one instructor, ten trainees and six subjects each.
     Last names have to be **unique across all academies**, because the sign-in searches a single list.
     Typing forty names teaches you nothing, so copy `academies.ts`, `lecturers.ts`, `students.ts` and
-    `subjects.ts` from [`steps/15-four-academies/src/data/`](../../../steps/15-four-academies/src/data/).
+    `subjects.ts` from [`tutorial/steps/15-four-academies/src/data/`](../../steps/15-four-academies/src/data/).
 
 11. **Let visitors choose an academy on the sign-in screen.** Use four real radio buttons
     (`<input type="radio">` inside a `<fieldset>` with a `<legend>`) rather than four `<button>`
@@ -218,11 +218,11 @@ git add -A && git commit -m "feat: four academies as a dimension in the data mod
 
 <!-- listing:start -->
 
-Snapshot: [`steps/15-four-academies/`](../../../steps/15-four-academies/) — the complete project at this point.
+Snapshot: [`tutorial/steps/15-four-academies/`](../../steps/15-four-academies/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/15-four-academies
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/15-four-academies
 ```
 
 **15 new or changed, 0 deleted** (★ new, ✎ changed):

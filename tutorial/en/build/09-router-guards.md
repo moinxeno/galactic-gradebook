@@ -46,7 +46,7 @@ flowchart TD
    library's interface so that a typo such as `meta: { rolle: 'x' }` becomes a compile error instead
    of a silent bug:
 
-   <!-- from: steps/09-router-guards/src/router/index.ts -->
+   <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
    declare module 'vue-router' {
      interface RouteMeta {
@@ -62,7 +62,7 @@ flowchart TD
 3. **Write one global `beforeEach` guard** instead of attaching a check to each route. The rule applies
    to everything, and if you repeated it for every route, the one you forgot would stay unprotected.
 
-   <!-- from: steps/09-router-guards/src/router/index.ts -->
+   <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
    router.beforeEach((to) => {
      // The store may only be fetched *inside* the guard - when this module
@@ -90,7 +90,7 @@ flowchart TD
    can set it to anything, for instance in a link they send to someone else. Accept only paths within
    your own app:
 
-   <!-- from: steps/09-router-guards/src/views/LoginView.vue -->
+   <!-- from: tutorial/steps/09-router-guards/src/views/LoginView.vue -->
    ```ts
    const redirect = route.query.redirect
    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -175,11 +175,11 @@ git add -A && git commit -m "feat: protect routes with a global guard"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/09-router-guards/`](../../../steps/09-router-guards/) — the complete project at this point.
+Snapshot: [`tutorial/steps/09-router-guards/`](../../steps/09-router-guards/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/09-router-guards
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/09-router-guards
 ```
 
 **5 new or changed, 0 deleted** (★ new, ✎ changed):

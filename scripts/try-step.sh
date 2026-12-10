@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs a chapter snapshot inside the dev container.
 #
-#   scripts/try-step.sh 07            dev server for steps/07-*
+#   scripts/try-step.sh 07            dev server for tutorial/steps/07-*
 #   scripts/try-step.sh 07 build      any npm script: build, test:unit, ...
 #
 # The snapshot is copied to /tmp/steps/ first - into the container's own file
@@ -20,9 +20,9 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 number="$(printf '%02d' "$((10#$1))")"
 script="${2:-dev}"
 
-match=("$REPO"/steps/"$number"-*/)
+match=("$REPO"/tutorial/steps/"$number"-*/)
 if [ ! -d "${match[0]}" ]; then
-  echo "no snapshot steps/$number-* - chapter 21 is reference/ itself" >&2
+  echo "no snapshot tutorial/steps/$number-* - chapter 21 is reference/ itself" >&2
   exit 1
 fi
 source="${match[0]%/}"

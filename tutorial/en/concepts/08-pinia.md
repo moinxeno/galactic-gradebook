@@ -36,7 +36,7 @@ app.use(createPinia())
 
 ## A setup store
 
-<!-- from: steps/08-auth-store/src/stores/auth.ts -->
+<!-- from: tutorial/steps/08-auth-store/src/stores/auth.ts -->
 ```ts
 // src/stores/auth.ts
 import { computed, ref } from 'vue'

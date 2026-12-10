@@ -19,7 +19,7 @@
   //     darwin-arm64) don't run in the Linux container.
   //
   // One volume per sub-project - they have different dependencies.
-  // The chapter snapshots in steps/ get no volume: scripts/try-step.sh
+  // The chapter snapshots in tutorial/steps/ get no volume: scripts/try-step.sh
   // copies a snapshot into the container's own file system instead.
   "mounts": [
     "source=galactic-gradebook-reference-node-modules,target=${containerWorkspaceFolder}/reference/node_modules,type=volume",

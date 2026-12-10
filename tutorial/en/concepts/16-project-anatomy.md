@@ -81,7 +81,7 @@ in `vite.config.ts` (so the bundler resolves it) and in `tsconfig.app.json` unde
 
 ## `package.json`
 
-<!-- from: steps/00-scaffold/package.json -->
+<!-- from: tutorial/steps/00-scaffold/package.json -->
 ```json
 {
   "name": "my-gradebook",
@@ -159,6 +159,6 @@ guessing. What to do then: [Add a package](../how-to/add-a-package.md#if-npm-ins
 
 ## In the reference
 
-- [`steps/00-scaffold/`](../../../steps/00-scaffold/) — the state this page describes
+- [`tutorial/steps/00-scaffold/`](../../steps/00-scaffold/) — the state this page describes
 - `reference/package.json` — the finished list of dependencies after chapter 21
 - `reference/tsconfig.*.json` — four projects, including the one for tests

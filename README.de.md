@@ -14,7 +14,7 @@ Das Repo enthält **drei Dinge**:
 | Ordner | Was drin ist |
 | --- | --- |
 | [`tutorial/`](tutorial/) | 22 Kapitel (00–21), mit denen du die App **selbst** baust, dazu Konzeptseiten, How-tos, Nachschlageseiten und ausführbare Übungen |
-| [`steps/`](steps/README.md) | das vollständige Projekt nach jedem Kapitel, zum Vergleich mit deinem Code |
+| [`tutorial/steps/`](tutorial/steps/README.md) | das vollständige Projekt nach jedem Kapitel, zum Vergleich mit deinem Code |
 | [`reference/`](reference/) | die fertige App — der Stand nach dem letzten Kapitel |
 
 Dein eigener Nachbau gehört in ein **eigenes Repo** daneben. Die Referenz ist Nachschlagewerk,

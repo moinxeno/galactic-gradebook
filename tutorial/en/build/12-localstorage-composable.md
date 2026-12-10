@@ -28,7 +28,7 @@ flowchart TD
 1. **Start with the signature.** The type parameter `T` makes the composable work with any kind of
    value, and the type of the result follows from the fallback value that you pass in:
 
-   <!-- from: steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
+   <!-- from: tutorial/steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
    ```ts
    export function useLocalStorage<T>(
      key: string,
@@ -134,11 +134,11 @@ git add -A && git commit -m "feat: persist session and grades in localStorage"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/12-localstorage-composable/`](../../../steps/12-localstorage-composable/) — the complete project at this point.
+Snapshot: [`tutorial/steps/12-localstorage-composable/`](../../steps/12-localstorage-composable/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/12-localstorage-composable
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/12-localstorage-composable
 ```
 
 **4 new or changed, 0 deleted** (★ new, ✎ changed):

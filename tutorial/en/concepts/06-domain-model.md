@@ -88,7 +88,7 @@ At the Jedi temple, trainees are called "Padawan"; in the Empire, "Cadet". A 5 i
 the dark side" for the Jedi and "Retraining ordered" for the Empire. Those are **data**, not
 case distinctions. This is the type as it stands up to chapter 20:
 
-<!-- from: steps/20-build-deployment/src/types/domain.ts -->
+<!-- from: tutorial/steps/20-build-deployment/src/types/domain.ts -->
 ```ts
 export interface Academy extends Identifiable {
   readonly id: AcademyId
@@ -119,7 +119,7 @@ literals, the compiler **demands** all five keys. A forgotten 4 is a compile err
 `src/types/domain.ts`, again as it stands up to chapter 20 (chapter 21 moves a subject's `name`
 into the locale files):
 
-<!-- from: steps/20-build-deployment/src/types/domain.ts -->
+<!-- from: tutorial/steps/20-build-deployment/src/types/domain.ts -->
 ```ts
 export type Role = 'lecturer' | 'student'
 
@@ -189,7 +189,7 @@ export function isStudent(user: User): user is Student {
 
 ## The generic collection
 
-`src/lib/collection.ts` — this is the `Register<T>` class from
+`src/lib/collection.ts` — this is the `Registry<T>` class from
 [TypeScript](03-typescript.md), just under its proper name. It holds the master data and offers
 `byId`, `require`, `filter`, `sortBy`, `map` and `all`.
 

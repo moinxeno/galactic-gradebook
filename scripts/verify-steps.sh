@@ -30,12 +30,12 @@ cd "$REPO"
 
 targets=()
 if [ $# -eq 0 ]; then
-  for dir in steps/[0-9][0-9]-*/; do targets+=("${dir%/}"); done
+  for dir in tutorial/steps/[0-9][0-9]-*/; do targets+=("${dir%/}"); done
   targets+=(reference)
 else
   for arg in "$@"; do
     if [ "$arg" = reference ]; then targets+=(reference); continue; fi
-    match=(steps/"${arg%%-*}"-*/)
+    match=(tutorial/steps/"${arg%%-*}"-*/)
     targets+=("${match[0]%/}")
   done
 fi

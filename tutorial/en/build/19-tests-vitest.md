@@ -142,11 +142,11 @@ git add -A && git commit -m "test: Vitest for lib, stores, and components"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/19-tests-vitest/`](../../../steps/19-tests-vitest/) — the complete project at this point.
+Snapshot: [`tutorial/steps/19-tests-vitest/`](../../steps/19-tests-vitest/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/19-tests-vitest
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/19-tests-vitest
 ```
 
 **21 new or changed, 0 deleted** (★ new, ✎ changed):

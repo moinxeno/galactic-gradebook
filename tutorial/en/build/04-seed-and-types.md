@@ -37,7 +37,7 @@ flowchart TD
    have to declare it in two places, because two different tools read your imports. The first is
    `vite.config.ts`, since Vite resolves the imports when it serves and bundles your code:
 
-     <!-- from: steps/04-seed-and-types/vite.config.ts -->
+     <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
      ```ts
      import { fileURLToPath, URL } from 'node:url'
      // …
@@ -51,7 +51,7 @@ flowchart TD
    The second is `tsconfig.app.json`, since TypeScript checks the imports and knows nothing about
    Vite's settings:
 
-     <!-- from: steps/04-seed-and-types/tsconfig.app.json -->
+     <!-- from: tutorial/steps/04-seed-and-types/tsconfig.app.json -->
      ```jsonc
      "paths": {
        "@/*": ["./src/*"]
@@ -67,7 +67,7 @@ flowchart TD
 2. **Describe the data in `src/types/domain.ts`.** These types are the core of the application. They
    do **not** include an academy yet:
 
-   <!-- from: steps/04-seed-and-types/src/types/domain.ts -->
+   <!-- from: tutorial/steps/04-seed-and-types/src/types/domain.ts -->
    ```ts
    export interface Identifiable {
      readonly id: string
@@ -111,7 +111,7 @@ flowchart TD
    inventing them yourself would teach you nothing. The matriculation number is generated from the
    position in the list:
 
-   <!-- from: steps/04-seed-and-types/src/data/students.ts -->
+   <!-- from: tutorial/steps/04-seed-and-types/src/data/students.ts -->
    ```ts
    const ROSTER = [
      { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
@@ -137,7 +137,7 @@ flowchart TD
    Other parts of the app import from here, so they do not need to know how the data is organised
    behind it:
 
-   <!-- from: steps/04-seed-and-types/src/data/seed.ts -->
+   <!-- from: tutorial/steps/04-seed-and-types/src/data/seed.ts -->
    ```ts
    import type { Grade, GradeBook } from '@/types/domain'
    import { STUDENTS } from './students'
@@ -274,11 +274,11 @@ git add -A && git commit -m "refactor: move domain model, seed and grade logic i
 
 <!-- listing:start -->
 
-Snapshot: [`steps/04-seed-and-types/`](../../../steps/04-seed-and-types/) — the complete project at this point.
+Snapshot: [`tutorial/steps/04-seed-and-types/`](../../steps/04-seed-and-types/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/04-seed-and-types
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/04-seed-and-types
 ```
 
 **9 new or changed, 0 deleted** (★ new, ✎ changed):

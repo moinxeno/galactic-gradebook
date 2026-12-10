@@ -1,7 +1,7 @@
 # Kapitel 08 — Die echte Anmeldung
 
 > **Zeit:** ca. 1–1,5 h
-> **Konzepte:** [Pinia](../konzepte/08-pinia.md)
+> **Konzepte:** [Pinia](../concepts/08-pinia.md)
 
 ## Wo du stehst
 
@@ -31,7 +31,7 @@ flowchart TD
    `types/domain.ts`. Die Felder, die jede Person hat, `firstName` und `lastName`, wandern in einen
    gemeinsamen Typ `Person`:
 
-   <!-- from: steps/08-auth-store/src/types/domain.ts -->
+   <!-- from: tutorial/steps/08-auth-store/src/types/domain.ts -->
    ```ts
    export type Role = 'lecturer' | 'student'
 
@@ -75,7 +75,7 @@ flowchart TD
    ein Block `<script setup>` liest: Ein `ref` hält Zustand, ein `computed` leitet daraus einen Wert ab,
    und eine gewöhnliche Funktion ändert ihn.
 
-   <!-- from: steps/08-auth-store/src/stores/auth.ts -->
+   <!-- from: tutorial/steps/08-auth-store/src/stores/auth.ts -->
    ```ts
    export const useAuthStore = defineStore('auth', () => {
      /** Only the ID, not the whole user object. */
@@ -173,11 +173,11 @@ Die Anmeldung prüft jetzt echte Daten, mit den folgenden Einschränkungen.
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
 | Ein Passwort im Klartext wird im Browser geprüft. | Dies ist ein Lernprojekt ohne Backend. Das bleibt so, ist aber in einem Kommentar festgehalten. | — |
-| Die Rolle ändert noch nicht, was du siehst. | Eine Ansicht für Lernende gibt es nicht. | [Kapitel 13](13-student-dashboard.md) |
+| Die Rolle ändert noch nicht, was du siehst. | Eine Ansicht für Lernende gibt es nicht. | [Kapitel 13](13-trainee-dashboard.md) |
 | Geschützte URLs stehen noch offen. | Guards sind das nächste Kapitel. | [Kapitel 09](09-router-guards.md) |
 | Ein Neuladen meldet dich ab. | Das Speichern der Sitzung kommt später. | [Kapitel 12](12-localstorage-composable.md) |
-| Alle Personen stehen in einer großen Liste. | Ohne Akademien gibt es nichts zu trennen. | [Kapitel 15](15-vier-akademien.md) |
-| Der Store sucht mit `users.find(...)`. | Eine Sammlungsklasse lohnt erst, wenn wir filtern. | [Kapitel 15](15-vier-akademien.md) |
+| Alle Personen stehen in einer großen Liste. | Ohne Akademien gibt es nichts zu trennen. | [Kapitel 15](15-four-academies.md) |
+| Der Store sucht mit `users.find(...)`. | Eine Sammlungsklasse lohnt erst, wenn wir filtern. | [Kapitel 15](15-four-academies.md) |
 
 ## Review
 
@@ -200,13 +200,13 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 Die App weiß nun, wer angemeldet ist. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "feat: Anmeldung gegen die Stammdaten mit Pinia"
+git add -A && git commit -m "feat: sign-in against the master data with Pinia"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Pinia](../konzepte/08-pinia.md) erklärt Setup-Stores und `storeToRefs`.
-- [Konzepte: Domänenmodell](../konzepte/06-domaenenmodell.md#der-login-name) betrachtet `toUsername` im
+- [Konzepte: Pinia](../concepts/08-pinia.md) erklärt Setup-Stores und `storeToRefs`.
+- [Konzepte: Domänenmodell](../concepts/06-domain-model.md#der-login-name) betrachtet `toUsername` im
   Detail.
 - `reference/src/stores/auth.ts` und `reference/src/lib/strings.ts` entsprechen deinem jetzigen Stand,
   abgesehen von der Akademie und dem Speichern der Daten, die später kommen.
@@ -215,11 +215,11 @@ git add -A && git commit -m "feat: Anmeldung gegen die Stammdaten mit Pinia"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/08-auth-store/`](../../../steps/08-auth-store/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/08-auth-store/`](../../steps/08-auth-store/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/08-auth-store
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/08-auth-store
 ```
 
 **11 neu oder geändert, 1 gelöscht** (★ neu, ✎ geändert):

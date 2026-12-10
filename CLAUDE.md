@@ -12,12 +12,11 @@ tutorial/en/fundamentals/*.md  JS/TS lessons around the playground              
 tutorial/en/how-to/*.md        one task per page                                      - how-to
 tutorial/en/lookup/*.md        facts, commands, symptoms, glossary                    - reference
 tutorial/en/concepts/*.md      why things work, cut by topic                          - explanation
-tutorial/de/...                German translation: build, grundlagen (fundamentals), how-to,
-                               nachschlagen (lookup), konzepte (concepts)
-tutorial/vorlagen/             template for the learner's own project (.devcontainer + vite.config.ts)
-steps/NN-slug/                 complete project after chapter NN (00–20)
+tutorial/de/...                German translation: same folders and file names as tutorial/en/
+tutorial/templates/            template for the learner's own project (.devcontainer + vite.config.ts)
+tutorial/steps/NN-slug/        complete project after chapter NN (00–20)
 reference/                     the finished app = state after chapter 21
-scripts/listings.mjs           generates "Code at the end of this chapter" from steps/ + reference/
+scripts/listings.mjs           generates "Code at the end of this chapter" from tutorial/steps/ + reference/
 scripts/check-docs.mjs         checks quoted code, tables of facts, paths and links against the code
 scripts/verify-steps.sh        npm ci, type-check, lint (no changes allowed), test:unit, build per
                                snapshot, then both doc checks
@@ -35,10 +34,10 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
    `<!-- listing:start -->` and `<!-- listing:end -->` comes from `node scripts/listings.mjs`.
    After changing a snapshot, regenerate and commit chapter and snapshot together.
    `node scripts/listings.mjs --check` must pass.
-2. **Every snapshot builds.** `scripts/verify-steps.sh` must be green for all of `steps/*` and
+2. **Every snapshot builds.** `scripts/verify-steps.sh` must be green for all of `tutorial/steps/*` and
    `reference/`. Lint runs with `--fix` and must not change any file.
 3. **`reference/` is the state after chapter 21.** The listing of chapter 21 is the diff
-   `steps/20-… → reference/`.
+   `tutorial/steps/20-… → reference/`.
 4. **Changes propagate forward.** A fix in snapshot N usually belongs in N+1 … 20 and
    `reference/` too, and the chapter texts must still describe what the snapshots contain.
 5. **Tools arrive on demand.** The scaffold is create-vite `vue-ts` only. Packages are added in
@@ -46,10 +45,15 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
    an earlier snapshot than the chapter that introduces it.
 6. **Polish sections (chapters 00–16) are part of the snapshot.** They use raw palette colours
    (`bg-slate-100`); chapter 17 replaces them with semantic tokens.
-7. **Code comments are English** in `steps/` and `reference/`. UI text is English; German is
-   the second locale from chapter 21 on.
+7. **Folder names, file names and code are English**, also under `tutorial/de/`. That covers
+   comments in `tutorial/steps/`, `reference/` and `tutorial/playground/`, and the `git commit` commands
+   the learner copies from a chapter. UI text is English; German is the second locale from
+   chapter 21 on.
 8. **English first, then German.** Change `tutorial/en/` first; `tutorial/de/` follows as a
-   translation. Listings are language-neutral and generated for both.
+   translation: same pages under the same names (checked by `check-docs.mjs`), German text
+   inside. Code in code blocks and backticks is the same as in English;
+   only comments and the surrounding text are translated. Listings are language-neutral and
+   generated for both.
 9. **Package name `my-gradebook`** everywhere, matching the folder the tutorial recommends, so
    `diff -ru` against a learner's project shows only real differences.
 10. **Each page is one Diátaxis type.** `build/` and `fundamentals/` teach, `how-to/` does,
@@ -60,7 +64,7 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
     above:
     - `<!-- from: reference/src/stores/grades.ts -->` — every line of the block occurs in that
       file, in order. Comments, indentation, wrapping, `…` and (if the block has none) `class`
-      attributes are ignored. Build chapter N may only quote `steps/N`, `steps/N−1` or the
+      attributes are ignored. Build chapter N may only quote `tutorial/steps/N`, `tutorial/steps/N−1` or the
       templates; concept pages quote `reference/`, or a snapshot when they show an earlier stage
       (say so in the text).
     - `<!-- example -->` — free-standing example code. Don't use it to silence a mismatch.

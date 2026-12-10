@@ -2,11 +2,11 @@
   "name": "galactic-gradebook-playground",
   "private": true,
   "type": "module",
-  "description": "\u00dcbungen zu den Crashkurs-Kapiteln 01-03",
+  "description": "Exercises for the fundamentals lessons",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:loesungen": "PLAYGROUND_TARGET=loesungen vitest run",
+    "test:solutions": "PLAYGROUND_TARGET=solutions vitest run",
     "type-check": "tsc --noEmit"
   },
   "devDependencies": {

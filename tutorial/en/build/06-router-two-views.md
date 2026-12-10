@@ -50,7 +50,7 @@ flowchart LR
    the package is not enough, though, because your app also has to know about the router. Register
    it in `main.ts` before the app is mounted:
 
-   <!-- from: steps/06-router-two-views/src/main.ts -->
+   <!-- from: tutorial/steps/06-router-two-views/src/main.ts -->
    ```ts
    import router from './router'
 
@@ -69,7 +69,7 @@ flowchart LR
    to the subject list, so that visitors of the start page do not end up on an empty screen, and
    the two routes. The second route deserves a closer look:
 
-   <!-- from: steps/06-router-two-views/src/router/index.ts -->
+   <!-- from: tutorial/steps/06-router-two-views/src/router/index.ts -->
    ```ts
    {
      path: '/lecturer/subjects/:subjectId',
@@ -182,11 +182,11 @@ git add -A && git commit -m "feat: router with subject list and assessment form"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/06-router-two-views/`](../../../steps/06-router-two-views/) — the complete project at this point.
+Snapshot: [`tutorial/steps/06-router-two-views/`](../../steps/06-router-two-views/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/06-router-two-views
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/06-router-two-views
 ```
 
 **7 new or changed, 0 deleted** (★ new, ✎ changed):

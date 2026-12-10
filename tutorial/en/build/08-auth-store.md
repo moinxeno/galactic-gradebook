@@ -31,7 +31,7 @@ flowchart TD
    `types/domain.ts`. The fields that every person has, `firstName` and `lastName`, move into a shared
    `Person` type:
 
-   <!-- from: steps/08-auth-store/src/types/domain.ts -->
+   <!-- from: tutorial/steps/08-auth-store/src/types/domain.ts -->
    ```ts
    export type Role = 'lecturer' | 'student'
 
@@ -75,7 +75,7 @@ flowchart TD
    `<script setup>` block: a `ref` holds state, a `computed` derives a value from it, and a plain
    function changes it.
 
-   <!-- from: steps/08-auth-store/src/stores/auth.ts -->
+   <!-- from: tutorial/steps/08-auth-store/src/stores/auth.ts -->
    ```ts
    export const useAuthStore = defineStore('auth', () => {
      /** Only the ID, not the whole user object. */
@@ -214,11 +214,11 @@ git add -A && git commit -m "feat: sign-in against the master data with Pinia"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/08-auth-store/`](../../../steps/08-auth-store/) — the complete project at this point.
+Snapshot: [`tutorial/steps/08-auth-store/`](../../steps/08-auth-store/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/08-auth-store
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/08-auth-store
 ```
 
 **11 new or changed, 1 deleted** (★ new, ✎ changed):

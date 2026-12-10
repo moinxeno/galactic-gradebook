@@ -43,7 +43,7 @@ flowchart TD
    wants a `Grade | null`. The component therefore keeps its own `ref` for the text and translates in
    both directions:
 
-   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    const model = defineModel<Grade | null>({ required: true })
    const text = ref(model.value === null ? '' : String(model.value))
@@ -80,7 +80,7 @@ flowchart TD
    nothing outside can overwrite it, because `model` has not changed. *Discard* would not even be
    enabled. The component therefore takes the text back as soon as the field is left:
 
-   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    function restore() {
      if (invalid.value) text.value = String(model.value ?? '')
@@ -99,7 +99,7 @@ flowchart TD
    the type `Grade | null | undefined`, but `GradeInput` expects `Grade | null`. For this reason you
    write `v-model` out in its two halves:
 
-   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <GradeInput
      :model-value="draft[student.id] ?? null"
@@ -133,7 +133,7 @@ flowchart TD
 6. **Ask before unsaved changes get lost.** A guard that you register inside a component belongs to it
    and disappears together with it. You need two of them, because the draft can get lost in two ways:
 
-   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    function confirmDiscard() {
      if (!isDirty.value) return true
@@ -154,7 +154,7 @@ flowchart TD
    [chapter 15](15-four-academies.md), it would not even notice the unsaved changes. The order has to
    be the other way round: leave first, sign out second. Add this to `router/index.ts`:
 
-   <!-- from: steps/11-grade-input/src/router/index.ts -->
+   <!-- from: tutorial/steps/11-grade-input/src/router/index.ts -->
    ```ts
    let signingOut = false
 
@@ -239,11 +239,11 @@ git add -A && git commit -m "feat: GradeInput with validation and random fill"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/11-grade-input/`](../../../steps/11-grade-input/) — the complete project at this point.
+Snapshot: [`tutorial/steps/11-grade-input/`](../../steps/11-grade-input/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/11-grade-input
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/11-grade-input
 ```
 
 **6 new or changed, 0 deleted** (★ new, ✎ changed):

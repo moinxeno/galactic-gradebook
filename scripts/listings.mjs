@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Generates the "Code at the end of this chapter" listing of every build
-// chapter from the snapshots in steps/ (and reference/ for the last chapter).
+// chapter from the snapshots in tutorial/steps/ (and reference/ for the last chapter).
 //
 //   node scripts/listings.mjs           rewrite the listings in tutorial/<lang>/build/
 //   node scripts/listings.mjs --check   exit 1 if any listing is out of date
 //   node scripts/listings.mjs --lang de only one language (default: every language)
 //
-// A chapter tutorial/<lang>/build/NN-slug.md belongs to steps/NN-slug/. The
+// A chapter tutorial/<lang>/build/NN-slug.md belongs to tutorial/steps/NN-slug/. The
 // chapter with the highest number belongs to reference/ instead. Each listing
 // shows the file tree plus every file that is new or changed compared with the
 // previous snapshot - so listing and snapshot can never drift apart.
@@ -138,16 +138,15 @@ function chaptersOf(lang) {
     return {
       file: join(buildDir, name),
       slug,
-      // The German chapters carry German slugs; the snapshot is shared, so it
-      // is found by its number.
+      // The snapshot is shared by all languages and found by its number.
       snapshot: isLast ? 'reference' : snapshotByNumber(slug.slice(0, 2)),
     }
   })
 }
 
 function snapshotByNumber(number) {
-  const match = readdirSync(join(ROOT, 'steps')).find((name) => name.startsWith(`${number}-`))
-  return match === undefined ? null : join('steps', match)
+  const match = readdirSync(join(ROOT, 'tutorial', 'steps')).find((name) => name.startsWith(`${number}-`))
+  return match === undefined ? null : join('tutorial', 'steps', match)
 }
 
 function fenceFor(text) {
@@ -182,7 +181,9 @@ function tree(files, status, s) {
   return lines.join('\n')
 }
 
-function listing(previousDir, currentDir, linkPrefix, s) {
+function listing(previousDir, currentDir, pageDir, s) {
+  const link = (path) => relative(pageDir, join(ROOT, path))
+
   const prevFiles = previousDir === null ? [] : walk(join(ROOT, previousDir))
   const currFiles = walk(join(ROOT, currentDir))
   const prevSet = new Set(prevFiles)
@@ -199,7 +200,7 @@ function listing(previousDir, currentDir, linkPrefix, s) {
 
   const out = [START, '']
   out.push(
-    `Snapshot: [\`${currentDir}/\`](${linkPrefix}${currentDir}/) — ${s.snapshot}`,
+    `Snapshot: [\`${currentDir}/\`](${link(currentDir)}/) — ${s.snapshot}`,
     s.compare,
     '',
     '```bash',
@@ -233,7 +234,7 @@ function listing(previousDir, currentDir, linkPrefix, s) {
       out.push(
         `<details><summary>${summary} (${s.binary})</summary>`,
         '',
-        `${s.copyBinary} [\`${currentDir}/${file}\`](${linkPrefix}${currentDir}/${file}).`,
+        `${s.copyBinary} [\`${currentDir}/${file}\`](${link(`${currentDir}/${file}`)}).`,
         '',
         '</details>',
         '',
@@ -276,9 +277,8 @@ for (const lang of languages()) {
       return
     }
     const previousDir = index === 0 ? null : chapters[index - 1].snapshot
-    // tutorial/<lang>/build/ -> repository root
     const s = stringsFor(lang)
-    const generated = listing(previousDir, chapter.snapshot, '../../../', s)
+    const generated = listing(previousDir, chapter.snapshot, dirname(chapter.file), s)
     const original = readFileSync(chapter.file, 'utf8')
 
     let updated

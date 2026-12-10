@@ -19,13 +19,13 @@ For single tasks there are [how-to guides](../how-to/README.md), and for facts a
 ## Snapshots: the code after every chapter
 
 For every chapter there is a complete, runnable project in
-[`steps/`](../../../steps/README.md): `steps/00-scaffold/` through `steps/20-build-deployment/`,
+[`tutorial/steps/`](../../steps/README.md): `tutorial/steps/00-scaffold/` through `tutorial/steps/20-build-deployment/`,
 and `reference/` is the state after chapter 21. Each chapter ends with a section **Code at the
 end of this chapter** that lists every new or changed file in full, plus a `diff` command to
 compare your project with the snapshot.
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/07-login-mock
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
 ```
 
 The listings are generated from the snapshots by `scripts/listings.mjs`, so they can't drift

@@ -1,7 +1,7 @@
 # Kapitel 17 — Design-Tokens und Layout
 
 > **Zeit:** ca. 1,5–2,5 h
-> **Konzepte:** [Styling mit Tailwind](../konzepte/12-styling-tailwind.md)
+> **Konzepte:** [Styling mit Tailwind](../concepts/12-styling-tailwind.md)
 
 ## Wo du stehst
 
@@ -27,7 +27,7 @@ flowchart TD
 
 1. **Verstehe, wie Tailwind 4 konfiguriert wird.** Es wird in CSS konfiguriert, eine `tailwind.config.js`
    gibt es nicht mehr. Die meisten Tutorials im Netz beschreiben Version 3, lies deshalb vor dem Start
-   [Styling mit Tailwind](../konzepte/12-styling-tailwind.md#tailwind-4-ist-anders-als-alle-tutorials-die-du-findest).
+   [Styling mit Tailwind](../concepts/12-styling-tailwind.md#tailwind-4-ist-anders-als-alle-tutorials-die-du-findest).
    Sonst suchst du womöglich eine Stunde lang nach einer Datei, die es gar nicht geben soll.
 
 2. **Ergänze einen `@theme`-Block in `assets/main.css`.** Alles, was du dort definierst, wird sowohl zu
@@ -119,25 +119,25 @@ Bevor du weitermachst, prüfe, ob dein Projekt diese Punkte erfüllt.
 Deine App hat nun ein einheitliches Aussehen, das du an einer Stelle ändern kannst. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "style: Design-Tokens und Layout mit Tailwind"
+git add -A && git commit -m "style: design tokens and layout with Tailwind"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Styling mit Tailwind](../konzepte/12-styling-tailwind.md) behandelt Tokens, Utilities, Layout
+- [Konzepte: Styling mit Tailwind](../concepts/12-styling-tailwind.md) behandelt Tokens, Utilities, Layout
   und Barrierefreiheit.
-- [`steps/17-tailwind-layout/src/assets/main.css`](../../../steps/17-tailwind-layout/src/assets/main.css)
+- [`tutorial/steps/17-tailwind-layout/src/assets/main.css`](../../steps/17-tailwind-layout/src/assets/main.css)
   zeigt den `@theme`-Block mit einer einzigen Palette.
 
 ## Code am Ende dieses Kapitels
 
 <!-- listing:start -->
 
-Snapshot: [`steps/17-tailwind-layout/`](../../../steps/17-tailwind-layout/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/17-tailwind-layout/`](../../steps/17-tailwind-layout/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/17-tailwind-layout
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/17-tailwind-layout
 ```
 
 **21 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

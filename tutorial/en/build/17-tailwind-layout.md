@@ -126,18 +126,18 @@ git add -A && git commit -m "style: design tokens and layout with Tailwind"
 
 - [Concepts: Styling and theming](../concepts/12-styling-tailwind.md) covers tokens, utilities, layout
   and accessibility.
-- [`steps/17-tailwind-layout/src/assets/main.css`](../../../steps/17-tailwind-layout/src/assets/main.css)
+- [`tutorial/steps/17-tailwind-layout/src/assets/main.css`](../../steps/17-tailwind-layout/src/assets/main.css)
   shows the `@theme` block with a single palette.
 
 ## Code at the end of this chapter
 
 <!-- listing:start -->
 
-Snapshot: [`steps/17-tailwind-layout/`](../../../steps/17-tailwind-layout/) — the complete project at this point.
+Snapshot: [`tutorial/steps/17-tailwind-layout/`](../../steps/17-tailwind-layout/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/17-tailwind-layout
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/17-tailwind-layout
 ```
 
 **21 new or changed, 0 deleted** (★ new, ✎ changed):

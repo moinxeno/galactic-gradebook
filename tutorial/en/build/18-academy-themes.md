@@ -48,7 +48,7 @@ of it on the page changes colour.
 
 4. **Create `composables/useAcademyTheme.ts`.** It contains a subtlety that is worth seeing once:
 
-   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
    // every caller shares the same value.
@@ -66,7 +66,7 @@ of it on the page changes colour.
 
 5. **Set the attribute:**
 
-   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watchEffect(() => {
      document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value
@@ -92,7 +92,7 @@ of it on the page changes colour.
    leaving the Sith academy would suddenly find themselves in the bright Jedi design. Add this watcher to
    `useAcademyTheme`:
 
-   <!-- from: steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watch(
      academy,
@@ -118,12 +118,12 @@ of it on the page changes colour.
    text colour and follow the theme automatically, so you do not need an icon library for four symbols.
    Create one component per crest in `components/emblems/`, and let `AcademyEmblem.vue` choose one with a
    `Record<AcademyId, …>` and `<component :is>`. Copy the four SVG files from
-   [`steps/18-academy-themes/src/components/emblems/`](../../../steps/18-academy-themes/src/components/emblems/),
+   [`tutorial/steps/18-academy-themes/src/components/emblems/`](../../steps/18-academy-themes/src/components/emblems/),
    since drawing paths by hand is not what this chapter teaches. The crests appear in the navigation, on
    the cards of the sign-in screen and in the banner.
 
 9. **Add a photo to the banner.** Copy the four images from
-   [`steps/18-academy-themes/public/backgrounds/`](../../../steps/18-academy-themes/public/backgrounds/)
+   [`tutorial/steps/18-academy-themes/public/backgrounds/`](../../steps/18-academy-themes/public/backgrounds/)
    into your own `public/backgrounds/`. Files in `public/` are served unchanged from the root of the
    site, for example as `/backgrounds/sith.jpg`. In `AcademyBanner`, the image lies at the bottom, an
    overlay with `bg-black/55` on top of it keeps white text readable, and the crest stands next to the
@@ -178,11 +178,11 @@ git add -A && git commit -m "feat: four academy themes via data-academy"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/18-academy-themes/`](../../../steps/18-academy-themes/) — the complete project at this point.
+Snapshot: [`tutorial/steps/18-academy-themes/`](../../steps/18-academy-themes/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/18-academy-themes
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/18-academy-themes
 ```
 
 **16 new or changed, 0 deleted** (★ new, ✎ changed):
@@ -271,25 +271,25 @@ vite.config.ts
 
 <details><summary><code>public/backgrounds/empire.jpg</code> — new (binary)</summary>
 
-Binary file — copy it from [`steps/18-academy-themes/public/backgrounds/empire.jpg`](../../../steps/18-academy-themes/public/backgrounds/empire.jpg).
+Binary file — copy it from [`tutorial/steps/18-academy-themes/public/backgrounds/empire.jpg`](../../steps/18-academy-themes/public/backgrounds/empire.jpg).
 
 </details>
 
 <details><summary><code>public/backgrounds/jedi.jpg</code> — new (binary)</summary>
 
-Binary file — copy it from [`steps/18-academy-themes/public/backgrounds/jedi.jpg`](../../../steps/18-academy-themes/public/backgrounds/jedi.jpg).
+Binary file — copy it from [`tutorial/steps/18-academy-themes/public/backgrounds/jedi.jpg`](../../steps/18-academy-themes/public/backgrounds/jedi.jpg).
 
 </details>
 
 <details><summary><code>public/backgrounds/rebels.jpg</code> — new (binary)</summary>
 
-Binary file — copy it from [`steps/18-academy-themes/public/backgrounds/rebels.jpg`](../../../steps/18-academy-themes/public/backgrounds/rebels.jpg).
+Binary file — copy it from [`tutorial/steps/18-academy-themes/public/backgrounds/rebels.jpg`](../../steps/18-academy-themes/public/backgrounds/rebels.jpg).
 
 </details>
 
 <details><summary><code>public/backgrounds/sith.jpg</code> — new (binary)</summary>
 
-Binary file — copy it from [`steps/18-academy-themes/public/backgrounds/sith.jpg`](../../../steps/18-academy-themes/public/backgrounds/sith.jpg).
+Binary file — copy it from [`tutorial/steps/18-academy-themes/public/backgrounds/sith.jpg`](../../steps/18-academy-themes/public/backgrounds/sith.jpg).
 
 </details>
 

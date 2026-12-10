@@ -1,7 +1,7 @@
 # Kapitel 09 — Routen schützen
 
 > **Zeit:** ca. 1–1,5 h
-> **Konzepte:** [Vue Router](../konzepte/07-router.md), [Pinia](../konzepte/08-pinia.md)
+> **Konzepte:** [Vue Router](../concepts/07-router.md), [Pinia](../concepts/08-pinia.md)
 
 ## Wo du stehst
 
@@ -46,7 +46,7 @@ flowchart TD
    das Interface der Bibliothek erweitern, sodass aus einem Tippfehler wie `meta: { rolle: 'x' }` ein
    Compilerfehler wird statt ein stiller Bug:
 
-   <!-- from: steps/09-router-guards/src/router/index.ts -->
+   <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
    declare module 'vue-router' {
      interface RouteMeta {
@@ -63,7 +63,7 @@ flowchart TD
    Die Regel gilt für alles, und würdest du sie für jede Route wiederholen, bliebe die vergessene
    ungeschützt.
 
-   <!-- from: steps/09-router-guards/src/router/index.ts -->
+   <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
    router.beforeEach((to) => {
      // The store may only be fetched *inside* the guard - when this module
@@ -84,14 +84,14 @@ flowchart TD
 4. **Ergänze eine Funktion `homeRouteFor(role)`** und exportiere sie. Sie beantwortet an genau einer
    Stelle, wo eine Person mit einer bestimmten Rolle nach der Anmeldung landen soll. Sowohl der Guard als
    auch `LoginView` brauchen diese Antwort. Für Lernende gibt es noch keine Views, sie landen deshalb
-   vorerst auf der Seite für unbekannte Adressen. [Kapitel 13](13-student-dashboard.md) behebt das.
+   vorerst auf der Seite für unbekannte Adressen. [Kapitel 13](13-trainee-dashboard.md) behebt das.
 
 5. **Beachte den Parameter `redirect`.** Nach erfolgreicher Anmeldung soll `LoginView` die Person zu der
    Seite bringen, die sie ursprünglich wollte. Hier ist Vorsicht geboten: `redirect` steht in der URL,
    also kann ihn jeder beliebig setzen, zum Beispiel in einem Link, den er jemand anderem schickt.
    Akzeptiere nur Pfade innerhalb deiner eigenen App:
 
-   <!-- from: steps/09-router-guards/src/views/LoginView.vue -->
+   <!-- from: tutorial/steps/09-router-guards/src/views/LoginView.vue -->
    ```ts
    const redirect = route.query.redirect
    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -138,9 +138,9 @@ Die Routen sind nun geschützt, ein paar Dinge bleiben aber offen.
 
 | Vereinfachung | Warum das reicht | Aufgeräumt in |
 | --- | --- | --- |
-| Nur `role: 'lecturer'` hat Routen, Lernende landen auf der 404-Seite. | Die Ansicht der Lernenden gibt es noch nicht. | [Kapitel 13](13-student-dashboard.md) |
+| Nur `role: 'lecturer'` hat Routen, Lernende landen auf der 404-Seite. | Die Ansicht der Lernenden gibt es noch nicht. | [Kapitel 13](13-trainee-dashboard.md) |
 | Ein Neuladen meldet dich ab, und der Guard schickt dich zur Anmeldung. | Das Speichern der Sitzung kommt bald. | [Kapitel 12](12-localstorage-composable.md) |
-| Der Guard prüft die Rolle, aber nicht die Akademie. | Es gibt nur eine Akademie. | [Kapitel 15](15-vier-akademien.md) |
+| Der Guard prüft die Rolle, aber nicht die Akademie. | Es gibt nur eine Akademie. | [Kapitel 15](15-four-academies.md) |
 | `AppNav` ist eine schlichte Leiste. | Layout und Banner kommen später. | [Kapitel 17](17-tailwind-layout.md) |
 
 ## Review
@@ -165,12 +165,12 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 Deine App bewacht jetzt ihre eigenen Seiten. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "feat: Routen mit globalem Guard schützen"
+git add -A && git commit -m "feat: protect routes with a global guard"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Vue Router](../konzepte/07-router.md) erklärt Guards, `meta` und wie man die Typen einer
+- [Konzepte: Vue Router](../concepts/07-router.md) erklärt Guards, `meta` und wie man die Typen einer
   Bibliothek erweitert.
 - `reference/src/router/index.ts` zeigt den fertigen Guard, einschließlich der Routen für Lernende.
 
@@ -178,11 +178,11 @@ git add -A && git commit -m "feat: Routen mit globalem Guard schützen"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/09-router-guards/`](../../../steps/09-router-guards/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/09-router-guards/`](../../steps/09-router-guards/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/09-router-guards
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/09-router-guards
 ```
 
 **5 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

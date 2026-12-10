@@ -5,7 +5,7 @@
 ## Before you start
 
 Podman and a running machine (`podman machine start`), and a project folder that contains the
-`.devcontainer/` template from `tutorial/vorlagen/`.
+`.devcontainer/` template from `tutorial/templates/`.
 
 ## Steps
 

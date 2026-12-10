@@ -2,12 +2,12 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 /**
- * Die Tests importieren aus `@target/...`. Normal zeigt das auf `uebungen/` -
- * also auf deinen Code. Mit PLAYGROUND_TARGET=loesungen laufen dieselben Tests
- * gegen die Musterloesungen; so kannst du pruefen, ob ein Test ueberhaupt
- * erfuellbar ist, wenn du an einer Aufgabe haengst.
+ * The tests import from `@target/...`. Normally that points to `exercises/` -
+ * your code. With PLAYGROUND_TARGET=solutions the same tests run against the
+ * reference solutions, so you can check that a test can be satisfied at all
+ * when you are stuck on a task.
  */
-const target = process.env.PLAYGROUND_TARGET === 'loesungen' ? './loesungen' : './uebungen'
+const target = process.env.PLAYGROUND_TARGET === 'solutions' ? './solutions' : './exercises'
 
 export default defineConfig({
   resolve: {

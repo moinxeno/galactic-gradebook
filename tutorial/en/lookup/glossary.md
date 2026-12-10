@@ -4,7 +4,7 @@
 | --- | --- |
 | Chapter | a page of the [build track](../build/README.md), numbered 00–21 |
 | Concept page | a page under `concepts/` that explains one topic; referred to by title, never by number |
-| Snapshot | the complete project after a chapter, in `steps/`; for chapter 21 it is `reference/` |
+| Snapshot | the complete project after a chapter, in `tutorial/steps/`; for chapter 21 it is `reference/` |
 | Listing | the generated section **Code at the end of this chapter** |
 | Reference app | the finished app in `reference/` |
 | Your project | the repository you create in chapter 00, next to this one |

@@ -27,7 +27,7 @@ The repository has **three parts**:
 | Folder | Role |
 | --- | --- |
 | `tutorial/` (this one) | lessons, how-to guides, lookup pages, explanations and exercises |
-| `steps/` | the complete project after each chapter, 00 through 20 — see [steps/README.md](../../steps/README.md) |
+| `tutorial/steps/` | the complete project after each chapter, 00 through 20 — see [tutorial/steps/README.md](../steps/README.md) |
 | `reference/` | the finished app, which is also the state after chapter 21 |
 
 Plus **your own project**, which you create in [chapter 00](build/00-scaffold.md) — in a
@@ -42,9 +42,9 @@ always mean the finished app, never your project.
 
 If you want to check an intermediate state rather than the finished app, every chapter ends with
 **Code at the end of this chapter**: the full listing of every file it touched, and a `diff`
-command against the matching snapshot in `steps/`.
+command against the matching snapshot in `tutorial/steps/`.
 
-> **A note on the code.** Comments in `steps/` and `reference/` are English. The app's UI is
+> **A note on the code.** Comments in `tutorial/steps/` and `reference/` are English. The app's UI is
 > English by default, and German is the second language from chapter 21 on.
 
 ## Five kinds of pages

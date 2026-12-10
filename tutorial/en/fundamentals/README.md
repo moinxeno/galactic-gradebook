@@ -23,19 +23,15 @@ cd tutorial/playground
 npm install
 ```
 
-Every function in `uebungen/` starts with `throw new Error('TODO: ...')`. Replace that with your
+Every function in `exercises/` starts with `throw new Error('TODO: ...')`. Replace that with your
 solution until the tests turn green.
 
 | Command | Checks |
 | --- | --- |
-| `npm test` | your code in `uebungen/` |
+| `npm test` | your code in `exercises/` |
 | `npm run test:watch` | the same, again on every save |
-| `npm run test:loesungen` | the reference solutions in `loesungen/` |
+| `npm run test:solutions` | the reference solutions in `solutions/` |
 | `npm run type-check` | the types of everything |
 
-> The folders are named in German (`uebungen` = exercises, `loesungen` = solutions) because both
-> language versions share them. The task descriptions inside are German; the function names and
-> the tests carry enough to follow along.
-
-Look into `loesungen/` only after you've tried something yourself: reading feels like
+Look into `solutions/` only after you've tried something yourself: reading feels like
 understanding, but it isn't.

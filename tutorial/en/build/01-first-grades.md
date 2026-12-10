@@ -28,7 +28,7 @@ flowchart TD
    calculated from it. In the `<script setup>` block of `App.vue`, create a `ref` that holds eight
    grades:
 
-   <!-- from: steps/01-first-grades/src/App.vue -->
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
    import { computed, ref, watch } from 'vue'
 
@@ -47,7 +47,7 @@ flowchart TD
    Instead of saving them in variables of their own, which we would then have to keep up to date by
    hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does:
 
-   <!-- from: steps/01-first-grades/src/App.vue -->
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
    const average = computed(() => {
      if (grades.value.length === 0) return null
@@ -95,7 +95,7 @@ flowchart TD
    value changes, such as saving data or writing a log message. That is the job of `watch`. Add one
    that logs the number of grades to the console:
 
-   <!-- from: steps/01-first-grades/src/App.vue -->
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
    watch(
      () => grades.value.length,
@@ -206,11 +206,11 @@ derive it.*
 
 <!-- listing:start -->
 
-Snapshot: [`steps/01-first-grades/`](../../../steps/01-first-grades/) — the complete project at this point.
+Snapshot: [`tutorial/steps/01-first-grades/`](../../steps/01-first-grades/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/01-first-grades
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/01-first-grades
 ```
 
 **4 new or changed, 0 deleted** (★ new, ✎ changed):

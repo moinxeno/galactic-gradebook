@@ -1,7 +1,7 @@
 # Kapitel 12 — Alles überlebt den Reload
 
 > **Zeit:** ca. 1–1,5 h
-> **Konzepte:** [Composables](../konzepte/09-composables.md)
+> **Konzepte:** [Composables](../concepts/09-composables.md)
 
 ## Wo du stehst
 
@@ -28,7 +28,7 @@ flowchart TD
 1. **Beginne mit der Signatur.** Durch den Typparameter `T` funktioniert das Composable mit jeder Art von
    Wert, und der Typ des Ergebnisses folgt aus dem Fallback-Wert, den du übergibst:
 
-   <!-- from: steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
+   <!-- from: tutorial/steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
    ```ts
    export function useLocalStorage<T>(
      key: string,
@@ -122,12 +122,12 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 Deine Daten überleben nun ein Neuladen. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "feat: Sitzung und Noten im localStorage speichern"
+git add -A && git commit -m "feat: persist session and grades in localStorage"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Composables](../konzepte/09-composables.md) erklärt Composables und das generische
+- [Konzepte: Composables](../concepts/09-composables.md) erklärt Composables und das generische
   `useLocalStorage<T>`.
 - `reference/src/composables/useLocalStorage.ts` zeigt das fertige Composable.
 - `reference/src/stores/grades.ts` enthält `mergeWithSeed` weiter unten.
@@ -136,11 +136,11 @@ git add -A && git commit -m "feat: Sitzung und Noten im localStorage speichern"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/12-localstorage-composable/`](../../../steps/12-localstorage-composable/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/12-localstorage-composable/`](../../steps/12-localstorage-composable/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/12-localstorage-composable
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/12-localstorage-composable
 ```
 
 **4 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

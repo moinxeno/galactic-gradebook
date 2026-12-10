@@ -14,7 +14,7 @@
 //    chapters add them later, in their Polish step).
 // 2. Facts. A table marked <!-- facts: routes|stores|composables|components|
 //    storage|logins|scripts --> must list exactly what reference/ contains.
-// 3. Paths and links. `src/…`, `reference/…` and `steps/…` paths in the text
+// 3. Paths and links. `src/…`, `reference/…` and `tutorial/steps/…` paths in the text
 //    exist; relative links and #anchors resolve.
 //
 // Generated listings are skipped - scripts/listings.mjs --check covers them.
@@ -192,13 +192,13 @@ export function firstMismatch(block, path) {
 export function allowedForBuild(file) {
   const match = relative(ROOT, file).match(/^tutorial\/\w+\/build\/(\d\d)-/)
   if (!match) return null
-  const steps = readdirSync(join(ROOT, 'steps'))
+  const steps = readdirSync(join(ROOT, 'tutorial', 'steps'))
   const folder = (number) => {
     const name = steps.find((entry) => entry.startsWith(`${String(number).padStart(2, '0')}-`))
-    return name === undefined ? null : `steps/${name}/`
+    return name === undefined ? null : `tutorial/steps/${name}/`
   }
   const own = Number(match[1])
-  return [folder(own) ?? 'reference/', folder(own - 1), 'tutorial/vorlagen/'].filter(Boolean)
+  return [folder(own) ?? 'reference/', folder(own - 1), 'tutorial/templates/'].filter(Boolean)
 }
 
 function checkSnippets(file, page, report) {
@@ -329,9 +329,9 @@ let codeRoots
 function pathExists(path) {
   codeRoots ??= [
     'reference',
-    ...readdirSync(join(ROOT, 'steps'))
+    ...readdirSync(join(ROOT, 'tutorial', 'steps'))
       .filter((name) => /^\d\d-/.test(name))
-      .map((name) => `steps/${name}`),
+      .map((name) => `tutorial/steps/${name}`),
     'tutorial/playground',
   ]
   if (path === 'src' || path.startsWith('src/')) return codeRoots.some((root) => existsSync(join(ROOT, root, path)))
@@ -340,7 +340,7 @@ function pathExists(path) {
 
 function checkPaths(page, report) {
   for (const { text, line } of page.prose) {
-    for (const [, path] of text.matchAll(/`((?:src|reference|steps)\/[^`\s]*)`/g)) {
+    for (const [, path] of text.matchAll(/`((?:src|reference|tutorial\/steps)\/[^`\s]*)`/g)) {
       if (/[*{<…]|NN/.test(path)) continue
       if (!pathExists(path.replace(/:\d+$/, '').replace(/\/$/, ''))) {
         report(line, `path does not exist: ${path}`)
@@ -415,7 +415,7 @@ function main() {
     for (const file of markdownFiles(dir)) check(file, { tutorial: true, seen })
 
     // A language with lookup pages has to state every kind of fact.
-    const hasLookup = existsSync(join(dir, lang === 'de' ? 'nachschlagen' : 'lookup'))
+    const hasLookup = existsSync(join(dir, 'lookup'))
     if (hasLookup) {
       for (const kind of Object.keys(FACTS)) {
         if (seen.has(kind)) continue
@@ -425,7 +425,25 @@ function main() {
     }
   }
 
-  for (const name of ['README.md', 'README.de.md', 'tutorial/README.md', 'steps/README.md']) {
+  // A translation has the same pages under the same names as the English source.
+  if (!only) {
+    const pagesOf = (lang) => {
+      const dir = join(ROOT, 'tutorial', lang)
+      return new Set(markdownFiles(dir).map((file) => relative(dir, file)))
+    }
+    const source = pagesOf('en')
+    const translation = pagesOf('de')
+    const missing = [
+      ...[...source].filter((page) => !translation.has(page)).map((page) => `tutorial/de/${page}`),
+      ...[...translation].filter((page) => !source.has(page)).map((page) => `tutorial/en/${page}`),
+    ]
+    for (const page of missing) {
+      problems++
+      console.error(`${page}: missing, the other language has this page`)
+    }
+  }
+
+  for (const name of ['README.md', 'README.de.md', 'tutorial/README.md', 'tutorial/steps/README.md']) {
     check(join(ROOT, name), { tutorial: false })
   }
 

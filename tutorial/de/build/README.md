@@ -14,18 +14,18 @@ Kapitel aufschlagen  →  „Was dazukommt" lesen  →  Konzeptseite lesen  → 
 
 Das Kapitel sagt **was und in welcher Reihenfolge**. Die Konzeptseite erklärt **warum und wie**.
 Für einzelne Aufgaben gibt es die [How-tos](../how-to/README.md), für Fakten und Fehlerbilder die
-[Nachschlageseiten](../nachschlagen/README.md).
+[Nachschlageseiten](../lookup/README.md).
 
 ## Snapshots: der Code nach jedem Kapitel
 
 Zu jedem Kapitel gibt es ein vollständiges, lauffähiges Projekt in
-[`steps/`](../../../steps/README.md): `steps/00-scaffold/` bis `steps/20-build-deployment/`,
+[`tutorial/steps/`](../../steps/README.md): `tutorial/steps/00-scaffold/` bis `tutorial/steps/20-build-deployment/`,
 und `reference/` ist der Stand nach Kapitel 21. Jedes Kapitel endet mit einem Abschnitt **Code
 am Ende dieses Kapitels**, der jede neue oder geänderte Datei vollständig zeigt, dazu ein
 `diff`-Befehl, mit dem du dein Projekt mit dem Snapshot vergleichst.
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/07-login-mock
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
 ```
 
 Die Listings werden von `scripts/listings.mjs` aus den Snapshots erzeugt, sie können also nicht
@@ -38,13 +38,13 @@ selbst versuchen, und das Listing aufschlagen, wenn du feststeckst oder fertig b
 > bleibt.
 
 > **Zwei Wörter, zwei Bedeutungen.** *Kapitel* heißt in diesem Tutorial immer eine Seite von
-> hier — die Nummern 00 bis 21. Die Erklärseiten in [`konzepte/`](../konzepte/) haben ihre
+> hier — die Nummern 00 bis 21. Die Erklärseiten in [`concepts/`](../concepts/) haben ihre
 > eigenen Nummern und werden deshalb mit ihrem Titel genannt, nie mit einer Nummer.
 
 > **Am Ende jedes Kapitels steht ein Commit.** Ein Kapitel, ein Commit: dein Nachbau bekommt
 > damit eine Historie, in der du jeden Zwischenstand wiederfindest — und du kannst jederzeit
 > auf einen laufenden Stand zurück, statt eine halb umgebaute App zu retten. Die Nachricht ist
-> jeweils vorgeschlagen, [Kapitel 00](00-projekt-anlegen.md) legt das Repo an.
+> jeweils vorgeschlagen, [Kapitel 00](00-scaffold.md) legt das Repo an.
 
 ## Die Kapitelübersicht
 
@@ -80,69 +80,69 @@ flowchart TD
 
 | Kapitel | Was am Ende läuft | Zeit | Konzepte |
 | --- | --- | --- | --- |
-| [00 — Projekt anlegen](00-projekt-anlegen.md) | ein leeres Projekt mit Vue 3 + Vite und Tailwind, im DevContainer | 1–1,5 h | [Setup](../konzepte/00-setup.md), [Projektanatomie und npm](../konzepte/16-projektanatomie.md) |
-| [01 — Erste Noten](01-erste-noten.md) | eine Notenliste mit Durchschnitt, alles in `App.vue`; Vue DevTools | 1–1,5 h | [Vue-Reaktivität](../konzepte/04-vue-reactivity.md), [Debugging](../konzepte/17-debugging.md) |
-| [02 — Erste Komponente](02-erste-komponente.md) | `GradeBadge` und `StatTile` als eigene Dateien; ESLint und Prettier | 1–1,5 h | [Komponenten](../konzepte/05-komponenten.md), [Projektanatomie und npm](../konzepte/16-projektanatomie.md) |
-| [03 — Eingabe, roh](03-eingabe-roh.md) | Noten hinzufügen und entfernen | 0,5–1 h | [Vue-Reaktivität](../konzepte/04-vue-reactivity.md), [Komponenten](../konzepte/05-komponenten.md) |
-| [04 — Seed und Typen](04-seed-und-typen.md) | echte Fächer und Lernende aus `src/data/` | 1,5–2,5 h | [TypeScript](../konzepte/03-typescript.md), [Domänenmodell](../konzepte/06-domaenenmodell.md) |
-| [05 — Fächerliste](05-fachliste.md) | Tabelle mit Fortschritt und Durchschnitt | 1–1,5 h | [Domänenmodell](../konzepte/06-domaenenmodell.md) |
-| [06 — Router, zwei Views](06-router-zwei-views.md) | Liste und Bewertungsformular unter eigenen URLs | 1–1,5 h | [Vue Router](../konzepte/07-router.md) |
-| [07 — Login-Mock](07-login-mock.md) | ein Login-Bildschirm, der noch nichts prüft | 0,5–1 h | [Vue Router](../konzepte/07-router.md) |
-| [08 — Auth-Store](08-auth-store.md) | echter Login gegen die Stammdaten, mit Pinia | 1–1,5 h | [Pinia](../konzepte/08-pinia.md) |
-| [09 — Guards](09-router-guards.md) | geschützte Routen, Rollen, Logout | 1–1,5 h | [Vue Router](../konzepte/07-router.md), [Pinia](../konzepte/08-pinia.md) |
-| [10 — Grades-Store und Draft](10-grades-store-und-draft.md) | Noten eintragen, speichern, verwerfen | 1,5–2 h | [Pinia](../konzepte/08-pinia.md), [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) |
-| [11 — GradeInput](11-grade-input.md) | robuste Eingabe, Zufallswerte, Rückfrage beim Verlassen | 1,5–2 h | [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) |
-| [12 — localStorage](12-localstorage-composable.md) | alles überlebt den Reload | 1–1,5 h | [Composables](../konzepte/09-composables.md) |
-| [13 — Student-Dashboard](13-student-dashboard.md) | die eigenen Noten über alle Fächer | 1–1,5 h | [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) |
-| [14 — Klassenspiegel](14-klassenspiegel-chart.md) | anonymer Vergleich mit Balkendiagramm | 1,5–2 h | [Composables](../konzepte/09-composables.md), [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) |
-| [15 — Vier Akademien](15-vier-akademien.md) | die Akademie als Dimension im Datenmodell | 2–3 h | [Domänenmodell](../konzepte/06-domaenenmodell.md) |
-| [16 — Base-Components](16-base-components.md) | `components/base/`, Slots, generische Tabelle | 2–3 h | [Komponenten](../konzepte/05-komponenten.md) |
-| [17 — Tailwind-Layout](17-tailwind-layout.md) | Design-Tokens, Navigation, Banner | 1,5–2,5 h | [Styling mit Tailwind](../konzepte/12-styling-tailwind.md) |
-| [18 — Academy-Themes](18-academy-themes.md) | vier Erscheinungsbilder an einem Attribut | 1,5–2 h | [Styling mit Tailwind](../konzepte/12-styling-tailwind.md) |
-| [19 — Tests](19-tests-vitest.md) | Vitest über `lib/`, Stores und Komponenten | 2–3 h | [Tests mit Vitest](../konzepte/13-tests-vitest.md) |
-| [20 — Build und Deployment](20-build-deployment.md) | Produktions-Build im Container | 1–1,5 h | [Build und Deployment](../konzepte/14-build-deployment.md) |
-| [21 — i18n](21-i18n.md) | die App spricht zwei Sprachen | 2–3 h | [Mehrsprachigkeit](../konzepte/15-mehrsprachigkeit.md) |
+| [00 — Projekt anlegen](00-scaffold.md) | ein leeres Projekt mit Vue 3 + Vite und Tailwind, im DevContainer | 1–1,5 h | [Setup](../concepts/00-setup.md), [Projektanatomie und npm](../concepts/16-project-anatomy.md) |
+| [01 — Erste Noten](01-first-grades.md) | eine Notenliste mit Durchschnitt, alles in `App.vue`; Vue DevTools | 1–1,5 h | [Vue-Reaktivität](../concepts/04-vue-reactivity.md), [Debugging](../concepts/17-debugging.md) |
+| [02 — Erste Komponente](02-first-component.md) | `GradeBadge` und `StatTile` als eigene Dateien; ESLint und Prettier | 1–1,5 h | [Komponenten](../concepts/05-components.md), [Projektanatomie und npm](../concepts/16-project-anatomy.md) |
+| [03 — Eingabe, roh](03-raw-input.md) | Noten hinzufügen und entfernen | 0,5–1 h | [Vue-Reaktivität](../concepts/04-vue-reactivity.md), [Komponenten](../concepts/05-components.md) |
+| [04 — Seed und Typen](04-seed-and-types.md) | echte Fächer und Lernende aus `src/data/` | 1,5–2,5 h | [TypeScript](../concepts/03-typescript.md), [Domänenmodell](../concepts/06-domain-model.md) |
+| [05 — Fächerliste](05-subject-list.md) | Tabelle mit Fortschritt und Durchschnitt | 1–1,5 h | [Domänenmodell](../concepts/06-domain-model.md) |
+| [06 — Router, zwei Views](06-router-two-views.md) | Liste und Bewertungsformular unter eigenen URLs | 1–1,5 h | [Vue Router](../concepts/07-router.md) |
+| [07 — Login-Mock](07-login-mock.md) | ein Login-Bildschirm, der noch nichts prüft | 0,5–1 h | [Vue Router](../concepts/07-router.md) |
+| [08 — Auth-Store](08-auth-store.md) | echter Login gegen die Stammdaten, mit Pinia | 1–1,5 h | [Pinia](../concepts/08-pinia.md) |
+| [09 — Guards](09-router-guards.md) | geschützte Routen, Rollen, Logout | 1–1,5 h | [Vue Router](../concepts/07-router.md), [Pinia](../concepts/08-pinia.md) |
+| [10 — Grades-Store und Draft](10-grades-store-and-draft.md) | Noten eintragen, speichern, verwerfen | 1,5–2 h | [Pinia](../concepts/08-pinia.md), [Entwürfe und abgeleiteter Zustand](../concepts/10-drafts-and-derived-state.md) |
+| [11 — GradeInput](11-grade-input.md) | robuste Eingabe, Zufallswerte, Rückfrage beim Verlassen | 1,5–2 h | [Entwürfe und abgeleiteter Zustand](../concepts/10-drafts-and-derived-state.md) |
+| [12 — localStorage](12-localstorage-composable.md) | alles überlebt den Reload | 1–1,5 h | [Composables](../concepts/09-composables.md) |
+| [13 — Student-Dashboard](13-trainee-dashboard.md) | die eigenen Noten über alle Fächer | 1–1,5 h | [Abgeleitete Daten und leere Zustände](../concepts/11-derived-data-and-empty-states.md) |
+| [14 — Klassenspiegel](14-cohort-comparison-chart.md) | anonymer Vergleich mit Balkendiagramm | 1,5–2 h | [Composables](../concepts/09-composables.md), [Abgeleitete Daten und leere Zustände](../concepts/11-derived-data-and-empty-states.md) |
+| [15 — Vier Akademien](15-four-academies.md) | die Akademie als Dimension im Datenmodell | 2–3 h | [Domänenmodell](../concepts/06-domain-model.md) |
+| [16 — Base-Components](16-base-components.md) | `components/base/`, Slots, generische Tabelle | 2–3 h | [Komponenten](../concepts/05-components.md) |
+| [17 — Tailwind-Layout](17-tailwind-layout.md) | Design-Tokens, Navigation, Banner | 1,5–2,5 h | [Styling mit Tailwind](../concepts/12-styling-tailwind.md) |
+| [18 — Academy-Themes](18-academy-themes.md) | vier Erscheinungsbilder an einem Attribut | 1,5–2 h | [Styling mit Tailwind](../concepts/12-styling-tailwind.md) |
+| [19 — Tests](19-tests-vitest.md) | Vitest über `lib/`, Stores und Komponenten | 2–3 h | [Tests mit Vitest](../concepts/13-tests-vitest.md) |
+| [20 — Build und Deployment](20-build-deployment.md) | Produktions-Build im Container | 1–1,5 h | [Build und Deployment](../concepts/14-build-deployment.md) |
+| [21 — i18n](21-i18n.md) | die App spricht zwei Sprachen | 2–3 h | [Mehrsprachigkeit](../concepts/15-i18n.md) |
 
 **Zusammen rund 28–41 Stunden.** Darin steckt der Aufschlag dafür, dass du manche Datei zweimal
 anfasst: einmal vereinfacht, einmal richtig. Das ist kein verlorener Aufwand, sondern der Punkt
 der Übung.
 
-[Kapitel 00](00-projekt-anlegen.md) legt das Projekt an; Node brauchst du dafür auf deinem
+[Kapitel 00](00-scaffold.md) legt das Projekt an; Node brauchst du dafür auf deinem
 Rechner nicht.
 
 ## Werkzeuge kommen, wenn sie gebraucht werden
 
 Das Gerüst ist Vue 3 + Vite + TypeScript, sonst nichts. Jedes weitere Werkzeug kommt in dem
 Kapitel, in dem es ein Problem löst, das du gerade hattest, und du installierst es selbst. Die
-ganze Liste: [Werkzeuge je Kapitel](../nachschlagen/werkzeuge-je-kapitel.md).
+ganze Liste: [Werkzeuge je Kapitel](../lookup/tools-by-chapter.md).
 
 ## Konzepte → Kapitel
 
 | Konzeptseite | Kapitel |
 | --- | --- |
-| [Setup](../konzepte/00-setup.md) | [00](00-projekt-anlegen.md) |
-| [Projektanatomie und npm](../konzepte/16-projektanatomie.md) | [00](00-projekt-anlegen.md), [02](02-erste-komponente.md), [06](06-router-zwei-views.md) und jedes Kapitel, das ein Paket installiert |
-| [Debugging](../konzepte/17-debugging.md) | [01](01-erste-noten.md), und immer dann, wenn etwas nicht funktioniert |
-| [JavaScript-Grundlagen](../konzepte/01-js-grundlagen.md) bis [TypeScript](../konzepte/03-typescript.md) | die [Grundlagen-Lektionen](../grundlagen/README.md), vor Kapitel 00 |
-| [Vue-Reaktivität](../konzepte/04-vue-reactivity.md) | [01](01-erste-noten.md), [03](03-eingabe-roh.md) |
-| [Komponenten](../konzepte/05-komponenten.md) | [02](02-erste-komponente.md), [03](03-eingabe-roh.md), [16](16-base-components.md) |
-| [Domänenmodell](../konzepte/06-domaenenmodell.md) | [04](04-seed-und-typen.md), [05](05-fachliste.md), [15](15-vier-akademien.md) |
-| [Vue Router](../konzepte/07-router.md) | [06](06-router-zwei-views.md), [07](07-login-mock.md), [09](09-router-guards.md) |
-| [Pinia](../konzepte/08-pinia.md) | [08](08-auth-store.md), [09](09-router-guards.md), [10](10-grades-store-und-draft.md) |
-| [Composables](../konzepte/09-composables.md) | [12](12-localstorage-composable.md), [14](14-klassenspiegel-chart.md) |
-| [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) | [10](10-grades-store-und-draft.md), [11](11-grade-input.md) |
-| [Abgeleitete Daten und leere Zustände](../konzepte/11-abgeleitete-daten-und-leerzustaende.md) | [13](13-student-dashboard.md), [14](14-klassenspiegel-chart.md) |
-| [Styling mit Tailwind](../konzepte/12-styling-tailwind.md) | [17](17-tailwind-layout.md), [18](18-academy-themes.md) |
-| [Tests mit Vitest](../konzepte/13-tests-vitest.md) | [19](19-tests-vitest.md) |
-| [Build und Deployment](../konzepte/14-build-deployment.md) | [20](20-build-deployment.md) |
-| [Mehrsprachigkeit](../konzepte/15-mehrsprachigkeit.md) | [21](21-i18n.md) |
+| [Setup](../concepts/00-setup.md) | [00](00-scaffold.md) |
+| [Projektanatomie und npm](../concepts/16-project-anatomy.md) | [00](00-scaffold.md), [02](02-first-component.md), [06](06-router-two-views.md) und jedes Kapitel, das ein Paket installiert |
+| [Debugging](../concepts/17-debugging.md) | [01](01-first-grades.md), und immer dann, wenn etwas nicht funktioniert |
+| [JavaScript-Grundlagen](../concepts/01-js-fundamentals.md) bis [TypeScript](../concepts/03-typescript.md) | die [Grundlagen-Lektionen](../fundamentals/README.md), vor Kapitel 00 |
+| [Vue-Reaktivität](../concepts/04-vue-reactivity.md) | [01](01-first-grades.md), [03](03-raw-input.md) |
+| [Komponenten](../concepts/05-components.md) | [02](02-first-component.md), [03](03-raw-input.md), [16](16-base-components.md) |
+| [Domänenmodell](../concepts/06-domain-model.md) | [04](04-seed-and-types.md), [05](05-subject-list.md), [15](15-four-academies.md) |
+| [Vue Router](../concepts/07-router.md) | [06](06-router-two-views.md), [07](07-login-mock.md), [09](09-router-guards.md) |
+| [Pinia](../concepts/08-pinia.md) | [08](08-auth-store.md), [09](09-router-guards.md), [10](10-grades-store-and-draft.md) |
+| [Composables](../concepts/09-composables.md) | [12](12-localstorage-composable.md), [14](14-cohort-comparison-chart.md) |
+| [Entwürfe und abgeleiteter Zustand](../concepts/10-drafts-and-derived-state.md) | [10](10-grades-store-and-draft.md), [11](11-grade-input.md) |
+| [Abgeleitete Daten und leere Zustände](../concepts/11-derived-data-and-empty-states.md) | [13](13-trainee-dashboard.md), [14](14-cohort-comparison-chart.md) |
+| [Styling mit Tailwind](../concepts/12-styling-tailwind.md) | [17](17-tailwind-layout.md), [18](18-academy-themes.md) |
+| [Tests mit Vitest](../concepts/13-tests-vitest.md) | [19](19-tests-vitest.md) |
+| [Build und Deployment](../concepts/14-build-deployment.md) | [20](20-build-deployment.md) |
+| [Mehrsprachigkeit](../concepts/15-i18n.md) | [21](21-i18n.md) |
 
 ## Zwei Abweichungen von der Kapitelreihenfolge
 
 Beide sind Absicht.
 
 **Die vier Akademien kommen erst in Kapitel 15.** Das
-[Domänenmodell](../konzepte/06-domaenenmodell.md) führt sie sofort ein, weil sie
+[Domänenmodell](../concepts/06-domain-model.md) führt sie sofort ein, weil sie
 fachlich zum Datenmodell gehören. Zum Bauen ist das der falsche Moment: du kämpfst dann von
 Anfang an gleichzeitig mit `Grade`, `Subject`, `Student` **und** mit der Frage, wer wen sehen
 darf. Deshalb bauen die Kapitel 04–14 mit *einer* Akademie, und Kapitel 15 zieht die Dimension
@@ -155,7 +155,7 @@ einen kurzen Abschnitt **Feinschliff** mit einer Handvoll Tailwind-Utilities —
 ein Farbakzent —, mit rohen Palettenfarben wie `bg-slate-100`. Design-Tokens lohnen erst, wenn
 feststeht, welche Komponenten es überhaupt gibt; Kapitel 17 ersetzt dann die rohen Farben durch
 Tokens, und du erlebst selbst, warum sich das lohnt. Den Hintergrund liefern die
-[Tailwind-Grundlagen](../konzepte/12-styling-tailwind.md#tailwind-grundlagen).
+[Tailwind-Grundlagen](../concepts/12-styling-tailwind.md#tailwind-grundlagen).
 
 ## Der Aufbau eines Kapitels
 
@@ -179,9 +179,9 @@ Im Diagramm ist neu Hinzugekommenes **dick umrandet** und mit `+` markiert:
 
 ```mermaid
 flowchart LR
-  Alt["App.vue"] --> Neu["+ GradeBadge.vue"]
-  classDef neu stroke-width:3px
-  class Neu neu
+  Old["App.vue"] --> New["+ GradeBadge.vue"]
+  classDef new stroke-width:3px
+  class New new
 ```
 
-Los geht es mit [Kapitel 00](00-projekt-anlegen.md).
+Los geht es mit [Kapitel 00](00-scaffold.md).

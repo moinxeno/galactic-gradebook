@@ -13,14 +13,14 @@ This page explains why the project lives in a container, what each line of the t
 ~/projects/nodejs/
   galactic-gradebook/     ← this repository (tutorial, snapshots, reference), read only
     tutorial/
-    steps/
+      tutorial/steps/
     reference/
   my-gradebook/           ← your rebuild, its own repository
 ```
 
 The reason isn't tidiness: your rebuild should get its own git history, and you should be able
 to throw it away and start over without touching this repository. The folder name matters a
-little too: it becomes the package name, and `my-gradebook` matches the snapshots in `steps/`,
+little too: it becomes the package name, and `my-gradebook` matches the snapshots in `tutorial/steps/`,
 so a `diff` against them shows only real differences.
 
 This repository has **one** dev container at the root serving both the reference and the
@@ -35,10 +35,10 @@ containerise build jobs. And you don't need Node on your machine at all.
 
 ## The configuration
 
-The template in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/) is what
+The template in [`templates/.devcontainer/`](../../templates/.devcontainer/) is what
 [chapter 00](../build/00-scaffold.md) copies into your project. Here it is piece by piece.
 
-<!-- from: tutorial/vorlagen/.devcontainer/devcontainer.json -->
+<!-- from: tutorial/templates/.devcontainer/devcontainer.json -->
 ```jsonc
 {
   "name": "Galactic Gradebook (my rebuild)",
@@ -82,7 +82,7 @@ ignores `keep-id` in this mode.
 > for a different mode of operation. Two lines of `podman info` tell you whether it applies to
 > you.
 
-<!-- from: tutorial/vorlagen/.devcontainer/devcontainer.json -->
+<!-- from: tutorial/templates/.devcontainer/devcontainer.json -->
 ```jsonc
   "mounts": [
     "source=my-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
@@ -176,7 +176,7 @@ empty folder.
 | --- | --- |
 | `if [ ! -f package.json ]` | Only on the very first start. Afterwards the script just runs `npm install` — safe to repeat at any time. |
 | `create-vite … --template vue-ts` | Vue 3 + Vite + TypeScript, **nothing else**. Router, Pinia, ESLint, Vitest come in the chapters that need them — see below. |
-| `create-vite@9`, pinned major | Your scaffold has to match `steps/00-scaffold`. An unpinned `create-vite@latest` would one day produce different files, and nobody would know why the diff is noisy. |
+| `create-vite@9`, pinned major | Your scaffold has to match `tutorial/steps/00-scaffold`. An unpinned `create-vite@latest` would one day produce different files, and nobody would know why the diff is noisy. |
 | `--no-interactive --no-immediate` | No questions (there's no one to answer them in a `postCreateCommand`), and don't start the dev server afterwards — the script would never end. |
 | scaffold into `/tmp`, then copy | create-vite refuses a non-empty folder, and yours already holds `.devcontainer/`, `vite.config.ts` and the `node_modules` mount point. |
 | `cp -rn` | `-n`: never overwrite. The template's `vite.config.ts` with the container settings must win over the scaffold's plain one. |
@@ -253,6 +253,6 @@ the lockfile and `-D` mean is on [Project anatomy and npm](16-project-anatomy.md
 
 ## In the reference
 
-- [`tutorial/vorlagen/`](../../vorlagen/) — the template your project starts from
-- [`steps/00-scaffold/`](../../../steps/00-scaffold/) — what the project looks like after chapter 00
+- [`tutorial/templates/`](../../templates/) — the template your project starts from
+- [`tutorial/steps/00-scaffold/`](../../steps/00-scaffold/) — what the project looks like after chapter 00
 - `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh` — the repository's own container (reference + playground)

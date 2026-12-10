@@ -14,7 +14,7 @@ The repository holds **three things**:
 | Folder | What's inside |
 | --- | --- |
 | [`tutorial/`](tutorial/) | 22 chapters (00–21) that walk you through building the app **yourself**, plus concept pages, how-to guides, lookup pages and runnable exercises |
-| [`steps/`](steps/README.md) | the complete project after every chapter, to compare your code with |
+| [`tutorial/steps/`](tutorial/steps/README.md) | the complete project after every chapter, to compare your code with |
 | [`reference/`](reference/) | the finished app — the state after the last chapter |
 
 Your own rebuild belongs in a **separate repository** next to this one. The reference is a

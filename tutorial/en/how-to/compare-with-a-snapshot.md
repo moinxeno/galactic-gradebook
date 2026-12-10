@@ -12,7 +12,7 @@ Your project, and this repository next to it. The examples use chapter 07 and a 
 1. From the root of the tutorial repository:
 
    ```bash
-   diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/07-login-mock
+   diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
    ```
 
 2. Read the result: lines with `-` are yours, lines with `+` are the snapshot's. For chapter 21
@@ -28,7 +28,7 @@ Your project, and this repository next to it. The examples use chapter 07 and a 
    overwrites your files, so commit first:
 
    ```bash
-   cp -R steps/07-login-mock/. ~/projects/nodejs/my-gradebook/
+   cp -R tutorial/steps/07-login-mock/. ~/projects/nodejs/my-gradebook/
    ```
 
 ## Check
@@ -37,5 +37,5 @@ The `diff` shows only differences you chose to keep.
 
 ## See also
 
-- [steps/README.md](../../../steps/README.md): one folder per chapter
+- [tutorial/steps/README.md](../../steps/README.md): one folder per chapter
 - [Commands → Repository scripts](../lookup/commands.md#repository-scripts)

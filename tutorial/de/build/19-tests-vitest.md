@@ -1,7 +1,7 @@
 # Kapitel 19 — Tests
 
 > **Zeit:** ca. 2–3 h
-> **Konzepte:** [Tests mit Vitest](../konzepte/13-tests-vitest.md)
+> **Konzepte:** [Tests mit Vitest](../concepts/13-tests-vitest.md)
 
 ## Wo du stehst
 
@@ -72,7 +72,7 @@ flowchart TD
 
    Auch der `localStorage` muss zwischen den Tests geleert werden, sonst erbt ein Test den Zustand des
    vorigen. Deshalb war es wichtig, dass `createGradeBook()` eine **Funktion** ist und keine exportierte
-   Konstante, wie in [Kapitel 04](04-seed-und-typen.md) entschieden. Gute Testfälle sind eine erfolgreiche
+   Konstante, wie in [Kapitel 04](04-seed-and-types.md) entschieden. Gute Testfälle sind eine erfolgreiche
    Anmeldung, ein falsches Passwort (ein Fehler wird gesetzt, und niemand ist angemeldet), ein unbekannter
    Benutzername (**dieselbe** Meldung) und das Abmelden.
 
@@ -130,26 +130,26 @@ Bevor du weitermachst, prüfe, ob sich deine Tests so verhalten.
 Deine App hat nun ein Sicherheitsnetz. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "test: Vitest für lib, Stores und Komponenten"
+git add -A && git commit -m "test: Vitest for lib, stores, and components"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Tests mit Vitest](../konzepte/13-tests-vitest.md) behandelt Vitest, Store-Tests und
+- [Konzepte: Tests mit Vitest](../concepts/13-tests-vitest.md) behandelt Vitest, Store-Tests und
   Komponententests.
 - Das Listing unten enthält alle zehn Testdateien. Lies sie nicht nur wegen ihrer Assertions, sondern auch
   wegen ihrer Kommentare.
-- [How-to: Eine geroutete View testen](../how-to/geroutete-view-testen.md) erklärt den Test für ungespeicherte Noten.
+- [How-to: Eine geroutete View testen](../how-to/test-a-routed-view.md) erklärt den Test für ungespeicherte Noten.
 
 ## Code am Ende dieses Kapitels
 
 <!-- listing:start -->
 
-Snapshot: [`steps/19-tests-vitest/`](../../../steps/19-tests-vitest/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/19-tests-vitest/`](../../steps/19-tests-vitest/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/19-tests-vitest
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/19-tests-vitest
 ```
 
 **21 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

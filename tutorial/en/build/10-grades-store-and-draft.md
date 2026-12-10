@@ -64,7 +64,7 @@ flowchart LR
 
 2. **Create the draft in `GradeEntryView`:**
 
-   <!-- from: steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    const draft = ref<Record<StudentId, Grade | null>>({})
    const savedAt = ref<Date | null>(null)
@@ -187,11 +187,11 @@ git add -A && git commit -m "feat: save grades in the store, draft in the form"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/10-grades-store-and-draft/`](../../../steps/10-grades-store-and-draft/) — the complete project at this point.
+Snapshot: [`tutorial/steps/10-grades-store-and-draft/`](../../steps/10-grades-store-and-draft/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/10-grades-store-and-draft
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/10-grades-store-and-draft
 ```
 
 **3 new or changed, 0 deleted** (★ new, ✎ changed):

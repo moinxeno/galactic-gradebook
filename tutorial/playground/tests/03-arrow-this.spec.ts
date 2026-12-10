@@ -1,31 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { Kurs, machVerdoppler, mapWenn, zaehler } from '@target/03-arrow-this'
+import { Course, counter, makeDoubler, mapIf } from '@target/03-arrow-this'
 
-describe('03 — Funktionen und this', () => {
-  it('machVerdoppler gibt eine Funktion zurück', () => {
-    expect(machVerdoppler()(21)).toBe(42)
+describe('03 — Functions and this', () => {
+  it('makeDoubler returns a function', () => {
+    expect(makeDoubler()(21)).toBe(42)
   })
 
-  it('zaehler merkt sich seinen Stand', () => {
-    const next = zaehler(10)
+  it('counter remembers where it is', () => {
+    const next = counter(10)
 
     expect(next()).toBe(11)
     expect(next()).toBe(12)
   })
 
-  it('zwei Zähler stören sich nicht', () => {
-    const a = zaehler(0)
-    const b = zaehler(100)
+  it('two counters do not disturb each other', () => {
+    const a = counter(0)
+    const b = counter(100)
     a()
 
     expect(b()).toBe(101)
   })
 
-  it('mapWenn wendet nur bedingt an', () => {
-    expect(mapWenn([1, 2, 3, 4], (n) => n % 2 === 0, (n) => n * 10)).toEqual([1, 20, 3, 40])
+  it('mapIf applies only where the condition holds', () => {
+    expect(mapIf([1, 2, 3, 4], (n) => n % 2 === 0, (n) => n * 10)).toEqual([1, 20, 3, 40])
   })
 
-  it('Kurs.verspaetet findet sein this', () => {
-    expect(new Kurs('Datenbanken').verspaetet()).toEqual(['Kurs: Datenbanken'])
+  it('Course.labels finds its this', () => {
+    expect(new Course('Databases').labels()).toEqual(['Course: Databases'])
   })
 })

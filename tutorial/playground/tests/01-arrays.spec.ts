@@ -1,73 +1,73 @@
 import { describe, expect, it } from 'vitest'
 import {
-  alleNoten,
-  alsText,
-  durchschnitt,
-  findeStudi,
-  guteNoten,
-  hatDurchgefallene,
-  nachDurchschnitt,
-  summe,
-  verteilung,
+  allGrades,
+  asText,
+  average,
+  distribution,
+  findStudent,
+  goodGrades,
+  hasFailures,
+  sortByAverage,
+  sum,
   type Grade,
-  type Studi,
+  type Student,
 } from '@target/01-arrays'
 
-const alle: Studi[] = [
-  { name: 'Berger', noten: [3, 4] },
-  { name: 'Ackermann', noten: [1, 2] },
-  { name: 'Conrad', noten: [5, 5] },
+const all: Student[] = [
+  { name: 'Berger', grades: [3, 4] },
+  { name: 'Ackermann', grades: [1, 2] },
+  { name: 'Conrad', grades: [5, 5] },
 ]
 
 describe('01 — Arrays', () => {
-  it('guteNoten filtert 3 und besser', () => {
-    expect(guteNoten([1, 3, 4, 5, 2])).toEqual([1, 3, 2])
+  it('goodGrades keeps 3 and better', () => {
+    expect(goodGrades([1, 3, 4, 5, 2])).toEqual([1, 3, 2])
   })
 
-  it('alsText übersetzt jede Note', () => {
-    expect(alsText([1, 5])).toEqual(['sehr gut', 'nicht ausreichend'])
+  it('asText translates every grade', () => {
+    expect(asText([1, 5])).toEqual(['very good', 'insufficient'])
   })
 
-  it('summe rechnet zusammen und kommt mit leer klar', () => {
-    expect(summe([1, 2, 3])).toBe(6)
-    expect(summe([])).toBe(0)
+  it('sum adds up and copes with an empty list', () => {
+    expect(sum([1, 2, 3])).toBe(6)
+    expect(sum([])).toBe(0)
   })
 
-  it('durchschnitt liefert null statt NaN', () => {
-    expect(durchschnitt([2, 4])).toBe(3)
-    expect(durchschnitt([])).toBeNull()
+  it('average returns null instead of NaN', () => {
+    expect(average([2, 4])).toBe(3)
+    expect(average([])).toBeNull()
   })
 
-  it('findeStudi findet oder gibt undefined', () => {
-    expect(findeStudi(alle, 'Conrad')?.noten).toEqual([5, 5])
-    expect(findeStudi(alle, 'Niemand')).toBeUndefined()
+  it('findStudent finds or returns undefined', () => {
+    expect(findStudent(all, 'Conrad')?.grades).toEqual([5, 5])
+    expect(findStudent(all, 'Nobody')).toBeUndefined()
   })
 
-  it('hatDurchgefallene erkennt eine 5', () => {
-    expect(hatDurchgefallene(alle)).toBe(true)
-    expect(hatDurchgefallene([{ name: 'X', noten: [1] }])).toBe(false)
+  it('hasFailures spots a 5', () => {
+    expect(hasFailures(all)).toBe(true)
+    expect(hasFailures([{ name: 'X', grades: [1] }])).toBe(false)
   })
 
-  it('nachDurchschnitt sortiert beste zuerst', () => {
-    expect(nachDurchschnitt(alle).map((s) => s.name)).toEqual(['Ackermann', 'Berger', 'Conrad'])
+  it('sortByAverage puts the best first', () => {
+    expect(sortByAverage(all).map((s) => s.name)).toEqual(['Ackermann', 'Berger', 'Conrad'])
   })
 
-  it('nachDurchschnitt lässt die Eingabe in Ruhe', () => {
-    const eingabe: Studi[] = [
-      { name: 'B', noten: [4] },
-      { name: 'A', noten: [1] },
+  it('sortByAverage leaves the input alone', () => {
+    const input: Student[] = [
+      { name: 'B', grades: [4] },
+      { name: 'A', grades: [1] },
     ]
-    nachDurchschnitt(eingabe)
+    sortByAverage(input)
 
-    // sort() sortiert an Ort und Stelle - ohne Kopie stünde hier A vorne.
-    expect(eingabe.map((s) => s.name)).toEqual(['B', 'A'])
+    // sort() sorts in place - without a copy, A would be in front here.
+    expect(input.map((s) => s.name)).toEqual(['B', 'A'])
   })
 
-  it('verteilung zählt und lässt keine Lücken', () => {
-    expect(verteilung([1, 1, 4])).toEqual({ 1: 2, 2: 0, 3: 0, 4: 1, 5: 0 })
+  it('distribution counts and leaves no gaps', () => {
+    expect(distribution([1, 1, 4])).toEqual({ 1: 2, 2: 0, 3: 0, 4: 1, 5: 0 })
   })
 
-  it('alleNoten flacht ab', () => {
-    expect(alleNoten(alle)).toEqual<Grade[]>([3, 4, 1, 2, 5, 5])
+  it('allGrades flattens', () => {
+    expect(allGrades(all)).toEqual<Grade[]>([3, 4, 1, 2, 5, 5])
   })
 })

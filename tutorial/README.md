@@ -17,13 +17,13 @@ and **concept pages** that explain. Both languages have all five.
 | Folder | |
 | --- | --- |
 | [`en/build/`](en/build/README.md) · [`de/build/`](de/build/README.md) | the build track, chapters 00–21 |
-| [`en/concepts/`](en/concepts/) · [`de/konzepte/`](de/konzepte/) | explanations, the pages the chapters link to |
-| [`en/fundamentals/`](en/fundamentals/README.md) · [`de/grundlagen/`](de/grundlagen/README.md) | three lessons with the playground exercises |
+| [`en/concepts/`](en/concepts/) · [`de/concepts/`](de/concepts/) | explanations, the pages the chapters link to |
+| [`en/fundamentals/`](en/fundamentals/README.md) · [`de/fundamentals/`](de/fundamentals/README.md) | three lessons with the playground exercises |
 | [`en/how-to/`](en/how-to/README.md) · [`de/how-to/`](de/how-to/README.md) | recipes for single tasks |
-| [`en/lookup/`](en/lookup/README.md) · [`de/nachschlagen/`](de/nachschlagen/README.md) | facts, commands, symptoms, glossary |
+| [`en/lookup/`](en/lookup/README.md) · [`de/lookup/`](de/lookup/README.md) | facts, commands, symptoms, glossary |
 | [`playground/`](playground/) | runnable exercises for the language fundamentals |
-| [`vorlagen/`](vorlagen/) | dev container and Vite templates to copy into **your** project |
-| [`../steps/`](../steps/README.md) | the complete project after every chapter, to compare with yours |
+| [`templates/`](templates/) | dev container and Vite templates to copy into **your** project |
+| [`steps/`](steps/README.md) | the complete project after every chapter, to compare with yours |
 
 Exercises, templates and snapshots are shared: code and configuration are the same in every
 language, only the explanations differ.

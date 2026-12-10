@@ -124,18 +124,18 @@ git add -A && git commit -m "refactor: recurring markup into base components"
 
 - [Concepts: Components](../concepts/05-components.md) covers slots, attributes that fall through and
   generic components.
-- [`steps/16-base-components/src/components/base/`](../../../steps/16-base-components/src/components/base/)
+- [`tutorial/steps/16-base-components/src/components/base/`](../../steps/16-base-components/src/components/base/)
   contains all seven components.
 
 ## Code at the end of this chapter
 
 <!-- listing:start -->
 
-Snapshot: [`steps/16-base-components/`](../../../steps/16-base-components/) — the complete project at this point.
+Snapshot: [`tutorial/steps/16-base-components/`](../../steps/16-base-components/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/16-base-components
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/16-base-components
 ```
 
 **14 new or changed, 1 deleted** (★ new, ✎ changed):

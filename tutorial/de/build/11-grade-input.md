@@ -1,7 +1,7 @@
 # Kapitel 11 — Eine Eingabe, die man nicht kaputt kriegt
 
 > **Zeit:** ca. 1,5–2 h
-> **Konzepte:** [Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md)
+> **Konzepte:** [Entwürfe und abgeleiteter Zustand](../concepts/10-drafts-and-derived-state.md)
 
 ## Wo du stehst
 
@@ -44,7 +44,7 @@ flowchart TD
    ein `Grade | null`. Die Komponente führt deshalb einen eigenen `ref` für den Text und übersetzt in
    beide Richtungen:
 
-   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    const model = defineModel<Grade | null>({ required: true })
    const text = ref(model.value === null ? '' : String(model.value))
@@ -81,7 +81,7 @@ flowchart TD
    sie nichts überschreiben, weil sich `model` nicht geändert hat. *Discard* wäre nicht einmal aktiv. Die
    Komponente nimmt den Text deshalb zurück, sobald das Feld verlassen wird:
 
-   <!-- from: steps/11-grade-input/src/components/GradeInput.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
    ```ts
    function restore() {
      if (invalid.value) text.value = String(model.value ?? '')
@@ -96,11 +96,11 @@ flowchart TD
    Teilten sich alle zehn Felder eine feste ID, würden alle auf dieselbe Meldung zeigen.
 
 4. **Verwende die Komponente in `GradeEntryView`** anstelle des schlichten Eingabefelds. Hier triffst du
-   auf die Option `noUncheckedIndexedAccess` aus [TypeScript](../konzepte/03-typescript.md):
+   auf die Option `noUncheckedIndexedAccess` aus [TypeScript](../concepts/03-typescript.md):
    `draft[student.id]` hat den Typ `Grade | null | undefined`, `GradeInput` erwartet aber `Grade | null`.
    Deshalb schreibst du `v-model` in seinen beiden Hälften aus:
 
-   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <GradeInput
      :model-value="draft[student.id] ?? null"
@@ -136,7 +136,7 @@ flowchart TD
    Komponente registrierst, gehört zu ihr und verschwindet mit ihr. Du brauchst zwei davon, weil der Draft
    auf zwei Wegen verloren gehen kann:
 
-   <!-- from: steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    function confirmDiscard() {
      if (!isDirty.value) return true
@@ -154,11 +154,11 @@ flowchart TD
 7. **Lass auch das Abmelden nachfragen.** Bisher meldet `AppNav` dich zuerst ab und navigiert danach.
    Dein Guard läuft dann, wenn niemand mehr angemeldet ist: Antwortest du mit „Nein", bleibst du auf einer
    Seite, die du gar nicht mehr sehen darfst. Sobald die View von der angemeldeten Person abhängt, in
-   [Kapitel 15](15-vier-akademien.md), würde sie die ungespeicherten Änderungen nicht einmal bemerken. Die
+   [Kapitel 15](15-four-academies.md), würde sie die ungespeicherten Änderungen nicht einmal bemerken. Die
    Reihenfolge muss umgekehrt sein: erst die Seite verlassen, dann abmelden. Ergänze in
    `router/index.ts`:
 
-   <!-- from: steps/11-grade-input/src/router/index.ts -->
+   <!-- from: tutorial/steps/11-grade-input/src/router/index.ts -->
    ```ts
    let signingOut = false
 
@@ -229,12 +229,12 @@ Bevor du weitermachst, prüfe, ob sich deine App so verhält.
 Eingaben können die Daten nicht mehr verfälschen. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "feat: GradeInput mit Prüfung und Zufallsfüllung"
+git add -A && git commit -m "feat: GradeInput with validation and random fill"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Entwürfe und abgeleiteter Zustand](../konzepte/10-entwuerfe-und-abgeleiteter-zustand.md) erklärt, wie `GradeInput`
+- [Konzepte: Entwürfe und abgeleiteter Zustand](../concepts/10-drafts-and-derived-state.md) erklärt, wie `GradeInput`
   zwischen Text und Note übersetzt.
 - `reference/src/components/GradeInput.vue` zeigt die fertige Komponente.
 - `reference/src/composables/useRandomGrades.ts` zeigt die gewichtete Ziehung.
@@ -243,11 +243,11 @@ git add -A && git commit -m "feat: GradeInput mit Prüfung und Zufallsfüllung"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/11-grade-input/`](../../../steps/11-grade-input/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/11-grade-input/`](../../steps/11-grade-input/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/11-grade-input
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/11-grade-input
 ```
 
 **6 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):

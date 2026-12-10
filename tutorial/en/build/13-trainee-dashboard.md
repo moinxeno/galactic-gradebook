@@ -29,7 +29,7 @@ flowchart TD
 1. **Add `gradesForStudent(studentId)` to the store.** It returns every subject together with this
    person's grade. Give the result a named type:
 
-   <!-- from: steps/13-trainee-dashboard/src/stores/grades.ts -->
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
    export interface StudentGradeRow {
      subject: Subject
@@ -53,7 +53,7 @@ flowchart TD
 3. **Take the person from the store, not from the URL.** This is the most important decision of the
    chapter:
 
-   <!-- from: steps/13-trainee-dashboard/src/views/student/DashboardView.vue -->
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/views/student/DashboardView.vue -->
    ```ts
    const rows = computed(() => {
      const user = currentUser.value
@@ -130,11 +130,11 @@ git add -A && git commit -m "feat: dashboard with your own grades"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/13-trainee-dashboard/`](../../../steps/13-trainee-dashboard/) — the complete project at this point.
+Snapshot: [`tutorial/steps/13-trainee-dashboard/`](../../steps/13-trainee-dashboard/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/13-trainee-dashboard
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/13-trainee-dashboard
 ```
 
 **5 new or changed, 0 deleted** (★ new, ✎ changed):

@@ -1,7 +1,7 @@
 # Kapitel 16 — Basiskomponenten
 
 > **Zeit:** ca. 2–3 h
-> **Konzepte:** [Komponenten](../konzepte/05-komponenten.md)
+> **Konzepte:** [Komponenten](../concepts/05-components.md)
 
 ## Wo du stehst
 
@@ -59,10 +59,10 @@ flowchart TD
    schon mit, was schwer richtig zu machen ist: Der Fokus bleibt im Dialog, die Escape-Taste schließt ihn,
    es gibt einen Hintergrund, und der Rest der Seite wird unbedienbar. Es bleibt, `showModal()` und `close()`
    mit einem `defineModel<boolean>()` zu verbinden, wie unter
-   [Komponenten](../konzepte/05-komponenten.md#ein-modal-ohne-bibliothek-das-native-dialog) gezeigt.
+   [Komponenten](../concepts/05-components.md#ein-modal-ohne-bibliothek-das-native-dialog) gezeigt.
 
 7. **Lege `BaseBadge` an** mit einem `tone` von `success`, `warning` oder `neutral` und verschiebe
-   **`EmptyState`** aus `components/`, wo [Kapitel 13](13-student-dashboard.md) es gelassen hat, nach
+   **`EmptyState`** aus `components/`, wo [Kapitel 13](13-trainee-dashboard.md) es gelassen hat, nach
    `components/base/`. Dorthin gehört es, seit es an mehr als einer Stelle verwendet wird.
 
 8. **Baue die Views um, eine nach der anderen.** Beginne mit `NotFoundView`, dann die Fächerliste, wo der
@@ -118,25 +118,25 @@ Bevor du weitermachst, prüfe, ob dein Projekt diese Punkte erfüllt.
 Die App verhält sich wie zuvor und lässt sich viel leichter ändern. Sichere diesen Stand.
 
 ```bash
-git add -A && git commit -m "refactor: wiederkehrendes Markup in Basiskomponenten"
+git add -A && git commit -m "refactor: recurring markup into base components"
 ```
 
 ## Zum Nachlesen
 
-- [Konzepte: Komponenten](../konzepte/05-komponenten.md) behandelt Slots, durchfallende Attribute und
+- [Konzepte: Komponenten](../concepts/05-components.md) behandelt Slots, durchfallende Attribute und
   generische Komponenten.
-- [`steps/16-base-components/src/components/base/`](../../../steps/16-base-components/src/components/base/)
+- [`tutorial/steps/16-base-components/src/components/base/`](../../steps/16-base-components/src/components/base/)
   enthält alle sieben Komponenten.
 
 ## Code am Ende dieses Kapitels
 
 <!-- listing:start -->
 
-Snapshot: [`steps/16-base-components/`](../../../steps/16-base-components/) — das vollständige Projekt an dieser Stelle.
+Snapshot: [`tutorial/steps/16-base-components/`](../../steps/16-base-components/) — das vollständige Projekt an dieser Stelle.
 Mit deinem vergleichen (im Tutorial-Repository ausführen):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/16-base-components
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/16-base-components
 ```
 
 **14 neu oder geändert, 1 gelöscht** (★ neu, ✎ geändert):

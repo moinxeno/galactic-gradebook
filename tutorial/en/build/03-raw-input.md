@@ -28,7 +28,7 @@ flowchart TD
    the same when the list changes. Instead of a list of plain numbers, you now keep a list of
    objects:
 
-   <!-- from: steps/03-raw-input/src/App.vue -->
+   <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```ts
    type Entry = { id: number; grade: number }
 
@@ -49,7 +49,7 @@ flowchart TD
    directions: what the user types ends up in the variable, and a change to the variable appears in
    the field.
 
-   <!-- from: steps/03-raw-input/src/App.vue -->
+   <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```vue
    <script setup lang="ts">
    const input = ref('')
@@ -82,7 +82,7 @@ flowchart TD
 3. **Remove entries with an emit.** Give `GradeBadge` a button, and let the component announce a
    `remove` event when it is clicked. This is the smallest useful exercise for emits:
 
-   <!-- from: steps/03-raw-input/src/components/GradeBadge.vue -->
+   <!-- from: tutorial/steps/03-raw-input/src/components/GradeBadge.vue -->
    ```ts
    const emit = defineEmits<{
      remove: []
@@ -171,11 +171,11 @@ git add -A && git commit -m "feat: add and remove grades"
 
 <!-- listing:start -->
 
-Snapshot: [`steps/03-raw-input/`](../../../steps/03-raw-input/) — the complete project at this point.
+Snapshot: [`tutorial/steps/03-raw-input/`](../../steps/03-raw-input/) — the complete project at this point.
 Compare it with yours (run from the tutorial repository):
 
 ```bash
-diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook steps/03-raw-input
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/03-raw-input
 ```
 
 **2 new or changed, 0 deleted** (★ new, ✎ changed):
