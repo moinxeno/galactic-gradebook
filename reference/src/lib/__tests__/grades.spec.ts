@@ -5,6 +5,7 @@ import {
   formatAverage,
   formatGrade,
   gradedCount,
+  gradeLabel,
   isGrade,
   isPassing,
   parseGrade,
@@ -12,12 +13,12 @@ import {
 } from '@/lib/grades'
 
 describe('isGrade', () => {
-  it('akzeptiert genau 1 bis 5', () => {
+  it('accepts exactly 1 to 5', () => {
     expect([1, 2, 3, 4, 5].every(isGrade)).toBe(true)
   })
 
-  it('lehnt alles andere ab', () => {
-    // '3' als String ist der Fall, der in der Praxis aus Formularen kommt.
+  it('rejects everything else', () => {
+    // '3' as a string is the case that comes out of forms in practice.
     for (const value of [0, 6, -1, 2.5, '3', null, undefined, NaN]) {
       expect(isGrade(value)).toBe(false)
     }
@@ -25,67 +26,78 @@ describe('isGrade', () => {
 })
 
 describe('parseGrade', () => {
-  it('liest Ziffern', () => {
+  it('reads digits', () => {
     expect(parseGrade('3')).toBe(3)
     expect(parseGrade(' 1 ')).toBe(1)
   })
 
-  it('akzeptiert das Komma als Dezimaltrenner, nicht aber Zwischenwerte', () => {
+  it('accepts a decimal comma, but no values in between', () => {
     expect(parseGrade('2,0')).toBe(2)
     expect(parseGrade('2,5')).toBeUndefined()
   })
 
-  it('unterscheidet leer von ungueltig', () => {
-    // Das ist der Kern: geleertes Feld ist erlaubt, Unsinn nicht.
+  it('tells empty apart from invalid', () => {
+    // This is the core: a cleared field is allowed, nonsense isn't.
     expect(parseGrade('')).toBeNull()
     expect(parseGrade('   ')).toBeNull()
-    expect(parseGrade('7')).toBeUndefined()
+    expect(parseGrade('9')).toBeUndefined()
     expect(parseGrade('abc')).toBeUndefined()
   })
 })
 
 describe('average', () => {
-  it('mittelt nur vergebene Noten', () => {
-    // null darf nicht als 0 mitgerechnet werden - sonst waere das Ergebnis 1.5.
+  it('averages assigned grades only', () => {
+    // null must not count as 0 - otherwise the result would be 1.5.
     expect(average([1, 2, null, 3])).toBe(2)
   })
 
-  it('gibt null statt NaN zurueck, wenn nichts benotet ist', () => {
+  it('returns null instead of NaN when nothing is assessed', () => {
     expect(average([])).toBeNull()
     expect(average([null, null])).toBeNull()
   })
 })
 
 describe('distribution', () => {
-  it('zaehlt je Note und laesst keine Luecken', () => {
+  it('counts per grade and leaves no gaps', () => {
     expect(distribution([1, 1, 3, null, 5])).toEqual({ 1: 2, 2: 0, 3: 1, 4: 0, 5: 1 })
   })
 })
 
 describe('passRate', () => {
-  it('rechnet 5 als nicht bestanden', () => {
+  it('counts a 5 as failed', () => {
     expect(isPassing(4)).toBe(true)
     expect(isPassing(5)).toBe(false)
     expect(passRate([1, 2, 5, 5])).toBe(50)
   })
 
-  it('ignoriert nicht benotete Plaetze', () => {
+  it('ignores places that are not assessed', () => {
     expect(passRate([1, null, null])).toBe(100)
     expect(passRate([null])).toBeNull()
   })
 })
 
-describe('Formatierung', () => {
-  it('zeigt fehlende Werte als Gedankenstrich', () => {
+describe('gradeLabel', () => {
+  it('uses the neutral labels by default', () => {
+    expect(gradeLabel(1)).toBe('very good')
+  })
+
+  it('takes a table of its own', () => {
+    const labels = { 1: 'a', 2: 'b', 3: 'c', 4: 'd', 5: 'e' } as const
+    expect(gradeLabel(5, labels)).toBe('e')
+  })
+})
+
+describe('formatting', () => {
+  it('shows missing values as a dash', () => {
     expect(formatGrade(null)).toBe('–')
     expect(formatAverage(null)).toBe('–')
   })
 
-  it('nutzt das deutsche Dezimalkomma', () => {
+  it('uses the German decimal comma', () => {
     expect(formatAverage(2.3456)).toBe('2,3')
   })
 
-  it('zaehlt vergebene Noten', () => {
+  it('counts assigned grades', () => {
     expect(gradedCount([1, null, 3])).toBe(2)
   })
 })

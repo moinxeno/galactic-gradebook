@@ -1,14 +1,7 @@
 # 04 — Vue: reactivity and templates
 
-> **Time:** about 1.5–2 hours · lots of reading, little typing
-
-## Goal
-
-You understand how a single-file component is built, know the difference between `ref`,
-`computed` and `watch`, and can write a template. The result is your first own screen running
-in the app.
-
----
+This page explains how a single-file component is built, how `ref`, `computed` and `watch`
+differ, and what a template can do.
 
 ## The basic idea
 
@@ -22,6 +15,7 @@ When the state changes, Vue updates the affected parts of the DOM.
 
 ## The single-file component
 
+<!-- example -->
 ```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue'
@@ -56,11 +50,13 @@ elements for that. (In this project we mostly use Tailwind instead of `scoped`, 
 
 ## `ref` — mutable state
 
+<!-- example -->
 ```ts
 const counter = ref(0)
 counter.value += 1          // in the script: .value
 ```
 
+<!-- example -->
 ```vue
 <p>{{ counter }}</p>        <!-- in the template: without .value -->
 ```
@@ -74,6 +70,7 @@ reading or writing it — a plain variable couldn't be observed.
 
 ### `ref` or `reactive`?
 
+<!-- example -->
 ```ts
 const a = ref({ name: 'Weber' })      // a.value.name
 const b = reactive({ name: 'Weber' }) // b.name
@@ -86,6 +83,7 @@ script" spares you an entire class of bugs.
 
 ## `computed` — derived state
 
+<!-- example -->
 ```ts
 const grades = ref<Grade[]>([1, 2, 3])
 const average = computed(() => grades.value.reduce((a, b) => a + b, 0) / grades.value.length)
@@ -96,6 +94,7 @@ A `computed` is **read-only**, **cached**, and recomputes only when one of its s
 Rule of thumb: **if a value can be derived from other state, derive it.** Keeping it in a
 separate `ref` as well and updating it by hand is the second big source of bugs in Vue apps.
 
+<!-- example -->
 ```ts
 // Wrong: two sources of truth
 const grades = ref([1, 2])
@@ -113,6 +112,7 @@ a `computed` — in the template it would run on **every** render.
 `computed` is for *values*. `watch` is for *side effects*: saving something, reloading
 something, resetting something.
 
+<!-- example -->
 ```ts
 watch(searchText, (next, previous) => { ... })
 
@@ -141,6 +141,7 @@ but less explicit; to begin with, `watch` is the better choice.
 
 ## Template syntax
 
+<!-- example -->
 ```vue
 {{ expression }}                          <!-- text -->
 <img :src="path" :alt="description">      <!-- bind an attribute (v-bind) -->
@@ -152,6 +153,7 @@ but less explicit; to begin with, `watch` is the better choice.
 
 ### Conditions
 
+<!-- example -->
 ```vue
 <p v-if="isLoading">Loading …</p>
 <p v-else-if="error">{{ error }}</p>
@@ -165,6 +167,7 @@ changes often, `v-show` is cheaper; otherwise `v-if`.
 
 ### Lists
 
+<!-- example -->
 ```vue
 <li v-for="subject in subjects" :key="subject.id">{{ subject.name }}</li>
 <li v-for="(subject, index) in subjects" :key="subject.id">{{ index }}: {{ subject.name }}</li>
@@ -177,12 +180,14 @@ the wrong row. You'd notice exactly that in the assessment table immediately.
 
 Never put `v-if` and `v-for` on the same element. Filter in a `computed` instead:
 
+<!-- example -->
 ```ts
 const open = computed(() => subjects.value.filter((s) => !s.done))
 ```
 
 ### Classes and styles
 
+<!-- example -->
 ```vue
 <div :class="['always', active && 'active', error ? 'red' : 'grey']">
 <div :class="{ active: isActive, error: hasError }">
@@ -194,6 +199,7 @@ classes.
 
 ### Event modifiers
 
+<!-- example -->
 ```vue
 <form @submit.prevent="submit">   <!-- no event.preventDefault() needed -->
 <div @click.stop="…">             <!-- stopPropagation -->
@@ -202,49 +208,88 @@ classes.
 
 ## Lifecycle
 
+A component goes through a fixed sequence, and you can hook into it:
+
+| Moment | What exists | Hook |
+| --- | --- | --- |
+| `<script setup>` runs | props, your refs — **no DOM yet** | (the code itself) |
+| first render is in the page | the DOM, template refs | `onMounted` |
+| reactive data changed, DOM updated | the new DOM | `onUpdated` (rarely needed) |
+| component is removed | everything, one last time | `onUnmounted` |
+
+<!-- example -->
 ```ts
 import { onMounted, onUnmounted } from 'vue'
 
-onMounted(() => { /* the DOM is there */ })
-onUnmounted(() => { /* clean up */ })
+function onKey(event: KeyboardEvent) {
+  if (event.key === 'Escape') close()
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 ```
 
-Whatever you register yourself (timers, `addEventListener` on `window`) you have to unregister
-in `onUnmounted`. `watch` and `computed` clean up after themselves.
+Three rules of thumb:
 
----
+- **Code that doesn't need the DOM goes straight into `<script setup>`**, not into `onMounted`.
+  Initial values, `computed`, `watch` — all of that belongs at the top level.
+- **Whatever you register yourself you unregister yourself.** Timers, `addEventListener` on
+  `window` or `document`, a `ResizeObserver`: each needs its counterpart in `onUnmounted`,
+  otherwise it keeps running after the component is gone — a leak, and often a bug, because the
+  handler touches state nobody displays any more. `watch`, `watchEffect` and `computed` clean up
+  after themselves.
+- **Hooks are called synchronously during setup**, not inside an `if`, a `setTimeout` or after an
+  `await`. Vue ties them to the component that is being set up *right now*.
 
-## Your task
+## Async data
 
-Build a first screen — still without router, store or sign-in. Replace the contents of
-`src/App.vue`:
+The gradebook has no backend, so it never waits for data. Most real apps do. The pattern is
+always the same: three pieces of state, and the template shows one of them.
 
-1. A `ref` with a few hard-coded grades (`[1, 3, 2, 5]`).
-2. A `computed` for the average that returns `null` for an empty list.
-3. A `computed` for the distribution (how often each grade occurs).
-4. An input with `v-model` and a button that adds the grade.
-5. A `v-for` list of the grades with `:key`, each with a button to remove it.
-6. A `watch` that logs the count to the console on every change.
+<!-- example -->
+```ts
+import { onMounted, ref } from 'vue'
 
-Once that runs you have the building blocks the rest of the app is made of.
+const subjects = ref<Subject[]>([])
+const loading = ref(true)
+const error = ref<string | null>(null)
 
-## Pitfalls
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/subjects')
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    subjects.value = await response.json()
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+  } finally {
+    loading.value = false
+  }
+})
+```
 
-| Symptom | Cause |
-| --- | --- |
-| Value doesn't change | forgot `.value` in the script |
-| `[object Object]` in the template | *added* `.value` in the template |
-| Wrong row keeps the input | `:key="index"` instead of `:key="subject.id"` |
-| `watch` never fires | passed a value instead of a getter |
-| `watch` doesn't fire on nested changes | `deep: true` missing |
-| List doesn't update | mutated the array where an assignment was needed |
+<!-- example -->
+```vue
+<p v-if="loading">Loading …</p>
+<p v-else-if="error" role="alert">Couldn't load: {{ error }}</p>
+<EmptyState v-else-if="subjects.length === 0" title="No subjects" />
+<ul v-else>…</ul>
+```
 
-## Self-check
+- **Four states, not two.** Loading, error, empty and data. The empty case is the one that gets
+  forgotten — and then the page shows a table header with nothing under it.
+- **`fetch` doesn't throw on 404 or 500.** Only network failures reject. Checking
+  `response.ok` is your job.
+- **Data that depends on a prop or route param** belongs in a `watch` with `{ immediate: true }`
+  instead of `onMounted` — otherwise navigating from `/subjects/a` to `/subjects/b` reuses the
+  component and nothing reloads.
+- **`await` at the top level of `<script setup>`** works too, but makes the component *async*:
+  it then only renders inside a `<Suspense>` boundary. For a first app the explicit
+  `loading` ref is easier to follow.
 
-- [ ] Adding a grade updates list, average and distribution at once
-- [ ] An empty list shows `–` instead of `NaN`
-- [ ] You can explain when `computed` and when `watch` is right
-- [ ] The browser updates without a reload (otherwise see [Setup](00-setup.md), `usePolling`)
+When several components need the same data, the fetch moves into a Pinia store action or a
+composable — the three refs travel with it.
+
+**Symptoms and causes:** [Troubleshooting → Vue reactivity and templates](../lookup/troubleshooting.md#vue-reactivity-and-templates)
 
 ## In the reference
 

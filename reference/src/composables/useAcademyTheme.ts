@@ -3,54 +3,58 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import type { AcademyId } from '@/types/domain'
 
-/** Womit die Seite startet, solange niemand angemeldet ist. */
+/** What the page starts with while nobody is signed in. */
 const DEFAULT_ACADEMY: AcademyId = 'jedi'
 
 /**
- * Die vorgemerkte Akademie - das, was ohne Anmeldung gilt.
+ * The previewed academy - what applies without a sign-in.
  *
- * ACHTUNG, hier steckt der wichtigste Unterschied dieses Moduls: der `ref`
- * steht **ausserhalb** der Funktion. Damit gibt es ihn genau EINMAL fuer die
- * ganze Anwendung, und alle Aufrufer teilen sich denselben Wert.
+ * CAUTION, this is the key difference in this module: the `ref` sits
+ * **outside** the function. So it exists exactly ONCE for the whole app, and
+ * every caller shares the same value.
  *
- * Ein `ref` INNERHALB einer Composable-Funktion (so wie in `useGradeStats`)
- * erzeugt dagegen bei jedem Aufruf einen eigenen. Beides ist richtig - man
- * muss nur wissen, welches man gerade schreibt.
+ * A `ref` INSIDE a composable function (like in `useGradeStats`) creates a
+ * fresh one on every call instead. Both are correct - you just have to know
+ * which one you're writing.
  */
 const previewAcademyId = ref<AcademyId>(DEFAULT_ACADEMY)
 
-/** Die Akademiewahl auf dem Anmeldebildschirm. */
+/** The academy choice on the sign-in screen. */
 export function useAcademyPreview() {
   return { previewAcademyId }
 }
 
 /**
- * Haengt das Erscheinungsbild an die Akademie - angemeldet an die echte,
- * sonst an die vorgemerkte.
+ * Ties the look to the academy - the real one when signed in, the previewed
+ * one otherwise.
  *
- * Die ganze Umschaltung besteht aus einem Attribut am <html>-Element:
+ * The entire switch is one attribute on the <html> element:
  *
  *   <html data-academy="sith">
  *
- * In `assets/main.css` haengen daran vier Paletten, die dieselben
- * CSS-Custom-Properties mit anderen Werten belegen. Weil Tailwind seine
- * Utilities als `var(--color-…)` ausgibt, aendert sich damit jedes
- * `bg-brand-600` auf der Seite - ohne dass eine einzige Komponente wissen
- * muss, in welcher Akademie sie gerade gerendert wird.
+ * `assets/main.css` hangs four palettes off it that give the same CSS custom
+ * properties different values. Because Tailwind outputs its utilities as
+ * `var(--color-…)`, every `bg-brand-600` on the page changes - without a
+ * single component knowing which academy it's rendering for.
  */
 export function useAcademyTheme(): void {
   const { academy } = storeToRefs(useAuthStore())
 
-  // Nach dem Anmelden die echte Akademie als Vorschau merken. Sonst waere das
-  // Abmelden ein optischer Sprung: wer sich als Sith abmeldet, landete sonst
-  // wieder im hellen Jedi-Design.
-  watch(academy, (value) => {
-    if (value !== null) previewAcademyId.value = value.id
-  })
+  // After signing in, remember the real academy as the preview. Otherwise
+  // signing out would be a visual jump: someone signing out of Sith would land
+  // back in the bright Jedi design.
+  // `immediate`: after a reload the restored session is already there when this
+  // runs. It never "changes", but it has to be remembered all the same.
+  watch(
+    academy,
+    (value) => {
+      if (value !== null) previewAcademyId.value = value.id
+    },
+    { immediate: true },
+  )
 
-  // watchEffect statt watch: die Abhaengigkeiten werden beim ersten Lauf selbst
-  // erkannt, und der erste Lauf passiert sofort - genau das, was hier gebraucht
-  // wird.
+  // watchEffect instead of watch: the dependencies are detected on the first
+  // run, and that first run happens immediately - exactly what's needed here.
   watchEffect(() => {
     document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value
   })

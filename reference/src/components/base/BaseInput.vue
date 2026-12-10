@@ -2,11 +2,11 @@
 import { useId } from 'vue'
 
 /**
- * Ein Textfeld mit Label und Fehlermeldung.
+ * A text field with a label and an error message.
  *
- * `defineModel()` ist die Kurzform fuer "prop `modelValue` + Event
- * `update:modelValue`". Damit funktioniert `v-model` auf dieser Komponente
- * genauso wie auf einem nativen <input>.
+ * `defineModel()` is the short form of "prop `modelValue` + event
+ * `update:modelValue`". That makes `v-model` work on this component just like
+ * on a native <input>.
  */
 const model = defineModel<string>({ required: true })
 
@@ -18,17 +18,16 @@ defineProps<{
   error?: string | null
 }>()
 
-// `useId()` liefert eine im Dokument eindeutige ID. Von Hand vergebene IDs
-// kollidieren, sobald dieselbe Komponente zweimal auf der Seite steht - und
-// dann zeigt das <label> auf das falsche Feld.
+// `useId()` returns an ID that is unique in the document. Hand-picked IDs
+// collide as soon as the same component appears twice on a page - and then
+// the <label> points at the wrong field.
 const inputId = useId()
+const errorId = useId()
 </script>
 
 <template>
   <div>
-    <label :for="inputId" class="block text-sm font-medium text-ink">
-      {{ label }}
-    </label>
+    <label :for="inputId" class="block text-sm font-medium">{{ label }}</label>
     <input
       :id="inputId"
       v-model="model"
@@ -36,9 +35,10 @@ const inputId = useId()
       :placeholder="placeholder"
       :autocomplete="autocomplete"
       :aria-invalid="Boolean(error)"
-      class="mt-1 block w-full rounded-card border-0 bg-surface px-3 py-2 text-sm text-ink ring-1 ring-line placeholder:text-ink-soft focus:ring-2 focus:ring-brand-500"
-      :class="error && 'ring-red-500'"
+      :aria-describedby="error ? errorId : undefined"
+      class="mt-1 block w-full rounded-card border-0 bg-surface px-3 py-2 text-sm ring-1 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-500 focus:outline-none"
+      :class="error ? 'ring-red-500' : 'ring-line'"
     />
-    <p v-if="error" class="mt-1 text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" :id="errorId" class="mt-1 text-sm text-red-600">{{ error }}</p>
   </div>
 </template>

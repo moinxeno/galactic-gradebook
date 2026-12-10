@@ -8,21 +8,20 @@ import { useAuthStore } from '@/stores/auth'
 import { useGradesStore } from '@/stores/grades'
 import { useAcademyLabels } from '@/composables/useAcademyLabels'
 import { average, formatAverage } from '@/lib/grades'
+import AcademyBanner from '@/components/AcademyBanner.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseTable from '@/components/base/BaseTable.vue'
 import StatTile from '@/components/StatTile.vue'
-import AcademyBanner from '@/components/AcademyBanner.vue'
 
 const { t } = useI18n()
 const auth = useAuthStore()
 const gradesStore = useGradesStore()
 const { academy } = storeToRefs(auth)
+const labels = useAcademyLabels(() => academy.value?.id)
 const { gradedCountBySubject } = storeToRefs(gradesStore)
 
-const labels = useAcademyLabels(() => academy.value?.id)
-
-/** Nur die Faecher der eigenen Akademie - die Trennung passiert hier. */
+/** Only your own academy's subjects - the separation happens here. */
 const ownSubjects = computed(() => (academy.value === null ? [] : subjectsOf(academy.value.id)))
 
 const studentCount = computed(() =>
@@ -30,9 +29,9 @@ const studentCount = computed(() =>
 )
 
 /**
- * Eine Zeile ist mehr als ein Fach: sie traegt gleich Fortschritt und
- * Durchschnitt. Diese Anreicherung gehoert in ein `computed` und nicht ins
- * Template - dort liefe sie bei jedem Rendern erneut.
+ * A row is more than a subject: it carries progress and average along with
+ * it. That enrichment belongs in a `computed`, not in the template - there it
+ * would run again on every render.
  */
 const rows = computed(() =>
   ownSubjects.value.map((subject) => {
@@ -55,26 +54,23 @@ const totalAverage = computed(() =>
 
 <template>
   <div v-if="academy" class="space-y-6">
-    <AcademyBanner :academy-id="academy.id" />
+    <AcademyBanner :academy="academy" />
 
     <div class="grid gap-4 sm:grid-cols-3">
-      <!-- subjectLabel(n) waehlt Singular oder Plural - siehe useAcademyLabels. -->
+      <!-- The count picks the form: "Class" for 1, "Classes" for 6. -->
       <StatTile
         :label="labels.subjectLabel(ownSubjects.length)"
         :value="String(ownSubjects.length)"
       />
       <StatTile
-        :label="t('lecturer.openCount')"
+        :label="t('lecturer.open')"
         :value="String(openCount)"
         :hint="openCount === 0 ? t('lecturer.openHintNone') : t('lecturer.openHintSome')"
       />
       <StatTile :label="t('lecturer.overallAverage')" :value="formatAverage(totalAverage)" />
     </div>
 
-    <BaseCard
-      :title="labels.subjectLabel(2)"
-      :subtitle="t('lecturer.chooseSubject', { students: labels.studentLabel(2) })"
-    >
+    <BaseCard :title="labels.subjectLabel(2)" :subtitle="t('lecturer.chooseSubject')">
       <BaseTable>
         <template #head>
           <th class="py-2 pr-4 font-medium">{{ labels.subjectLabel(1) }}</th>
@@ -90,20 +86,22 @@ const totalAverage = computed(() =>
           <td class="py-3 pr-4">
             <div class="font-medium">{{ t(`subjects.${row.subject.id}`) }}</div>
             <div class="text-xs text-ink-soft">
-              {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+              {{ t('subject.metaShort', { ...row.subject }) }}
             </div>
           </td>
           <td class="py-3 pr-4 text-ink-soft tabular-nums">{{ row.subject.semester }}</td>
           <td class="py-3 pr-4">
+            <!-- Text plus color: the state must never be told by color alone. -->
             <BaseBadge :tone="row.isComplete ? 'success' : 'warning'">
               {{ row.graded }} / {{ studentCount }}
             </BaseBadge>
           </td>
           <td class="py-3 pr-4 text-right tabular-nums">{{ formatAverage(row.average) }}</td>
           <td class="py-3 text-right">
+            <!-- A named route with params - no URL strings glued together by hand. -->
             <RouterLink
               :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }"
-              class="text-sm font-medium text-link hover:underline"
+              class="font-medium text-link hover:underline"
             >
               {{ row.isComplete ? t('lecturer.edit') : t('lecturer.assess') }}
             </RouterLink>

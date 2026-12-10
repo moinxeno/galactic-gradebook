@@ -5,8 +5,8 @@ import { useAcademyPreview, useAcademyTheme } from '@/composables/useAcademyThem
 import { useAuthStore } from '@/stores/auth'
 
 /**
- * `useAcademyTheme` registriert Watcher. Ausserhalb einer Komponente brauchen
- * die einen Scope, sonst warnt Vue und die Watcher werden nie aufgeraeumt.
+ * `useAcademyTheme` registers watchers. Outside a component they need a scope,
+ * otherwise Vue warns and the watchers are never cleaned up.
  */
 function runTheme() {
   const scope = effectScope()
@@ -22,14 +22,14 @@ describe('useAcademyTheme', () => {
     useAcademyPreview().previewAcademyId.value = 'jedi'
   })
 
-  it('startet abgemeldet mit der Vorschau', async () => {
+  it('starts signed out with the preview', async () => {
     runTheme()
     await nextTick()
 
     expect(document.documentElement.dataset.academy).toBe('jedi')
   })
 
-  it('folgt der Auswahl auf dem Anmeldebildschirm', async () => {
+  it('follows the choice on the sign-in screen', async () => {
     runTheme()
     const { previewAcademyId } = useAcademyPreview()
 
@@ -39,18 +39,18 @@ describe('useAcademyTheme', () => {
     expect(document.documentElement.dataset.academy).toBe('empire')
   })
 
-  it('die echte Akademie schlaegt die Vorschau', async () => {
+  it('lets the real academy beat the preview', async () => {
     runTheme()
     const auth = useAuthStore()
 
-    // Jedi vorgemerkt, aber als Sith-Akolyth angemeldet.
+    // Jedi previewed, but signed in as a Sith acolyte.
     auth.login('maul', 'maul')
     await nextTick()
 
     expect(document.documentElement.dataset.academy).toBe('sith')
   })
 
-  it('bleibt nach dem Abmelden bei der zuletzt echten Akademie', async () => {
+  it('stays with the last real academy after signing out', async () => {
     runTheme()
     const auth = useAuthStore()
     auth.login('thrawn', 'thrawn')
@@ -59,14 +59,25 @@ describe('useAcademyTheme', () => {
     auth.logout()
     await nextTick()
 
-    // Ohne dieses Merken waere das Abmelden ein optischer Sprung zurueck
-    // auf Jedi.
+    // Without remembering it, signing out would jump back to Jedi visually.
     expect(document.documentElement.dataset.academy).toBe('empire')
     expect(useAcademyPreview().previewAcademyId.value).toBe('empire')
   })
 
-  it('teilt den Vorschau-Zustand zwischen allen Aufrufern', () => {
-    // Der ref steht ausserhalb der Funktion - deshalb ist es derselbe.
+  it('keeps the academy of a restored session after signing out', async () => {
+    // After a reload the user is signed in BEFORE the theme starts watching.
+    const auth = useAuthStore()
+    auth.login('bane', 'bane')
+    runTheme()
+
+    auth.logout()
+    await nextTick()
+
+    expect(document.documentElement.dataset.academy).toBe('sith')
+  })
+
+  it('shares the preview state between all callers', () => {
+    // The ref sits outside the function - that's why it's the same one.
     const a = useAcademyPreview()
     const b = useAcademyPreview()
 

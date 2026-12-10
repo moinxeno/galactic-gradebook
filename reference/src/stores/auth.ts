@@ -8,24 +8,27 @@ import type { Academy, User } from '@/types/domain'
 const SESSION_KEY = 'gradebook.session'
 
 /**
- * Setup-Store: die Funktion ist aufgebaut wie ein `<script setup>`.
- * `ref` -> state, `computed` -> getters, normale Funktionen -> actions.
- * Alles, was du am Ende zurueckgibst, ist von aussen sichtbar.
+ * Setup store: the function is shaped like a `<script setup>`.
+ * `ref` -> state, `computed` -> getters, plain functions -> actions.
+ * Whatever you return at the end is visible from outside.
  *
- * ACHTUNG - so etwas ist KEINE echte Authentifizierung. Benutzername und
- * Passwort sind hier beide der Nachname, und geprueft wird im Browser.
- * Das ist eine Lernuebung; echte Anmeldung passiert serverseitig gegen
- * gehashte Passwoerter.
+ * CAUTION - this is NOT real authentication. Username and password are both
+ * the last name, and the check runs in the browser. A learning exercise; real
+ * sign-in happens server-side against hashed passwords.
  */
 export const useAuthStore = defineStore('auth', () => {
-  /** Nur die ID wird persistiert, nicht das ganze User-Objekt. */
+  /** Only the ID gets persisted, not the whole user object. */
   const currentUserId = useLocalStorage<string | null>(SESSION_KEY, null)
-  const error = ref<string | null>(null)
+  /**
+   * A message KEY, not a message: the store stays language-free, just like
+   * `lib/`. The view translates it with `t(error)`.
+   */
+  const error = ref<'login.failed' | null>(null)
 
   /**
-   * Das User-Objekt wird bei jedem Zugriff frisch aus den Stammdaten gelesen.
-   * Wuerde man es persistieren, haette man eine zweite Quelle der Wahrheit,
-   * die nach einer Datenaenderung veraltet ist.
+   * The user object is read fresh from the master data on every access.
+   * Storing it would create a second source of truth that goes stale after
+   * the next data change.
    */
   const currentUser = computed<User | null>(() => {
     if (currentUserId.value === null) return null
@@ -33,11 +36,11 @@ export const useAuthStore = defineStore('auth', () => {
   })
 
   /**
-   * Die Akademie des angemeldeten Users - der Dreh- und Angelpunkt der App.
+   * The signed-in user's academy - the app's pivot point.
    *
-   * Daraus folgt alles Weitere: welche Faecher sichtbar sind, wie Lernende
-   * heissen, wie die Noten benannt werden und welches Design gilt. Deshalb
-   * abgeleitet und nicht gespeichert: eine Quelle der Wahrheit.
+   * Everything else follows from it: which subjects are visible, who shows up
+   * in the comparison, how grades are labelled, and (chapter 18) which design
+   * applies. Hence derived and not stored: one source of truth.
    */
   const academy = computed<Academy | null>(() => {
     const user = currentUser.value
@@ -49,27 +52,20 @@ export const useAuthStore = defineStore('auth', () => {
   const isLecturer = computed(() => role.value === 'lecturer')
   const isStudent = computed(() => role.value === 'student')
 
-  /** "Hallo Greta" - die Begruessung nutzt bewusst nur den Vornamen. */
-  const greeting = computed(() => {
-    const user = currentUser.value
-    if (user === null) return ''
-    return `Hallo ${user.firstName}`
-  })
-
   /**
-   * Login. Gibt `true` bei Erfolg zurueck; im Fehlerfall steht die Meldung
-   * in `error`. Bewusst kein `throw`: ein falsches Passwort ist ein normaler
-   * Ablauf, keine Ausnahmesituation.
+   * Sign-in. Returns `true` on success; on failure the message key is in `error`.
+   * Deliberately no `throw`: a wrong password is a normal outcome, not an
+   * exceptional one.
    */
   function login(username: string, password: string): boolean {
     const normalized = toUsername(username)
 
     const match = users.find((user) => toUsername(user.lastName) === normalized)
 
-    // Auch bei unbekanntem Benutzer dieselbe Meldung: verrate nicht, welcher
-    // Teil falsch war. (Bei echter Anmeldung ist das ein Sicherheitsprinzip.)
+    // The same message for an unknown user: don't reveal which part was wrong.
+    // (With real sign-in that's a security principle.)
     if (match === undefined || toUsername(password) !== normalized) {
-      error.value = 'Benutzername oder Passwort ist falsch.'
+      error.value = 'login.failed'
       return false
     }
 
@@ -96,7 +92,6 @@ export const useAuthStore = defineStore('auth', () => {
     role,
     isLecturer,
     isStudent,
-    greeting,
     login,
     logout,
     clearError,

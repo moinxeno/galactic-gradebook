@@ -1,16 +1,12 @@
 # 02 — Functions, modules, async
 
-> **Time:** about 2–3 hours · a good half of it in the exercises
-
-## Goal
-
-You understand arrow functions and `this`, know ES modules, and can work with promises and
-`async`/`await`. Exercises: `playground/uebungen/03-arrow-this.ts` and `04-async.ts`.
-
----
+This page explains arrow functions and `this`, ES modules, and how promises and
+`async`/`await` work. To practise, there is a
+[lesson with exercises](../fundamentals/02-functions-and-async.md).
 
 ## Functions are values
 
+<!-- example -->
 ```js
 function named(x) { return x * 2 }             // declaration
 const asValue = function (x) { return x * 2 }  // expression
@@ -22,6 +18,7 @@ constantly — every `map(...)` takes a function as its argument.
 
 ### Arrow functions in detail
 
+<!-- example -->
 ```js
 (x) => x * 2                    // one expression: implicit return
 (x) => { return x * 2 }         // block: return required
@@ -38,6 +35,7 @@ constantly — every `map(...)` takes a function as its argument.
 In JavaScript a classic function gets its `this` **at call time**, not where it's written.
 Whoever calls it decides what `this` is.
 
+<!-- example -->
 ```js
 class Course {
   constructor(name) { this.name = name }
@@ -71,6 +69,7 @@ declarations and for methods in classes. In Vue with `<script setup>` you'll har
 
 ### Closures
 
+<!-- example -->
 ```js
 function counter(start) {
   let value = start
@@ -92,6 +91,7 @@ That isn't a curiosity — it's exactly the principle composables rest on in
 
 ### Default values and rest
 
+<!-- example -->
 ```js
 function greet(name, greeting = 'Hello') { ... }
 function sum(...numbers) { return numbers.reduce((a, b) => a + b, 0) }
@@ -99,12 +99,11 @@ function sum(...numbers) { return numbers.reduce((a, b) => a + b, 0) }
 
 The default applies for `undefined`, **not** for `null`.
 
----
-
 ## Modules
 
 Every file is its own namespace. Nothing is global.
 
+<!-- example -->
 ```js
 // grades.js
 export function average(grades) { ... }       // named export
@@ -112,6 +111,7 @@ export const MAX = 5
 export default class Registry { ... }         // default export, at most one
 ```
 
+<!-- example -->
 ```js
 // elsewhere.js
 import Registry, { average, MAX } from './grades.js'
@@ -134,8 +134,6 @@ Conventions in this project:
 > loading you need `await import('./module.js')` — which is exactly what the router does when
 > lazy-loading views.
 
----
-
 ## Asynchronous
 
 The most important sentence first: **JavaScript has one thread.** There is no blocking.
@@ -146,6 +144,7 @@ the result is there you get a callback.
 
 A `Promise` is the pledge of a later result. Three states: *pending*, *fulfilled*, *rejected*.
 
+<!-- example -->
 ```js
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -154,6 +153,7 @@ function wait(ms) {
 
 ### `async` / `await`
 
+<!-- example -->
 ```js
 async function load(id) {
   const response = await fetch(`/api/items/${id}`)
@@ -176,6 +176,7 @@ async function load(id) {
 
 The most common performance mistake:
 
+<!-- example -->
 ```js
 // SLOW: every request waits for the previous one
 for (const id of ids) {
@@ -199,6 +200,7 @@ order of completion.
 
 ### Error handling
 
+<!-- example -->
 ```js
 try {
   const data = await load(id)
@@ -214,21 +216,7 @@ try {
 > rejection"). If you call an `async` function without waiting for it, attach at least a
 > `.catch()`.
 
----
-
-## Your task
-
-Work on `playground/uebungen/03-arrow-this.ts` and `04-async.ts`.
-
-The test *"ladeAlle lädt wirklich parallel"* ("loads genuinely in parallel") measures time —
-with `await` inside a loop it goes red. That's exactly the point of the exercise.
-
-## Self-check
-
-- [ ] Exercises 03 and 04 are green
-- [ ] You can explain why `[1].map(this.format)` fails
-- [ ] You can name the difference between `Promise.all` and `Promise.allSettled`
-- [ ] You know why `await` inside a loop is usually a mistake
+**Symptoms and causes:** [Troubleshooting → JavaScript](../lookup/troubleshooting.md#javascript)
 
 ## In the reference
 

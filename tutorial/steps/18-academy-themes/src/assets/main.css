@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+
+/*
+  Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
+  Everything inside @theme becomes CSS custom properties AND utility classes,
+  i.e. --color-grade-1 automatically produces bg-grade-1, text-grade-1, ...
+
+  What the theming further down relies on: Tailwind outputs its utilities as
+  a reference, not as a baked-in value -
+
+      .bg-brand-600 { background-color: var(--color-brand-600) }
+
+  So redefining the custom property under a selector is enough to recolor
+  every use on the page.
+*/
+@theme {
+  /* Neutral defaults - they apply wherever no academy is set. */
+  --color-brand-50: oklch(0.97 0.01 250);
+  --color-brand-100: oklch(0.93 0.02 250);
+  --color-brand-500: oklch(0.6 0.1 250);
+  --color-brand-600: oklch(0.52 0.1 250);
+  --color-brand-700: oklch(0.44 0.09 250);
+
+  /* Surfaces and text. Overridden per academy. */
+  --color-surface: oklch(0.99 0 0);
+  --color-surface-2: oklch(0.97 0.003 250);
+  --color-line: oklch(0.9 0.005 250);
+  --color-ink: oklch(0.25 0.02 250);
+  --color-ink-soft: oklch(0.52 0.02 250);
+
+  /*
+    Link and status colors kept apart from --color-brand-*.
+    Reason: brand-600 has to carry WHITE text (buttons) and at the same time
+    stay readable as a text color on the surface. One value can't do both.
+    On the dark academies these tokens sit considerably lighter.
+  */
+  --color-link: oklch(0.5 0.1 250);
+  --color-ok: oklch(0.45 0.13 155);
+  --color-warn: oklch(0.5 0.12 70);
+
+  /* Grade colors: 1 = best to 5 = worst. */
+  --color-grade-1: oklch(0.65 0.16 155);
+  --color-grade-2: oklch(0.72 0.16 130);
+  --color-grade-3: oklch(0.78 0.15 85);
+  --color-grade-4: oklch(0.7 0.16 55);
+  --color-grade-5: oklch(0.62 0.19 25);
+
+  /* Shape and type belong to the identity just as much as color does. */
+  --radius-card: 0.75rem;
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* How widely headings are letter-spaced - clearly so for the Empire. */
+  --tracking-display: 0em;
+}
+
+/* ===================================================================
+   The four academies.
+
+   Each one redefines the same properties. They differ on several levels
+   at once, on purpose - color alone isn't enough to tell the Empire and
+   the Sith apart.
+   =================================================================== */
+
+/* --- Jedi: light, teal, soft. Calm and open. ----------------------- */
+[data-academy='jedi'] {
+  --color-brand-50: oklch(0.96 0.03 195);
+  --color-brand-100: oklch(0.91 0.06 195);
+  --color-brand-500: oklch(0.66 0.12 195);
+  --color-brand-600: oklch(0.57 0.12 195);
+  --color-brand-700: oklch(0.47 0.1 195);
+
+  --color-surface: oklch(0.99 0.005 195);
+  --color-surface-2: oklch(0.96 0.012 195);
+  --color-line: oklch(0.88 0.02 195);
+  --color-ink: oklch(0.26 0.03 220);
+  --color-ink-soft: oklch(0.52 0.025 210);
+
+  --color-link: oklch(0.5 0.12 200);
+  --color-ok: oklch(0.45 0.13 155);
+  --color-warn: oklch(0.5 0.12 70);
+
+  --radius-card: 1rem;
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --tracking-display: -0.015em;
+}
+
+/* --- Sith: deep black, crimson into purple, serif. Occult, glowing. -- */
+[data-academy='sith'] {
+  --color-brand-50: oklch(0.32 0.09 12);
+  --color-brand-100: oklch(0.38 0.13 12);
+  --color-brand-500: oklch(0.55 0.21 12);
+  --color-brand-600: oklch(0.48 0.22 10);
+  --color-brand-700: oklch(0.4 0.2 8);
+
+  /* Almost black with a tinge of red - NOT the Empire's steel grey. */
+  --color-surface: oklch(0.16 0.018 15);
+  --color-surface-2: oklch(0.21 0.025 15);
+  --color-line: oklch(0.31 0.045 12);
+  --color-ink: oklch(0.94 0.012 20);
+  --color-ink-soft: oklch(0.68 0.03 15);
+
+  /* Much lighter than brand-600: on an almost black background, text has
+     to reach at least 4.5:1. Measured, not guessed. */
+  --color-link: oklch(0.74 0.16 18);
+  --color-ok: oklch(0.78 0.15 158);
+  --color-warn: oklch(0.83 0.13 80);
+
+  --radius-card: 0.125rem;
+  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
+  --tracking-display: 0.01em;
+}
+
+/* --- Empire: cold steel grey, signal red, radius 0, capitals. ------- */
+[data-academy='empire'] {
+  --color-brand-50: oklch(0.36 0.02 250);
+  --color-brand-100: oklch(0.44 0.03 250);
+  --color-brand-500: oklch(0.58 0.21 27);
+  --color-brand-600: oklch(0.52 0.23 27);
+  --color-brand-700: oklch(0.44 0.21 27);
+
+  /* Neutral grey without any red - the contrast to Korriban. */
+  --color-surface: oklch(0.22 0.004 250);
+  --color-surface-2: oklch(0.28 0.005 250);
+  --color-line: oklch(0.4 0.008 250);
+  --color-ink: oklch(0.95 0.002 250);
+  --color-ink-soft: oklch(0.7 0.006 250);
+
+  --color-link: oklch(0.76 0.15 30);
+  --color-ok: oklch(0.78 0.15 158);
+  --color-warn: oklch(0.83 0.13 80);
+
+  --radius-card: 0;
+  --font-display: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  --tracking-display: 0.12em;
+}
+
+/* --- Rebels: warm, orange and sand, medium rounding. --------------- */
+[data-academy='rebels'] {
+  --color-brand-50: oklch(0.96 0.035 65);
+  --color-brand-100: oklch(0.9 0.07 65);
+  --color-brand-500: oklch(0.7 0.17 55);
+  --color-brand-600: oklch(0.62 0.18 50);
+  --color-brand-700: oklch(0.52 0.16 45);
+
+  --color-surface: oklch(0.98 0.012 75);
+  --color-surface-2: oklch(0.95 0.025 75);
+  --color-line: oklch(0.87 0.035 70);
+  --color-ink: oklch(0.28 0.035 55);
+  --color-ink-soft: oklch(0.5 0.04 60);
+
+  --color-link: oklch(0.5 0.16 45);
+  --color-ok: oklch(0.45 0.13 155);
+  --color-warn: oklch(0.5 0.12 70);
+
+  --radius-card: 0.5rem;
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --tracking-display: 0.005em;
+}
+
+/* Sith and Empire bring their own darkness. color-scheme tells the browser,
+   so scrollbars and native form controls turn dark too. */
+html {
+  color-scheme: light;
+}
+html[data-academy='sith'],
+html[data-academy='empire'] {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-surface-2);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings carry the academy's typeface. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* The Empire writes in capitals. Only there. */
+[data-academy='empire'] h1,
+[data-academy='empire'] h2 {
+  text-transform: uppercase;
+}
+
+/* A visible focus ring for keyboard users - don't optimise it away. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}

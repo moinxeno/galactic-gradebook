@@ -1,13 +1,7 @@
 # 13 — Tests with Vitest
 
-> **Time:** about 2–3 hours
-
-## Goal
-
-You test the four layers of your app with one representative each: pure functions, a store, a
-composable and a component.
-
----
+This page explains what is worth testing and how the four layers of the app are tested: pure
+functions, stores, composables and components.
 
 ## What's worth testing
 
@@ -28,12 +22,30 @@ Not everything. Prioritise by **effort per bug found**:
 
 ## Vitest
 
-Comes with `npm create vue@latest`. No extra setup.
+Vitest is Vite's test runner: it reads the same plugins and the same `@` alias, so a test
+imports `@/lib/grades` exactly like the app does. [Chapter 19](../build/19-tests-vitest.md)
+installs it together with four helpers:
+
+| Package | Job |
+| --- | --- |
+| `vitest` | the runner, `describe`/`it`/`expect` |
+| `@vue/test-utils` | `mount()` a component and talk to it |
+| `jsdom` (+ `@types/jsdom`) | a simulated browser DOM in Node |
+| `@vitest/eslint-plugin` | lint rules for test files |
+
+and three pieces of configuration:
+
+- **`vitest.config.ts`** — `mergeConfig(viteConfig, { test: { environment: 'jsdom', setupFiles } })`.
+  Merging instead of a second, hand-written config keeps the two from drifting apart.
+- **`tsconfig.vitest.json`** — tests get their own TypeScript project with Node and jsdom
+  types, and `tsconfig.app.json` excludes `__tests__`. Otherwise test-only globals would leak
+  into the app's types.
+- **`vitest.setup.ts`** — runs before every test file: polyfills for what jsdom lacks, and
+  plugins every mounted component needs (vue-i18n from chapter 21 on).
 
 ```bash
 npm run test:unit             # run once
 npm run test:watch            # keeps running
-npm run test:unit -- --coverage
 npm run test:unit -- grades   # only matching files
 ```
 
@@ -42,25 +54,25 @@ is more likely to be maintained.
 
 ## Pure functions
 
+<!-- from: reference/src/lib/__tests__/grades.spec.ts -->
 ```ts
 import { describe, expect, it } from 'vitest'
-import { average, parseGrade } from '@/lib/grades'
+import { average, parseGrade, … } from '@/lib/grades'
 
 describe('parseGrade', () => {
-  it('distinguishes empty from invalid', () => {
+  it('tells empty apart from invalid', () => {
     expect(parseGrade('')).toBeNull()
-    expect(parseGrade('7')).toBeUndefined()
-    expect(parseGrade('3')).toBe(3)
+    expect(parseGrade('9')).toBeUndefined()
   })
 })
 
 describe('average', () => {
-  it('averages only the assessments given', () => {
+  it('averages assigned grades only', () => {
     // null must not count as 0 - otherwise the result would be 1.5.
     expect(average([1, 2, null, 3])).toBe(2)
   })
 
-  it('returns null instead of NaN', () => {
+  it('returns null instead of NaN when nothing is assessed', () => {
     expect(average([])).toBeNull()
   })
 })
@@ -74,6 +86,7 @@ something; "tests parseGrade" says nothing.
 
 ## Stores
 
+<!-- from: reference/src/stores/__tests__/auth.spec.ts -->
 ```ts
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -94,7 +107,7 @@ describe('useAuthStore', () => {
     expect(auth.academy?.id).toBe('jedi')
   })
 
-  it("doesn't reveal whether the user exists", () => {
+  it('does not reveal whether the user exists', () => {
     const auth = useAuthStore()
 
     auth.login('yoda', 'wrong')
@@ -116,6 +129,7 @@ you.
 
 ### The `watch` trap
 
+<!-- from: reference/src/stores/__tests__/auth.spec.ts -->
 ```ts
 it('persists only the ID', async () => {
   const auth = useAuthStore()
@@ -132,8 +146,9 @@ in a test you do — and you go looking for the fault in the composable rather t
 
 ## Composables
 
+<!-- from: reference/src/composables/__tests__/useGradeStats.spec.ts -->
 ```ts
-it('reacts to changes on a ref', () => {
+it('follows changes to a ref', () => {
   const grades = ref<(Grade | null)[]>([5, 5])
   const stats = useGradeStats(grades)
 
@@ -152,15 +167,18 @@ array parameter, it goes red — and that's the only way it would be noticed.
 
 ## Components
 
+<!-- from: reference/src/components/__tests__/GradeInput.spec.ts -->
 ```ts
 import { mount } from '@vue/test-utils'
 import GradeInput from '@/components/GradeInput.vue'
 
 function mountInput(modelValue: Grade | null = null) {
-  return mount(GradeInput, { props: { modelValue, label: 'Assessment for test person' } })
+  return mount(GradeInput, {
+    props: { modelValue, label: 'Grade for a test person' },
+  })
 }
 
-it('does NOT report invalid input upwards', async () => {
+it('does NOT pass invalid input upward', async () => {
   const wrapper = mountInput(2)
 
   await wrapper.get('input').setValue('9')
@@ -170,7 +188,7 @@ it('does NOT report invalid input upwards', async () => {
   expect(wrapper.get('input').attributes('aria-invalid')).toBe('true')
 })
 
-it('takes changes from outside', async () => {
+it('takes over changes from outside', async () => {
   const wrapper = mountInput(1)
 
   await wrapper.setProps({ modelValue: 5 })     // like "Fill at random"
@@ -181,6 +199,7 @@ it('takes changes from outside', async () => {
 
 The tools:
 
+<!-- example -->
 ```ts
 wrapper.get('input')                  // throws when nothing is found
 wrapper.find('.class')                // returns an empty wrapper
@@ -201,9 +220,10 @@ survives a refactor; "has a `<div>` with class `wrapper`" doesn't.
 jsdom is not a browser. It reproduces the DOM very thoroughly — but not completely. The native
 `<dialog>` is one of the gaps:
 
+<!-- example -->
 ```ts
 const d = document.createElement('dialog')
-typeof d.showModal   // 'undefined'  (jsdom 29)
+typeof d.showModal   // 'undefined'  (jsdom 31)
 ```
 
 The component test for `BaseDialog` therefore runs straight into a `TypeError`. The temptation
@@ -213,14 +233,16 @@ in tests, and every later reader wonders which browser it's about.
 
 Fix it where the fault comes from: in the test environment.
 
+<!-- from: reference/vitest.setup.ts -->
 ```ts
 // vitest.setup.ts
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function () {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.open = true
   }
-  HTMLDialogElement.prototype.close = function () {
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement, returnValue?: string) {
     this.open = false
+    …
     // The real <dialog> fires `close` - without that event you couldn't test
     // that the component reports the state back.
     this.dispatchEvent(new Event('close'))
@@ -230,6 +252,7 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 
 Register the file in `vitest.config.ts`:
 
+<!-- from: reference/vitest.config.ts -->
 ```ts
 test: {
   environment: 'jsdom',
@@ -252,76 +275,12 @@ the stand-in disappears by itself.
 - Working towards a coverage number. 100 % across display components is worth less than five
   good tests on `parseGrade`.
 
----
-
-## Your task
-
-Write at least one test per layer:
-
-1. **`src/lib/__tests__/grades.spec.ts`** — `parseGrade` (all three cases), `average` (with
-   `null` and empty), `distribution` (no missing keys), `passRate`.
-2. **`src/lib/__tests__/strings.spec.ts`** — `toUsername` with `Müller`, `Groß`, a name with an
-   accent and one with an apostrophe.
-3. **`src/lib/__tests__/collection.spec.ts`** — `byId`, `require` throws, `filter` leaves the
-   original alone, `sortBy` sorts umlauts the German way.
-4. **`src/stores/__tests__/auth.spec.ts`** — sign-in right and wrong, accent spellings, signing
-   out, persistence (with `await nextTick()`), and the right academy per user. For the four
-   academies `it.each` pays off:
-
-   ```ts
-   it.each([['yoda','jedi'], ['bane','sith'], ['thrawn','empire'], ['organa','rebels']])(
-     'maps %s to academy %s',
-     (login, academyId) => { … },
-   )
-   ```
-5. **`src/composables/__tests__/useGradeStats.spec.ts`** — the reactivity test above.
-6. **`src/components/__tests__/GradeInput.spec.ts`** — valid, empty, invalid, change from
-   outside.
-7. **`src/components/__tests__/BaseDialog.spec.ts`** — opening, closing, and above all: that a
-   native `close` event resets the model.
-8. **`src/composables/__tests__/useAcademyTheme.spec.ts`** — default, selection, the signed-in
-   academy beating the preview, and the preview staying put after signing out.
-9. **`src/data/__tests__/academies.spec.ts`** — the most important new test: that
-   `createGradeBook()` contains **exactly** the trainees of the subject's own academy per
-   subject, none foreign and none missing. Plus the uniqueness of the login names.
-
-   ```ts
-   for (const subject of subjects) {
-     const ownIds = studentsOf(subject.academyId).map((s) => s.id)
-     const rowIds = Object.keys(book[subject.id] ?? {})
-     expect(rowIds.sort()).toEqual([...ownIds].sort())
-   }
-   ```
-
-   Tests like that are worth their weight: they check a **promise of the data structure**, not
-   the behaviour of a function. Anyone who later softens the separation by accident goes red
-   here.
-
-Then: `npm run test:unit` has to be green, and `npm run build` (which runs `type-check`) too.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| "no active Pinia" | `setActivePinia(createPinia())` missing in `beforeEach` |
-| A test depends on the previous one | store or `localStorage` not reset |
-| `localStorage` empty although it was saved | `await nextTick()` missing |
-| The DOM shows the old state | `await` before `trigger`/`setValue`/`setProps` missing |
-| `Property 'at' does not exist` | `tsconfig.vitest.json` has `"lib": []` — set it to `["ESNext"]` |
-| `showModal is not a function` | jsdom gap — stand-in in `vitest.setup.ts`, not in the component |
-| "no active effect scope" in a composable test | composable with watchers called outside a component — wrap it in `effectScope()` |
-| Mounting throws as soon as a component uses `useI18n()` | i18n plugin missing — provide it globally once in `vitest.setup.ts` via `config.global.plugins` |
-
-## Self-check
-
-- [ ] `npm run test:unit` is green
-- [ ] A test run on its own is green on its own
-- [ ] A test goes red when you deliberately break `average`
-- [ ] `npm run build` completes
+**Symptoms and causes:** [Troubleshooting → Tests](../lookup/troubleshooting.md#tests)
 
 ## In the reference
 
 - `reference/src/lib/__tests__/`, `reference/src/stores/__tests__/`, `reference/src/composables/__tests__/`,
-  `reference/src/components/__tests__/`, `reference/src/i18n/__tests__/` — 85 tests
+  `reference/src/components/__tests__/`, `reference/src/views/__tests__/`,
+  `reference/src/data/__tests__/`, `reference/src/i18n/__tests__/` — 91 tests
 - `reference/tsconfig.vitest.json` — including the `lib` fix
 - `reference/vitest.setup.ts` — the jsdom stand-in for `<dialog>`

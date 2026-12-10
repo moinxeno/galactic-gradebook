@@ -2,24 +2,25 @@
   "name": "Galactic Gradebook",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:24-bookworm",
 
-  // Zu den Ports steht hier bewusst NICHTS.
+  // There is deliberately NOTHING about ports here.
   //
-  // VS Code erkennt selbst, dass Vite im Container auf 5173 lauscht, und
-  // leitet automatisch weiter. Traegt man daneben noch appPort und/oder
-  // forwardPorts ein, entstehen zwei konkurrierende Weiterleitungen auf
-  // demselben Port - und das Fehlerbild ist gemein: localhost:5173 antwortet
-  // (macOS loest zuerst nach ::1 auf), 127.0.0.1:5173 laeuft in den Timeout.
+  // VS Code notices on its own that Vite listens on 5173 inside the container
+  // and forwards it automatically. Add appPort and/or forwardPorts on top and
+  // you get two competing forwards on the same port - with a nasty symptom:
+  // localhost:5173 answers (macOS resolves ::1 first), 127.0.0.1:5173 hangs.
   //
-  // Damit die automatische Weiterleitung greifen kann, muss Vite auf 0.0.0.0
-  // lauschen - siehe server.host in reference/vite.config.ts.
+  // For the automatic forwarding to work at all, Vite has to listen on
+  // 0.0.0.0 - see server.host in reference/vite.config.ts.
 
-  // node_modules gehoert NICHT in den Bind-Mount. Zwei Gruende:
-  //  1. Tempo. 3000 kleine Dateien schreiben: Bind-Mount ~3060 ms,
-  //     Named Volume ~86 ms. node_modules hat hier ueber 10.000 Dateien.
-  //  2. Auf dem Host installierte native Binaries (esbuild, rollup ->
-  //     darwin-arm64) sind im Linux-Container unbrauchbar.
+  // node_modules does NOT belong in the bind mount. Two reasons:
+  //  1. Speed. Writing 3000 small files: bind mount ~3060 ms,
+  //     named volume ~86 ms. node_modules has well over 10,000 files.
+  //  2. Native binaries installed on the host (esbuild, rollup ->
+  //     darwin-arm64) don't run in the Linux container.
   //
-  // Ein Volume je Teilprojekt - sie haben unterschiedliche Abhaengigkeiten.
+  // One volume per sub-project - they have different dependencies.
+  // The chapter snapshots in tutorial/steps/ get no volume: scripts/try-step.sh
+  // copies a snapshot into the container's own file system instead.
   "mounts": [
     "source=galactic-gradebook-reference-node-modules,target=${containerWorkspaceFolder}/reference/node_modules,type=volume",
     "source=galactic-gradebook-playground-node-modules,target=${containerWorkspaceFolder}/tutorial/playground/node_modules,type=volume"

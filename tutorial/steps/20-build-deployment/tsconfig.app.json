@@ -1,0 +1,24 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
+    "noUncheckedIndexedAccess": true,
+
+    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
+  // Tests are checked by tsconfig.vitest.json - with test globals and jsdom types.
+  "exclude": ["src/**/__tests__/*"]
+}

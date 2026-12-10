@@ -5,23 +5,19 @@ import { GRADES, type Grade } from '@/types/domain'
 import type { GradeDistribution } from '@/lib/grades'
 
 /**
- * Der Klassenspiegel als Balkendiagramm - bewusst ohne Chart-Bibliothek.
- * Fuenf Balken, deren Hoehe ein Prozentwert ist, sind reines CSS; eine
- * Bibliothek dafuer waeren ~100 kB, die niemand braucht.
+ * The cohort comparison as a bar chart - deliberately without a chart
+ * library. Five bars whose height is a percentage are plain CSS; a library
+ * for that would be ~100 kB nobody needs.
  */
-const { t } = useI18n()
-
-const {
-  distribution,
-  ownGrade = null,
-  gradeLabels,
-} = defineProps<{
+const { distribution, ownGrade = null } = defineProps<{
   distribution: GradeDistribution
   ownGrade?: Grade | null
-  /** Bezeichnungen der Akademie - fuer die Vorlesehilfe je Balken. */
-  gradeLabels: Record<Grade, string>
 }>()
 
+const { t } = useI18n()
+
+// Tailwind can't find class names assembled at runtime (`bg-grade-${grade}`
+// would simply not be in the finished CSS). Hence a written-out mapping.
 const BAR_CLASSES: Record<Grade, string> = {
   1: 'bg-grade-1',
   2: 'bg-grade-2',
@@ -32,7 +28,7 @@ const BAR_CLASSES: Record<Grade, string> = {
 
 const total = computed(() => Object.values(distribution).reduce((sum, count) => sum + count, 0))
 
-/** Hoechster Balken - daran wird skaliert, damit der Groesste immer 100 % hoch ist. */
+/** Tallest bar - everything scales to it, so the tallest is always 100 %. */
 const peak = computed(() => Math.max(...Object.values(distribution), 1))
 
 const bars = computed(() =>
@@ -50,19 +46,17 @@ const bars = computed(() =>
   <div>
     <div class="flex items-end gap-2 sm:gap-4">
       <div v-for="bar in bars" :key="bar.grade" class="flex flex-1 flex-col items-center gap-2">
-        <span class="text-xs font-medium text-ink-soft tabular-nums">
-          {{ bar.count }}
-        </span>
+        <span class="text-xs font-medium text-ink-soft tabular-nums">{{ bar.count }}</span>
 
         <!--
-          Diese "Schiene" braucht eine FESTE Hoehe (h-36).
-          Eine prozentuale Hoehe bezieht sich immer auf die Hoehe des
-          Elternelements - ist die `auto`, hat der Browser keinen Bezugswert
-          und der Balken bleibt unsichtbar. Deshalb liegen die Beschriftungen
-          ausserhalb der Schiene: sonst zaehlten sie zur Bezugshoehe mit und
-          100 % wuerden ueberlaufen.
+          This "track" needs a FIXED height (h-36). A percentage height always
+          refers to the parent's height - if that is `auto`, the browser has
+          nothing to measure against and the bar stays invisible. That's why
+          the labels sit outside the track: otherwise they would count towards
+          the reference height and 100 % would overflow.
         -->
         <div class="flex h-36 w-full items-end">
+          <!-- Inline :style is right here: the value is computed. Classes for everything else. -->
           <div
             class="w-full rounded-t-md transition-[height] duration-300"
             :class="[
@@ -72,7 +66,14 @@ const bars = computed(() =>
             ]"
             :style="{ height: `${Math.max(bar.heightPercent, 2)}%` }"
             role="img"
-            :aria-label="`${bar.grade} — ${gradeLabels[bar.grade]}: ${bar.count} / ${total}`"
+            :aria-label="
+              t('student.barLabel', {
+                grade: bar.grade,
+                label: t(`grades.labels.${bar.grade}`),
+                count: bar.count,
+                total,
+              })
+            "
           />
         </div>
 

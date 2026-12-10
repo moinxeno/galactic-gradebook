@@ -6,10 +6,10 @@ import { useLocalStorage } from '@/composables/useLocalStorage'
 const LOCALE_KEY = 'gradebook.locale'
 
 /**
- * Erraet die Startsprache aus den Browsereinstellungen.
+ * Guesses the starting language from the browser settings.
  *
- * `navigator.languages` ist die Wunschliste des Nutzers, in seiner Reihenfolge.
- * Aus "de-DE" wird "de" - wir haben keine regionalen Varianten.
+ * `navigator.languages` is the user's wish list, in their order. "de-DE"
+ * becomes "de" - there are no regional variants here.
  */
 function detectLocale(): string {
   for (const tag of navigator.languages ?? []) {
@@ -20,11 +20,14 @@ function detectLocale(): string {
 }
 
 /**
- * Sprachwahl: merken, umschalten, und `<html lang>` mitfuehren.
+ * Language choice: remember it, switch it, and keep `<html lang>` in step.
  *
- * Das `lang`-Attribut ist kein Detail: Screenreader waehlen daran ihre
- * Aussprache. Ohne Umstellung liest eine deutsche Stimme den englischen Text
- * vor - verstaendlich ist das nicht.
+ * The `lang` attribute is no detail: screen readers pick their pronunciation
+ * from it. Without switching it, an English voice reads out German text -
+ * hardly understandable.
+ *
+ * Call it in ONE place (LanguageSelect, which is always mounted): every call
+ * creates its own `useLocalStorage` ref.
  */
 export function useLocale() {
   const { locale, t } = useI18n()
@@ -35,9 +38,9 @@ export function useLocale() {
   watchEffect(() => {
     locale.value = stored.value
     document.documentElement.lang = stored.value
-    // Der Titel im Browsertab gehoert zur Sprache dazu - er steht sonst
-    // dauerhaft in der Sprache, in der die index.html geschrieben wurde.
-    document.title = `${t('app.name')} — ${t('app.tagline')}`
+    // The browser tab title belongs to the language too - otherwise it stays
+    // in the language index.html was written in.
+    document.title = t('app.name')
   })
 
   return { current: stored, available: AVAILABLE_LOCALES }

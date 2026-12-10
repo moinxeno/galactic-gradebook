@@ -1,0 +1,51 @@
+{
+  "name": "Galactic Gradebook (my rebuild)",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24-bookworm",
+
+  // There is deliberately NOTHING about ports here.
+  //
+  // VS Code notices on its own that Vite listens on 5173 inside the container
+  // and forwards it automatically. Add appPort and/or forwardPorts on top and
+  // you get two competing forwards on the same port - with a nasty symptom:
+  // localhost:5173 answers (macOS resolves ::1 first), 127.0.0.1:5173 hangs.
+  //
+  // For the automatic forwarding to work at all, Vite has to listen on
+  // 0.0.0.0 - see server.host in vite.config.ts.
+
+  // node_modules deliberately NOT in the bind mount. Two reasons:
+  //  1. Speed. Writing 3000 small files: bind mount ~3060 ms,
+  //     named volume ~86 ms. node_modules has well over 10,000 files.
+  //  2. Native binaries installed on the host (esbuild, rollup ->
+  //     darwin-arm64) don't run in the Linux container.
+  "mounts": [
+    "source=my-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+
+  // First start: scaffolds the project (if there is no package.json yet),
+  // then runs npm install. See the script for the details.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "remoteUser": "node",
+
+  "customizations": {
+    "vscode": {
+      // Some of these only become useful in later chapters (Tailwind from
+      // chapter 00, ESLint/Prettier from 02, Vitest from 19). Installed
+      // without the matching npm package they simply stay idle.
+      "extensions": [
+        "Vue.volar",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        }
+      }
+    }
+  }
+}

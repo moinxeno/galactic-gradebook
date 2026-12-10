@@ -1,4 +1,4 @@
-/** Umlaute muessen vor der Akzent-Normalisierung ersetzt werden - "ü" wird sonst zu "u". */
+/** Umlauts must be replaced before the accent normalisation - "ü" would become "u". */
 const GERMAN_REPLACEMENTS: Record<string, string> = {
   ä: 'ae',
   ö: 'oe',
@@ -7,36 +7,36 @@ const GERMAN_REPLACEMENTS: Record<string, string> = {
 }
 
 /**
- * Erzeugt aus einem Nachnamen den Login-Namen.
+ * Turns a last name into the login name.
  *
  *   toUsername('Müller')  -> 'mueller'
  *   toUsername('Groß')    -> 'gross'
  *   toUsername("O'Brien") -> 'obrien'
  *
- * Warum die zwei Schritte:
- * 1. Deutsche Sonderfaelle explizit ersetzen (ü -> ue, nicht u).
- * 2. `normalize('NFD')` zerlegt verbleibende Buchstaben mit Akzent in
- *    Grundbuchstabe + kombinierendes Zeichen (é -> e + ´), danach wird die
- *    Akzent-Range U+0300..U+036F weggeworfen.
+ * Why the two steps:
+ * 1. Replace the German special cases explicitly (ü -> ue, not u).
+ * 2. `normalize('NFD')` splits the remaining accented letters into base letter
+ *    plus combining mark (é -> e + ´), then the accent range U+0300..U+036F is
+ *    thrown away.
  */
 export function toUsername(lastName: string): string {
   return lastName
     .toLowerCase()
     .replace(/[äöüß]/g, (char) => GERMAN_REPLACEMENTS[char] ?? char)
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]/g, '')
 }
 
 /**
- * Der volle Name fuer Anzeigen: "Ahsoka Tano".
+ * The full name for display: "Ahsoka Tano".
  *
- * Nicht jede Person hat zwei Namen. Yoda und Maul fuehren in den Stammdaten
- * denselben Vor- und Nachnamen, weil das Datenmodell beides verlangt - ohne
- * diese Pruefung stuende in der Oberflaeche "Yoda Yoda".
+ * Not everyone has two names. Yoda and Maul carry the same first and last
+ * name in the master data, because the data model demands both - without
+ * this check the UI would read "Yoda Yoda".
  *
- * Das ist kein Star-Wars-Sonderfall: Mononyme gibt es real genauso, und
- * Namensannahmen sind eine der haeufigsten Fehlerquellen in Software.
+ * That's not a Star Wars quirk: mononyms exist in the real world just as well,
+ * and assumptions about names are one of the most common sources of bugs.
  */
 export function fullName(person: { firstName: string; lastName: string }): string {
   if (person.firstName === person.lastName) return person.lastName

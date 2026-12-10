@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+/*
+  Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
+  Everything inside @theme becomes CSS custom properties AND utility classes,
+  i.e. --color-grade-1 automatically produces bg-grade-1, text-grade-1, ...
+
+  The names are SEMANTIC: `surface`, `ink`, `line` say what a color is for,
+  not what it looks like. `bg-surface` can be dark in another theme;
+  `bg-gray-100` can't. Chapter 18 builds on exactly that.
+*/
+@theme {
+  --color-brand-50: oklch(0.97 0.01 250);
+  --color-brand-100: oklch(0.93 0.02 250);
+  --color-brand-500: oklch(0.6 0.1 250);
+  --color-brand-600: oklch(0.52 0.1 250);
+  --color-brand-700: oklch(0.44 0.09 250);
+
+  /* Surfaces and text. */
+  --color-surface: oklch(0.99 0 0);
+  --color-surface-2: oklch(0.97 0.003 250);
+  --color-line: oklch(0.9 0.005 250);
+  --color-ink: oklch(0.25 0.02 250);
+  --color-ink-soft: oklch(0.52 0.02 250);
+
+  /*
+    Link and status colors kept apart from --color-brand-*.
+    Reason: brand-600 has to carry WHITE text (buttons) and at the same time
+    stay readable as a text color on the surface. One value can't do both.
+  */
+  --color-link: oklch(0.5 0.1 250);
+  --color-ok: oklch(0.45 0.13 155);
+  --color-warn: oklch(0.5 0.12 70);
+
+  /* Grade colors: 1 = best to 5 = worst. */
+  --color-grade-1: oklch(0.65 0.16 155);
+  --color-grade-2: oklch(0.72 0.16 130);
+  --color-grade-3: oklch(0.78 0.15 85);
+  --color-grade-4: oklch(0.7 0.16 55);
+  --color-grade-5: oklch(0.62 0.19 25);
+
+  /* Shape and type belong to the identity just as much as color does. */
+  --radius-card: 0.75rem;
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tracking-display: 0em;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-surface-2);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* A visible focus ring for keyboard users - don't optimise it away. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}

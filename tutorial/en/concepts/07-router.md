@@ -1,14 +1,8 @@
 # 07 — Vue Router
 
-> **Time:** about 1.5–2 hours
-
-## Goal
-
-Your app gets real addresses: `/login`, `/lecturer/subjects`, `/student/grades/f03`. A guard makes
-sure nobody without a sign-in, or with the wrong role, ends up somewhere they have no business
-being.
-
----
+This page explains how the app gets real addresses such as `/login` or
+`/lecturer/subjects`, and how a guard keeps people without a sign-in, or with the wrong role, out
+of places they have no business being.
 
 ## What the router does
 
@@ -22,8 +16,16 @@ rendered inside `<RouterView />` — without the browser reloading.
 /student/grades              -> DashboardView
 ```
 
+## Installing it
+
+The router isn't part of the scaffold; [chapter 06](../build/06-router-two-views.md) adds it as a
+regular `dependency`, because it ships to the browser. `src/router/index.ts` exports the router
+(below), `main.ts` registers it with `app.use(router)` before `mount`, and `App.vue` gets a
+`<RouterView />` where the current page should appear.
+
 ## Defining routes
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 // src/router/index.ts
 import { createRouter, createWebHistory } from 'vue-router'
@@ -64,6 +66,7 @@ every view into its own chunk, loaded only when someone visits the route. You'll
 
 **`name`** — always link by name, never by path:
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: subject.id } }">
 ```
@@ -73,6 +76,7 @@ If the path changes later, you touch exactly one place. With
 
 **`props: true`** passes the route params into the component as props:
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```vue
 <script setup lang="ts">
 const props = defineProps<{ subjectId: string }>()
@@ -89,6 +93,7 @@ ordinary component with a prop.
 
 By default `meta` is an arbitrary object — typos go unnoticed. That can be fixed:
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 declare module 'vue-router' {
   interface RouteMeta {
@@ -104,6 +109,7 @@ that only shows up when somebody walks in where they shouldn't.
 
 ## Navigation guards
 
+<!-- from: reference/src/router/index.ts -->
 ```ts
 router.beforeEach((to) => {
   const auth = useAuthStore()
@@ -139,24 +145,29 @@ it to would be unprotected — and you'd never notice while testing the routes y
 
 The `redirect` parameter remembers the original destination:
 
+<!-- from: reference/src/views/LoginView.vue -->
 ```ts
 const redirect = route.query.redirect
-if (typeof redirect === 'string' && redirect.startsWith('/')) {
+if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
   router.push(redirect)
 }
 ```
 
-The `startsWith('/')` check is part of it. A query parameter comes from the URL and can be
-influenced from outside — without the check, a crafted link could send someone to a foreign
-address after signing in (an open redirect).
+The check is part of it, because a query parameter comes from the URL and can be influenced from
+outside. `router.push` itself never leaves your site, but `window.location` does. Without the
+check, a later switch to it would let a crafted link send someone to a foreign address after
+signing in (an open redirect). `//example.com` has to be excluded separately, because it starts
+with `/` and still names another host.
 
 ## Navigating
 
+<!-- example -->
 ```vue
 <RouterLink :to="{ name: 'student-dashboard' }">My assessments</RouterLink>
 <RouterLink :to="..." active-class="font-medium">…</RouterLink>
 ```
 
+<!-- example -->
 ```ts
 const router = useRouter()   // to navigate
 const route = useRoute()     // to read the current route
@@ -174,21 +185,31 @@ callback.
 
 ## Guards on a component
 
+<!-- from: reference/src/views/lecturer/GradeEntryView.vue -->
 ```ts
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, onBeforeRouteUpdate, … } from 'vue-router'
 
-onBeforeRouteLeave(() => {
+function confirmDiscard() {
   if (!isDirty.value) return true
-  return window.confirm('There are unsaved assessments. Leave the page anyway?')
-})
+  return window.confirm(t('lecturer.leaveConfirm'))
+}
+
+onBeforeRouteLeave(confirmDiscard)
+onBeforeRouteUpdate(confirmDiscard)
 ```
 
-You'll need this in [The instructor view](10-instructor-view.md): someone who entered ten
+You'll need this in [Drafts and derived state](10-drafts-and-derived-state.md): someone who entered ten
 assessments and didn't save shouldn't lose everything to a stray click. The guard hangs off the
 component and disappears with it.
 
+Two things are easy to miss. When only a route parameter changes, the component is reused and
+*not left*, so you need `onBeforeRouteUpdate` as well. And a leave guard runs before the global
+`beforeEach`: sign out only after it has agreed (see `signOut` in the reference router), or it is
+asked when the user is already gone.
+
 ## The shell
 
+<!-- from: reference/src/App.vue -->
 ```vue
 <!-- App.vue -->
 <script setup lang="ts">
@@ -209,38 +230,11 @@ import AppNav from '@/components/AppNav.vue'
 Whatever is the same on every page (navigation, frame) lives in `App.vue`. Whatever changes is
 rendered by `<RouterView />`.
 
----
-
-## Your task
-
-1. `src/router/index.ts` with all routes: `login`, `home` (which redirects), the two instructor
-   routes, the two trainee routes, `not-found`.
-2. Type `meta` via declaration merging.
-3. Write the `beforeEach` guard (the auth store arrives in [Pinia](08-pinia.md) — until then
-   you can work with a hard-coded `const role = 'lecturer'`).
-4. Rebuild `App.vue` around `<RouterView />` and `AppNav`.
-5. Create placeholder views that just display their name for now.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| "no active Pinia" | store fetched outside the guard |
-| Infinite redirect loop | the guard redirects to a route it redirects again — the exception for `public`/`login` is missing |
-| Route param is `undefined` | forgot `props: true` |
-| Direct URL gives a 404 in production | server configuration, see [Build and deployment](14-build-deployment.md) |
-| View doesn't change when switching subjects | the component is reused — you need a watcher on the param, see [The instructor view](10-instructor-view.md) |
-
-## Self-check
-
-- [ ] Visiting `/lecturer/subjects/f03` directly shows the right view
-- [ ] Without signing in you land on `/login?redirect=/lecturer/subjects/f03`
-- [ ] `/does-not-exist` shows the 404 view
-- [ ] `npm run build` produces several files in `dist/assets/` (lazy loading works)
+**Symptoms and causes:** [Troubleshooting → Router](../lookup/troubleshooting.md#router)
 
 ## In the reference
 
-- `reference/src/router/index.ts` — routes, typed `meta`, guard, `homeRouteFor`
+- `reference/src/router/index.ts` — routes, typed `meta`, guard, `homeRouteFor`, `signOut`
 - `reference/src/App.vue`, `reference/src/components/AppNav.vue`
 - `reference/src/views/LoginView.vue` — handling `redirect`
-- `reference/src/views/lecturer/GradeEntryView.vue` — `onBeforeRouteLeave`
+- `reference/src/views/lecturer/GradeEntryView.vue` — `onBeforeRouteLeave`, `onBeforeRouteUpdate`

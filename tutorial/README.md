@@ -7,27 +7,27 @@ Build the app yourself, chapter by chapter.
 | 🇬🇧 **English** | [`en/README.md`](en/README.md) |
 | 🇩🇪 **Deutsch** | [`de/README.md`](de/README.md) |
 
-Both versions cover the same 17 topic pages and the same exercises. Pick one and stay with it —
-they build on each other.
-
-Those pages are cut by **topic**. Next to them there is a second track that builds the same
-project **step by step** in 21 chapters — hardcoded data first, a login button that only navigates,
-a single academy — see [`de/build/`](de/build/README.md). It exists **in German only for now**;
-the English translation is still to come.
+Pick one language and stay with it. The pages are sorted by what you need them for
+([Diátaxis](https://diataxis.fr/)): a **build track** that creates the project step by step in 22
+chapters (00–21), **fundamentals** lessons for the language, **how-to** guides, **lookup** pages
+and **concept pages** that explain. Both languages have all five.
 
 ## What's next to them
 
 | Folder | |
 | --- | --- |
-| [`de/build/`](de/build/README.md) | the step-by-step build track, 21 chapters (German only for now) |
-| [`de/konzepte/`](de/konzepte/) | the topic pages the chapters link to (German; the English ones still sit in [`en/`](en/)) |
-| [`playground/`](playground/) | runnable exercises for the language chapters (01–03) |
-| [`vorlagen/`](vorlagen/) | DevContainer and Vite templates to copy into **your** project |
+| [`en/build/`](en/build/README.md) · [`de/build/`](de/build/README.md) | the build track, chapters 00–21 |
+| [`en/concepts/`](en/concepts/) · [`de/concepts/`](de/concepts/) | explanations, the pages the chapters link to |
+| [`en/fundamentals/`](en/fundamentals/README.md) · [`de/fundamentals/`](de/fundamentals/README.md) | three lessons with the playground exercises |
+| [`en/how-to/`](en/how-to/README.md) · [`de/how-to/`](de/how-to/README.md) | recipes for single tasks |
+| [`en/lookup/`](en/lookup/README.md) · [`de/lookup/`](de/lookup/README.md) | facts, commands, symptoms, glossary |
+| [`playground/`](playground/) | runnable exercises for the language fundamentals |
+| [`templates/`](templates/) | dev container and Vite templates to copy into **your** project |
+| [`steps/`](steps/README.md) | the complete project after every chapter, to compare with yours |
 
-The exercises and templates are shared: code and configuration are the same in every language,
-only the explanations differ. The build track is the one exception — it is not shared yet.
+Exercises, templates and snapshots are shared: code and configuration are the same in every
+language, only the explanations differ.
 
 ---
 
-*Die deutsche Fassung ist das Original, die englische eine Übersetzung. Inhaltlich sind beide
-gleichwertig — bei Abweichungen gilt die deutsche.*
+*The English version is the source; the German one is a translation of it.*

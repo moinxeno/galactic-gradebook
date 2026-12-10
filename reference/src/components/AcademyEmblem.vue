@@ -6,11 +6,10 @@ import EmpireEmblem from './emblems/EmpireEmblem.vue'
 import RebelEmblem from './emblems/RebelEmblem.vue'
 
 /**
- * Waehlt das Wappen zur Akademie.
+ * Picks the crest for an academy.
  *
- * `Record<AcademyId, Component>` statt einer v-if-Kette: kommt eine fuenfte
- * Akademie dazu, ist der fehlende Eintrag ein Compile-Fehler statt einer
- * stillen Luecke in der Anzeige.
+ * A `Record<AcademyId, ...>` instead of a v-if chain: add a fifth academy and
+ * the missing entry is a compile error instead of a silent gap on screen.
  */
 defineProps<{ academyId: AcademyId }>()
 
@@ -23,5 +22,6 @@ const EMBLEMS = {
 </script>
 
 <template>
+  <!-- `<component :is>` renders whichever component the expression yields. -->
   <component :is="EMBLEMS[academyId]" />
 </template>

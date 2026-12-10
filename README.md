@@ -9,12 +9,13 @@ Sith Academy on Korriban, the Imperial Academy on Carida and the Alliance base o
 Instructors record grades from 1 to 5; trainees see their own results and an anonymous
 comparison with their cohort. Each academy has its own look.
 
-The repository holds **two things**:
+The repository holds **three things**:
 
 | Folder | What's inside |
 | --- | --- |
-| [`tutorial/`](tutorial/) | 16 chapters that walk you through building the app **yourself** — plus runnable exercises |
-| [`reference/`](reference/) | the finished app, to look things up when you get stuck |
+| [`tutorial/`](tutorial/) | 22 chapters (00–21) that walk you through building the app **yourself**, plus concept pages, how-to guides, lookup pages and runnable exercises |
+| [`tutorial/steps/`](tutorial/steps/README.md) | the complete project after every chapter, to compare your code with |
+| [`reference/`](reference/) | the finished app — the state after the last chapter |
 
 Your own rebuild belongs in a **separate repository** next to this one. The reference is a
 place to look things up, not a template to copy.
@@ -106,6 +107,6 @@ Everything is available in German and English:
 | Reference | [`reference/README.md`](reference/README.md) | [`reference/README.de.md`](reference/README.de.md) |
 | The app itself | switchable at runtime | switchable at runtime |
 
-The German tutorial is the original, the English one a translation; where they differ, the
-German text applies. The app's interface language is switched in the navigation bar — adding
+The English tutorial is the source, the German one a translation; where they differ, the
+English text applies. The app's interface language is switched in the navigation bar — adding
 another language means adding one file under `reference/src/i18n/locales/`.

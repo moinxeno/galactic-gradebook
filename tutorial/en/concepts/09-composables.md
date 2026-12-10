@@ -1,20 +1,14 @@
 # 09 — Composables
 
-> **Time:** about 2–3 hours · the generic `useLocalStorage` needs a calm head
-
-## Goal
-
-You write your own composables: bundled statistics for a list of assessments, a generic
-`useLocalStorage<T>` and a random generator. Afterwards sign-in and assessments survive a
-reload.
-
----
+This page explains composables: how logic with state moves out of components, using bundled
+statistics for a list of assessments, a generic `useLocalStorage<T>` and a random generator.
 
 ## What a composable is
 
 A function that starts with `use` and returns **reactive state**. That's all — no framework
 construct, no registration, no base class.
 
+<!-- example -->
 ```ts
 export function useCounter(start = 0) {
   const value = ref(start)
@@ -47,6 +41,7 @@ principle: `value` lives on because the returned things hold on to it. Every cal
 
 The most important trick for keeping a composable reactive:
 
+<!-- from: reference/src/composables/useGradeStats.ts -->
 ```ts
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
@@ -57,8 +52,8 @@ export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]
     count: computed(() => gradedCount(grades.value)),
     average: computed(() => average(grades.value)),
     distribution: computed(() => distribution(grades.value)),
-    isEmpty: computed(() => gradedCount(grades.value) === 0),
     peak: computed(() => Math.max(...Object.values(distribution(grades.value)), 1)),
+    isEmpty: computed(() => gradedCount(grades.value) === 0),
   }
 }
 ```
@@ -66,6 +61,7 @@ export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]
 `MaybeRefOrGetter<T>` means: you may pass a plain value, a `ref` **or a function**. `toValue()`
 unwraps all three cases.
 
+<!-- example -->
 ```ts
 useGradeStats([1, 2, 3])               // plain value
 useGradeStats(gradesRef)               // ref
@@ -79,6 +75,7 @@ problem while being an ordinary value-passing mistake.
 
 The test for it puts it plainly:
 
+<!-- from: reference/src/composables/__tests__/useGradeStats.spec.ts -->
 ```ts
 const grades = ref<(Grade | null)[]>([5, 5])
 const stats = useGradeStats(grades)
@@ -93,6 +90,7 @@ expect(stats.average.value).toBe(1)   // without toValue it would stay 5
 This is the distinction people get stuck on with their second composable — and it hangs on
 exactly one line: **where the `ref` sits.**
 
+<!-- example -->
 ```ts
 // A) INSIDE the function -> every call gets its own
 export function useGradeStats(source) {
@@ -127,6 +125,7 @@ function, ask yourself whether that is exactly what you want.
 
 ## A generic composable
 
+<!-- from: reference/src/composables/useLocalStorage.ts -->
 ```ts
 export function useLocalStorage<T>(
   key: string,
@@ -183,6 +182,7 @@ run into an error.
 
 ### The merge in the grades store
 
+<!-- example -->
 ```ts
 const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
 ```
@@ -190,12 +190,13 @@ const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWith
 `mergeWithSeed` takes the **structure** from the seed (which subjects, which people) and the
 **values** from the stored state — but only valid ones. The crucial part:
 
+<!-- from: reference/src/stores/grades.ts -->
 ```ts
 if (!Object.hasOwn(storedRow, studentId)) {
   row[studentId] = seedRow[studentId] ?? null   // person is new -> seed
   continue
 }
-const value = storedRow[studentId]
+const value = (storedRow as Record<string, unknown>)[studentId]
 row[studentId] = isGrade(value) ? value : null  // deliberately cleared -> stays cleared
 ```
 
@@ -204,6 +205,7 @@ bring a deleted assessment back from the seed on the next load — a bug you not
 
 ## A small composable without state
 
+<!-- from: reference/src/composables/useRandomGrades.ts -->
 ```ts
 const WEIGHTS: Record<Grade, number> = { 1: 0.15, 2: 0.3, 3: 0.3, 4: 0.17, 5: 0.08 }
 
@@ -217,7 +219,7 @@ export function randomGrade(): Grade {
 }
 
 export function useRandomGrades() {
-  function randomGradesFor(studentIds: readonly string[]): Record<string, Grade> {
+  function randomGradesFor(studentIds: readonly StudentId[]): Record<StudentId, Grade> {
     return Object.fromEntries(studentIds.map((id) => [id, randomGrade()]))
   }
   return { randomGrade, randomGradesFor }
@@ -231,39 +233,7 @@ nothing to say — and you couldn't tell whether your distribution maths is righ
 The technique: take a random number in [0,1) and subtract the weights until it goes negative.
 Each grade's probability is then exactly its weight.
 
----
-
-## Your task
-
-1. `src/composables/useLocalStorage.ts` — generic, with a `parse` parameter.
-2. `src/composables/useGradeStats.ts` — with `MaybeRefOrGetter` and `toValue`.
-3. `src/composables/useRandomGrades.ts`.
-4. `src/composables/useAcademyTheme.ts` — with a **module-level** `previewAcademyId` and the
-   switching via `data-academy`. More on that in [Styling and theming](12-styling-tailwind.md).
-5. Switch both stores to `useLocalStorage`: `auth` stores only the ID, `grades` the book with
-   `mergeWithSeed`.
-6. Check in the browser: sign in, reload the page — you're still signed in.
-
-## Pitfalls
-
-- A composable without `MaybeRefOrGetter` — then the value freezes.
-- Forgetting `deep: true` — the book is never saved.
-- No `try`/`catch` on read. Try it: run
-  `localStorage.setItem('grades', 'broken')` in the devtools and reload. With the
-  `catch` the app carries on; without it the page stays white.
-- Calling a composable in a callback instead of at the top level.
-- In tests: `watch` fires only on the next tick. Without `await nextTick()` there's nothing in
-  `localStorage` yet.
-
-## Self-check
-
-- [ ] Sign in, reload — still signed in
-- [ ] Record assessments, save, reload — they're still there
-- [ ] `localStorage` holds only the user **ID**, not name and role
-- [ ] Fill `localStorage` with junk and reload: the app still starts
-- [ ] `useGradeStats` fed with a `ref`: the numbers update
-- [ ] You can explain why `previewAcademyId` sits outside the function while `useGradeStats`
-      creates its state inside
+**Symptoms and causes:** [Troubleshooting → Composables and persistence](../lookup/troubleshooting.md#composables-and-persistence)
 
 ## In the reference
 

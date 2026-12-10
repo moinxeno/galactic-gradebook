@@ -1,0 +1,79 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { users } from '@/data/seed'
+import { toUsername } from '@/lib/strings'
+import type { User } from '@/types/domain'
+
+/**
+ * Setup store: the function is shaped like a `<script setup>`.
+ * `ref` -> state, `computed` -> getters, plain functions -> actions.
+ * Whatever you return at the end is visible from outside.
+ *
+ * CAUTION - this is NOT real authentication. Username and password are both
+ * the last name, and the check runs in the browser. A learning exercise; real
+ * sign-in happens server-side against hashed passwords.
+ */
+export const useAuthStore = defineStore('auth', () => {
+  /** Only the ID, not the whole user object. */
+  const currentUserId = ref<string | null>(null)
+  const error = ref<string | null>(null)
+
+  /**
+   * The user object is read fresh from the master data on every access.
+   * Storing it would create a second source of truth that goes stale after
+   * the next data change.
+   */
+  const currentUser = computed<User | null>(() => {
+    if (currentUserId.value === null) return null
+    return users.find((user) => user.id === currentUserId.value) ?? null
+  })
+
+  const isAuthenticated = computed(() => currentUser.value !== null)
+  const role = computed(() => currentUser.value?.role ?? null)
+  const isLecturer = computed(() => role.value === 'lecturer')
+  const isStudent = computed(() => role.value === 'student')
+
+  /**
+   * Sign-in. Returns `true` on success; on failure the message is in `error`.
+   * Deliberately no `throw`: a wrong password is a normal outcome, not an
+   * exceptional one.
+   */
+  function login(username: string, password: string): boolean {
+    const normalized = toUsername(username)
+
+    const match = users.find((user) => toUsername(user.lastName) === normalized)
+
+    // The same message for an unknown user: don't reveal which part was wrong.
+    // (With real sign-in that's a security principle.)
+    if (match === undefined || toUsername(password) !== normalized) {
+      error.value = 'Username or password is incorrect.'
+      return false
+    }
+
+    currentUserId.value = match.id
+    error.value = null
+    return true
+  }
+
+  function logout(): void {
+    currentUserId.value = null
+    error.value = null
+  }
+
+  function clearError(): void {
+    error.value = null
+  }
+
+  return {
+    currentUserId,
+    currentUser,
+    error,
+    isAuthenticated,
+    role,
+    isLecturer,
+    isStudent,
+    login,
+    logout,
+    clearError,
+  }
+})

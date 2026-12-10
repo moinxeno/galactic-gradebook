@@ -1,65 +1,65 @@
 import { describe, expect, it } from 'vitest'
 import {
-  dozentEmail,
-  dozentName,
-  ectsProDozent,
-  gleichInhaltlich,
-  kurzinfo,
-  mitEcts,
-  nachId,
-  type Fach,
+  ectsPerLecturer,
+  indexById,
+  lecturerEmail,
+  lecturerName,
+  sameContent,
+  summary,
+  withEcts,
+  type Subject,
 } from '@target/02-objects'
 
-const mathe: Fach = {
+const maths: Subject = {
   id: 'f01',
-  name: 'Mathematik I',
+  name: 'Mathematics I',
   ects: 6,
-  dozent: { name: 'Weber', email: 'weber@example.org' },
+  lecturer: { name: 'Weber', email: 'weber@example.org' },
 }
-const bs: Fach = { id: 'f04', name: 'Betriebssysteme', ects: 5 }
+const os: Subject = { id: 'f04', name: 'Operating Systems', ects: 5 }
 
-describe('02 — Objekte', () => {
-  it('mitEcts liefert eine Kopie', () => {
-    const neu = mitEcts(mathe, 9)
+describe('02 — Objects', () => {
+  it('withEcts returns a copy', () => {
+    const changed = withEcts(maths, 9)
 
-    expect(neu.ects).toBe(9)
-    expect(mathe.ects).toBe(6)
-    // Es muss wirklich ein anderes Objekt sein, nicht dasselbe.
-    expect(neu).not.toBe(mathe)
+    expect(changed.ects).toBe(9)
+    expect(maths.ects).toBe(6)
+    // It really has to be a different object, not the same one.
+    expect(changed).not.toBe(maths)
   })
 
-  it('dozentName fällt auf "unbesetzt" zurück', () => {
-    expect(dozentName(mathe)).toBe('Weber')
-    expect(dozentName(bs)).toBe('unbesetzt')
+  it('lecturerName falls back to "unassigned"', () => {
+    expect(lecturerName(maths)).toBe('Weber')
+    expect(lecturerName(os)).toBe('unassigned')
   })
 
-  it('dozentEmail kommt mit zwei Ebenen fehlender Daten klar', () => {
-    expect(dozentEmail(mathe)).toBe('weber@example.org')
-    expect(dozentEmail(bs)).toBeNull()
-    expect(dozentEmail({ ...mathe, dozent: { name: 'X' } })).toBeNull()
+  it('lecturerEmail copes with two levels of missing data', () => {
+    expect(lecturerEmail(maths)).toBe('weber@example.org')
+    expect(lecturerEmail(os)).toBeNull()
+    expect(lecturerEmail({ ...maths, lecturer: { name: 'X' } })).toBeNull()
   })
 
-  it('nachId baut ein Nachschlagewerk', () => {
-    expect(nachId([mathe, bs])['f04']?.name).toBe('Betriebssysteme')
+  it('indexById builds a lookup table', () => {
+    expect(indexById([maths, os])['f04']?.name).toBe('Operating Systems')
   })
 
-  it('ectsProDozent summiert', () => {
-    expect(ectsProDozent([mathe, bs, { ...mathe, id: 'f02', ects: 4 }])).toEqual({
+  it('ectsPerLecturer adds up', () => {
+    expect(ectsPerLecturer([maths, os, { ...maths, id: 'f02', ects: 4 }])).toEqual({
       Weber: 10,
-      unbesetzt: 5,
+      unassigned: 5,
     })
   })
 
-  it('kurzinfo enthält nur zwei Felder', () => {
-    expect(kurzinfo(mathe)).toEqual({ id: 'f01', name: 'Mathematik I' })
-    expect(Object.keys(kurzinfo(mathe))).toHaveLength(2)
+  it('summary contains only two fields', () => {
+    expect(summary(maths)).toEqual({ id: 'f01', name: 'Mathematics I' })
+    expect(Object.keys(summary(maths))).toHaveLength(2)
   })
 
-  it('gleichInhaltlich vergleicht Werte, nicht Referenzen', () => {
-    const kopie = { ...mathe }
+  it('sameContent compares values, not references', () => {
+    const copy = { ...maths }
 
-    expect(kopie === mathe).toBe(false)
-    expect(gleichInhaltlich(kopie, mathe)).toBe(true)
-    expect(gleichInhaltlich(mathe, bs)).toBe(false)
+    expect(copy === maths).toBe(false)
+    expect(sameContent(copy, maths)).toBe(true)
+    expect(sameContent(maths, os)).toBe(false)
   })
 })

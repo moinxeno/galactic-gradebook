@@ -1,20 +1,15 @@
 import type { Lecturer } from '@/types/domain'
 
 /**
- * Je eine lehrende Person pro Akademie. Login ist der kleingeschriebene
- * Nachname - siehe `toUsername` in lib/strings.ts.
- *
- * `satisfies` statt `:` als Typannotation: der Compiler prueft die Struktur
- * gegen `Lecturer`, behaelt aber die *engen* Literaltypen bei. Dadurch weiss
- * TypeScript spaeter, dass `LECTURERS[0].id` genau 'd01' ist und nicht
- * irgendein `string`.
+ * One instructor per academy. The login is the lowercased last name - see
+ * `toUsername` in lib/strings.ts.
  */
 export const LECTURERS = [
   {
     id: 'd01',
     firstName: 'Yoda',
     lastName: 'Yoda',
-    academicTitle: 'Großmeister des Ordens',
+    academicTitle: 'Grand Master of the Order',
     role: 'lecturer',
     academyId: 'jedi',
   },
@@ -22,7 +17,7 @@ export const LECTURERS = [
     id: 'd02',
     firstName: 'Darth',
     lastName: 'Bane',
-    academicTitle: 'Dunkler Lord der Sith',
+    academicTitle: 'Dark Lord of the Sith',
     role: 'lecturer',
     academyId: 'sith',
   },
@@ -30,7 +25,7 @@ export const LECTURERS = [
     id: 'd03',
     firstName: 'Mitth’raw’nuruodo',
     lastName: 'Thrawn',
-    academicTitle: 'Großadmiral',
+    academicTitle: 'Grand Admiral',
     role: 'lecturer',
     academyId: 'empire',
   },
@@ -38,7 +33,7 @@ export const LECTURERS = [
     id: 'd04',
     firstName: 'Leia',
     lastName: 'Organa',
-    academicTitle: 'Generalin der Allianz',
+    academicTitle: 'General of the Alliance',
     role: 'lecturer',
     academyId: 'rebels',
   },

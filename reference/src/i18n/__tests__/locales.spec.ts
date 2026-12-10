@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { AVAILABLE_LOCALES, DEFAULT_LOCALE, i18n, isSupportedLocale } from '@/i18n'
 import { GRADES, type AcademyId } from '@/types/domain'
 import { ACADEMIES } from '@/data/academies'
+import { SUBJECTS } from '@/data/subjects'
 
-/** Alle Schluessel eines Objekts als flache Pfadliste: "login.title" usw. */
+/** Every key of an object as a flat list of paths: "login.title" and so on. */
 function flatKeys(value: unknown, prefix = ''): string[] {
   if (typeof value !== 'object' || value === null) return [prefix]
 
@@ -15,30 +16,29 @@ function flatKeys(value: unknown, prefix = ''): string[] {
 const messages = i18n.global.messages.value as Record<string, Record<string, unknown>>
 const locales = Object.keys(messages)
 
-describe('Sprachdateien', () => {
-  it('findet mindestens Deutsch und Englisch', () => {
-    expect(locales).toContain('de')
+describe('locale files', () => {
+  it('finds at least English and German', () => {
     expect(locales).toContain('en')
+    expect(locales).toContain('de')
     expect(isSupportedLocale(DEFAULT_LOCALE)).toBe(true)
   })
 
-  it('kennt zu jeder Datei einen Anzeigenamen', () => {
-    // Der Name steht IN der Datei (`_name`). Stuende er in einer separaten
-    // Liste im Code, waere das die zweite Stelle, die man beim Hinzufuegen
-    // einer Sprache vergisst.
+  it('knows a display name for every file', () => {
+    // The name lives IN the file (`_name`). Were it in a separate list in the
+    // code, that would be the second place you forget when adding a language.
     expect(AVAILABLE_LOCALES).toHaveLength(locales.length)
     expect(AVAILABLE_LOCALES.every((entry) => entry.name.length > 0)).toBe(true)
   })
 
   /**
-   * DER Test dieses Projekts, was Mehrsprachigkeit angeht.
+   * THE test of this project as far as languages go.
    *
-   * Er ist die eigentliche Garantie hinter "eine neue Sprache ist einfach eine
-   * Datei": wer `wookiee.json` anlegt und drei Schluessel vergisst, sieht hier
-   * genau diese drei - statt spaeter einen rohen Schluessel in der Oberflaeche.
+   * It's the actual guarantee behind "a new language is just a file": whoever
+   * adds `wookiee.json` and forgets three keys sees exactly those three here -
+   * instead of a raw key on screen later. vue-i18n falls back silently.
    */
   it.each(locales.filter((code) => code !== DEFAULT_LOCALE))(
-    'hat in "%s" dieselben Schluessel wie in der Standardsprache',
+    'has the same keys in "%s" as in the default language',
     (code) => {
       const expected = new Set(flatKeys(messages[DEFAULT_LOCALE]))
       const actual = new Set(flatKeys(messages[code]))
@@ -46,49 +46,56 @@ describe('Sprachdateien', () => {
       const missing = [...expected].filter((key) => !actual.has(key)).sort()
       const extra = [...actual].filter((key) => !expected.has(key)).sort()
 
-      expect({ fehlend: missing, ueberzaehlig: extra }).toEqual({ fehlend: [], ueberzaehlig: [] })
+      expect({ missing, extra }).toEqual({ missing: [], extra: [] })
     },
   )
 
-  it.each(locales)('beschreibt in "%s" alle vier Akademien vollstaendig', (code) => {
-    const t = (key: string) => i18n.global.t(key, code)
+  it.each(locales)('describes all four academies completely in "%s"', (code) => {
+    const t = (key: string) => i18n.global.t(key, {}, { locale: code })
 
     for (const { id } of ACADEMIES as readonly { id: AcademyId }[]) {
       for (const field of ['name', 'shortName', 'motto', 'lecturerLabel']) {
         expect(t(`academies.${id}.${field}`)).not.toBe(`academies.${id}.${field}`)
       }
       for (const grade of GRADES) {
-        expect(t(`academies.${id}.gradeLabels.${grade}`)).toBeTruthy()
+        expect(t(`academies.${id}.gradeLabels.${grade}`)).not.toBe(
+          `academies.${id}.gradeLabels.${grade}`,
+        )
       }
+    }
+  })
+
+  it.each(locales)('names every subject in "%s"', (code) => {
+    for (const { id } of SUBJECTS) {
+      expect(i18n.global.t(`subjects.${id}`, {}, { locale: code })).not.toBe(`subjects.${id}`)
     }
   })
 })
 
-describe('Pluralformen', () => {
+describe('plurals', () => {
   /**
-   * Der Grund, warum hier eine Bibliothek steht und kein Eigenbau.
+   * Why there's a library here and not something home-made.
    *
-   * Vorher entstand der Plural durch Anhaengen von "e" - das ergab "Lehree"
-   * und "Ausbildungsfache". Zwei von vier Akademien waren kaputt, in EINER
-   * Sprache.
+   * Until chapter 21 the plural came from appending "s" - which gave
+   * "Classs". In German, appending anything would break three of four
+   * academies.
    */
   it.each([
+    ['en', 'rebels', 'Class', 'Classes'],
+    ['en', 'sith', 'Teaching', 'Teachings'],
     ['de', 'jedi', 'Lehrpfad', 'Lehrpfade'],
     ['de', 'sith', 'Lehre', 'Lehren'],
     ['de', 'empire', 'Ausbildungsfach', 'Ausbildungsfächer'],
-    ['de', 'rebels', 'Kurs', 'Kurse'],
-    ['en', 'sith', 'Teaching', 'Teachings'],
-    ['en', 'empire', 'Course', 'Courses'],
-  ])('bildet %s/%s korrekt: %s → %s', (code, academy, singular, plural) => {
+  ])('forms %s/%s correctly: %s → %s', (code, academy, singular, plural) => {
     expect(i18n.global.t(`academies.${academy}.subjectLabel`, 1, { locale: code })).toBe(singular)
     expect(i18n.global.t(`academies.${academy}.subjectLabel`, 6, { locale: code })).toBe(plural)
   })
 
   it.each([
+    ['en', 'rebels', 'Recruit', 'Recruits'],
     ['de', 'jedi', 'Padawan', 'Padawane'],
     ['de', 'sith', 'Akolyth', 'Akolythen'],
-    ['en', 'rebels', 'Recruit', 'Recruits'],
-  ])('bildet Lernende %s/%s korrekt', (code, academy, singular, plural) => {
+  ])('forms trainee labels %s/%s correctly', (code, academy, singular, plural) => {
     expect(i18n.global.t(`academies.${academy}.studentLabel`, 1, { locale: code })).toBe(singular)
     expect(i18n.global.t(`academies.${academy}.studentLabel`, 3, { locale: code })).toBe(plural)
   })

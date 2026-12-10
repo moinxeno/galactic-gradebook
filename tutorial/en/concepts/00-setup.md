@@ -1,45 +1,44 @@
 # 00 — Setup: dev container, Podman, project
 
-> **Time:** about 45–60 minutes · one-off setup, never again afterwards
-
-## Goal
-
-At the end of this chapter an empty but complete Vue project runs in a dev container on
-Podman, and you can reach it in the browser on your machine. You know what every line of the
-`devcontainer.json` does, and why `vite.config.ts` needs `host: '0.0.0.0'`.
+This page explains why the project lives in a container, what each line of the template's
+`devcontainer.json` and `post-create.sh` does, and why `vite.config.ts` needs
+`host: '0.0.0.0'`. The steps are in [chapter 00](../build/00-scaffold.md) and in
+[Use the dev container](../how-to/use-the-dev-container.md).
 
 ## Two repositories, not one
 
-Before you start: **your project does not belong in this repository.** Put it next to it:
+**Your project does not belong in this repository.** Put it next to it:
 
 ```
 ~/projects/nodejs/
-  galactic-gradebook/              ← this repository (tutorial + reference), read only
+  galactic-gradebook/     ← this repository (tutorial, snapshots, reference), read only
     tutorial/
+      tutorial/steps/
     reference/
   my-gradebook/           ← your rebuild, its own repository
 ```
 
 The reason isn't tidiness: your rebuild should get its own git history, and you should be able
-to throw it away and start over without touching this repository. The templates in
-[`vorlagen/`](../../vorlagen/) exist exactly for that.
+to throw it away and start over without touching this repository. The folder name matters a
+little too: it becomes the package name, and `my-gradebook` matches the snapshots in `tutorial/steps/`,
+so a `diff` against them shows only real differences.
 
-Incidentally, this repository has **one** dev container at the root serving both the reference
-and the playground. Yours will be one for a single project — the normal case, and slightly
-simpler.
+This repository has **one** dev container at the root serving both the reference and the
+playground. Yours is one for a single project — the normal case, and slightly simpler.
 
 ## Why a container at all
 
 Node projects pull in **platform-specific binaries** (esbuild, rollup, sharp …). An
 `npm install` on a Mac drops `darwin-arm64` binaries that won't run on Linux. The container
 turns that into a fixed, reproducible environment — the same argument that makes you
-containerise build jobs.
+containerise build jobs. And you don't need Node on your machine at all.
 
 ## The configuration
 
-Create `.devcontainer/devcontainer.json` in your new project folder. The finished template is
-in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/); here it is piece by piece.
+The template in [`templates/.devcontainer/`](../../templates/.devcontainer/) is what
+[chapter 00](../build/00-scaffold.md) copies into your project. Here it is piece by piece.
 
+<!-- from: tutorial/templates/.devcontainer/devcontainer.json -->
 ```jsonc
 {
   "name": "Galactic Gradebook (my rebuild)",
@@ -49,6 +48,7 @@ in [`vorlagen/.devcontainer/`](../../vorlagen/.devcontainer/); here it is piece 
 The official dev container image brings Node, npm, git and a few conveniences. `24` is the
 Node major version, `bookworm` the Debian base.
 
+<!-- example -->
 ```jsonc
   // NOT present in this template
   "runArgs": ["--userns=keep-id"],
@@ -82,6 +82,7 @@ ignores `keep-id` in this mode.
 > for a different mode of operation. Two lines of `podman info` tell you whether it applies to
 > you.
 
+<!-- from: tutorial/templates/.devcontainer/devcontainer.json -->
 ```jsonc
   "mounts": [
     "source=my-gradebook-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
@@ -108,13 +109,15 @@ don't run in the Linux container — and vice versa.
 The named volume puts `node_modules` beside the mount: visible in the container, not on the
 host.
 
+<!-- example -->
 ```jsonc
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 ```
 
-Runs **once**, after the container has been built. The script (see the template) fixes the
-owner of the freshly created volume — a new volume belongs to `root`, and `npm install` would
-otherwise fail with `EACCES` — and then installs the dependencies.
+Runs **once**, after the container has been built. The script fixes the owner of the freshly
+created volume — a new volume belongs to `root`, and `npm install` would otherwise fail with
+`EACCES` — scaffolds the project if there isn't one yet (next section), and installs the
+dependencies.
 
 There is deliberately **nothing** about **ports** in the template. That's not an oversight,
 it's the lesson from a mistake.
@@ -150,6 +153,7 @@ If you start the container through the **CLI** instead of VS Code there is no au
 forwarding; then you do need `appPort` — and must not open the project in VS Code at the same
 time.
 
+<!-- example -->
 ```jsonc
   "remoteUser": "node",
   "customizations": { "vscode": { "extensions": [ ... ] } }
@@ -159,102 +163,56 @@ time.
 Don't work as `root`, and give VS Code inside the container the right extensions right away
 (Volar for Vue, ESLint, Prettier, Tailwind IntelliSense, Vitest Explorer).
 
+## The chicken-and-egg problem
+
+No Node on your machine means: you can't run `npm create` there. But a dev container for a
+Node project usually assumes the project already exists — its `postCreateCommand` runs
+`npm install`, which needs a `package.json`. Without one, the container starts and you sit in an
+empty folder.
+
+`post-create.sh` resolves it by letting the container do the scaffolding on its first start:
+
+| Step | Why it's done that way |
+| --- | --- |
+| `if [ ! -f package.json ]` | Only on the very first start. Afterwards the script just runs `npm install` — safe to repeat at any time. |
+| `create-vite … --template vue-ts` | Vue 3 + Vite + TypeScript, **nothing else**. Router, Pinia, ESLint, Vitest come in the chapters that need them — see below. |
+| `create-vite@9`, pinned major | Your scaffold has to match `tutorial/steps/00-scaffold`. An unpinned `create-vite@latest` would one day produce different files, and nobody would know why the diff is noisy. |
+| `--no-interactive --no-immediate` | No questions (there's no one to answer them in a `postCreateCommand`), and don't start the dev server afterwards — the script would never end. |
+| scaffold into `/tmp`, then copy | create-vite refuses a non-empty folder, and yours already holds `.devcontainer/`, `vite.config.ts` and the `node_modules` mount point. |
+| `cp -rn` | `-n`: never overwrite. The template's `vite.config.ts` with the container settings must win over the scaffold's plain one. |
+| error message instead of a silent failure | Without network the scaffold fails. The script says how to rerun it: `bash .devcontainer/post-create.sh`. |
+
+### Why create-vite and not create-vue
+
+`npm create vue@latest` asks about Router, Pinia, Vitest, ESLint and Prettier and puts all of it
+in on day one. That's convenient for someone who knows what each piece does, and confusing for
+someone who doesn't: forty files, half of which you won't touch for weeks.
+
+`create-vite` with `vue-ts` gives you the minimum. Each further tool arrives in the chapter
+where it solves a problem you've just had — ESLint in chapter 02, the router in 06, Pinia in
+08, Vitest in 19. You install each one yourself, so you know why it's there. The table in the
+[build track README](../build/README.md) lists which chapter adds what.
+
 ## Pointing VS Code at Podman
 
-Once, in your user settings (`settings.json`):
+The Dev Containers extension expects Docker, so it has to be told once to call `podman` instead.
+Without that setting *Reopen in Container* does nothing, or reports "Docker not found". The
+setting and the way without VS Code are in
+[Use the dev container](../how-to/use-the-dev-container.md).
 
-```json
-"dev.containers.dockerPath": "podman"
-```
+## Vite in a container
 
-Without it, *Reopen in Container* simply does nothing, or you get "Docker not found".
-Afterwards: command palette → **Dev Containers: Reopen in Container**.
+The template brings its own `vite.config.ts`, and `cp -n` keeps it. Next to the `vue()` plugin
+it has exactly one addition — the `server` block:
 
-Without VS Code it works through the CLI too:
-
-```bash
-npx @devcontainers/cli up --workspace-folder . --docker-path podman
-```
-
-## Creating the project
-
-**Inside the container** (terminal in VS Code, or `podman exec`):
-
-```bash
-npm create vue@latest
-```
-
-Answer the questions like this:
-
-| Question | Answer |
-| --- | --- |
-| Project name | `.` (the current directory) |
-| TypeScript | **Yes** |
-| JSX | No |
-| Vue Router | **Yes** |
-| Pinia | **Yes** |
-| Vitest | **Yes** |
-| End-to-End Testing | No |
-| ESLint | **Yes** |
-| Prettier | **Yes** |
-
-Or all at once:
-
-```bash
-npm create vue@latest -- . --ts --router --pinia --vitest --eslint --prettier
-```
-
-> **Pitfall:** if the folder isn't empty (and it isn't — `.devcontainer` is already there), the
-> scaffolder asks whether it may **wipe** it. Say no and let it scaffold into a subfolder that
-> you then empty out — otherwise your dev container configuration is gone:
-> ```bash
-> npm create vue@latest -- tmp-scaffold --ts --router --pinia --vitest --eslint --prettier
-> cp -a tmp-scaffold/. . && rm -rf tmp-scaffold
-> ```
-
-Then install:
-
-```bash
-npm install
-```
-
-> **If `npm install` aborts with `ERESOLVE`:** the Vue template had a version conflict between
-> `oxlint` and `eslint-plugin-oxlint` for a while. Two ways:
->
-> - **Clean:** set both to the same minor version in `package.json` (e.g. both `~1.79.0`) and
->   repeat the command.
-> - **Quick:** `npm install --legacy-peer-deps`. That skips the peer check for *all* packages
->   though, not just the broken one — the next real conflict won't be noticed.
->
-> Conflicts like this in freshly generated projects are normal, not your mistake.
-
-## Adding Tailwind
-
-```bash
-npm install -D tailwindcss @tailwindcss/vite
-```
-
-Tailwind 4 is added as a **Vite plugin** and configured **in CSS**. There is no
-`tailwind.config.js` any more — if you come across a tutorial that creates one, it's for
-version 3. Details in [Styling and theming](12-styling-tailwind.md).
-
-## Configuring Vite for the container
-
-Open `vite.config.ts` and add:
-
+<!-- from: reference/vite.config.ts -->
 ```ts
-import tailwindcss from '@tailwindcss/vite'
-
-export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  // ...
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    strictPort: true,
-    watch: { usePolling: true, interval: 300 },
-  },
-})
+server: {
+  host: '0.0.0.0',
+  port: 5173,
+  strictPort: true,
+  watch: { usePolling: true, interval: 300 },
+},
 ```
 
 Every line has a reason:
@@ -270,54 +228,31 @@ Every line has a reason:
   even a hard reload keeps serving the old version out of the module graph. It costs some CPU,
   but it's the difference between "works" and "I don't understand why nothing changes".
 
-## Your task
-
-1. Create the project folder, take `.devcontainer/devcontainer.json` and `post-create.sh` from
-   [`vorlagen/`](../../vorlagen/).
-2. Start the container.
-3. Scaffold the Vue project, add Tailwind, adjust `vite.config.ts`.
-4. Run `npm run dev` and open <http://localhost:5173> in the browser on your machine.
+Tailwind, the Vue DevTools and the `@` alias are added to the same file later — in chapters
+00, 01 and 04.
 
 ## What the npm scripts do
+
+After the scaffold there are three, and chapter 00 adds a fourth:
 
 | Script | Meaning |
 | --- | --- |
 | `dev` | Dev server with hot reload. No build — Vite serves your files directly as ES modules, which is why it starts in milliseconds. |
 | `build` | Type check plus production build into `dist/`. Only that belongs on a server. |
 | `preview` | Serves `dist/` so you can check the production state locally. |
-| `type-check` | `vue-tsc`, the TypeScript compiler that understands `.vue` files. Checks only, produces nothing. |
-| `lint` | oxlint + ESLint. Finds classes of bugs, not formatting. |
-| `format` | Prettier. Formatting, not bugs. |
-| `test:unit` | Vitest. |
+| `type-check` | `vue-tsc --build`, the TypeScript compiler that understands `.vue` files. Checks only, produces nothing. Added in chapter 00. |
+
+`lint` and `format` follow in chapter 02, `test:unit` in chapter 19. What `package.json`,
+the lockfile and `-D` mean is on [Project anatomy and npm](16-project-anatomy.md).
 
 > **Not what you're used to**
 > `npm run dev` does **not build**. The browser gets your source files almost unchanged; only
 > what it requests is transformed. That's why it doesn't matter how large the project gets.
 
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| *Reopen in Container* does nothing | `dev.containers.dockerPath` not set to `podman` |
-| `Cannot connect to Podman` | forgot `podman machine start` |
-| Files on the host don't belong to you | rootless machine without `--userns=keep-id` — check with `podman info --format '{{.Host.Security.Rootless}}'` |
-| `EACCES` during `npm install` | volume still belongs to `root` — that's what `post-create.sh` is for |
-| Browser can't reach 5173 | `host: '0.0.0.0'` missing — not even VS Code gets at `localhost` |
-| `localhost:5173` works, `127.0.0.1:5173` hangs | two competing forwards — `appPort` alongside VS Code's own |
-| Changes don't show up | `watch.usePolling` missing |
-| `Cannot find module 'esbuild-linux-arm64'` | `node_modules` passed through from the host instead of a named volume |
-
-## Self-check
-
-- [ ] `npm run dev` runs in the container, the start page appears at <http://localhost:5173>
-- [ ] <http://127.0.0.1:5173> answers **too** — otherwise you have two forwards
-- [ ] `lsof -nP -iTCP:5173 -sTCP:LISTEN` shows exactly **one** line
-- [ ] You change text in `src/App.vue` and the browser updates **without** a reload
-- [ ] A file created in the container belongs to you on the host (`ls -l`)
-- [ ] `npm run build` completes
+**Symptoms and causes:** [Troubleshooting → Dev container](../lookup/troubleshooting.md#dev-container)
 
 ## In the reference
 
-- `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`
-- `reference/vite.config.ts`
-- `reference/README.md` — the *Starten* section
+- [`tutorial/templates/`](../../templates/) — the template your project starts from
+- [`tutorial/steps/00-scaffold/`](../../steps/00-scaffold/) — what the project looks like after chapter 00
+- `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh` — the repository's own container (reference + playground)

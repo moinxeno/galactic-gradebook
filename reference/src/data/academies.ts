@@ -1,14 +1,13 @@
 import type { Academy } from '@/types/domain'
 
 /**
- * Die vier Ausbildungswege - nur die Struktur.
+ * The four training paths - the structure only.
  *
- * Namen, Mottos, Bezeichnungen und Notenlabels stehen in
- * `src/i18n/locales/*.json`, weil sie je Sprache anders lauten. Die Reihenfolge
- * hier bestimmt die Reihenfolge in der Oberflaeche.
+ * Names, mottos, labels and grade labels live in `src/i18n/locales/*.json`,
+ * because they differ per language. The order here is the order on screen.
  *
- * Fan-Projekt zu Lernzwecken. Die Namen sind Marken ihrer Inhaber; verwendet
- * werden ausschliesslich Namen als Testdaten.
+ * A fan project for learning purposes. The names are trademarks of their
+ * owners; only names are used, as test data.
  */
 export const ACADEMIES = [
   { id: 'jedi' },

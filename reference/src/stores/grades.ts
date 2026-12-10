@@ -15,31 +15,31 @@ import type {
 
 const GRADES_KEY = 'gradebook.grades'
 
-/**
- * Eine Note pro Fach - die Ansicht, die eine Studentin von sich selbst hat.
- */
+/** One grade per subject - the view a trainee has of themselves. */
 export interface StudentGradeRow {
   subject: Subject
   grade: Grade | null
 }
 
+/**
+ * The grade book as shared state: list and form read from the same place,
+ * so a save in the form shows up in the list without any syncing by hand.
+ */
 export const useGradesStore = defineStore('grades', () => {
   /**
-   * Die Notenmatrix, gespiegelt in den localStorage. Der dritte Parameter
-   * fuehrt gespeicherte Daten mit dem aktuellen Seed zusammen: kommt spaeter
-   * ein Fach dazu, fehlt es in alten localStorage-Staenden - ohne den Merge
-   * waere `book.value['f11']` dann `undefined` und die View liefe auf einen
-   * Fehler.
+   * The grade book, mirrored into localStorage. The third parameter merges
+   * stored data with the current seed: add a subject later and it's missing
+   * from old stored states - without the merge `book.value['f07']` would be
+   * `undefined` and the view would run into an error.
    */
   const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
 
   /**
-   * Die Lernenden, die zu einem Fach gehoeren.
+   * The trainees who belong to a subject.
    *
-   * Genau ein Ort, an dem "welches Fach gehoert zu welcher Akademie" steht -
-   * alle vier Zugriffsfunktionen unten gehen hier durch. Unbekanntes Fach
-   * (z.B. eine ausgedachte ID in der URL) ergibt eine leere Liste statt eines
-   * Absturzes.
+   * Exactly one place that says "which subject belongs to which academy" -
+   * every access function below goes through here. An unknown subject (e.g. a
+   * made-up ID in the URL) yields an empty list instead of a crash.
    */
   function rosterFor(subjectId: SubjectId): readonly Student[] {
     const subject = subjects.byId(subjectId)
@@ -47,26 +47,27 @@ export const useGradesStore = defineStore('grades', () => {
   }
 
   /**
-   * Alle Noten eines Fachs, in der Reihenfolge der Lernenden DIESER Akademie.
-   *
-   * `rosterFor` liefert nur die eigene Akademie - dadurch enthaelt der
-   * Klassenspiegel nie Noten aus einem fremden Ausbildungsweg.
+   * All grades of a subject, in the roster order of THIS academy. `rosterFor`
+   * returns only the own academy - so the comparison never contains grades
+   * from a foreign training path.
    */
   function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
     const row = book.value[subjectId] ?? {}
     return rosterFor(subjectId).map((student) => row[student.id] ?? null)
   }
 
-  /** Rohform derselben Daten - fuer den Entwurf im Eingabeformular. */
+  /** The same data as an object - for the draft in the form. */
   function gradeMapForSubject(subjectId: SubjectId): Record<StudentId, Grade | null> {
     const row = book.value[subjectId] ?? {}
-    // Flache Kopie: der Aufrufer soll den Store nicht versehentlich mutieren.
+    // A shallow copy: the caller must not mutate the store by accident.
+    // Without it, every keystroke in the form would land in the store
+    // directly - and "discard" would be impossible.
     return Object.fromEntries(
       rosterFor(subjectId).map((student) => [student.id, row[student.id] ?? null]),
     )
   }
 
-  /** Alle Faecher der eigenen Akademie mit der jeweiligen Note. */
+  /** Every subject of the trainee's own academy, with their grade. */
   function gradesForStudent(studentId: StudentId, academyId: AcademyId): StudentGradeRow[] {
     return subjectsOf(academyId).map((subject) => ({
       subject,
@@ -79,29 +80,30 @@ export const useGradesStore = defineStore('grades', () => {
   }
 
   /**
-   * Uebernimmt einen kompletten Entwurf fuer ein Fach.
+   * Takes over a complete draft for one subject.
    *
-   * Bewusst als *ein* Aufruf statt vieler Einzel-Setter: das Formular arbeitet
-   * auf einem lokalen Entwurf und committet erst beim Speichern. Genau ein
-   * Schreibvorgang heisst auch genau ein localStorage-Write.
+   * Deliberately *one* call instead of many single setters: the form works on
+   * a local draft and commits only on save. Exactly one write - and from
+   * chapter 12 on, exactly one localStorage write.
    */
   function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
     const row: Record<StudentId, Grade | null> = {}
 
     for (const student of rosterFor(subjectId)) {
       const value = draft[student.id]
+      // Whatever the form put in there: only a valid grade gets in.
       row[student.id] = isGrade(value) ? value : null
     }
 
     book.value = { ...book.value, [subjectId]: row }
   }
 
-  /** Setzt alles auf den Auslieferungszustand zurueck. */
+  /** Back to the shipped state. */
   function resetAll(): void {
     book.value = createGradeBook()
   }
 
-  /** Fach-ID -> Anzahl bereits vergebener Noten. Fuer die Fortschrittsanzeige. */
+  /** Subject ID -> number of grades already assigned. For the progress column. */
   const gradedCountBySubject = computed<Record<SubjectId, number>>(() =>
     Object.fromEntries(
       subjects.map((subject) => [
@@ -111,13 +113,14 @@ export const useGradesStore = defineStore('grades', () => {
     ),
   )
 
-  /** Wie viele Lernende eine Akademie hat - der Nenner der Fortschrittsanzeige. */
+  /** How many trainees an academy has - the denominator of the progress column. */
   function studentCountOf(academyId: AcademyId): number {
     return studentsOf(academyId).length
   }
 
   return {
     book,
+    rosterFor,
     studentCountOf,
     gradedCountBySubject,
     gradesForSubject,
@@ -130,9 +133,9 @@ export const useGradesStore = defineStore('grades', () => {
 })
 
 /**
- * Fuehrt gespeicherte Daten mit dem aktuellen Seed zusammen.
- * Der Seed gibt die Struktur vor (welche Faecher, welche Studierenden),
- * der gespeicherte Stand liefert die Werte - und nur, wenn sie gueltig sind.
+ * Merges stored data with the current seed.
+ * The seed provides the structure (which subjects, which students), the
+ * stored state provides the values - and only if they are valid.
  */
 function mergeWithSeed(raw: unknown, fallback: GradeBook): GradeBook {
   if (typeof raw !== 'object' || raw === null) return fallback
@@ -149,9 +152,9 @@ function mergeWithSeed(raw: unknown, fallback: GradeBook): GradeBook {
 
     const row: Record<StudentId, Grade | null> = {}
     for (const studentId of Object.keys(seedRow)) {
-      // "Schluessel fehlt" und "Wert ist null" sind zwei verschiedene Dinge:
-      // fehlt der Schluessel, ist die Person neu -> Seed-Wert. Steht dort null,
-      // wurde die Note bewusst geleert -> null bleibt null.
+      // "Key missing" and "value is null" are two different things: a missing
+      // key means the person is new -> seed value. A stored null means the
+      // grade was cleared on purpose -> null stays null.
       if (!Object.hasOwn(storedRow, studentId)) {
         row[studentId] = seedRow[studentId] ?? null
         continue

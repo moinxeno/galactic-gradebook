@@ -11,8 +11,8 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "paths": {
-      "@target/*": ["./uebungen/*"]
+      "@target/*": ["./exercises/*"]
     }
   },
-  "include": ["uebungen", "loesungen", "tests", "vitest.config.ts"]
+  "include": ["exercises", "solutions", "tests", "vitest.config.ts"]
 }

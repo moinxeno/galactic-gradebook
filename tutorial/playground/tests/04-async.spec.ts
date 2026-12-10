@@ -1,70 +1,70 @@
 import { describe, expect, it } from 'vitest'
-import { ladeAlle, ladeAlleTolerant, mitWiederholung, spaeter, warte } from '@target/04-async'
+import { later, loadAll, loadAllTolerant, wait, withRetry } from '@target/04-async'
 
 describe('04 — async', () => {
-  it('warte löst auf', async () => {
+  it('wait resolves', async () => {
     const start = Date.now()
-    await warte(20)
+    await wait(20)
 
     expect(Date.now() - start).toBeGreaterThanOrEqual(15)
   })
 
-  it('spaeter liefert den Wert', async () => {
-    await expect(spaeter('fertig', 5)).resolves.toBe('fertig')
+  it('later delivers the value', async () => {
+    await expect(later('done', 5)).resolves.toBe('done')
   })
 
-  it('ladeAlle behält die Reihenfolge', async () => {
-    // Absicht: 'a' braucht am längsten. Bei korrekt parallelem Laden steht es
-    // trotzdem vorne, weil Promise.all nach Position sortiert, nicht nach Zeit.
-    const dauer: Record<string, number> = { a: 30, b: 10, c: 1 }
-    const ergebnis = await ladeAlle(['a', 'b', 'c'], (id) => spaeter(id.toUpperCase(), dauer[id]!))
+  it('loadAll keeps the order', async () => {
+    // On purpose: 'a' takes longest. Loaded correctly in parallel it is still
+    // first, because Promise.all orders by position, not by time.
+    const duration: Record<string, number> = { a: 30, b: 10, c: 1 }
+    const result = await loadAll(['a', 'b', 'c'], (id) => later(id.toUpperCase(), duration[id]!))
 
-    expect(ergebnis).toEqual(['A', 'B', 'C'])
+    expect(result).toEqual(['A', 'B', 'C'])
   })
 
-  it('ladeAlle lädt wirklich parallel', async () => {
+  it('loadAll really loads in parallel', async () => {
     const start = Date.now()
-    await ladeAlle(['a', 'b', 'c', 'd'], (id) => spaeter(id, 40))
-    const dauer = Date.now() - start
+    await loadAll(['a', 'b', 'c', 'd'], (id) => later(id, 40))
+    const elapsed = Date.now() - start
 
-    // Nacheinander wären es über 160 ms.
-    expect(dauer).toBeLessThan(140)
+    // One after another it would be more than 160 ms.
+    expect(elapsed).toBeLessThan(140)
   })
 
-  it('ladeAlleTolerant überlebt einzelne Fehler', async () => {
-    const ergebnis = await ladeAlleTolerant(['ok', 'kaputt', 'ok2'], async (id) => {
-      if (id === 'kaputt') throw new Error('geht nicht')
+  it('loadAllTolerant survives single failures', async () => {
+    const result = await loadAllTolerant(['ok', 'broken', 'ok2'], async (id) => {
+      if (id === 'broken') throw new Error('does not work')
       return id
     })
 
-    expect(ergebnis).toEqual(['ok', null, 'ok2'])
+    expect(result).toEqual(['ok', null, 'ok2'])
   })
 
-  it('mitWiederholung versucht es erneut', async () => {
-    let versuche = 0
-    const ergebnis = await mitWiederholung(
+  it('withRetry tries again', async () => {
+    let attempts = 0
+    const result = await withRetry(
       async () => {
-        versuche += 1
-        if (versuche < 3) throw new Error('noch nicht')
-        return 'endlich'
+        attempts += 1
+        if (attempts < 3) throw new Error('not yet')
+        return 'finally'
       },
       5,
       1,
     )
 
-    expect(ergebnis).toBe('endlich')
-    expect(versuche).toBe(3)
+    expect(result).toBe('finally')
+    expect(attempts).toBe(3)
   })
 
-  it('mitWiederholung gibt am Ende den Fehler weiter', async () => {
+  it('withRetry passes the error on in the end', async () => {
     await expect(
-      mitWiederholung(
+      withRetry(
         async () => {
-          throw new Error('dauerhaft kaputt')
+          throw new Error('permanently broken')
         },
         2,
         1,
       ),
-    ).rejects.toThrow('dauerhaft kaputt')
+    ).rejects.toThrow('permanently broken')
   })
 })

@@ -1,17 +1,16 @@
 import { ref, watch, type Ref } from 'vue'
 
 /**
- * Ein `ref`, das sich selbst in den localStorage spiegelt.
+ * A `ref` that mirrors itself into localStorage.
  *
- * Der Typparameter `<T>` macht das Composable universell: der Rueckgabetyp
- * richtet sich nach dem, was du als Fallback hineingibst.
+ * The type parameter `<T>` makes the composable universal: the return type
+ * follows from whatever you pass in as the fallback.
  *
  *   const token = useLocalStorage<string | null>('session', null)  // Ref<string | null>
  *   const book  = useLocalStorage('grades', createGradeBook())     // Ref<GradeBook>
  *
- * `parse` ist optional und dient dazu, gespeicherte Daten zu pruefen oder mit
- * neuen Feldern zusammenzufuehren - localStorage ist persistent, dein
- * Datenmodell aendert sich aber ueber die Zeit.
+ * `parse` is optional and checks stored data or merges it with new fields -
+ * localStorage is persistent, but your data model changes over time.
  */
 export function useLocalStorage<T>(
   key: string,
@@ -21,17 +20,17 @@ export function useLocalStorage<T>(
   const initial = readFromStorage(key)
   const state = ref(initial === undefined ? fallback : parse(initial, fallback)) as Ref<T>
 
-  // `deep: true`, weil sich bei verschachtelten Objekten (der Notenmatrix)
-  // sonst nur ein Austausch der ganzen Referenz melden wuerde, nicht die
-  // Aenderung eines einzelnen Eintrags.
+  // `deep: true`, because with nested objects (the grade book) only a swap of
+  // the whole reference would be reported otherwise, not a change to a single
+  // entry.
   watch(
     state,
     (value) => {
       try {
         window.localStorage.setItem(key, JSON.stringify(value))
       } catch {
-        // Privater Modus oder volles Quota: Persistenz ist hier ein Komfort-
-        // Feature, kein Muss - die App laeuft ohne sie weiter.
+        // Private mode or a full quota: persistence is a convenience here,
+        // not a requirement - the app keeps running without it.
       }
     },
     { deep: true },
@@ -41,10 +40,9 @@ export function useLocalStorage<T>(
 }
 
 /**
- * `undefined` bedeutet "nichts Brauchbares gespeichert".
- * Der try/catch ist nicht optional: ein halb geschriebener oder von Hand
- * veraenderter Eintrag laesst `JSON.parse` werfen und wuerde sonst die ganze
- * App beim Start abschiessen.
+ * `undefined` means "nothing usable stored".
+ * The try/catch is not optional: a half-written or hand-edited entry makes
+ * `JSON.parse` throw and would otherwise take down the app on startup.
  */
 function readFromStorage(key: string): unknown {
   try {

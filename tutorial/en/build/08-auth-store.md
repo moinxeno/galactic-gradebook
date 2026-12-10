@@ -5,13 +5,14 @@
 
 ## Where you stand
 
-The sign-in screen works as a flow but checks nothing. State is a loose `ref` in
-`src/session.ts`.
+The sign-in screen works as a flow, but it checks nothing. The only thing the app remembers is a
+loose `ref` in `src/session.ts`.
 
 ## What's new
 
-Pinia, an `auth` store, and a check against the master data. Plus the second role: so far
-there've only been instructors, now there are trainees too.
+You add Pinia, Vue's library for state that is shared across the app, and create an `auth` store that
+checks the sign-in against the master data. Along the way a second role appears. So far there have
+only been instructors, and now there are trainees as well.
 
 ```mermaid
 flowchart TD
@@ -25,32 +26,56 @@ flowchart TD
 
 ## The path
 
-1. **Extend the master data.** `src/data/lecturers.ts` with **one** instructor, and the role in
-   `types/domain.ts`:
+1. **Extend the master data.** To check a sign-in, the app needs to know who exists. Add
+   `src/data/lecturers.ts` with **one** instructor, Yoda, and describe the roles in
+   `types/domain.ts`. The fields that every person has, `firstName` and `lastName`, move into a shared
+   `Person` type:
 
+   <!-- from: tutorial/steps/08-auth-store/src/types/domain.ts -->
    ```ts
    export type Role = 'lecturer' | 'student'
 
-   export interface Student extends Person { readonly role: 'student'; … }
-   export interface Lecturer extends Person { readonly role: 'lecturer'; readonly academicTitle: string }
+   export interface Person extends Identifiable {
+     readonly firstName: string
+     readonly lastName: string
+   }
+
+   export interface Student extends Person {
+     readonly role: 'student'
+     readonly matriculationNumber: string
+   }
+
+   export interface Lecturer extends Person {
+     readonly role: 'lecturer'
+     readonly academicTitle: string
+   }
 
    /** Discriminated union - the `role` field enables narrowing. */
    export type User = Student | Lecturer
    ```
 
-   Plus the two type guards `isStudent(user)` and `isLecturer(user)`. In `seed.ts`, add
-   `users = [...LECTURERS, ...STUDENTS]` — sign-in searches **one** collection.
+   The union `User` lets code treat both kinds of people alike, while the `role` field still tells them
+   apart. Add the two type guards `isStudent(user)` and `isLecturer(user)` for this. In
+   `students.ts`, add `role: 'student'` where the list is mapped. In `seed.ts`, add
+   `users: readonly User[] = [...LECTURERS, ...STUDENTS]`, so that the sign-in has **one** list to
+   search.
 
-2. **`src/lib/strings.ts`** with `toUsername(lastName)`: lowercase, `ä→ae`, `ß→ss`, then strip
-   accents via `normalize('NFD')`. `Sabé` becomes `sabe`. And `fullName(person)`, which
-   collapses `Yoda Yoda` down to `Yoda` — mononyms exist in the real world too.
+2. **Create `src/lib/strings.ts`.** Names are not always easy to type, so the function
+   `toUsername(lastName)` turns a last name into a login name. It converts to lowercase, replaces
+   characters such as `ä` with `ae` and `ß` with `ss`, and removes accents with `normalize('NFD')`.
+   The name `Sabé`, for example, becomes `sabe`. The same file gets `fullName(person)`, which shows
+   `Yoda` instead of `Yoda Yoda`, because people with a single name exist in the real world too.
 
-3. **`npm install pinia`**, `app.use(createPinia())` in `main.ts`, **before**
-   `app.use(router)`.
+3. **Install Pinia** with `npm install pinia`. It is part of the application that runs in the browser,
+   so you leave out `-D`. Then add `app.use(createPinia())` in `main.ts`, **before**
+   `app.use(router)`. The order will matter in chapter 09, when the router needs to ask a store who is
+   signed in.
 
-4. **`src/stores/auth.ts`** as a setup store — the function is shaped like a `<script setup>`:
-   `ref`s are state, `computed`s are getters, plain functions are actions.
+4. **Write `src/stores/auth.ts`.** We use a so-called setup store, which reads much like a
+   `<script setup>` block: a `ref` holds state, a `computed` derives a value from it, and a plain
+   function changes it.
 
+   <!-- from: tutorial/steps/08-auth-store/src/stores/auth.ts -->
    ```ts
    export const useAuthStore = defineStore('auth', () => {
      /** Only the ID, not the whole user object. */
@@ -58,11 +83,10 @@ flowchart TD
      const error = ref<string | null>(null)
 
      /** Read fresh from the master data every time - a single source of truth. */
-     const currentUser = computed<User | null>(() =>
-       currentUserId.value === null
-         ? null
-         : (users.find((u) => u.id === currentUserId.value) ?? null),
-     )
+     const currentUser = computed<User | null>(() => {
+       if (currentUserId.value === null) return null
+       return users.find((user) => user.id === currentUserId.value) ?? null
+     })
 
      const isAuthenticated = computed(() => currentUser.value !== null)
      const role = computed(() => currentUser.value?.role ?? null)
@@ -82,60 +106,97 @@ flowchart TD
        return true
      }
 
-     function logout(): void { … }
+     function logout(): void {
+       currentUserId.value = null
+       error.value = null
+     }
 
-     return { currentUserId, currentUser, error, isAuthenticated, role, login, logout }
+     return {
+       currentUserId,
+       currentUser,
+       error,
+       isAuthenticated,
+       role,
+       isLecturer,
+       isStudent,
+       login,
+       logout,
+       clearError,
+     }
    })
    ```
 
-   > **This is not real authentication.** Username and password are both the last name,
-   > checked in the browser. A learning exercise — real sign-in happens server-side against
-   > hashed passwords. Write that caveat as a comment in the file, so the limitation doesn't
-   > quietly turn into a feature down the line.
+   > **This is not real authentication.** The username and the password are both the last name, and
+   > the check runs in the browser, where anyone can read it. It is an exercise. A real sign-in is
+   > checked on a server against hashed passwords. Write this warning as a comment into the file, so
+   > that the limitation is never mistaken for a feature later on.
 
-   Why only the ID sits in state and `currentUser` is derived: storing the whole object would
-   give you a second source of truth that goes stale after every data change.
+   Two decisions in this code deserve an explanation. First, only the ID is stored, and `currentUser`
+   is derived from it. If we stored the whole user object, we would have a second copy of the person's
+   data that becomes outdated as soon as the master data changes. Second, `login` returns `false`
+   instead of throwing an error, because a wrong password is a normal outcome and not an exceptional
+   one.
 
-   And why `login` returns `false` instead of throwing: a wrong password is a normal outcome,
-   not an exceptional one.
+   The version in the listing also contains `isLecturer`, `isStudent` and `clearError()`.
 
-5. **Rework `LoginView`:** `auth.login(username, password)`, clear the password field and show
-   `error` on `false`, navigate on on `true`. Delete `src/session.ts`.
+5. **Rework `LoginView`.** Call `auth.login(username, password)`. If it returns `false`, clear the
+   password field and show the `error` message; if it returns `true`, navigate onwards. Typing in the
+   username field should call `auth.clearError()`, so that an old message does not linger while the
+   user is correcting their input. The sign-out button in `App.vue` now calls `auth.logout()` and
+   checks `auth.isAuthenticated`. After that you can delete `src/session.ts`.
 
-6. **Offer an accounts list.** Nobody guesses ten last names. Build a collapsible list of every
-   account whose click fills both fields. `seed.ts` needs a function for this that returns
-   **raw data** (`{ id, name, login, isLecturer }`), not a finished display string — that
-   depends on the language and belongs in the view.
+6. **Offer a list of accounts.** Nobody can guess ten last names, so build a collapsible list of all
+   accounts in which a click fills both fields. A `ref(false)` that a button toggles, with the list
+   behind `v-if`, is enough. For this, `seed.ts` gets `accessEntries()`, which returns **raw data**
+   (`{ id, name, login, isLecturer }`) rather than a finished piece of text. How such a line is worded
+   depends on the language and is therefore the view's business. The `name` is built with `fullName`
+   and the `login` with `toUsername`.
 
-7. **Use `storeToRefs`** whenever you destructure state out of the store:
-   `const { error } = storeToRefs(auth)`. Without it, reactivity is gone. Actions, by contrast,
-   you destructure normally.
+7. **Use `storeToRefs` when you take state out of the store,** for example
+   `const { error } = storeToRefs(auth)`. If you destructure the store directly, you copy the current
+   value and lose the connection to later changes. Functions, on the other hand, can be destructured
+   as usual.
+
+### Polish
+
+The password field now needs an error state. Its border changes with
+`:class="error ? 'border-red-500' : 'border-slate-300'"`, and a message in `text-sm text-red-600`
+appears below it. Colour alone would not be enough, because the message is what tells the user *what*
+went wrong. The account list reuses `divide-y`, and the login names are set in
+`<code class="font-mono text-xs">`, since a fixed-width font suggests "type exactly this".
 
 ## What's still simplified
 
+The sign-in checks real data now, with the following limitations.
+
 | Simplification | Why that's fine for now | Cleaned up in |
 | --- | --- | --- |
-| Plain-text password checked in the browser | a learning project with no backend — stays this way, but commented | — |
-| The role doesn't change the view yet | the trainee view doesn't exist yet | [Chapter 13](13-trainee-dashboard.md) |
-| Protected URLs are still open | guards are the next chapter | [Chapter 09](09-router-guards.md) |
-| A reload signs you out | `useLocalStorage` comes later | [Chapter 12](12-localstorage-composable.md) |
-| Every user in one pot | with no academies there's nothing to separate | [Chapter 15](15-four-academies.md) |
-| `users.find(...)` by hand | a `Collection<T>` only pays off once you filter | [Chapter 15](15-four-academies.md) |
+| A plain-text password is checked in the browser. | This is a learning project without a backend. It stays this way, but it is documented in a comment. | — |
+| The role does not change what you see yet. | There is no view for trainees. | [Chapter 13](13-trainee-dashboard.md) |
+| Protected URLs are still open. | Guards are the next chapter. | [Chapter 09](09-router-guards.md) |
+| A reload signs you out. | Saving the session comes later. | [Chapter 12](12-localstorage-composable.md) |
+| All users are in one big list. | Without academies there is nothing to separate. | [Chapter 15](15-four-academies.md) |
+| The store searches with `users.find(...)`. | A collection class only pays off once we filter. | [Chapter 15](15-four-academies.md) |
 
 ## Review
 
-- [ ] `tano` / `tano` signs in, `tano` / `wrong` doesn't
-- [ ] On failure, a message shows at the field and the password is cleared
-- [ ] The message for an unknown username is **the same** as for a wrong password
-- [ ] Clicking an entry in the accounts list fills both fields
-- [ ] `sabe` works as the login for `Sabé`
-- [ ] The Vue devtools show the `auth` store with `currentUserId`
-- [ ] `npm run type-check` is clean — the `User` union forces you to branch in one or two
-      places, and that's intentional
+Before you continue, check that your app behaves as follows.
+
+- [ ] Signing in with `tano` / `tano` works, and `tano` / `wrong` is rejected.
+- [ ] After a failed attempt, a message appears at the field and the password is cleared.
+- [ ] An unknown username produces **the same** message as a wrong password.
+- [ ] Clicking an entry in the list of accounts fills in both fields.
+- [ ] `toUsername('Sabé')` returns `'sabe'`. None of the current accounts has an accent yet, but one
+      will in chapter 15.
+- [ ] The Vue DevTools show the `auth` store with its `currentUserId`.
+- [ ] `npm run type-check` finishes without errors. The `User` union will make you distinguish the two
+      roles in one or two places, and that is intended.
+- [ ] `toUsername('Müller')` returns `'mueller'`.
+- [ ] Pressing Enter in the password field signs you in.
 
 ## Commit
 
-The state runs — save it before you move on.
+The app now knows who is signed in, so save this state.
 
 ```bash
 git add -A && git commit -m "feat: sign-in against the master data with Pinia"
@@ -143,7 +204,650 @@ git add -A && git commit -m "feat: sign-in against the master data with Pinia"
 
 ## Further reading
 
-- [Concepts: Pinia](../concepts/08-pinia.md) — setup stores, `storeToRefs`
-- [Concepts: Domain model](../concepts/06-domain-model.md#the-login-name) — `toUsername` in detail
-- `reference/src/stores/auth.ts`, `reference/src/lib/strings.ts` — your current state, except
-  for `academy` and `useLocalStorage`
+- [Concepts: Pinia](../concepts/08-pinia.md) explains setup stores and `storeToRefs`.
+- [Concepts: Domain model](../concepts/06-domain-model.md#the-login-name) looks at `toUsername` in
+  detail.
+- `reference/src/stores/auth.ts` and `reference/src/lib/strings.ts` correspond to your current state,
+  apart from the academy and the saving of data, which come later.
+
+## Code at the end of this chapter
+
+<!-- listing:start -->
+
+Snapshot: [`tutorial/steps/08-auth-store/`](../../steps/08-auth-store/) — the complete project at this point.
+Compare it with yours (run from the tutorial repository):
+
+```bash
+diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/08-auth-store
+```
+
+**11 new or changed, 1 deleted** (★ new, ✎ changed):
+
+```text
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue
+    StatTile.vue
+  data/
+    lecturers.ts  ★ new
+    seed.ts  ✎ changed
+    students.ts  ✎ changed
+    subjects.ts
+  lib/
+    grades.ts
+    strings.ts  ★ new
+  router/
+    index.ts
+  stores/
+    auth.ts  ★ new
+  types/
+    domain.ts  ✎ changed
+  views/
+    lecturer/
+      GradeEntryView.vue
+      SubjectListView.vue
+    LoginView.vue  ✎ changed
+  App.vue  ✎ changed
+  main.ts  ✎ changed
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json  ✎ changed  (generated)
+package.json  ✎ changed
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+```
+
+**Deleted:** `src/session.ts`
+
+<details><summary><code>src/data/lecturers.ts</code> — new</summary>
+
+```ts
+import type { Lecturer } from '@/types/domain'
+
+/**
+ * One instructor for now. The login is the lowercased last name - see
+ * `toUsername` in lib/strings.ts.
+ */
+export const LECTURERS = [
+  {
+    id: 'd01',
+    firstName: 'Yoda',
+    lastName: 'Yoda',
+    academicTitle: 'Grand Master of the Order',
+    role: 'lecturer',
+  },
+] as const satisfies readonly Lecturer[]
+```
+
+</details>
+
+<details><summary><code>src/data/seed.ts</code> — changed</summary>
+
+```ts
+import type { Grade, GradeBook, User } from '@/types/domain'
+import { fullName, toUsername } from '@/lib/strings'
+import { LECTURERS } from './lecturers'
+import { STUDENTS } from './students'
+import { SUBJECTS } from './subjects'
+
+/** Alphabetical by last name. The prefilled grades below follow this order. */
+export const students = [...STUDENTS].sort((a, b) => a.lastName.localeCompare(b.lastName, 'en'))
+
+/**
+ * By semester, and within a semester by number. One sort key instead of a
+ * two-step comparator: the semester dominates, because its contribution
+ * (x 1000) is always larger than anything the number can add.
+ */
+export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
+
+function sortKey(subject: { semester: number; id: string }): number {
+  return subject.semester * 1000 + Number(subject.id.slice(1))
+}
+
+export const lecturers = [...LECTURERS]
+
+/** Everyone in one list - sign-in searches here. */
+export const users: readonly User[] = [...LECTURERS, ...STUDENTS]
+
+/** A selectable account on the sign-in screen. */
+export interface AccessEntry {
+  readonly id: string
+  /** "Ahsoka Tano" - the name, nothing else. */
+  readonly name: string
+  /** The username that gets filled in. NOT the same as `name`. */
+  readonly login: string
+  readonly isLecturer: boolean
+}
+
+/**
+ * Every account: the instructor first, then the trainees alphabetically.
+ *
+ * Deliberately returns **raw data**, not a finished display string. Something
+ * like "Yoda (Grand Master)" depends on the language and belongs in the view.
+ * That keeps this function pure and testable without a component or store.
+ */
+export function accessEntries(): AccessEntry[] {
+  return [...lecturers, ...students].map((person) => ({
+    id: person.id,
+    name: fullName(person),
+    login: toUsername(person.lastName),
+    isLecturer: person.role === 'lecturer',
+  }))
+}
+
+/** Two subjects are fully graded, four still empty - otherwise there's nothing to see. */
+const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
+  f01: [2, 3, 1, 2, 4, 2, 3, 1, 3, 2],
+  f04: [3, 2, 2, 4, 3, 1, 2, 3, 5, 3],
+}
+
+/**
+ * Builds the grade matrix.
+ *
+ * A function, not a constant: every call returns a fresh object. Were it an
+ * exported constant, a store and the tests would later share the same
+ * reference, and one test would influence the next.
+ */
+export function createGradeBook(): GradeBook {
+  const book: GradeBook = {}
+
+  for (const subject of subjects) {
+    const prefilled = PREFILLED[subject.id]
+    const row: Record<string, Grade | null> = {}
+
+    students.forEach((student, index) => {
+      row[student.id] = prefilled?.[index] ?? null
+    })
+
+    book[subject.id] = row
+  }
+
+  return book
+}
+```
+
+</details>
+
+<details><summary><code>src/data/students.ts</code> — changed</summary>
+
+```ts
+import type { Student } from '@/types/domain'
+
+/**
+ * Ten trainees of the Jedi Temple. More academies follow in chapter 15.
+ * The login is the lowercased last name (see `toUsername` in lib/strings.ts).
+ */
+const ROSTER = [
+  { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
+  { id: 's02', firstName: 'Kanan', lastName: 'Jarrus' },
+  { id: 's03', firstName: 'Barriss', lastName: 'Offee' },
+  { id: 's04', firstName: 'Ezra', lastName: 'Bridger' },
+  { id: 's05', firstName: 'Cal', lastName: 'Kestis' },
+  { id: 's06', firstName: 'Quinlan', lastName: 'Vos' },
+  { id: 's07', firstName: 'Depa', lastName: 'Billaba' },
+  { id: 's08', firstName: 'Luminara', lastName: 'Unduli' },
+  { id: 's09', firstName: 'Bastila', lastName: 'Shan' },
+  { id: 's10', firstName: 'Reva', lastName: 'Sevander' },
+] as const satisfies readonly { id: string; firstName: string; lastName: string }[]
+
+export const STUDENTS = ROSTER.map<Student>((person, index) => ({
+  ...person,
+  role: 'student',
+  // 2400001, 2400002, ... - padStart pads with zeros on the left.
+  matriculationNumber: `24${String(index + 1).padStart(5, '0')}`,
+}))
+```
+
+</details>
+
+<details><summary><code>src/lib/strings.ts</code> — new</summary>
+
+```ts
+/** Umlauts must be replaced before the accent normalisation - "ü" would become "u". */
+const GERMAN_REPLACEMENTS: Record<string, string> = {
+  ä: 'ae',
+  ö: 'oe',
+  ü: 'ue',
+  ß: 'ss',
+}
+
+/**
+ * Turns a last name into the login name.
+ *
+ *   toUsername('Müller')  -> 'mueller'
+ *   toUsername('Groß')    -> 'gross'
+ *   toUsername("O'Brien") -> 'obrien'
+ *
+ * Why the two steps:
+ * 1. Replace the German special cases explicitly (ü -> ue, not u).
+ * 2. `normalize('NFD')` splits the remaining accented letters into base letter
+ *    plus combining mark (é -> e + ´), then the accent range U+0300..U+036F is
+ *    thrown away.
+ */
+export function toUsername(lastName: string): string {
+  return lastName
+    .toLowerCase()
+    .replace(/[äöüß]/g, (char) => GERMAN_REPLACEMENTS[char] ?? char)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+/**
+ * The full name for display: "Ahsoka Tano".
+ *
+ * Not everyone has two names. Yoda and Maul carry the same first and last
+ * name in the master data, because the data model demands both - without
+ * this check the UI would read "Yoda Yoda".
+ *
+ * That's not a Star Wars quirk: mononyms exist in the real world just as well,
+ * and assumptions about names are one of the most common sources of bugs.
+ */
+export function fullName(person: { firstName: string; lastName: string }): string {
+  if (person.firstName === person.lastName) return person.lastName
+  return `${person.firstName} ${person.lastName}`
+}
+```
+
+</details>
+
+<details><summary><code>src/stores/auth.ts</code> — new</summary>
+
+```ts
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { users } from '@/data/seed'
+import { toUsername } from '@/lib/strings'
+import type { User } from '@/types/domain'
+
+/**
+ * Setup store: the function is shaped like a `<script setup>`.
+ * `ref` -> state, `computed` -> getters, plain functions -> actions.
+ * Whatever you return at the end is visible from outside.
+ *
+ * CAUTION - this is NOT real authentication. Username and password are both
+ * the last name, and the check runs in the browser. A learning exercise; real
+ * sign-in happens server-side against hashed passwords.
+ */
+export const useAuthStore = defineStore('auth', () => {
+  /** Only the ID, not the whole user object. */
+  const currentUserId = ref<string | null>(null)
+  const error = ref<string | null>(null)
+
+  /**
+   * The user object is read fresh from the master data on every access.
+   * Storing it would create a second source of truth that goes stale after
+   * the next data change.
+   */
+  const currentUser = computed<User | null>(() => {
+    if (currentUserId.value === null) return null
+    return users.find((user) => user.id === currentUserId.value) ?? null
+  })
+
+  const isAuthenticated = computed(() => currentUser.value !== null)
+  const role = computed(() => currentUser.value?.role ?? null)
+  const isLecturer = computed(() => role.value === 'lecturer')
+  const isStudent = computed(() => role.value === 'student')
+
+  /**
+   * Sign-in. Returns `true` on success; on failure the message is in `error`.
+   * Deliberately no `throw`: a wrong password is a normal outcome, not an
+   * exceptional one.
+   */
+  function login(username: string, password: string): boolean {
+    const normalized = toUsername(username)
+
+    const match = users.find((user) => toUsername(user.lastName) === normalized)
+
+    // The same message for an unknown user: don't reveal which part was wrong.
+    // (With real sign-in that's a security principle.)
+    if (match === undefined || toUsername(password) !== normalized) {
+      error.value = 'Username or password is incorrect.'
+      return false
+    }
+
+    currentUserId.value = match.id
+    error.value = null
+    return true
+  }
+
+  function logout(): void {
+    currentUserId.value = null
+    error.value = null
+  }
+
+  function clearError(): void {
+    error.value = null
+  }
+
+  return {
+    currentUserId,
+    currentUser,
+    error,
+    isAuthenticated,
+    role,
+    isLecturer,
+    isStudent,
+    login,
+    logout,
+    clearError,
+  }
+})
+```
+
+</details>
+
+<details><summary><code>src/types/domain.ts</code> — changed</summary>
+
+```ts
+/**
+ * The application's domain model.
+ *
+ * Deliberately free of Vue: only types here, no reactivity. That keeps the
+ * domain testable without a framework - and you could swap in a real backend
+ * later without touching the views.
+ */
+
+/** There are exactly two roles. A union, not a string - a typo fails at compile time. */
+export type Role = 'lecturer' | 'student'
+
+/** Anything with a stable ID. */
+export interface Identifiable {
+  readonly id: string
+}
+
+/**
+ * The complete range of a grade lives in the type system, not in if-cascades.
+ * `const g: Grade = 6` is a compile error.
+ */
+export type Grade = 1 | 2 | 3 | 4 | 5
+
+/** All valid grades as a runtime value - for loops and charts. */
+export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
+
+export interface Person extends Identifiable {
+  readonly firstName: string
+  readonly lastName: string
+}
+
+export interface Student extends Person {
+  readonly role: 'student'
+  readonly matriculationNumber: string
+}
+
+export interface Lecturer extends Person {
+  readonly role: 'lecturer'
+  readonly academicTitle: string
+}
+
+/**
+ * Discriminated union: the shared field `role` with literal types lets
+ * TypeScript narrow to `Student` after `if (user.role === 'student')`.
+ */
+export type User = Student | Lecturer
+
+export interface Subject extends Identifiable {
+  readonly name: string
+  /** An identifier like a module number. */
+  readonly shortName: string
+  readonly semester: number
+  readonly ects: number
+}
+
+export type SubjectId = string
+export type StudentId = string
+
+/**
+ * The grade matrix: subject -> trainee -> grade.
+ *
+ * `null` means "not assessed yet". Deliberately not `undefined` (that would be
+ * indistinguishable from "key missing") and deliberately not `0` (that would be
+ * a value you can accidentally do arithmetic with).
+ */
+export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
+
+/** Type guard: narrows `User` to `Student`. */
+export function isStudent(user: User): user is Student {
+  return user.role === 'student'
+}
+
+/** Type guard: narrows `User` to `Lecturer`. */
+export function isLecturer(user: User): user is Lecturer {
+  return user.role === 'lecturer'
+}
+```
+
+</details>
+
+<details><summary><code>src/views/LoginView.vue</code> — changed</summary>
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { accessEntries } from '@/data/seed'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+// storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
+// value once, and the connection to the store is gone.
+const { error } = storeToRefs(auth)
+
+const username = ref('')
+const password = ref('')
+const accountsOpen = ref(false)
+
+const accounts = accessEntries()
+
+function handleSubmit() {
+  if (!auth.login(username.value, password.value)) {
+    password.value = ''
+    return
+  }
+  // The role doesn't change the destination yet - chapter 09 does that.
+  router.push({ name: 'lecturer-subjects' })
+}
+
+/** Copies an account from the list into both fields. */
+function pickLogin(login: string) {
+  username.value = login
+  password.value = login
+  auth.clearError()
+  accountsOpen.value = false
+}
+</script>
+
+<template>
+  <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+    <h2 class="text-xl font-semibold">Sign in</h2>
+    <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
+
+    <!--
+      A real <form> with @submit.prevent instead of a button with @click: only
+      then does Enter in a field work, and password managers recognise it.
+    -->
+    <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+      <label class="block text-sm font-medium">
+        Username
+        <input
+          v-model="username"
+          autocomplete="username"
+          placeholder="e.g. yoda"
+          class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+          @input="auth.clearError()"
+        />
+      </label>
+      <label class="block text-sm font-medium">
+        Password
+        <input
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          class="mt-1 block w-full rounded border px-3 py-2"
+          :class="error ? 'border-red-500' : 'border-slate-300'"
+        />
+      </label>
+      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+      <button
+        type="submit"
+        class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+      >
+        Sign in
+      </button>
+    </form>
+
+    <div class="mt-4 border-t border-slate-200 pt-4">
+      <button
+        type="button"
+        class="text-sm text-sky-700 hover:underline"
+        :aria-expanded="accountsOpen"
+        @click="accountsOpen = !accountsOpen"
+      >
+        {{ accountsOpen ? 'Hide accounts' : 'Show accounts' }}
+      </button>
+
+      <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
+        <li v-for="entry in accounts" :key="entry.id">
+          <button
+            type="button"
+            class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
+            @click="pickLogin(entry.login)"
+          >
+            <span :class="entry.isLecturer && 'font-medium'">
+              {{ entry.isLecturer ? `${entry.name} (instructor)` : entry.name }}
+            </span>
+            <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+```
+
+</details>
+
+<details><summary><code>src/App.vue</code> — changed</summary>
+
+```vue
+<script setup lang="ts">
+import { RouterView, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+function signOut() {
+  auth.logout()
+  router.push({ name: 'login' })
+}
+</script>
+
+<template>
+  <main class="mx-auto max-w-3xl space-y-6 p-8">
+    <div class="flex items-center justify-between">
+      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+      <button
+        v-if="auth.isAuthenticated"
+        type="button"
+        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+        @click="signOut"
+      >
+        Sign out
+      </button>
+    </div>
+    <!-- The router renders the view that matches the URL here. -->
+    <RouterView />
+  </main>
+</template>
+```
+
+</details>
+
+<details><summary><code>src/main.ts</code> — changed</summary>
+
+```ts
+import './assets/main.css'
+
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+
+import App from './App.vue'
+import router from './router'
+
+const app = createApp(App)
+
+// Pinia before the router: chapter 09's route guard uses a store.
+app.use(createPinia())
+app.use(router)
+
+app.mount('#app')
+```
+
+</details>
+
+<details><summary><code>package.json</code> — changed</summary>
+
+```json
+{
+  "name": "my-gradebook",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --build",
+    "lint": "run-s \"lint:*\"",
+    "lint:oxlint": "oxlint . --fix",
+    "lint:eslint": "eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli src/"
+  },
+  "dependencies": {
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-oxlint": "^1.97.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "jiti": "^2.7.0",
+    "npm-run-all2": "^9.1.0",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vue-tsc": "^3.3.14"
+  }
+}
+```
+
+</details>
+
+<!-- listing:end -->

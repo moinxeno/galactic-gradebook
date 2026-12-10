@@ -11,6 +11,7 @@ defineProps<{
     <p v-if="description" class="mx-auto mt-1 max-w-md text-sm text-ink-soft">
       {{ description }}
     </p>
+    <!-- Room for an action, e.g. a link back. Empty if nobody fills it. -->
     <div class="mt-4">
       <slot />
     </div>

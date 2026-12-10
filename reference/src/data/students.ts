@@ -1,14 +1,14 @@
 import type { AcademyId, Student } from '@/types/domain'
 
 /**
- * Zehn Lernende je Akademie. Login ist jeweils der kleingeschriebene Nachname
- * (siehe `toUsername` in lib/strings.ts) - bei `Sabé` wird daraus `sabe`.
+ * Ten trainees per academy. The login is the lowercased last name (see
+ * `toUsername` in lib/strings.ts) - `Sabé` becomes `sabe`.
  *
- * Die Nachnamen sind **akademieuebergreifend eindeutig**: der Login sucht in
- * einer einzigen Sammlung, zwei gleiche Nachnamen waeren nicht aufloesbar.
+ * Last names are **unique across academies**: sign-in searches a single
+ * collection, and two identical last names could not be told apart.
  */
 const ROSTER = [
-  // --- Jedi-Tempel Coruscant ---
+  // --- Jedi Temple, Coruscant ---
   { id: 's01', firstName: 'Ahsoka', lastName: 'Tano', academyId: 'jedi' },
   { id: 's02', firstName: 'Kanan', lastName: 'Jarrus', academyId: 'jedi' },
   { id: 's03', firstName: 'Barriss', lastName: 'Offee', academyId: 'jedi' },
@@ -20,7 +20,7 @@ const ROSTER = [
   { id: 's09', firstName: 'Bastila', lastName: 'Shan', academyId: 'jedi' },
   { id: 's10', firstName: 'Reva', lastName: 'Sevander', academyId: 'jedi' },
 
-  // --- Sith-Akademie Korriban ---
+  // --- Sith Academy, Korriban ---
   { id: 's11', firstName: 'Maul', lastName: 'Maul', academyId: 'sith' },
   { id: 's12', firstName: 'Asajj', lastName: 'Ventress', academyId: 'sith' },
   { id: 's13', firstName: 'Savage', lastName: 'Opress', academyId: 'sith' },
@@ -32,7 +32,7 @@ const ROSTER = [
   { id: 's19', firstName: 'Exar', lastName: 'Kun', academyId: 'sith' },
   { id: 's20', firstName: 'Trilla', lastName: 'Suduri', academyId: 'sith' },
 
-  // --- Imperiale Akademie Carida ---
+  // --- Imperial Academy, Carida ---
   { id: 's21', firstName: 'Ciena', lastName: 'Ree', academyId: 'empire' },
   { id: 's22', firstName: 'Thane', lastName: 'Kyrell', academyId: 'empire' },
   { id: 's23', firstName: 'Iden', lastName: 'Versio', academyId: 'empire' },
@@ -44,7 +44,7 @@ const ROSTER = [
   { id: 's29', firstName: 'Juno', lastName: 'Eclipse', academyId: 'empire' },
   { id: 's30', firstName: 'Rae', lastName: 'Sloane', academyId: 'empire' },
 
-  // --- Allianz-Basis Yavin IV ---
+  // --- Alliance Base, Yavin IV ---
   { id: 's31', firstName: 'Wedge', lastName: 'Antilles', academyId: 'rebels' },
   { id: 's32', firstName: 'Hera', lastName: 'Syndulla', academyId: 'rebels' },
   { id: 's33', firstName: 'Sabine', lastName: 'Wren', academyId: 'rebels' },
@@ -54,7 +54,7 @@ const ROSTER = [
   { id: 's37', firstName: 'Biggs', lastName: 'Darklighter', academyId: 'rebels' },
   { id: 's38', firstName: 'Garazeb', lastName: 'Orrelios', academyId: 'rebels' },
   { id: 's39', firstName: 'Kes', lastName: 'Dameron', academyId: 'rebels' },
-  // Akzent im Nachnamen: `toUsername` macht daraus `sabe`.
+  // An accent in the last name: `toUsername` turns it into `sabe`.
   { id: 's40', firstName: 'Elana', lastName: 'Sabé', academyId: 'rebels' },
 ] as const satisfies readonly {
   id: string
@@ -66,6 +66,6 @@ const ROSTER = [
 export const STUDENTS = ROSTER.map<Student>((person, index) => ({
   ...person,
   role: 'student',
-  // 2400001, 2400002, ... - padStart fuellt links mit Nullen auf.
+  // 2400001, 2400002, ... - padStart pads with zeros on the left.
   matriculationNumber: `24${String(index + 1).padStart(5, '0')}`,
 }))

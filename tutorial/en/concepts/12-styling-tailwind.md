@@ -1,14 +1,82 @@
 # 12 — Styling with Tailwind CSS 4
 
-> **Time:** about 3–4 hours · design eats time, that's normal
+This page explains how Tailwind 4 is configured (in CSS), what design tokens are for, and how
+**four completely different appearances hang off a single HTML attribute** without any component
+knowing which academy it is rendered in.
 
-## Goal
+The first section, *Tailwind basics*, is what the Polish sections of chapters 00–16 rely on.
+Everything after it belongs to chapters 17 and 18.
 
-You understand how Tailwind 4 is configured (in CSS), define your own design tokens — and build
-**four completely different appearances that hang off a single HTML attribute**. No component
-needs to know which academy it's being rendered in.
+## Tailwind basics
 
----
+### One class, one CSS declaration
+
+Tailwind is a list of small classes, each of which sets roughly one property:
+
+<!-- example -->
+```vue
+<h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+```
+
+| Class | CSS |
+| --- | --- |
+| `text-3xl` | `font-size: 1.875rem; line-height: …` |
+| `font-bold` | `font-weight: 700` |
+| `text-slate-800` | `color: <slate, shade 800>` |
+
+You style in the template instead of writing a stylesheet. That looks like inline styles at
+first, but there are three differences: the values come from a **fixed scale** (you can't write
+`p-[13px]` by accident without noticing), there are **variants** (`hover:`, `sm:`) that inline
+styles can't express, and the finished CSS contains only the classes you actually use.
+
+### The spacing scale
+
+Spacing utilities take a number, and one step is `0.25rem` (4 px at the default font size):
+
+| Class | Meaning |
+| --- | --- |
+| `p-4` / `px-4` / `py-2` | padding all round / left+right / top+bottom: 1 rem, 1 rem, 0.5 rem |
+| `m-auto`, `mx-auto` | margin auto — `mx-auto` centres a block with a `max-w-*` |
+| `gap-2` | space between children of a `flex` or `grid` container |
+| `space-y-6` | vertical space between all direct children, without a margin on each |
+
+If you stick to a few steps (2, 3, 4, 6, 8), the page gets a rhythm without you thinking about
+it.
+
+### Typography and colour
+
+- Size: `text-xs`, `text-sm`, `text-base`, `text-lg` … `text-3xl`
+- Weight: `font-medium`, `font-semibold`, `font-bold`
+- Numbers: `tabular-nums` gives every digit the same width, so columns of numbers don't jitter
+- Colour: `text-<palette>-<shade>`, `bg-…`, `border-…` — `slate-500` for secondary text,
+  `slate-800` for headings. Shades run from 50 (almost white) to 950 (almost black).
+- Opacity: a slash after the colour — `bg-emerald-500/15` is 15 % opaque
+
+Chapters 01–16 use these **raw palette colours** on purpose. Chapter 17 shows why that stops
+scaling and replaces them with tokens like `text-ink-soft`.
+
+### Borders and dividers
+
+`border`, `border-b`, `rounded`, `rounded-lg`, `ring-1`; on a list or table body `divide-y`
+draws a line *between* the children — no `:not(:last-child)` needed.
+
+### Variants: the prefix applies a condition
+
+<!-- example -->
+```vue
+<button class="bg-slate-800 hover:bg-slate-700 focus-visible:ring-2 disabled:opacity-50">
+```
+
+A prefix means "only when …": `hover:` while the pointer is over it, `focus-visible:` on keyboard
+focus, `disabled:` on a disabled element, `sm:` from 640 px of screen width upwards. They
+combine: `sm:hover:underline`.
+
+### Reading a long class list
+
+Read it in groups — layout, spacing, typography, colour, state — and Prettier keeps the classes
+in a stable order if you add `prettier-plugin-tailwindcss` (optional, not used here). When the
+same list shows up in three places, that's the signal for a component, not for `@apply`; see
+*Utilities or components?* below.
 
 ## Tailwind 4 is different from every tutorial you'll find
 
@@ -24,12 +92,14 @@ Version 4 moved configuration out of JavaScript and into CSS.
 **If you find a tutorial running `npx tailwindcss init`, it's for version 3.** There is no
 `tailwind.config.js` any more.
 
+<!-- example -->
 ```ts
-// vite.config.ts
+// vite.config.ts — set up in chapter 00
 import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({ plugins: [vue(), tailwindcss()] })
 ```
 
+<!-- example -->
 ```css
 /* src/assets/main.css */
 @import 'tailwindcss';
@@ -39,18 +109,21 @@ That was the whole setup.
 
 ## Design tokens with `@theme`
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 @theme {
-  --color-brand-500: oklch(0.58 0.16 255);
-  --color-brand-600: oklch(0.51 0.16 255);
+  --color-brand-500: oklch(0.6 0.1 250);
+  --color-brand-600: oklch(0.52 0.1 250);
+  …
 
   --color-grade-1: oklch(0.65 0.16 155);
   --color-grade-2: oklch(0.72 0.16 130);
   --color-grade-3: oklch(0.78 0.15 85);
   --color-grade-4: oklch(0.7 0.16 55);
   --color-grade-5: oklch(0.62 0.19 25);
+  …
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 ```
 
@@ -75,6 +148,7 @@ colour — corner radius and typographic character too.
 Look at what Tailwind actually makes of `bg-brand-600`. After `npm run build`, check the
 generated CSS:
 
+<!-- example -->
 ```css
 .bg-brand-600 { background-color: var(--color-brand-600) }
 .rounded-card { border-radius: var(--radius-card) }
@@ -92,6 +166,7 @@ property and you change every use on the page — without touching a single clas
 
 ### The structure
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 @theme {
   /* neutral - applies on the sign-in screen */
@@ -110,9 +185,10 @@ property and you change every use on the page — without touching a single clas
 
 Switching happens in a composable:
 
+<!-- from: reference/src/composables/useAcademyTheme.ts -->
 ```ts
 // Module-level: ONE value for the whole app (see Composables).
-const previewAcademyId = ref<AcademyId>('jedi')
+const previewAcademyId = ref<AcademyId>(DEFAULT_ACADEMY)
 
 export function useAcademyPreview() {
   return { previewAcademyId }
@@ -123,9 +199,14 @@ export function useAcademyTheme(): void {
 
   // Remember the real academy as the preview after signing in - otherwise
   // signing out would be a visual jump back to Jedi.
-  watch(academy, (value) => {
-    if (value !== null) previewAcademyId.value = value.id
-  })
+  // immediate: a session restored after a reload counts too
+  watch(
+    academy,
+    (value) => {
+      if (value !== null) previewAcademyId.value = value.id
+    },
+    { immediate: true },
+  )
 
   watchEffect(() => {
     document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value
@@ -148,6 +229,7 @@ applies — a brief flash.
 
 The fix isn't in JavaScript, it's in the HTML:
 
+<!-- example -->
 ```html
 <html lang="en" data-academy="jedi">
 ```
@@ -159,12 +241,14 @@ same pattern to avoid exactly this flicker.
 
 For this to hold, components must no longer name **concrete colours**. Instead of
 
+<!-- example -->
 ```html
 <div class="bg-white ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
 ```
 
 it becomes
 
+<!-- example -->
 ```html
 <div class="bg-surface ring-line">
 ```
@@ -197,6 +281,7 @@ requirement is 4.5:1. With a separate, much lighter `--color-link` it's **7.86:1
 
 Measure that instead of guessing. In the devtools console:
 
+<!-- example -->
 ```js
 const cv = document.createElement('canvas'); cv.width = cv.height = 1
 const ctx = cv.getContext('2d', { willReadFrequently: true })
@@ -232,6 +317,7 @@ wasted. Colour alone isn't enough — it takes several layers at once:
 
 The uppercase comes from the CSS, not from the components:
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 [data-academy='empire'] h1,
 [data-academy='empire'] h2 { text-transform: uppercase; }
@@ -239,6 +325,7 @@ The uppercase comes from the CSS, not from the components:
 
 ### Don't forget `color-scheme`
 
+<!-- from: reference/src/assets/main.css -->
 ```css
 html { color-scheme: light; }
 html[data-academy='sith'],
@@ -251,6 +338,7 @@ Without it, scrollbars and browser form controls stay light while the rest is da
 
 Tailwind writes style straight into the markup:
 
+<!-- example -->
 ```vue
 <button class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium">
 ```
@@ -258,6 +346,7 @@ Tailwind writes style straight into the markup:
 That takes getting used to and still works, because you **don't repeat it**. Reuse happens at
 the component level, not the CSS level:
 
+<!-- example -->
 ```vue
 <BaseButton variant="primary">Save</BaseButton>
 ```
@@ -269,6 +358,7 @@ the component level, not the CSS level:
 
 ## Class names must not be assembled
 
+<!-- example -->
 ```vue
 <!-- DOES NOT WORK -->
 <span :class="`bg-grade-${grade}`">
@@ -280,6 +370,7 @@ lands in the HTML but doesn't exist in the CSS. No error, no warning, just an un
 
 The right way is a spelled-out mapping:
 
+<!-- from: reference/src/components/GradeBadge.vue -->
 ```ts
 const GRADE_CLASSES: Record<Grade, string> = {
   1: 'bg-grade-1 text-white',
@@ -295,6 +386,7 @@ works.
 
 ## `:class` in Vue
 
+<!-- example -->
 ```vue
 <div :class="['always-there', active && 'active', error ? 'red' : 'grey']">
 <div :class="{ active: isActive }">
@@ -319,6 +411,7 @@ that isn't worth the effort.
 For a project where you need both, it would go like this — the `dark:` prefix redefines the
 same tokens once more:
 
+<!-- example -->
 ```css
 @media (prefers-color-scheme: dark) {
   :root:not([data-academy]) { --color-surface: …; --color-ink: …; }
@@ -330,6 +423,7 @@ prefers-color-scheme*.
 
 ## Accessibility in passing
 
+<!-- example -->
 ```css
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-brand-500;
@@ -352,6 +446,7 @@ Other things needed here:
 Each academy has a crest. An icon library or a PNG would be the obvious choice — and both are
 worse here:
 
+<!-- from: reference/src/components/emblems/JediEmblem.vue -->
 ```vue
 <template>
   <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -369,6 +464,7 @@ worse here:
 
 Selection goes through a `Record`, not a `v-if` chain:
 
+<!-- from: reference/src/components/AcademyEmblem.vue -->
 ```ts
 const EMBLEMS = {
   jedi: JediEmblem, sith: SithEmblem, empire: EmpireEmblem, rebels: RebelEmblem,
@@ -388,6 +484,7 @@ in all four palettes.
 
 **A darkening layer on top**, so white text always carries:
 
+<!-- example -->
 ```html
 <img :src="`/backgrounds/${academyId}.jpg`" alt="" class="h-40 w-full object-cover" />
 <div class="absolute inset-0 bg-black/55"></div>
@@ -418,6 +515,7 @@ the optimisation is your job.
 
 ## Layout: the three tools that suffice
 
+<!-- example -->
 ```vue
 <div class="mx-auto max-w-5xl px-4 py-8">        <!-- centred content area -->
 <div class="grid gap-4 sm:grid-cols-3">          <!-- cards, stacked on mobile -->
@@ -429,6 +527,7 @@ on". Tailwind is mobile-first — the default applies to small screens.
 
 For the assessment table:
 
+<!-- example -->
 ```vue
 <div class="-mx-5 overflow-x-auto px-5">
   <table class="w-full min-w-lg">
@@ -437,51 +536,7 @@ For the assessment table:
 The table scrolls **within itself** instead of making the whole page wide. The negative `-mx-5`
 against the `px-5` lets the scroll area run to the card edge while the content stays inset.
 
----
-
-## Your task
-
-1. `src/assets/main.css` with `@import 'tailwindcss'` and an `@theme` block: the semantic
-   tokens from the table above.
-2. **Check first** that `bg-brand-600` compiles to `var(…)`. Everything else depends on it.
-3. Four `[data-academy='…']` blocks that redefine the same tokens — colour, radius, type.
-4. Write `useAcademyTheme()` and call it in `App.vue`. Also put the starting value
-   `data-academy="jedi"` into `index.html`.
-5. Go through all components: replace fixed colours (`bg-white`, `text-slate-500`, `dark:*`)
-   with semantic tokens.
-6. Four crests as inline SVG, selected through a `Record<AcademyId, …>`.
-7. The header band with image and darkening layer.
-8. Measure contrast — all four academies, links and status colours.
-9. Check at 375 px width: nothing overflows.
-
-## Pitfalls
-
-| Symptom | Cause |
-| --- | --- |
-| A colour has no effect | class name assembled at runtime |
-| Everything unstyled | `@import 'tailwindcss'` missing, or `main.css` not imported in `main.ts` |
-| `tailwind.config.js` is ignored | version 4 no longer reads it |
-| Colour doesn't change when switching academies | fixed colour instead of token, or token not overridden in the `[data-academy]` block |
-| Sith and Empire look the same | only the hue differs — surface, shape and type have to differ too |
-| Text on the header band barely readable | darkening missing or too weak; check against the **brightest** pixel |
-| A different palette flashes on load | `data-academy` missing in `index.html` |
-| Modal sticks to the top left instead of centred | `m-auto` missing — Tailwind's preflight sets `margin: 0` |
-| The whole page scrolls horizontally | table without `overflow-x-auto` |
-| Numbers jump around | `tabular-nums` missing |
-
-## Self-check
-
-- [ ] `bg-brand-600` and `bg-grade-3` take effect
-- [ ] Signing in as `yoda`, `bane`, `thrawn`, `organa` — four clearly different looks
-- [ ] Sith and Empire side by side: they differ in surface, shape **and** type
-- [ ] Every text colour reaches 4.5:1 in all four academies (measured, not guessed)
-- [ ] On load the sign-in screen shows the Jedi design, not the neutral palette
-- [ ] Clicking another academy switches immediately
-- [ ] After signing out, the design of the last academy stays
-- [ ] A hard reload flashes nothing
-- [ ] Tabbing through the sign-in form: the focus is visible everywhere
-- [ ] At 375 px width the page doesn't scroll horizontally
-- [ ] `npm run build`: the CSS is a few dozen kilobytes, not several hundred
+**Symptoms and causes:** [Troubleshooting → Styling](../lookup/troubleshooting.md#styling)
 
 ## In the reference
 

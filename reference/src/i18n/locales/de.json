@@ -2,13 +2,13 @@
   "_name": "Deutsch",
   "app": {
     "name": "Galactic Gradebook",
-    "tagline": "Ausbildungsakten der Galaxis · vier Akademien, ein Zugang"
+    "tagline": "Vier Akademien, eine Anmeldung"
   },
   "nav": {
-    "training": "Ausbildung",
     "myAssessments": "Meine Bewertungen",
     "signOut": "Abmelden",
-    "language": "Sprache"
+    "language": "Sprache",
+    "greeting": "Hallo {name}"
   },
   "login": {
     "title": "Anmelden",
@@ -18,7 +18,6 @@
     "password": "Passwort",
     "submit": "Anmelden",
     "failed": "Benutzername oder Passwort ist falsch.",
-    "greeting": "Hallo {name}",
     "chooseAcademy": "Akademie wählen — das Erscheinungsbild wechselt sofort",
     "showAccounts": "Zugänge von {academy} anzeigen",
     "accountsTitle": "Zugänge — {academy}",
@@ -28,14 +27,15 @@
     "resetConfirm": "Alle eingetragenen Bewertungen werden auf den Auslieferungszustand zurückgesetzt. Fortfahren?"
   },
   "lecturer": {
-    "openCount": "Offen",
-    "openHintNone": "Alles bewertet",
+    "open": "Offen",
+    "openHintNone": "alles bewertet",
     "openHintSome": "noch nicht vollständig bewertet",
     "overallAverage": "Gesamtdurchschnitt",
-    "chooseSubject": "Auswählen, um Bewertungen für {students} einzutragen.",
+    "chooseSubject": "Auswählen, um Bewertungen einzutragen.",
     "edit": "Bearbeiten",
     "assess": "Bewerten",
-    "entryTitle": "Bewertungen eintragen",
+    "backToSubjects": "← Alle {subjects}",
+    "entryTitle": "Noten eintragen",
     "entrySubtitle": "Werte von 1 bis 5. Leeres Feld = noch nicht bewertet.",
     "fillRandom": "Zufällig ausfüllen",
     "clear": "Leeren",
@@ -47,50 +47,61 @@
     "assessmentFor": "Bewertung für {name}"
   },
   "student": {
-    "signedInAs": "{role} · {academy} · Akte {number}",
-    "average": "Durchschnitt",
+    "signedInAs": "{role} · {academy}",
     "averageHint": "über alle bewerteten {subjects}",
     "assessedSubjects": "Bewertete {subjects}",
     "myTitle": "Meine Bewertungen",
-    "mySubtitle": "Auswählen, um den Vergleich mit den anderen {students} zu sehen.",
+    "mySubtitle": "Auswählen, um dich mit den anderen {students} zu vergleichen.",
     "emptyTitle": "Noch keine Bewertungen",
-    "emptyBody": "Sobald {lecturer} bewertet, erscheint es hier.",
+    "emptyBody": "Sobald etwas eingetragen ist, erscheint es hier.",
     "compare": "Vergleich",
+    "backToMine": "← Meine Bewertungen",
     "myAssessment": "Meine Bewertung",
-    "cohortAverage": "Durchschnitt",
     "rank": "Platzierung",
-    "rankValue": "{position}. von {total}",
-    "rankHint": "bei gleicher Bewertung geteilt",
+    "rankValue": "{position} von {total}",
+    "rankHint": "bei gleicher Note geteilt",
     "compareTitle": "Vergleich",
     "compareSubtitle": "Verteilung aller Bewertungen unter den {students} – anonym.",
     "compareEmptyTitle": "Hier wurde noch nicht bewertet",
     "compareEmptyBody": "Der Vergleich erscheint, sobald Bewertungen vorliegen.",
-    "ownBarNote": "Der umrandete Balken enthält deine eigene Bewertung. Alle Angaben sind anonym."
+    "ownBarNote": "Der umrandete Balken enthält deine eigene Note. Alle Angaben sind anonym.",
+    "barLabel": "Note {grade} ({label}): {count} von {total}"
   },
   "grades": {
     "notAssessed": "noch nicht bewertet",
+    "notAssessedTitle": "Noch nicht bewertet",
     "assessed": "Bewertet",
+    "average": "Durchschnitt",
     "passed": "Bestanden",
     "onlyOneToFive": "nur 1–5",
-    "notAssessedShort": "Noch nicht bewertet"
+    "labels": {
+      "1": "sehr gut",
+      "2": "gut",
+      "3": "befriedigend",
+      "4": "ausreichend",
+      "5": "nicht ausreichend"
+    }
   },
   "table": {
     "semester": "Semester",
     "progress": "Fortschritt",
-    "value": "Wert",
+    "grade": "Note",
     "rating": "Bewertung",
-    "matriculation": "Matrikelnummer",
+    "matriculation": "Matrikelnr.",
     "action": "Aktion"
+  },
+  "subject": {
+    "meta": "{shortName} · {semester}. Semester · {ects} ECTS",
+    "metaShort": "{shortName} · {ects} ECTS"
   },
   "common": {
     "close": "Schließen",
-    "back": "Zurück",
     "notFoundTitle": "Seite nicht gefunden",
     "notFoundBody": "Diese Adresse gibt es hier nicht.",
     "toStart": "Zur Startseite",
     "subjectNotFound": "{subject} nicht gefunden",
-    "subjectNotFoundBody": "Es gibt hier nichts mit der ID «{id}».",
-    "toSubjects": "Zur Übersicht",
+    "subjectNotFoundBody": "Hier gibt es nichts mit der ID «{id}».",
+    "toSubjects": "Zurück zur Übersicht",
     "toMyAssessments": "Zu meinen Bewertungen"
   },
   "academies": {

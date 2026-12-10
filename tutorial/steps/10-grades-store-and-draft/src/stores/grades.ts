@@ -1,0 +1,70 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { createGradeBook, students, subjects } from '@/data/seed'
+import { isGrade } from '@/lib/grades'
+import type { Grade, StudentId, SubjectId } from '@/types/domain'
+
+/**
+ * The grade book as shared state: list and form read from the same place,
+ * so a save in the form shows up in the list without any syncing by hand.
+ */
+export const useGradesStore = defineStore('grades', () => {
+  const book = ref(createGradeBook())
+
+  /** All grades of a subject, in roster order. */
+  function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
+    const row = book.value[subjectId] ?? {}
+    return students.map((student) => row[student.id] ?? null)
+  }
+
+  /** The same data as an object - for the draft in the form. */
+  function gradeMapForSubject(subjectId: SubjectId): Record<StudentId, Grade | null> {
+    const row = book.value[subjectId] ?? {}
+    // A shallow copy: the caller must not mutate the store by accident.
+    // Without it, every keystroke in the form would land in the store
+    // directly - and "discard" would be impossible.
+    return Object.fromEntries(students.map((student) => [student.id, row[student.id] ?? null]))
+  }
+
+  function gradeOf(subjectId: SubjectId, studentId: StudentId): Grade | null {
+    return book.value[subjectId]?.[studentId] ?? null
+  }
+
+  /**
+   * Takes over a complete draft for one subject.
+   *
+   * Deliberately *one* call instead of many single setters: the form works on
+   * a local draft and commits only on save. Exactly one write - and from
+   * chapter 12 on, exactly one localStorage write.
+   */
+  function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
+    const row: Record<StudentId, Grade | null> = {}
+
+    for (const student of students) {
+      const value = draft[student.id]
+      // Whatever the form put in there: only a valid grade gets in.
+      row[student.id] = isGrade(value) ? value : null
+    }
+
+    book.value = { ...book.value, [subjectId]: row }
+  }
+
+  /** Subject ID -> number of grades already assigned. For the progress column. */
+  const gradedCountBySubject = computed<Record<SubjectId, number>>(() =>
+    Object.fromEntries(
+      subjects.map((subject) => [
+        subject.id,
+        gradesForSubject(subject.id).filter((grade) => grade !== null).length,
+      ]),
+    ),
+  )
+
+  return {
+    book,
+    gradedCountBySubject,
+    gradesForSubject,
+    gradeMapForSubject,
+    gradeOf,
+    saveSubject,
+  }
+})

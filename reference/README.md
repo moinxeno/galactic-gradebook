@@ -5,7 +5,7 @@
 The finished, running app that goes with the [tutorial](../tutorial/README.md). It is meant as
 a **reference**: when your own rebuild gets stuck, you look here to see how it was solved.
 
-Vue 3 (Composition API) · TypeScript · Vite · Vue Router · Pinia · Tailwind CSS 4 · Vitest.
+Vue 3 (Composition API) · TypeScript · Vite · Vue Router · Pinia · Tailwind CSS 4 · vue-i18n · Vitest.
 No database, no backend — the data is hard-coded, changes end up in `localStorage`.
 
 ## What the app does
@@ -14,7 +14,7 @@ Four academies share one application — Jedi, Sith, Empire, Rebels. Each has it
 trainees, subjects, terminology, grade labels and its own visual identity.
 
 - **Lecturers** see the subjects of **their** academy with progress and enter grades from 1–5
-  for their 10 trainees. *Fill randomly* fills every field; nothing is stored until you press
+  for their 10 trainees. *Fill at random* fills every field; nothing is stored until you press
   *Save*.
 - **Trainees** see their own grades including the average, plus the **anonymous comparison**
   per subject: the distribution within their own year, their own grade highlighted.
@@ -128,7 +128,7 @@ src/
   composables/        useLocalStorage<T>, useGradeStats, useRandomGrades, useAcademyTheme,
                       useLocale, useAcademyLabels
   i18n/               setup with glob discovery, locales/de.json, locales/en.json
-  components/base/    generic building blocks: Button, Card, Dialog, Input, Select, Table, Badge
+  components/base/    generic building blocks: Button, Card, Dialog, Input, Table, Badge, EmptyState
   components/         domain-specific: GradeInput, GradeBadge, chart, crest, banner
   router/index.ts     routes, typed `meta`, role guard
   views/              one page each, split into lecturer/ and student/
@@ -141,7 +141,7 @@ Four decisions that explain the rest:
    be swapped for a real backend without touching a single view.
 2. **The academy is a data dimension, not a check.** An `academyId` on person and subject is
    enough — `GradeBook` stays two levels deep, because the subject already fixes the academy.
-3. **The draft in the grading form is local, not in the store.** That's why *Fill randomly*
+3. **The draft in the grading form is local, not in the store.** That's why *Fill at random*
    changes no data yet — only *Save* writes.
 4. **Theming hangs off one attribute.** `data-academy` on `<html>` redefines the same CSS
    custom properties; no component knows an academy. The initial value sits in `index.html`
@@ -165,6 +165,6 @@ Four decisions that explain the rest:
   On `false` (rootful) there is no user-namespace mapping — the `uid_map` is `0 0 4294967295`,
   and Podman ignores `keep-id`. If your machine runs **rootless** and files created in the
   container aren't owned by you on the host, add `"runArgs": ["--userns=keep-id"]`.
-- A fresh `npm install` of the Vue template can abort with `ERESOLVE` (`oxlint` against
-  `eslint-plugin-oxlint`). Here both are pinned to the same minor version in `package.json`.
-  `npm install --legacy-peer-deps` fixes it too, but then skips the check for **all** packages.
+- `oxlint` and `eslint-plugin-oxlint` are kept on the same minor version in `package.json`.
+  When they drift apart, `npm install` can abort with `ERESOLVE`. `npm install
+  --legacy-peer-deps` gets past it too, but then skips the check for **all** packages.

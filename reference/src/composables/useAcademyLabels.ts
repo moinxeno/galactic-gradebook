@@ -3,11 +3,11 @@ import { useI18n } from 'vue-i18n'
 import { GRADES, type AcademyId, type Grade } from '@/types/domain'
 
 /**
- * Die Begriffe einer Akademie in der aktuellen Sprache.
+ * An academy's terms in the current language.
  *
- * Buendelt die Schluesselketten an einer Stelle, damit in den Views nicht
- * ueberall `t('academies.' + id + '.studentLabel')` steht - das waere
- * fehleranfaellig und beim Umbenennen kaum zu finden.
+ * Bundles the key paths in one place, so the views don't say
+ * `t('academies.' + id + '.studentLabel')` everywhere - error-prone, and hard
+ * to find when renaming.
  */
 export function useAcademyLabels(academyId: MaybeRefOrGetter<AcademyId | null | undefined>) {
   const { t } = useI18n()
@@ -17,7 +17,7 @@ export function useAcademyLabels(academyId: MaybeRefOrGetter<AcademyId | null | 
     return id === null || id === undefined ? null : `academies.${id}`
   })
 
-  /** Uebersetzt, oder ein leerer String solange keine Akademie feststeht. */
+  /** Translated, or an empty string while there is no academy. */
   const key = (suffix: string) => (base.value === null ? '' : t(`${base.value}.${suffix}`))
 
   return {
@@ -27,19 +27,19 @@ export function useAcademyLabels(academyId: MaybeRefOrGetter<AcademyId | null | 
     lecturerLabel: computed(() => key('lecturerLabel')),
 
     /**
-     * Singular oder Plural, je nach Anzahl.
+     * Singular or plural, depending on the count.
      *
-     * DAS ist der Grund fuer vue-i18n. Vorher entstand der Plural durch
-     * Anhaengen von "e" - das ergab "Lehree" und "Ausbildungsfache". Die
-     * Sprachdatei schreibt "Lehre | Lehren", und die Regel welche Form bei
-     * welcher Anzahl gilt, kennt die Bibliothek je Sprache.
+     * THIS is why vue-i18n is here. Until now the plural came from appending
+     * "s" - which gave "Classs", and in German it would be worse. The locale
+     * file says "Class | Classes", and the library knows per language which
+     * form applies to which count.
      */
     studentLabel: (count: number) =>
       base.value === null ? '' : t(`${base.value}.studentLabel`, count),
     subjectLabel: (count: number) =>
       base.value === null ? '' : t(`${base.value}.subjectLabel`, count),
 
-    /** Die fuenf Notenbezeichnungen als fertige Tabelle fuer `gradeLabel()`. */
+    /** The five grade labels as a ready table for `gradeLabel()`. */
     gradeLabels: computed<Record<Grade, string>>(
       () =>
         Object.fromEntries(GRADES.map((grade) => [grade, key(`gradeLabels.${grade}`)])) as Record<

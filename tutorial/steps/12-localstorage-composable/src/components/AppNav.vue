@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { storeToRefs } from 'pinia'
+import { RouterLink } from 'vue-router'
+import { signOut } from '@/router'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+
+// storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+// the value once, and the navigation would never update.
+const { currentUser } = storeToRefs(auth)
+</script>
+
+<template>
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-3xl items-center gap-6 px-8 py-3">
+      <RouterLink :to="{ name: 'home' }" class="font-semibold text-slate-800">
+        Galactic Gradebook
+      </RouterLink>
+
+      <div v-if="currentUser" class="ml-auto flex items-center gap-3">
+        <span class="text-sm text-slate-500">Hello {{ currentUser.firstName }}</span>
+        <button
+          type="button"
+          class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+          @click="signOut"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+</template>
