@@ -26,15 +26,50 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 13` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 13 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Ergänze `gradesForStudent(studentId)` im Store.** Die Funktion liefert jedes Fach zusammen mit der
    Note dieser Person. Gib dem Ergebnis einen benannten Typ:
 
+   Erweitere in `src/stores/grades.ts` den Typ-Import und ergänze den Typ über dem Store:
+
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
+   import type { Grade, GradeBook, StudentId, Subject, SubjectId } from '@/types/domain'
+   ```
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
+   ```ts
+   /** One grade per subject - the view a trainee has of themselves. */
    export interface StudentGradeRow {
      subject: Subject
      grade: Grade | null
    }
+   ```
+
+   Ergänze dann die Funktion selbst neben `gradeOf` und nimm sie in das `return` des Stores auf:
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
+   ```ts
+     /** Every subject with this trainee's grade. */
+     function gradesForStudent(studentId: StudentId): StudentGradeRow[] {
+       return subjects.map((subject) => ({
+         subject,
+         grade: book.value[subject.id]?.[studentId] ?? null,
+       }))
+     }
+   ```
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
+   ```ts
+       gradesForSubject,
+       gradeMapForSubject,
+       gradesForStudent,
+       gradeOf,
    ```
 
    Ein benannter Typ ist klarer als ein anonymes Objekt, denn die View verwendet ihn in `v-for`, und wer
@@ -45,26 +80,119 @@ flowchart TD
    [Kapitel 09](09-router-guards.md) Lernende auf die Seite für unbekannte Adressen geschickt. Nun kann sie
    für beide Rollen ein sinnvolles Ziel liefern:
 
-   <!-- example -->
+   Ergänze in `src/router/index.ts` die Route vor dem Catch-all und ändere `homeRouteFor`:
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/router/index.ts -->
    ```ts
-   return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
+       {
+         path: '/student/grades',
+         name: 'student-dashboard',
+         component: () => import('@/views/student/DashboardView.vue'),
+         meta: { role: 'student' },
+       },
+   ```
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/router/index.ts -->
+   ```ts
+   /** Where a role lands after signing in. */
+   function homeRouteFor(role: Role) {
+     return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
+   }
    ```
 
 3. **Nimm die Person aus dem Store, nicht aus der URL.** Das ist die wichtigste Entscheidung des
    Kapitels:
 
+   Lege `src/views/student/DashboardView.vue` an. Die Datei enthält schon die Kennzahlen und den leeren Zustand aus den Schritten 4 und 5, tippe also alles jetzt ab und lies danach weiter:
+
    <!-- from: tutorial/steps/13-trainee-dashboard/src/views/student/DashboardView.vue -->
-   ```ts
+   ```vue
+   <script setup lang="ts">
+   import { computed } from 'vue'
+   import { storeToRefs } from 'pinia'
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
+   import { average, formatAverage, gradedCount } from '@/lib/grades'
+   import EmptyState from '@/components/EmptyState.vue'
+   import GradeBadge from '@/components/GradeBadge.vue'
+   import StatTile from '@/components/StatTile.vue'
+
+   const auth = useAuthStore()
+   const gradesStore = useGradesStore()
+   const { currentUser } = storeToRefs(auth)
+
+   /**
+    * Every subject with your own grade. The person comes from the store, NOT
+    * from the URL: with /student/grades/:studentId a foreign ID in the address
+    * bar could read someone else's grades.
+    *
+    * `currentUser` can be `null` in theory - the route guard rules that out in
+    * practice, but the compiler doesn't know that, so the case is handled.
+    */
    const rows = computed(() => {
      const user = currentUser.value
      if (user === null) return []
      return gradesStore.gradesForStudent(user.id)
    })
+
+   const ownGrades = computed(() => rows.value.map((row) => row.grade))
+   const graded = computed(() => gradedCount(ownGrades.value))
+   </script>
+
+   <template>
+     <div class="space-y-6">
+       <h2 v-if="currentUser" class="text-2xl font-semibold">Hello {{ currentUser.firstName }}</h2>
+
+       <div class="grid gap-4 sm:grid-cols-3">
+         <StatTile
+           label="Average"
+           :value="formatAverage(average(ownGrades))"
+           hint="across all assessed subjects"
+         />
+         <StatTile label="Assessed subjects" :value="`${graded} / ${rows.length}`" />
+         <StatTile label="Open" :value="String(rows.length - graded)" />
+       </div>
+
+       <div class="rounded-lg border border-slate-200 bg-white">
+         <!-- An empty table looks like a bug. Say what's going on instead. -->
+         <EmptyState
+           v-if="graded === 0"
+           title="No assessments yet"
+           description="Once your instructor records something, it shows up here."
+         />
+
+         <table v-else class="w-full text-left text-sm">
+           <thead class="border-b border-slate-300 text-slate-500">
+             <tr>
+               <th class="px-4 py-2 font-medium">Subject</th>
+               <th class="px-4 py-2 font-medium">Semester</th>
+               <th class="px-4 py-2 font-medium">Grade</th>
+             </tr>
+           </thead>
+           <tbody class="divide-y divide-slate-200">
+             <tr v-for="row in rows" :key="row.subject.id">
+               <td class="px-4 py-3">
+                 <div class="font-medium">{{ row.subject.name }}</div>
+                 <div class="text-xs text-slate-500">
+                   {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+                 </div>
+               </td>
+               <td class="px-4 py-3 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+               <td class="px-4 py-3"><GradeBadge :grade="row.grade" /></td>
+             </tr>
+           </tbody>
+         </table>
+       </div>
+     </div>
+   </template>
    ```
 
    Hieße die Route stattdessen `/student/grades/:studentId`, könnte jeder die ID einer anderen Person in die
-   Adresszeile tippen und deren Noten lesen. Was nie aus der URL kommt, lässt sich auch nicht über sie
-   manipulieren.
+   Adresszeile tippen und deren Noten lesen. Was nie aus der URL kommt, lässt sich auch nicht über sie manipulieren.
+
+   **Probier's aus:** Melde dich als lernende Person an (Benutzername und Passwort sind der kleingeschriebene
+   Nachname, zum Beispiel `tano`) und tippe `/lecturer/subjects` in die Adressleiste. Der Guard aus
+   [Kapitel 09](09-router-guards.md) schickt dich sofort auf deine eigene Seite zurück.
 
    Theoretisch kann `currentUser` den Wert `null` haben. Praktisch schließt der Guard das aus, aber das
    kann der Compiler nicht wissen. Behandle den Fall deshalb richtig, statt ihn mit `!` zum Schweigen zu
@@ -76,12 +204,56 @@ flowchart TD
 
 5. **Lege `components/EmptyState.vue` an** für den Fall, dass noch nichts bewertet ist. Die Komponente
    nimmt einen `title`, eine optionale `description` und einen Default-Slot für eine Aktion. Eine leere
-   Tabelle sieht nach einem Fehler aus, ein Satz, der die Lage erklärt, dagegen nicht.
+   Tabelle sieht nach einem Fehler aus, ein Satz, der die Lage erklärt, dagegen nicht:
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/components/EmptyState.vue -->
+   ```vue
+   <script setup lang="ts">
+   defineProps<{
+     title: string
+     description?: string
+   }>()
+   </script>
+
+   <template>
+     <div class="px-4 py-12 text-center">
+       <p class="text-sm font-medium text-slate-800">{{ title }}</p>
+       <p v-if="description" class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+         {{ description }}
+       </p>
+       <!-- Room for an action, e.g. a link back. Empty if nobody fills it. -->
+       <div class="mt-4">
+         <slot />
+       </div>
+     </div>
+   </template>
+   ```
 
 6. **Lass `AppNav` die Rolle berücksichtigen.** Ergänze einen `RouterLink`, dessen Ziel von `isLecturer`
    aus dem Auth-Store abhängt, sodass Lehrende *Subjects* sehen und Lernende *My assessments*. Gestalte den
    Link mit `active-class`, solange seine Route aktiv ist. Der Router setzt und entfernt diese Klasse für
-   dich, du musst also nicht selbst Buch führen.
+   dich, du musst also nicht selbst Buch führen:
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/components/AppNav.vue -->
+   ```ts
+   // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+   // the value once, and the navigation would never update.
+   const { currentUser, isLecturer } = storeToRefs(auth)
+   ```
+
+   <!-- from: tutorial/steps/13-trainee-dashboard/src/components/AppNav.vue -->
+   ```vue
+         <!-- One link per role. `active-class` applies while the route matches. -->
+         <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
+           <RouterLink
+             :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
+             class="rounded px-3 py-1.5 text-slate-600 hover:bg-slate-100"
+             active-class="bg-slate-100 font-medium text-slate-900"
+           >
+             {{ isLecturer ? 'Subjects' : 'My assessments' }}
+           </RouterLink>
+         </nav>
+   ```
 
 ### Feinschliff
 

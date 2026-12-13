@@ -269,7 +269,7 @@ function checkSnippets(file, page, report) {
 //
 // Chapters are listed here while they are being reworked; `--coverage` reports the
 // gaps of all the others without failing.
-const COVERAGE_ENFORCED = new Set(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'])
+const COVERAGE_ENFORCED = new Set(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14'])
 
 const FILE_LANGS = {
   '.vue': 'vue',

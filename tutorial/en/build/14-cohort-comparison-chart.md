@@ -27,11 +27,67 @@ flowchart TD
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 14` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 14 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **First add three small functions to `lib/grades.ts`.** `isPassing(grade)` answers whether a grade
    counts as passed (a 5 does not), `passRate(grades)` returns a percentage or `null`, and
    `gradeLabel(grade, labels?)` turns a grade into words, using a neutral default table from
    `1: 'very good'` to `5: 'insufficient'`. The optional second parameter prepares
-   [chapter 15](15-four-academies.md), in which every academy brings its own wording.
+   [chapter 15](15-four-academies.md), in which every academy brings its own wording. Change `src/lib/grades.ts` like this:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/lib/grades.ts -->
+   ```ts
+   export type GradeDistribution = Record<Grade, number>
+
+   /** Neutral labels - they apply as long as no academy is involved. */
+   const DEFAULT_GRADE_LABELS: Record<Grade, string> = {
+     1: 'very good',
+     2: 'good',
+     3: 'satisfactory',
+     4: 'sufficient',
+     5: 'insufficient',
+   }
+
+   …
+   }
+
+   /**
+    * The label for a grade. The second parameter is optional - chapter 15 passes
+    * in a table per academy. The function stays pure: it knows no academy, it
+    * only gets handed a table.
+    */
+   export function gradeLabel(
+     grade: Grade,
+     labels: Record<Grade, string> = DEFAULT_GRADE_LABELS,
+   ): string {
+     return labels[grade]
+   }
+
+   …
+   }
+
+   /** A 5 counts as failed, everything else as passed. */
+   export function isPassing(grade: Grade): boolean {
+     return grade <= 4
+   }
+
+   …
+   export function gradedCount(grades: readonly (Grade | null)[]): number {
+     return grades.reduce<number>((count, grade) => (grade === null ? count : count + 1), 0)
+   }
+
+   /** Pass rate in percent (0-100), `null` without assigned grades. */
+   export function passRate(grades: readonly (Grade | null)[]): number | null {
+     const given = grades.filter((grade): grade is Grade => grade !== null)
+     if (given.length === 0) return null
+
+     return (given.filter(isPassing).length / given.length) * 100
+   }
+   ```
 
 2. **Create `composables/useGradeStats.ts`.** It returns the key figures as a bundle of `computed`
    values: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` and
@@ -39,9 +95,40 @@ flowchart TD
 
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/composables/useGradeStats.ts -->
    ```ts
+   import { computed, toValue, type MaybeRefOrGetter } from 'vue'
+   import { average, distribution, gradedCount, passRate } from '@/lib/grades'
+   import type { Grade } from '@/types/domain'
+
+   /**
+    * Bundles the metrics for a list of grades as `computed`s.
+    *
+    * `MaybeRefOrGetter<T>` is the usual signature for composable inputs: you may
+    * pass a plain value, a `ref` or a function. `toValue()` unwraps all three.
+    * That keeps reactivity intact - with `(grades: Grade[])` as the parameter,
+    * the value would be frozen at call time and the stats would never update.
+    */
    export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade | null)[]>) {
      const grades = computed(() => toValue(source))
-     …
+
+     return {
+       grades,
+       /** Number of grades actually assigned. */
+       count: computed(() => gradedCount(grades.value)),
+       /** Total number of places, including the ones not assessed yet. */
+       total: computed(() => grades.value.length),
+       /** Average, or `null` when nothing has been assessed yet. */
+       average: computed(() => average(grades.value)),
+       /** How often each grade 1..5 occurs. */
+       distribution: computed(() => distribution(grades.value)),
+       /** Pass rate in percent, or `null`. */
+       passRate: computed(() => passRate(grades.value)),
+       /** Tallest bar in the chart - the basis for scaling. */
+       peak: computed(() => Math.max(...Object.values(distribution(grades.value)), 1)),
+       isEmpty: computed(() => gradedCount(grades.value) === 0),
+       isComplete: computed(
+         () => grades.value.length > 0 && gradedCount(grades.value) === grades.value.length,
+       ),
+     }
    }
    ```
 
@@ -54,9 +141,96 @@ flowchart TD
    *Passed* tile, and in the assessment form. In the form, pass it the values of the **draft**, so that
    the figures update while the instructor types and not only after saving:
 
-   <!-- example -->
-   ```ts
+   In `src/views/lecturer/GradeEntryView.vue`:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/views/lecturer/GradeEntryView.vue -->
+   ```vue
+   import { students, subjects } from '@/data/seed'
+   import { useGradesStore } from '@/stores/grades'
+   import { formatAverage } from '@/lib/grades'
+   import { GRADES, type Grade, type StudentId } from '@/types/domain'
+   import { useGradeStats } from '@/composables/useGradeStats'
+   …
+   const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
+
+   // The metrics follow the DRAFT, not the store: they update as you type.
    const stats = useGradeStats(draftGrades)
+
+   …
+       </div>
+
+       <div class="grid gap-4 sm:grid-cols-3">
+         <StatTile label="Assessed" :value="`${stats.count.value} / ${stats.total.value}`" />
+         <StatTile label="Average" :value="formatAverage(stats.average.value)" />
+         <StatTile
+           label="Passed"
+           :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
+         />
+       </div>
+   …
+       <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+         <span v-for="grade in GRADES" :key="grade">
+           {{ grade }}: {{ stats.distribution.value[grade] }}×
+         </span>
+   ```
+
+   In `src/views/student/DashboardView.vue`, which also receives the *Rating* column and the *Compare* link of step 4:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/views/student/DashboardView.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { computed } from 'vue'
+   import { RouterLink } from 'vue-router'
+   import { storeToRefs } from 'pinia'
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
+   import { useGradeStats } from '@/composables/useGradeStats'
+   import { formatAverage, gradeLabel } from '@/lib/grades'
+   …
+
+   const ownGrades = computed(() => rows.value.map((row) => row.grade))
+   const stats = useGradeStats(ownGrades)
+   </script>
+   …
+         <StatTile
+           label="Average"
+           :value="formatAverage(stats.average.value)"
+           hint="across all assessed subjects"
+         />
+         <StatTile label="Assessed subjects" :value="`${stats.count.value} / ${stats.total.value}`" />
+         <StatTile
+           label="Passed"
+           :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
+         />
+       </div>
+   …
+         <!-- An empty table looks like a bug. Say what's going on instead. -->
+         <EmptyState
+           v-if="stats.isEmpty.value"
+   …
+               <th class="px-4 py-2 font-medium">Semester</th>
+               <th class="px-4 py-2 font-medium">Grade</th>
+               <th class="px-4 py-2 font-medium">Rating</th>
+               <th class="px-4 py-2"><span class="sr-only">Action</span></th>
+             </tr>
+           </thead>
+           <tbody class="divide-y divide-slate-200">
+             <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
+   …
+               <td class="px-4 py-3 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+               <td class="px-4 py-3"><GradeBadge :grade="row.grade" /></td>
+               <td class="px-4 py-3 text-slate-500">
+                 {{ row.grade === null ? 'not assessed yet' : gradeLabel(row.grade) }}
+               </td>
+               <td class="px-4 py-3 text-right">
+                 <RouterLink
+                   :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
+                   class="font-medium text-sky-700 hover:underline"
+                 >
+                   Compare
+                 </RouterLink>
+               </td>
+             </tr>
    ```
 
    The subject list stays as it is. It needs one average for **each row** inside a `map`, and a
@@ -65,7 +239,137 @@ flowchart TD
 
 4. **Create `views/student/SubjectMirrorView.vue`** under `/student/grades/:subjectId`, with the name
    `student-subject` and `props: true`. In the dashboard, add a *Rating* column that shows
-   `gradeLabel(row.grade)` and a *Compare* link in each row that leads to this page.
+   `gradeLabel(row.grade)` and a *Compare* link in each row that leads to this page. Add the route in `src/router/index.ts`:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/router/index.ts -->
+   ```ts
+       },
+       {
+         path: '/student/grades/:subjectId',
+         name: 'student-subject',
+         props: true,
+         component: () => import('@/views/student/SubjectMirrorView.vue'),
+         meta: { role: 'student' },
+       },
+       {
+   ```
+
+   The view with the rank tile of step 8 and the chart of step 6:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/views/student/SubjectMirrorView.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { computed } from 'vue'
+   import { RouterLink } from 'vue-router'
+   import { storeToRefs } from 'pinia'
+   import { subjects } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
+   import { useGradeStats } from '@/composables/useGradeStats'
+   import { formatAverage, gradeLabel } from '@/lib/grades'
+   import EmptyState from '@/components/EmptyState.vue'
+   import GradeBadge from '@/components/GradeBadge.vue'
+   import GradeDistributionChart from '@/components/GradeDistributionChart.vue'
+   import StatTile from '@/components/StatTile.vue'
+
+   const props = defineProps<{ subjectId: string }>()
+
+   const auth = useAuthStore()
+   const gradesStore = useGradesStore()
+   const { currentUser } = storeToRefs(auth)
+
+   /** The ID comes from the URL - `undefined` means: no such subject. */
+   const subject = computed(() => subjects.find((entry) => entry.id === props.subjectId))
+
+   /**
+    * The comparison contains ONLY the grades - no names, no attribution.
+    * What the view never receives, it can't display by accident.
+    */
+   const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
+   const stats = useGradeStats(classGrades)
+
+   const ownGrade = computed(() => {
+     const user = currentUser.value
+     if (user === null) return null
+     return gradesStore.gradeOf(props.subjectId, user.id)
+   })
+
+   /** How many cohort grades are better than your own? That gives the rank. */
+   const rank = computed(() => {
+     const own = ownGrade.value
+     if (own === null) return null
+
+     const better = classGrades.value.filter((grade) => grade !== null && grade < own).length
+     return { position: better + 1, of: stats.count.value }
+   })
+   </script>
+
+   <template>
+     <div v-if="subject === undefined" class="rounded-lg border border-slate-200 bg-white">
+       <EmptyState
+         title="Subject not found"
+         :description="`There is no subject with the ID «${subjectId}».`"
+       >
+         <RouterLink
+           :to="{ name: 'student-dashboard' }"
+           class="text-sm font-medium text-sky-700 hover:underline"
+         >
+           To my assessments
+         </RouterLink>
+       </EmptyState>
+     </div>
+
+     <div v-else class="space-y-6">
+       <div>
+         <RouterLink
+           :to="{ name: 'student-dashboard' }"
+           class="text-sm text-slate-500 hover:underline"
+         >
+           ← My assessments
+         </RouterLink>
+         <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
+         <p class="text-sm text-slate-500">
+           {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+         </p>
+       </div>
+
+       <div class="grid gap-4 sm:grid-cols-4">
+         <div class="rounded-lg border border-slate-200 bg-white p-4">
+           <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">My assessment</p>
+           <div class="mt-2 flex items-center gap-3">
+             <GradeBadge :grade="ownGrade" highlight />
+             <span class="text-sm text-slate-500">
+               {{ ownGrade === null ? 'not assessed yet' : gradeLabel(ownGrade) }}
+             </span>
+           </div>
+         </div>
+         <StatTile label="Average" :value="formatAverage(stats.average.value)" />
+         <StatTile label="Assessed" :value="`${stats.count.value} / ${stats.total.value}`" />
+         <StatTile
+           label="Rank"
+           :value="rank === null ? '–' : `${rank.position} of ${rank.of}`"
+           hint="shared on equal grades"
+         />
+       </div>
+
+       <section class="rounded-lg border border-slate-200 bg-white p-6">
+         <h3 class="font-semibold">Comparison</h3>
+         <p class="mb-6 text-sm text-slate-500">Distribution of all assessments – anonymous.</p>
+
+         <EmptyState
+           v-if="stats.isEmpty.value"
+           title="Nothing assessed here yet"
+           description="The comparison appears once there are assessments."
+         />
+         <GradeDistributionChart
+           v-else
+           :distribution="stats.distribution.value"
+           :own-grade="ownGrade"
+         />
+       </section>
+     </div>
+   </template>
+   ```
 
 5. **Keep it anonymous by never handing the view the names.**
 
@@ -88,8 +392,98 @@ flowchart TD
    <div :style="{ height: `${(count / peak) * 100}%` }" />
    ```
 
-   A chart conveys nothing to a screen reader by itself, so give every bar an `aria-label` that names the
-   grade and its count.
+   A chart conveys nothing to a screen reader by itself, so give every bar an `aria-label` that names the grade and its count. The whole component:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { computed } from 'vue'
+   import { GRADES, type Grade } from '@/types/domain'
+   import { gradeLabel, type GradeDistribution } from '@/lib/grades'
+
+   /**
+    * The cohort comparison as a bar chart - deliberately without a chart
+    * library. Five bars whose height is a percentage are plain CSS; a library
+    * for that would be ~100 kB nobody needs.
+    */
+   const { distribution, ownGrade = null } = defineProps<{
+     distribution: GradeDistribution
+     ownGrade?: Grade | null
+   }>()
+
+   // Tailwind can't find class names assembled at runtime (`bg-${color}-500`
+   // would simply not be in the finished CSS). Hence a written-out mapping.
+   const BAR_CLASSES: Record<Grade, string> = {
+     1: 'bg-emerald-500',
+     2: 'bg-lime-500',
+     3: 'bg-amber-400',
+     4: 'bg-orange-500',
+     5: 'bg-red-500',
+   }
+
+   const total = computed(() => Object.values(distribution).reduce((sum, count) => sum + count, 0))
+
+   /** Tallest bar - everything scales to it, so the tallest is always 100 %. */
+   const peak = computed(() => Math.max(...Object.values(distribution), 1))
+
+   const bars = computed(() =>
+     GRADES.map((grade) => ({
+       grade,
+       count: distribution[grade],
+       heightPercent: (distribution[grade] / peak.value) * 100,
+       share: total.value === 0 ? 0 : Math.round((distribution[grade] / total.value) * 100),
+       isOwn: grade === ownGrade,
+     })),
+   )
+   </script>
+
+   <template>
+     <div>
+       <div class="flex items-end gap-2 sm:gap-4">
+         <div v-for="bar in bars" :key="bar.grade" class="flex flex-1 flex-col items-center gap-2">
+           <span class="text-xs font-medium text-slate-500 tabular-nums">{{ bar.count }}</span>
+
+           <!--
+             This "track" needs a FIXED height (h-36). A percentage height always
+             refers to the parent's height - if that is `auto`, the browser has
+             nothing to measure against and the bar stays invisible. That's why
+             the labels sit outside the track: otherwise they would count towards
+             the reference height and 100 % would overflow.
+           -->
+           <div class="flex h-36 w-full items-end">
+             <!-- Inline :style is right here: the value is computed. Classes for everything else. -->
+             <div
+               class="w-full rounded-t-md transition-[height] duration-300"
+               :class="[
+                 BAR_CLASSES[bar.grade],
+                 bar.count === 0 && 'opacity-25',
+                 bar.isOwn && 'ring-2 ring-slate-900',
+               ]"
+               :style="{ height: `${Math.max(bar.heightPercent, 2)}%` }"
+               role="img"
+               :aria-label="`Grade ${bar.grade} (${gradeLabel(bar.grade)}): ${bar.count} of ${total}`"
+             />
+           </div>
+
+           <span
+             class="text-sm font-semibold tabular-nums"
+             :class="bar.isOwn ? 'text-sky-700' : 'text-slate-500'"
+           >
+             {{ bar.grade }}
+           </span>
+           <span class="text-xs text-slate-500 tabular-nums">{{ bar.share }} %</span>
+         </div>
+       </div>
+
+       <p v-if="ownGrade !== null" class="mt-4 text-xs text-slate-500">
+         The outlined bar contains your own grade. Everything here is anonymous.
+       </p>
+     </div>
+   </template>
+   ```
+
+   **Try it:** remove `h-36` from the track of the bars and look at the chart. The bars vanish, because a
+   percentage height needs a parent with a known height. Put `h-36` back afterwards.
 
 7. **Highlight the trainee's own grade.** `GradeBadge` gets an optional `highlight` prop and a `title`
    with the label of the grade. Destructure the props so that you can give `highlight` a default value:
@@ -100,7 +494,38 @@ flowchart TD
    ```
 
    The badge still uses its scoped CSS from [chapter 02](02-first-component.md). When `highlight` is
-   set, it adds a class `.highlight` that draws an outline.
+   set, it adds a class `.highlight` that draws an outline:
+
+   <!-- from: tutorial/steps/14-cohort-comparison-chart/src/components/GradeBadge.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { computed } from 'vue'
+   import { formatGrade, gradeLabel } from '@/lib/grades'
+   import type { Grade } from '@/types/domain'
+
+   // Destructuring props with a default: `highlight` is `false` unless set.
+   const { grade, highlight = false } = defineProps<{
+     grade: Grade | null
+     highlight?: boolean
+   }>()
+
+   const title = computed(() => (grade === null ? 'Not assessed yet' : gradeLabel(grade)))
+   </script>
+
+   <template>
+     <span class="badge" :class="{ highlight }" :title="title">{{ formatGrade(grade) }}</span>
+   </template>
+   …
+     background: #e2e8f0;
+     font-variant-numeric: tabular-nums;
+   }
+
+   .highlight {
+     outline: 2px solid #0369a1;
+     outline-offset: 2px;
+     font-weight: 600;
+   }
+   ```
 
 8. **Add a tile for the rank:** the number of grades in the cohort that are better than your own, plus
    one. People with the same grade share a rank, and the `hint` of the tile should say so.
