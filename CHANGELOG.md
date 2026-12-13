@@ -7,10 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Chapters you can type along.** Chapters 05 and 10 now show every line their snapshot adds, step
-  by step with the file and the place, plus "Try it" experiments (the other chapters follow).
-  `scripts/check-docs.mjs` checks this (new rule 12, `<!-- copy: … -->` marker for data files;
-  `--coverage` lists the gaps of the chapters not converted yet).
+- **Chapters you can type along.** Chapters 01 to 21 now show every line their snapshot adds, step
+  by step with the file and the place, plus a hint to `scripts/compare.sh` and "Try it" experiments.
+  Only pure data (the four academies' master data, the language files, the crests) is marked
+  "copy it". `scripts/check-docs.mjs` checks this (new rule 12, `<!-- copy: … -->` marker).
 - **`scripts/compare.sh <chapter>`**: opens every file of your project that differs from the
   chapter's snapshot in VS Code's diff editor; `--list` and `--copy <file>` for the other two cases.
 - Changed files in "Code at the end of this chapter" are shown as a diff of the whole file

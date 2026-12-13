@@ -79,10 +79,8 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
     line that `tutorial/steps/N` adds or changes compared with `N−1`, in `from:` blocks of that file,
     each step saying which file and where. Only files that are pure data or boilerplate (long seed
     lists, locale JSON) may instead be marked `<!-- copy: tutorial/steps/N-…/path -->`, and the text
-    then says "copy it". `check-docs.mjs` enforces this for the chapters listed in
-    `COVERAGE_ENFORCED` (chapter 00, the create-vite scaffold, is exempt); `node scripts/check-docs.mjs
-    --coverage` lists the gaps of all others. When a snapshot changes, the chapter's blocks change
-    with it. The code blocks are the same in `tutorial/en/` and `tutorial/de/`. Every chapter closes
+    then says "copy it". `check-docs.mjs` enforces this for every chapter except 00, the create-vite
+    scaffold. When a snapshot changes, the chapter's blocks change with it. The code blocks are the same in `tutorial/en/` and `tutorial/de/`. Every chapter closes
     with 1–2 "Try it" experiments, and notes `scripts/compare.sh NN` for when the app doesn't match.
 
 ## Working here

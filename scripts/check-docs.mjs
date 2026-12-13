@@ -3,8 +3,6 @@
 //
 //   node scripts/check-docs.mjs            every check, every language
 //   node scripts/check-docs.mjs --lang en  only one language
-//   node scripts/check-docs.mjs --coverage also list, per build chapter, the lines of its
-//                                           snapshot that the text does not show (see 4.)
 //
 // 1. Snippets. Every code block in a language listed in CODE_LANGS carries an
 //    invisible marker on the line above it:
@@ -21,7 +19,7 @@
 //
 // 4. Coverage. A build chapter shows everything its snapshot adds or changes
 //    (`from:` blocks), or marks a file with <!-- copy: path --> ("copy, don't type").
-//    Only chapters in COVERAGE_ENFORCED fail; --coverage reports the others.
+//    Chapter 00, the create-vite scaffold, is exempt.
 //
 // Generated listings are skipped - scripts/listings.mjs --check covers them.
 // Only Node built-ins, no dependencies: runs on the host and in the container.
@@ -266,10 +264,6 @@ function checkSnippets(file, page, report) {
 //   <!-- copy: tutorial/steps/05-subject-list/src/data/seed.ts -->
 // somewhere in the text, which says "copy this file from the snapshot, don't type it"
 // (seed data, translations, long boilerplate).
-//
-// Chapters are listed here while they are being reworked; `--coverage` reports the
-// gaps of all the others without failing.
-const COVERAGE_ENFORCED = new Set(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'])
 
 const FILE_LANGS = {
   '.vue': 'vue',
@@ -307,12 +301,10 @@ function codeFilesOf(dir, base = dir) {
   return out.sort()
 }
 
-function checkCoverage(file, page, report, showAll) {
+function checkCoverage(file, page, report) {
   const snapshots = chapterSnapshots(file)
   // Chapter 00 is the create-vite scaffold.
   if (!snapshots || snapshots.prev === null) return
-  const enforced = COVERAGE_ENFORCED.has(snapshots.number)
-  if (!enforced && !showAll) return
 
   const own = snapshots.own
   const copies = new Map()
@@ -323,12 +315,8 @@ function checkCoverage(file, page, report, showAll) {
   const blocksOf = (path) =>
     page.blocks.filter((block) => block.above === `<!-- from: ${path} -->` && CODE_LANGS.has(block.lang))
 
-  const say = enforced
-    ? report
-    : (line, message) => console.log(`${relative(ROOT, file)}:${line}  ${message}`)
+  const say = report
   const used = new Set()
-  let missingLines = 0
-  let addedLines = 0
 
   for (const rel of codeFilesOf(own)) {
     const path = `${own}${rel}`
@@ -340,7 +328,6 @@ function checkCoverage(file, page, report, showAll) {
       .map((entry) => entry.b)
       .filter((index) => !isPunctuation(now[index]) && !now[index].includes('…'))
     if (added.length === 0) continue
-    addedLines += added.length
 
     if (copies.has(path)) {
       used.add(path)
@@ -367,7 +354,6 @@ function checkCoverage(file, page, report, showAll) {
     }
     const missing = added.filter((index) => !shown.has(index))
     if (missing.length === 0) continue
-    missingLines += missing.length
     const raw = codeLines(readFileSync(join(ROOT, path), 'utf8'), lang, true)
     say(
       1,
@@ -382,9 +368,6 @@ function checkCoverage(file, page, report, showAll) {
     } else if (!used.has(path)) {
       say(line, `copy: marker for a file that this chapter does not change: ${path}`)
     }
-  }
-  if (!enforced) {
-    console.log(`${relative(ROOT, file)}  ${missingLines} of ${addedLines} new or changed lines not shown`)
   }
 }
 
@@ -566,7 +549,7 @@ function main() {
     }
     if (tutorial) {
       checkSnippets(file, page, report)
-      checkCoverage(file, page, report, args.includes('--coverage'))
+      checkCoverage(file, page, report)
       checkPaths(page, report)
       checkFacts(page, report, seen)
     }
