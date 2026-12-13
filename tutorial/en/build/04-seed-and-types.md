@@ -43,7 +43,7 @@ flowchart TD
    have to declare it in two places, because two different tools read your imports. The first is
    `vite.config.ts`, since Vite resolves the imports when it serves and bundles your code:
 
-     Add the import and the alias:
+   Add the import and the alias:
 
    <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
    ```ts

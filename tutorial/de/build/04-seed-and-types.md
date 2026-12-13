@@ -43,7 +43,7 @@ flowchart TD
    an zwei Stellen deklarieren, weil zwei verschiedene Werkzeuge deine Imports lesen. Die erste ist
    `vite.config.ts`, denn Vite löst die Imports auf, wenn es deinen Code ausliefert und bündelt:
 
-     Ergänze den Import und den Alias:
+   Ergänze den Import und den Alias:
 
    <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
    ```ts
