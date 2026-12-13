@@ -49,6 +49,7 @@ flowchart TD
 
      `vitest.config.ts`:
 
+     **★ `vitest.config.ts`** — neue Datei
      <!-- from: tutorial/steps/19-tests-vitest/vitest.config.ts -->
      ```ts
      import { fileURLToPath } from 'node:url'
@@ -74,8 +75,11 @@ flowchart TD
 
      `tsconfig.node.json`:
 
+     **✎ `tsconfig.node.json`** — geändert
      <!-- from: tutorial/steps/19-tests-vitest/tsconfig.node.json -->
      ```json
+         "noUnusedParameters": true,
+         "erasableSyntaxOnly": true,
          "noFallthroughCasesInSwitch": true
        },
        "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.ts"]
@@ -87,6 +91,7 @@ flowchart TD
 
      `tsconfig.vitest.json`:
 
+     **★ `tsconfig.vitest.json`** — neue Datei
      <!-- from: tutorial/steps/19-tests-vitest/tsconfig.vitest.json -->
      ```json
      {
@@ -108,8 +113,11 @@ flowchart TD
 
      `tsconfig.json`:
 
+     **✎ `tsconfig.json`** — geändert
      <!-- from: tutorial/steps/19-tests-vitest/tsconfig.json -->
      ```json
+     {
+       "files": [],
        "references": [
          { "path": "./tsconfig.app.json" },
          { "path": "./tsconfig.node.json" },
@@ -119,8 +127,11 @@ flowchart TD
 
      `tsconfig.app.json`:
 
+     **✎ `tsconfig.app.json`** — geändert
      <!-- from: tutorial/steps/19-tests-vitest/tsconfig.app.json -->
      ```json
+         /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
+         "paths": {
            "@/*": ["./src/*"]
          }
        },
@@ -136,12 +147,19 @@ flowchart TD
 
      `eslint.config.ts`:
 
+     **✎ `eslint.config.ts`** — geändert
      <!-- from: tutorial/steps/19-tests-vitest/eslint.config.ts -->
      ```ts
+     import { globalIgnores } from 'eslint/config'
      import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
      import pluginVue from 'eslint-plugin-vue'
      import pluginVitest from '@vitest/eslint-plugin'
      …
+         files: ['**/*.{vue,ts,mts,tsx}'],
+       },
+
+       globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+
        ...pluginVue.configs['flat/essential'],
        vueTsConfigs.recommended,
 
@@ -154,6 +172,7 @@ flowchart TD
 
      `.oxlintrc.json`:
 
+     **✎ `.oxlintrc.json`** — geändert
      <!-- from: tutorial/steps/19-tests-vitest/.oxlintrc.json -->
      ```json
      {
@@ -164,8 +183,10 @@ flowchart TD
 
      `.gitignore`:
 
+     **✎ `.gitignore`** — geändert
      <!-- from: tutorial/steps/19-tests-vitest/.gitignore -->
      ```gitignore
+     # Editor directories and files
      .vscode/*
      !.vscode/extensions.json
      .idea
@@ -198,6 +219,7 @@ flowchart TD
 
    Schreibe die Tests neben den Code. Zuerst `src/lib/__tests__/grades.spec.ts`:
 
+   **★ `src/lib/__tests__/grades.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/lib/__tests__/grades.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -307,6 +329,7 @@ flowchart TD
 
    dann `src/lib/__tests__/strings.spec.ts`:
 
+   **★ `src/lib/__tests__/strings.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/lib/__tests__/strings.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -347,6 +370,7 @@ flowchart TD
 
    und `src/lib/__tests__/collection.spec.ts`:
 
+   **★ `src/lib/__tests__/collection.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/lib/__tests__/collection.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -402,6 +426,7 @@ flowchart TD
 
    Composables, die nur `computed` verwenden, verhalten sich wie reine Funktionen, deshalb ist `src/composables/__tests__/useGradeStats.spec.ts` genauso kurz:
 
+   **★ `src/composables/__tests__/useGradeStats.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/composables/__tests__/useGradeStats.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -468,6 +493,7 @@ flowchart TD
    Konstante, wie in [Kapitel 04](04-seed-and-types.md) entschieden. Gute Testfälle sind eine erfolgreiche
    Anmeldung, ein falsches Passwort (ein Fehler wird gesetzt, und niemand ist angemeldet), ein unbekannter Benutzername (**dieselbe** Meldung) und das Abmelden. In `src/stores/__tests__/auth.spec.ts`:
 
+   **★ `src/stores/__tests__/auth.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/stores/__tests__/auth.spec.ts -->
    ```ts
    import { beforeEach, describe, expect, it } from 'vitest'
@@ -579,6 +605,7 @@ flowchart TD
    aus einer anderen Akademie, und `createGradeBook()` trägt nie Sith-Lernende in ein Jedi-Fach ein. Diese
    Regel bricht beim Umbauen am ehesten aus Versehen. In `src/data/__tests__/academies.spec.ts`:
 
+   **★ `src/data/__tests__/academies.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/data/__tests__/academies.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -712,6 +739,7 @@ flowchart TD
 
    Das Theme-Composable aus [Kapitel 18](18-academy-themes.md) bekommt einen Test in `src/composables/__tests__/useAcademyTheme.spec.ts`:
 
+   **★ `src/composables/__tests__/useAcademyTheme.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/composables/__tests__/useAcademyTheme.spec.ts -->
    ```ts
    import { beforeEach, describe, expect, it } from 'vitest'
@@ -820,6 +848,7 @@ flowchart TD
    in der Testumgebung und nicht in der Komponente. Produktivcode sollte keinen Ballast für ein Problem
    tragen, das nur Tests haben:
 
+   **★ `vitest.setup.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/vitest.setup.ts -->
    ```ts
    /**
@@ -850,6 +879,7 @@ flowchart TD
 
    Die drei Tests, zuerst `src/components/__tests__/GradeInput.spec.ts`:
 
+   **★ `src/components/__tests__/GradeInput.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/components/__tests__/GradeInput.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -924,6 +954,7 @@ flowchart TD
 
    `src/components/__tests__/BaseDialog.spec.ts`:
 
+   **★ `src/components/__tests__/BaseDialog.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/components/__tests__/BaseDialog.spec.ts -->
    ```ts
    import { describe, expect, it } from 'vitest'
@@ -1000,6 +1031,7 @@ flowchart TD
 
    Und `src/views/__tests__/GradeEntryView.spec.ts`:
 
+   **★ `src/views/__tests__/GradeEntryView.spec.ts`** — neue Datei
    <!-- from: tutorial/steps/19-tests-vitest/src/views/__tests__/GradeEntryView.spec.ts -->
    ```ts
    import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

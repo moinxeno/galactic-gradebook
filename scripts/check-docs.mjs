@@ -234,7 +234,18 @@ export function allowedForBuild(file) {
 
 function checkSnippets(file, page, report) {
   const allowed = allowedForBuild(file)
+  const lines = readFileSync(file, 'utf8').split('\n')
+  const labelled = allowed !== null && !basename(file).startsWith('00-')
   for (const block of page.blocks) {
+    // Build chapters name the file above each quoted block:
+    //   **✎ `src/App.vue`** — changed
+    //   <!-- from: tutorial/steps/05-…/src/App.vue -->
+    if (labelled && /^<!-- from: \S+ -->$/.test(block.above) && CODE_LANGS.has(block.lang)) {
+      const path = block.above.match(/^<!-- from: (\S+) -->$/)[1]
+      const label = (lines[block.line - 3] ?? '').match(/^(?:\s*>)*\s*\*\*[★✎·] `([^`]+)`\*\*/)
+      if (!label) report(block.line, `no file label above the block (expected **✎ \`path\`**): ${path}`)
+      else if (!path.endsWith('/' + label[1])) report(block.line, `file label \`${label[1]}\` does not match ${path}`)
+    }
     if (!CODE_LANGS.has(block.lang)) continue
     if (block.above === '<!-- example -->') continue
     const from = block.above.match(/^<!-- from: (\S+) -->$/)

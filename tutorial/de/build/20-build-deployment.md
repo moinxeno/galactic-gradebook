@@ -32,8 +32,11 @@ flowchart LR
 1. **Teile das Build-Skript auf.** create-vite hat dir `"build": "vue-tsc -b && vite build"` gegeben, das
    erst die Typen prüft und dann baut, eines nach dem anderen. Ersetze es durch zwei Skripte:
 
+   **✎ `package.json`** — geändert
    <!-- from: tutorial/steps/20-build-deployment/package.json -->
    ```json
+     "scripts": {
+       "dev": "vite",
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
    ```
@@ -56,6 +59,7 @@ flowchart LR
 
    `Containerfile`:
 
+   **★ `Containerfile`** — neue Datei
    <!-- from: tutorial/steps/20-build-deployment/Containerfile -->
    ```dockerfile
    # A multi-stage build: the heavy Node image builds, the lean nginx image serves.
@@ -81,6 +85,7 @@ flowchart LR
 
    `.containerignore`:
 
+   **★ `.containerignore`** — neue Datei
    <!-- from: tutorial/steps/20-build-deployment/.containerignore -->
    ```gitignore
    node_modules
@@ -96,6 +101,7 @@ flowchart LR
 
    `nginx.conf`:
 
+   **★ `nginx.conf`** — neue Datei
    <!-- from: tutorial/steps/20-build-deployment/nginx.conf -->
    ```nginx
    server {
@@ -147,6 +153,7 @@ flowchart LR
    Pipeline soll fehlschlagen, statt still durchzulaufen. Der Workflow ist für GitHub geschrieben. Andere
    Plattformen sehen anders aus, führen aber dieselben Befehle aus. `.github/workflows/ci.yml`:
 
+   **★ `.github/workflows/ci.yml`** — neue Datei
    <!-- from: tutorial/steps/20-build-deployment/.github/workflows/ci.yml -->
    ```yaml
    # Runs the same checks as your machine on every push and pull request.

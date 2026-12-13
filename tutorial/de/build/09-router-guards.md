@@ -54,6 +54,7 @@ flowchart TD
 
    Öffne `src/router/index.ts` und ändere den Anfang der Datei:
 
+   **✎ `src/router/index.ts`** — geändert
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
    import { createRouter, createWebHistory } from 'vue-router'
@@ -77,8 +78,14 @@ flowchart TD
 
 2. **Setze `meta` an den Routen.** `/login` bekommt `public: true`, und die Routen der Lehrenden bekommen `role: 'lecturer'`. Die Route `/` leitet jetzt auf `login` um. Die vollständige Liste der Routen sieht so aus; die letzte Route gehört zu Schritt 7:
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+       /** Only reachable for this role. */
+       role?: Role
+     }
+   }
+
    const router = createRouter({
      // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
      history: createWebHistory(import.meta.env.BASE_URL),
@@ -128,8 +135,13 @@ flowchart TD
 
    Schreibe unter den Router den Guard:
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+     // There are no trainee views yet - chapter 13 adds them.
+     return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
+   }
+
    /**
     * One global guard instead of `beforeEnter` per route: the rule ("signed in,
     * with the right role") applies to everything. Repeat it per route, and the
@@ -172,8 +184,15 @@ flowchart TD
    auch `LoginView` brauchen diese Antwort. Für Lernende gibt es noch keine Views, sie landen deshalb
    vorerst auf der Seite für unbekannte Adressen. [Kapitel 13](13-trainee-dashboard.md) behebt das. Setze die Funktion über den Guard und die Exporte ganz ans Ende der Datei:
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+         component: () => import('@/views/NotFoundView.vue'),
+         meta: { public: true },
+       },
+     ],
+   })
+
    /** Where a role lands after signing in. */
    function homeRouteFor(role: Role) {
      // There are no trainee views yet - chapter 13 adds them.
@@ -181,8 +200,15 @@ flowchart TD
    }
    ```
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+       return homeRouteFor(role)
+     }
+
+     return true
+   })
+
    export default router
    export { homeRouteFor }
    ```
@@ -194,6 +220,7 @@ flowchart TD
 
    Ändere `src/views/LoginView.vue`:
 
+   **✎ `src/views/LoginView.vue`** — geändert
    <!-- from: tutorial/steps/09-router-guards/src/views/LoginView.vue -->
    ```ts
    <script setup lang="ts">
@@ -208,6 +235,8 @@ flowchart TD
    const router = useRouter()
    const route = useRoute()
    …
+     if (!auth.login(username.value, password.value)) {
+       password.value = ''
        return
      }
 
@@ -245,6 +274,7 @@ flowchart TD
 7. **Ergänze eine Route für unbekannte Adressen** mit `path: '/:pathMatch(.*)*'` und
    `meta: { public: true }`, damit eine vertippte Adresse eine hilfreiche Seite zeigt statt einer leeren. Die Route selbst steht in der Liste aus Schritt 2. Lege die View `src/views/NotFoundView.vue` an:
 
+   **★ `src/views/NotFoundView.vue`** — neue Datei
    <!-- from: tutorial/steps/09-router-guards/src/views/NotFoundView.vue -->
    ```vue
    <script setup lang="ts">
@@ -270,6 +300,7 @@ flowchart TD
    umzieht. `App.vue` wird damit zu einem Rahmen mit `<AppNav />` oben und einem `<main>` mit
    `<RouterView />` darunter:
 
+   **★ `src/components/AppNav.vue`** — neue Datei
    <!-- from: tutorial/steps/09-router-guards/src/components/AppNav.vue -->
    ```vue
    <script setup lang="ts">
@@ -314,6 +345,7 @@ flowchart TD
 
    Und `src/App.vue`:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/09-router-guards/src/App.vue -->
    ```vue
    <script setup lang="ts">

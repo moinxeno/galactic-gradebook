@@ -40,8 +40,12 @@ template are both rewritten). Type the code yourself; the text says why it looks
    the view. Instead of writing a comparison with two stages, you can build a single sort key. In
    `src/data/seed.ts`, replace the line `export const subjects = …` with this:
 
+   **✎ `src/data/seed.ts`** — changed
    <!-- from: tutorial/steps/05-subject-list/src/data/seed.ts -->
    ```ts
+   /** Alphabetical by last name. The prefilled grades below follow this order. */
+   export const students = [...STUDENTS].sort((a, b) => a.lastName.localeCompare(b.lastName, 'en'))
+
    /**
     * By semester, and within a semester by number. One sort key instead of a
     * two-step comparator: the semester dominates, because its contribution
@@ -70,8 +74,10 @@ template are both rewritten). Type the code yourself; the text says why it looks
    list. It is the single line from chapter 04, now turned into a function because the table needs it
    for every subject:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed, ref } from 'vue'
    import { createGradeBook, students, subjects } from '@/data/seed'
    import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
@@ -91,8 +97,13 @@ template are both rewritten). Type the code yourself; the text says why it looks
    Calculate these values once in a `computed` instead of in the template, where the calculation
    would run again every time the page is drawn:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+   function gradesOf(subjectId: SubjectId) {
+     return students.map((student) => book.value[subjectId]?.[student.id] ?? null)
+   }
+
    /**
     * A row is more than a subject: it carries progress and average along with
     * it. That enrichment belongs in a `computed`, not in the template - there it
@@ -121,8 +132,15 @@ template are both rewritten). Type the code yourself; the text says why it looks
    yet fully assessed and the overall average. For the last one, `flatMap` is the right tool, because
    it combines the grades of all subjects into one list, to which you can then apply `average`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+         isComplete: graded === students.length,
+         average: average(grades),
+       }
+     }),
+   )
+
    const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
 
    // flatMap: one list of every grade across every subject, then one average.
@@ -133,8 +151,12 @@ template are both rewritten). Type the code yourself; the text says why it looks
    shows the grades of the chosen subject together with a button that leads back. Add this at the end
    of the script, above `</script>`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+   // flatMap: one list of every grade across every subject, then one average.
+   const totalAverage = computed(() => average(subjects.flatMap((subject) => gradesOf(subject.id))))
+
    // The selection lives in a ref. A reload forgets it - chapter 06 fixes that.
    const selectedId = ref<SubjectId | null>(null)
 
@@ -149,8 +171,13 @@ template are both rewritten). Type the code yourself; the text says why it looks
    `<thead>` and `<tbody>`, because this *is* tabular data and screen readers can then announce rows
    and columns properly. Each row needs `:key="row.subject.id"`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```vue
+   const selected = computed(() => subjects.find((subject) => subject.id === selectedId.value))
+   const selectedGrades = computed(() => (selectedId.value === null ? [] : gradesOf(selectedId.value)))
+   </script>
+
    <template>
      <main class="mx-auto max-w-3xl space-y-6 p-8">
        <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
@@ -216,8 +243,19 @@ template are both rewritten). Type the code yourself; the text says why it looks
    `<main>`, add the second branch. It shows the grades of the chosen subject, one line per trainee,
    and under them how often each grade occurs:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```vue
+                   @click="selectedId = row.subject.id"
+                 >
+                   {{ row.isComplete ? 'Edit' : 'Assess' }}
+                 </button>
+               </td>
+             </tr>
+           </tbody>
+         </table>
+       </template>
+
        <!-- One subject -->
        <template v-else>
          <div>

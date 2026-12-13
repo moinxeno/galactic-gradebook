@@ -34,6 +34,7 @@ flowchart TD
 1. **Start with the signature.** The type parameter `T` makes the composable work with any kind of
    value, and the type of the result follows from the fallback value that you pass in:
 
+   **★ `src/composables/useLocalStorage.ts`** — new file
    <!-- from: tutorial/steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
    ```ts
    export function useLocalStorage<T>(
@@ -61,6 +62,7 @@ flowchart TD
 
    Put together, the file `src/composables/useLocalStorage.ts` looks like this:
 
+   **★ `src/composables/useLocalStorage.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
    ```ts
    import { ref, watch, type Ref } from 'vue'
@@ -122,6 +124,7 @@ flowchart TD
 4. **Use it in the `auth` store.** `currentUserId` becomes a `useLocalStorage` value. Notice that we
    still store **only the ID**, and `currentUser` is still derived from it. Otherwise outdated data about a person could remain in storage. In `src/stores/auth.ts`:
 
+   **✎ `src/stores/auth.ts`** — changed
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
    ```ts
    import { computed, ref } from 'vue'
@@ -134,8 +137,20 @@ flowchart TD
    const SESSION_KEY = 'gradebook.session'
    ```
 
+   **✎ `src/stores/auth.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
    ```ts
+   const SESSION_KEY = 'gradebook.session'
+
+   /**
+    * Setup store: the function is shaped like a `<script setup>`.
+    * `ref` -> state, `computed` -> getters, plain functions -> actions.
+    * Whatever you return at the end is visible from outside.
+    *
+    * CAUTION - this is NOT real authentication. Username and password are both
+    * the last name, and the check runs in the browser. A learning exercise; real
+    * sign-in happens server-side against hashed passwords.
+    */
    export const useAuthStore = defineStore('auth', () => {
      /** Only the ID gets persisted, not the whole user object. */
      const currentUserId = useLocalStorage<string | null>(SESSION_KEY, null)
@@ -151,6 +166,7 @@ flowchart TD
 
    In `src/stores/grades.ts`, the grade book now comes from the composable. First the imports at the top, then the beginning of the store:
 
+   **✎ `src/stores/grades.ts`** — changed
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
    import { computed } from 'vue'
@@ -163,8 +179,15 @@ flowchart TD
    const GRADES_KEY = 'gradebook.grades'
    ```
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
+   const GRADES_KEY = 'gradebook.grades'
+
+   /**
+    * The grade book as shared state: list and form read from the same place,
+    * so a save in the form shows up in the list without any syncing by hand.
+    */
    export const useGradesStore = defineStore('grades', () => {
      /**
       * The grade book, mirrored into localStorage. The third parameter merges
@@ -181,8 +204,14 @@ flowchart TD
    that the person is new, so the value from the sample data is used. A stored `null` means that someone
    deliberately cleared the grade, so it must stay `null`. Write `mergeWithSeed` below the store, at the end of the file:
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
+       saveSubject,
+       resetAll,
+     }
+   })
+
    /**
     * Merges stored data with the current seed.
     * The seed provides the structure (which subjects, which students), the
@@ -224,8 +253,15 @@ flowchart TD
    `book.value = createGradeBook()`) and a modest link on the sign-in screen that asks for confirmation
    with `window.confirm`. Without it, you could never return to a clean starting state while you are developing:
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
+         row[student.id] = isGrade(value) ? value : null
+       }
+
+       book.value = { ...book.value, [subjectId]: row }
+     }
+
      /** Back to the shipped state. */
      function resetAll(): void {
        book.value = createGradeBook()
@@ -234,8 +270,11 @@ flowchart TD
 
    Add `resetAll` to the `return` of the store:
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
+     return {
+       book,
        gradedCountBySubject,
        gradesForSubject,
        gradeMapForSubject,
@@ -247,8 +286,13 @@ flowchart TD
 
    Then change `src/views/LoginView.vue`:
 
+   **✎ `src/views/LoginView.vue`** — changed
    <!-- from: tutorial/steps/12-localstorage-composable/src/views/LoginView.vue -->
    ```vue
+   <script setup lang="ts">
+   import { ref } from 'vue'
+   import { useRoute, useRouter } from 'vue-router'
+   import { storeToRefs } from 'pinia'
    import { accessEntries } from '@/data/seed'
    import { useAuthStore } from '@/stores/auth'
    import { useGradesStore } from '@/stores/grades'
@@ -257,6 +301,8 @@ flowchart TD
    const auth = useAuthStore()
    const gradesStore = useGradesStore()
    …
+     password.value = login
+     auth.clearError()
      accountsOpen.value = false
    }
 
@@ -268,6 +314,11 @@ flowchart TD
    }
    </script>
    …
+                 {{ entry.isLecturer ? `${entry.name} (instructor)` : entry.name }}
+               </span>
+               <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
+             </button>
+           </li>
          </ul>
        </div>
 

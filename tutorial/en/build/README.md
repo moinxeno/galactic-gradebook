@@ -44,6 +44,13 @@ You learn most by typing and experimenting, so a chapter works in three steps, i
    `scripts/compare.sh 07 --copy src/App.vue` copies a single file from the snapshot into your
    project. See [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
+**How to read a code block.** Above every block, in bold, is the file it belongs to, with the mark
+from the file tree at the end of the chapter: **★** means you create the file, **✎** that you change
+an existing one. The first mention in a chapter adds "new file" or "changed"; further blocks of the
+same file carry just the path. A ✎ block is not only new lines: what is already in your file shows
+you the **place**, and you type what is missing or different. A line `…` stands for code you leave
+as it is.
+
 The **Code at the end of this chapter** listing is for checking when you're done, or for looking
 up a file in full.
 

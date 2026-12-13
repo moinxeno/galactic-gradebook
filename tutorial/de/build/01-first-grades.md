@@ -32,11 +32,17 @@ flowchart TD
 > nicht weiterkommst, kopierst du mit `scripts/compare.sh 01 --copy src/App.vue` eine einzelne
 > Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
 
+> **So liest du die Codeblöcke.** Die fette Zeile über jedem Block nennt seine Datei: ★ neu,
+> ✎ geändert. Was schon in deiner Datei steht, zeigt dir die Stelle; `…` steht für Code, den du
+> stehen lässt. Mehr dazu in der [Kapitelübersicht](README.md#snapshots-der-code-nach-jedem-kapitel).
+
 1. **Schreibe den Zustand.** Wir beginnen mit den Daten, weil alles Weitere auf der Seite daraus
    berechnet wird. Lege im Block `<script setup>` von `App.vue` einen `ref` an, der acht Noten enthält:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed, ref, watch } from 'vue'
 
    // Hardcoded. Where the numbers really come from is chapter 04.
@@ -54,8 +60,12 @@ flowchart TD
    Statt sie in eigenen Variablen abzulegen, die wir dann von Hand aktuell halten müssten, beschreiben
    wir, wie sie berechnet werden, und überlassen Vue den Rest. Genau das leistet `computed`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+   const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
+
+   // Derived values are computed, never stored: they follow `grades` on their own.
    const average = computed(() => {
      if (grades.value.length === 0) return null
      const sum = grades.value.reduce((a, b) => a + b, 0)
@@ -80,8 +90,15 @@ flowchart TD
 
 3. **Zeige die Werte an.** Jetzt, wo es die Werte gibt, kannst du sie darstellen. Das Template braucht eine Überschrift, den Durchschnitt, die Notenliste und die Verteilung. Schreibe es unter `</script>`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```vue
+     (count, previous) => {
+       console.log(`grades: ${previous} -> ${count}`)
+     },
+   )
+   </script>
+
    <template>
      <main class="mx-auto max-w-3xl space-y-6 p-8">
        <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
@@ -128,8 +145,13 @@ flowchart TD
    also gib ihr eine Möglichkeit, sich zu ändern. Das Template oben hat bereits einen Button mit der Beschriftung *Add a 3*. Sein Klick-Handler
    `addThree` ruft `grades.value.push(3)` auf. Schreibe die Funktion im Script, unter `distribution`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+     for (const grade of grades.value) counts[grade] += 1
+     return counts
+   })
+
    function addThree() {
      grades.value.push(3)
    }
@@ -146,8 +168,13 @@ flowchart TD
    sich ein Wert ändert, zum Beispiel Daten speichern oder eine Meldung protokollieren. Dafür ist `watch`
    da. Ergänze einen, der die Anzahl der Noten in die Konsole schreibt:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+     grades.value.push(3)
+   }
+
+   // Not needed by the app - it is here so you see once when a watcher fires.
    watch(
      () => grades.value.length,
      (count, previous) => {
@@ -175,8 +202,10 @@ flowchart TD
    Wir verwenden `-D`, weil dieses Werkzeug nur für die Entwicklung da ist; deine Nutzenden brauchen es
    nie. Um das Plugin zu aktivieren, öffne `vite.config.ts` und ergänze den Import und das Plugin:
 
+   **✎ `vite.config.ts`** — geändert
    <!-- from: tutorial/steps/01-first-grades/vite.config.ts -->
    ```ts
+   import tailwindcss from '@tailwindcss/vite'
    import vue from '@vitejs/plugin-vue'
    import { defineConfig } from 'vite'
    import vueDevTools from 'vite-plugin-vue-devtools'

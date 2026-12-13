@@ -35,8 +35,13 @@ flowchart TD
 1. **Write `parseGrade` in `lib/grades.ts`.** The text from a field can mean three different things,
    and keeping them apart is the key to the whole component:
 
+   **✎ `src/lib/grades.ts`** — changed
    <!-- from: tutorial/steps/11-grade-input/src/lib/grades.ts -->
    ```ts
+   export function isGrade(value: unknown): value is Grade {
+     return typeof value === 'number' && GRADES.includes(value as Grade)
+   }
+
    /**
     * Parses form input into a grade.
     * Empty input -> `null` (= not assessed). Invalid input -> `undefined`.
@@ -62,6 +67,7 @@ flowchart TD
    wants a `Grade | null`. The component therefore keeps its own `ref` for the text and translates in
    both directions:
 
+   **★ `src/components/GradeInput.vue`** — new file
    <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
    ```vue
    <script setup lang="ts">
@@ -174,6 +180,7 @@ flowchart TD
 
    Open `src/views/lecturer/GradeEntryView.vue`. At the top of the script, import the component and what you need from `vue-router`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — changed
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    <script setup lang="ts">
@@ -190,6 +197,7 @@ flowchart TD
 
    In the template, the plain input in the row of each student becomes the component:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
            <GradeInput
@@ -208,6 +216,7 @@ flowchart TD
    from it, one grade after the other, until it reaches zero. Each grade is then chosen with exactly the
    probability of its weight. Write the file like this:
 
+   **★ `src/composables/useRandomGrades.ts`** — new file
    <!-- from: tutorial/steps/11-grade-input/src/composables/useRandomGrades.ts -->
    ```ts
    import { GRADES, type Grade, type StudentId } from '@/types/domain'
@@ -255,16 +264,26 @@ flowchart TD
 
    In the script of `GradeEntryView.vue`, fetch the function below `gradesStore`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   // Comes from the route (`props: true` in the router).
+   const props = defineProps<{ subjectId: string }>()
+
    const gradesStore = useGradesStore()
    const { randomGradesFor } = useRandomGrades()
    ```
 
    and use it like this:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+     students.some(
+       (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+     ),
+   )
+
    function fillRandom() {
      // One new object instead of ten single assignments: one assignment, one
      // render. And it fills the draft, not the store - you see the result first.
@@ -278,8 +297,13 @@ flowchart TD
 
    Add a button labelled *Fill at random* next to the other three:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+         <StatTile label="Assessed" :value="`${gradedCount(draftGrades)} / ${students.length}`" />
+         <StatTile label="Average" :value="formatAverage(average(draftGrades))" />
+       </div>
+
        <div class="flex flex-wrap items-center gap-2">
          <button
            type="button"
@@ -303,8 +327,13 @@ flowchart TD
 
    Write both guards at the end of the script of `GradeEntryView.vue`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   function clearAll() {
+     draft.value = Object.fromEntries(students.map((student) => [student.id, null]))
+   }
+
    function save() {
      gradesStore.saveSubject(props.subjectId, draft.value)
      savedAt.value = new Date()
@@ -335,14 +364,19 @@ flowchart TD
    [chapter 15](15-four-academies.md), it would not even notice the unsaved changes. The order has to
    be the other way round: leave first, sign out second. Add this to `router/index.ts`:
 
+   **✎ `src/router/index.ts`** — changed
    <!-- from: tutorial/steps/11-grade-input/src/router/index.ts -->
    ```ts
+     // There are no trainee views yet - chapter 13 adds them.
+     return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
    }
 
    /** True while `signOut()` is navigating; the guard below reads it. */
    let signingOut = false
 
    …
+     // The store may only be fetched *inside* the guard - when this module is
+     // imported, the Pinia instance doesn't exist yet.
      const auth = useAuthStore()
 
      // Signing out. A view's own leave guard has run before this one, with the
@@ -353,6 +387,10 @@ flowchart TD
      }
 
    …
+       return homeRouteFor(role)
+     }
+
+     return true
    })
 
    /**
@@ -378,6 +416,7 @@ flowchart TD
    signed-in person from `login` straight back to their start page. In `AppNav`, the button now calls
    `signOut`, and `handleLogout` and `useRouter` are no longer needed:
 
+   **✎ `src/components/AppNav.vue`** — changed
    <!-- from: tutorial/steps/11-grade-input/src/components/AppNav.vue -->
    ```vue
    <script setup lang="ts">
@@ -393,6 +432,8 @@ flowchart TD
    const { currentUser } = storeToRefs(auth)
    </script>
    …
+           <span class="text-sm text-slate-500">Hello {{ currentUser.firstName }}</span>
+           <button
              type="button"
              class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
              @click="signOut"

@@ -40,6 +40,7 @@ flowchart TD
    einer CSS Custom Property **als auch** zu einem Satz von Utility-Klassen. `--color-grade-1` gibt dir
    zum Beispiel `bg-grade-1`, `text-grade-1` und weitere. Ersetze den Inhalt von `src/assets/main.css` durch den folgenden. Der Block `@theme` enthält die Tokens; die Farben der Akademien kommen in [Kapitel 18](18-academy-themes.md):
 
+   **✎ `src/assets/main.css`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/assets/main.css -->
    ```css
    @import 'tailwindcss';
@@ -147,8 +148,13 @@ flowchart TD
 
    `src/components/base/BaseBadge.vue`:
 
+   **✎ `src/components/base/BaseBadge.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseBadge.vue -->
    ```ts
+   type Tone = 'neutral' | 'success' | 'warning'
+
+   const { tone = 'neutral' } = defineProps<{ tone?: Tone }>()
+
    const TONE_CLASSES: Record<Tone, string> = {
      neutral: 'bg-ink/10 text-ink-soft',
      success: 'bg-ok/12 text-ok',
@@ -158,14 +164,21 @@ flowchart TD
 
    `src/components/base/BaseButton.vue`:
 
+   **✎ `src/components/base/BaseButton.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseButton.vue -->
    ```vue
+     type?: 'button' | 'submit' | 'reset'
+     block?: boolean
+   }>()
+
    const VARIANT_CLASSES: Record<Variant, string> = {
      primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700',
      secondary: 'bg-surface text-ink ring-1 ring-line hover:bg-surface-2',
      ghost: 'text-ink-soft hover:bg-surface-2',
    }
-   …
+   </script>
+
+   <template>
      <button
        :type="type"
        class="inline-flex items-center justify-center gap-2 rounded-card px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
@@ -173,11 +186,20 @@ flowchart TD
 
    `src/components/base/BaseCard.vue`:
 
+   **✎ `src/components/base/BaseCard.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseCard.vue -->
    ```vue
+     title?: string
+     subtitle?: string
+   }>()
+   </script>
+
    <template>
      <section class="rounded-card bg-surface ring-1 ring-line">
-   …
+       <!--
+         Check `$slots.header` so the header disappears entirely when nobody
+         fills it - otherwise an empty box with a border would stay behind.
+       -->
        <header
          v-if="title || $slots.header"
          class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4"
@@ -190,6 +212,7 @@ flowchart TD
 
    `src/components/base/BaseDialog.vue`:
 
+   **✎ `src/components/base/BaseDialog.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseDialog.vue -->
    ```vue
      <dialog
@@ -211,8 +234,11 @@ flowchart TD
 
    `src/components/base/BaseInput.vue`:
 
+   **✎ `src/components/base/BaseInput.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseInput.vue -->
    ```vue
+         :placeholder="placeholder"
+         :autocomplete="autocomplete"
          :aria-invalid="Boolean(error)"
          :aria-describedby="error ? errorId : undefined"
          class="mt-1 block w-full rounded-card border-0 bg-surface px-3 py-2 text-sm ring-1 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-500 focus:outline-none"
@@ -221,8 +247,20 @@ flowchart TD
 
    `src/components/base/BaseTable.vue`:
 
+   **✎ `src/components/base/BaseTable.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseTable.vue -->
    ```vue
+   /**
+    * A thin frame around a <table>: it only takes care of borders, spacing, and
+    * making the table scroll *within itself* on narrow screens instead of
+    * widening the whole page.
+    *
+    * The content comes entirely through slots - the component knows nothing
+    * about grades or trainees, and that's what makes it reusable.
+    */
+   </script>
+
+   <template>
      <div class="-mx-5 overflow-x-auto px-5">
        <table class="w-full min-w-lg border-collapse text-left text-sm">
          <thead class="text-ink-soft">
@@ -235,8 +273,14 @@ flowchart TD
 
    `src/components/base/EmptyState.vue`:
 
+   **✎ `src/components/base/EmptyState.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/EmptyState.vue -->
    ```vue
+     title: string
+     description?: string
+   }>()
+   </script>
+
    <template>
      <div class="px-4 py-12 text-center">
        <p class="text-sm font-medium text-ink">{{ title }}</p>
@@ -245,8 +289,14 @@ flowchart TD
 
    `src/components/StatTile.vue`:
 
+   **✎ `src/components/StatTile.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/StatTile.vue -->
    ```vue
+     // Optional: the `?` makes the prop `string | undefined`.
+     hint?: string
+   }>()
+   </script>
+
    <template>
      <div class="rounded-card border border-line bg-surface p-4">
        <p class="text-xs font-medium tracking-wide text-ink-soft uppercase">{{ label }}</p>
@@ -257,8 +307,11 @@ flowchart TD
 
    `src/components/GradeInput.vue`:
 
+   **✎ `src/components/GradeInput.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/GradeInput.vue -->
    ```vue
+         :aria-label="label"
+         :aria-invalid="invalid"
          :aria-describedby="describedBy"
          placeholder="–"
          class="h-9 w-14 rounded-card border-0 bg-surface text-center text-sm font-semibold text-ink tabular-nums ring-1 focus:ring-2 focus:ring-brand-500 focus:outline-none"
@@ -267,8 +320,13 @@ flowchart TD
 
    `src/views/NotFoundView.vue`:
 
+   **✎ `src/views/NotFoundView.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/views/NotFoundView.vue -->
    ```vue
+   import EmptyState from '@/components/base/EmptyState.vue'
+   </script>
+
+   <template>
      <BaseCard>
        <EmptyState title="Page not found" description="There is nothing at this address.">
          <RouterLink :to="{ name: 'home' }" class="text-sm font-medium text-link hover:underline">
@@ -276,8 +334,11 @@ flowchart TD
 
    `src/views/LoginView.vue`:
 
+   **✎ `src/views/LoginView.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/views/LoginView.vue -->
    ```vue
+   <template>
+     <div class="mx-auto max-w-3xl space-y-8">
        <!--
          Real radio buttons instead of four <button>s: grouping, arrow-key
          navigation and focus behaviour come from the browser this way. Only the
@@ -286,6 +347,8 @@ flowchart TD
        <fieldset>
          <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
    …
+         <div class="grid gap-3 sm:grid-cols-2">
+           <label
              v-for="academy in academies.all()"
              :key="academy.id"
              class="flex cursor-pointer flex-col rounded-card bg-surface p-4"
@@ -294,21 +357,31 @@ flowchart TD
                  ? 'ring-2 ring-link'
                  : 'ring-1 ring-line hover:bg-surface-2'
    …
+               :value="academy.id"
+               class="sr-only"
              />
              <span class="font-medium">{{ academy.name }}</span>
              <span class="mt-0.5 text-xs text-ink-soft italic">“{{ academy.motto }}”</span>
            </label>
    …
+               :error="error"
+             />
+             <BaseButton type="submit" block>Sign in</BaseButton>
            </form>
 
            <div class="mt-4 border-t border-line pt-4">
-   …
+             <BaseButton variant="secondary" block @click="accountsOpen = true">
+               Show accounts of {{ selectedAcademy.shortName }}
+             </BaseButton>
+           </div>
          </BaseCard>
 
          <p class="mt-6 text-center text-xs text-ink-soft">
            All assessments live in this browser only.
            <button type="button" class="underline hover:text-ink" @click="resetData">
    …
+         v-model="accountsOpen"
+         :title="`Accounts — ${selectedAcademy.name}`"
          description="Picking one fills in username and password. Both are the last name, lowercased."
        >
          <ul class="divide-y divide-line">
@@ -317,6 +390,9 @@ flowchart TD
                type="button"
                class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-link"
    …
+               <span class="min-w-0 truncate" :class="entry.isLecturer && 'font-medium'">
+                 {{
+                   entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
                  }}
                </span>
                <code class="shrink-0 font-mono text-xs text-ink-soft">{{ entry.login }}</code>
@@ -325,16 +401,26 @@ flowchart TD
 
    `src/views/lecturer/SubjectListView.vue`:
 
+   **✎ `src/views/lecturer/SubjectListView.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/views/lecturer/SubjectListView.vue -->
    ```vue
+   import { subjectsOf } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
    import { useGradesStore } from '@/stores/grades'
    import { average, formatAverage } from '@/lib/grades'
    import AcademyBanner from '@/components/AcademyBanner.vue'
    …
+   const totalAverage = computed(() =>
+     average(ownSubjects.value.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
+   )
+   </script>
+
    <template>
      <div v-if="academy" class="space-y-6">
        <AcademyBanner :academy="academy" />
    …
+             <th class="py-2 pr-4 text-right font-medium">Ø</th>
+             <th class="py-2"><span class="sr-only">Action</span></th>
            </template>
 
            <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-surface-2">
@@ -346,6 +432,8 @@ flowchart TD
              </td>
              <td class="py-3 pr-4 text-ink-soft tabular-nums">{{ row.subject.semester }}</td>
    …
+             <td class="py-3 text-right">
+               <!-- A named route with params - no URL strings glued together by hand. -->
                <RouterLink
                  :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }"
                  class="font-medium text-link hover:underline"
@@ -353,12 +441,22 @@ flowchart TD
 
    `src/views/lecturer/GradeEntryView.vue`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+         title="Subject not found"
+         :description="`There is nothing here with the ID «${subjectId}».`"
+       >
          <RouterLink
            :to="{ name: 'lecturer-subjects' }"
            class="text-sm font-medium text-link hover:underline"
    …
+         >
+           Back to the overview
+         </RouterLink>
+       </EmptyState>
+     </BaseCard>
+
      <div v-else class="space-y-6">
        <div>
          <RouterLink :to="{ name: 'lecturer-subjects' }" class="text-sm text-ink-soft hover:underline">
@@ -367,6 +465,9 @@ flowchart TD
          <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
          <p class="text-sm text-ink-soft">
    …
+             <BaseButton variant="ghost" :disabled="!isDirty" @click="loadDraft">Discard</BaseButton>
+             <BaseButton :disabled="!isDirty" @click="save">Save</BaseButton>
+           </div>
          </template>
 
          <p v-if="isDirty" class="mb-4 rounded-card bg-warn/12 px-3 py-2 text-sm text-warn">
@@ -374,6 +475,10 @@ flowchart TD
          </p>
          <p v-else-if="savedAt" class="mb-4 rounded-card bg-ok/12 px-3 py-2 text-sm text-ok">
    …
+             <th class="py-2 pr-4 font-medium">Matriculation no.</th>
+             <th class="py-2 text-right font-medium">Grade</th>
+           </template>
+
            <tr v-for="student in roster" :key="student.id">
              <td class="py-2 pr-4">{{ student.lastName }}, {{ student.firstName }}</td>
              <td class="py-2 pr-4 text-ink-soft tabular-nums">{{ student.matriculationNumber }}</td>
@@ -381,12 +486,19 @@ flowchart TD
 
    `src/views/student/DashboardView.vue`:
 
+   **✎ `src/views/student/DashboardView.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/views/student/DashboardView.vue -->
    ```vue
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
    import { useGradeStats } from '@/composables/useGradeStats'
    import { formatAverage, gradeLabel } from '@/lib/grades'
    import AcademyBanner from '@/components/AcademyBanner.vue'
    …
+   const ownGrades = computed(() => rows.value.map((row) => row.grade))
+   const stats = useGradeStats(ownGrades)
+   </script>
+
    <template>
      <div class="space-y-6">
        <AcademyBanner
@@ -396,6 +508,8 @@ flowchart TD
          :subtitle="`${academy.studentLabel} · ${academy.name}`"
        />
    …
+             <th class="py-2 pr-4 font-medium">Rating</th>
+             <th class="py-2"><span class="sr-only">Action</span></th>
            </template>
 
            <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-surface-2">
@@ -409,6 +523,10 @@ flowchart TD
              <td class="py-3 pr-4"><GradeBadge :grade="row.grade" /></td>
              <td class="py-3 pr-4 text-ink-soft">
    …
+                 row.grade === null ? 'not assessed yet' : gradeLabel(row.grade, academy?.gradeLabels)
+               }}
+             </td>
+             <td class="py-3 text-right">
                <RouterLink
                  :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
                  class="font-medium text-link hover:underline"
@@ -416,12 +534,22 @@ flowchart TD
 
    `src/views/student/SubjectMirrorView.vue`:
 
+   **✎ `src/views/student/SubjectMirrorView.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/views/student/SubjectMirrorView.vue -->
    ```vue
+         title="Subject not found"
+         :description="`There is no subject with the ID «${subjectId}».`"
+       >
          <RouterLink
            :to="{ name: 'student-dashboard' }"
            class="text-sm font-medium text-link hover:underline"
    …
+         >
+           To my assessments
+         </RouterLink>
+       </EmptyState>
+     </BaseCard>
+
      <div v-else class="space-y-6">
        <div>
          <RouterLink :to="{ name: 'student-dashboard' }" class="text-sm text-ink-soft hover:underline">
@@ -429,7 +557,9 @@ flowchart TD
          </RouterLink>
          <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
          <p class="text-sm text-ink-soft">
-   …
+           {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+         </p>
+       </div>
 
        <div class="grid gap-4 sm:grid-cols-4">
          <div class="rounded-card bg-surface p-4 ring-1 ring-line">
@@ -456,8 +586,11 @@ flowchart TD
 
    `src/components/GradeBadge.vue`:
 
+   **✎ `src/components/GradeBadge.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/GradeBadge.vue -->
    ```vue
+     grade: Grade | null
+     highlight?: boolean
    }>()
 
    // Tailwind can't find class names assembled at runtime (`bg-grade-${grade}`
@@ -491,8 +624,11 @@ flowchart TD
 
    `src/components/GradeDistributionChart.vue`:
 
+   **✎ `src/components/GradeDistributionChart.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/GradeDistributionChart.vue -->
    ```vue
+     distribution: GradeDistribution
+     ownGrade?: Grade | null
    }>()
 
    // Tailwind can't find class names assembled at runtime (`bg-grade-${grade}`
@@ -505,14 +641,23 @@ flowchart TD
      5: 'bg-grade-5',
    }
    …
+   <template>
+     <div>
        <div class="flex items-end gap-2 sm:gap-4">
          <div v-for="bar in bars" :key="bar.grade" class="flex flex-1 flex-col items-center gap-2">
            <span class="text-xs font-medium text-ink-soft tabular-nums">{{ bar.count }}</span>
    …
+               class="w-full rounded-t-md transition-[height] duration-300"
+               :class="[
                  BAR_CLASSES[bar.grade],
                  bar.count === 0 && 'opacity-25',
                  bar.isOwn && 'ring-2 ring-ink',
    …
+               role="img"
+               :aria-label="`Grade ${bar.grade} (${gradeLabel(bar.grade)}): ${bar.count} of ${total}`"
+             />
+           </div>
+
            <span
              class="text-sm font-semibold tabular-nums"
              :class="bar.isOwn ? 'text-link' : 'text-ink-soft'"
@@ -535,6 +680,7 @@ flowchart TD
    Überschriften in der Fächerliste und im Dashboard, wo der Titel ein Gruß wie `Hello …` ist. `AppNav`
    bekommt denselben Container `max-w-5xl` wie `<main>`, `flex-wrap` für schmale Bildschirme und mit `bg-surface/85 backdrop-blur` einen durchscheinenden Hintergrund. Zuerst das Banner:
 
+   **★ `src/components/AcademyBanner.vue`** — neue Datei
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/AcademyBanner.vue -->
    ```vue
    <script setup lang="ts">
@@ -567,8 +713,13 @@ flowchart TD
 
    `src/components/AppNav.vue`:
 
+   **✎ `src/components/AppNav.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/components/AppNav.vue -->
    ```vue
+   // the value once, and the navigation would never update.
+   const { currentUser, academy, isLecturer } = storeToRefs(auth)
+   </script>
+
    <template>
      <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
      <header class="border-b border-line bg-surface/85 backdrop-blur">
@@ -576,12 +727,17 @@ flowchart TD
          <RouterLink :to="{ name: 'home' }" class="text-sm font-semibold tracking-tight">
            {{ academy?.shortName ?? 'Galactic Gradebook' }}
          </RouterLink>
-   …
+
+         <!-- One link per role. `active-class` applies while the route matches. -->
+         <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
            <RouterLink
              :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
              class="rounded-card px-3 py-1.5 text-ink-soft hover:bg-surface-2"
              active-class="bg-surface-2 font-medium text-ink"
-   …
+           >
+             {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
+           </RouterLink>
+         </nav>
 
          <div v-if="currentUser" class="ml-auto flex items-center gap-3">
            <!-- `hidden sm:inline`: on a phone the greeting gives way to the button. -->
@@ -592,8 +748,13 @@ flowchart TD
 
    `src/App.vue`:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/17-tailwind-layout/src/App.vue -->
    ```vue
+   import { RouterView } from 'vue-router'
+   import AppNav from '@/components/AppNav.vue'
+   </script>
+
    <template>
      <div class="min-h-dvh">
        <AppNav />

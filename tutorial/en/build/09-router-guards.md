@@ -54,6 +54,7 @@ flowchart TD
 
    Open `src/router/index.ts` and change the start of the file:
 
+   **✎ `src/router/index.ts`** — changed
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
    import { createRouter, createWebHistory } from 'vue-router'
@@ -77,8 +78,14 @@ flowchart TD
 
 2. **Set `meta` on the routes.** `/login` gets `public: true`, and the instructor's routes get `role: 'lecturer'`. The `/` route now redirects to `login`. The complete list of routes looks like this; the last route is step 7:
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+       /** Only reachable for this role. */
+       role?: Role
+     }
+   }
+
    const router = createRouter({
      // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
      history: createWebHistory(import.meta.env.BASE_URL),
@@ -127,8 +134,13 @@ flowchart TD
 
    Below the router, write the guard:
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+     // There are no trainee views yet - chapter 13 adds them.
+     return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
+   }
+
    /**
     * One global guard instead of `beforeEnter` per route: the rule ("signed in,
     * with the right role") applies to everything. Repeat it per route, and the
@@ -171,8 +183,15 @@ flowchart TD
    answer. There are no views for trainees yet, so for now they land on the page for unknown
    addresses. [Chapter 13](13-trainee-dashboard.md) fixes this. Put the function above the guard, and the exports at the very end of the file:
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+         component: () => import('@/views/NotFoundView.vue'),
+         meta: { public: true },
+       },
+     ],
+   })
+
    /** Where a role lands after signing in. */
    function homeRouteFor(role: Role) {
      // There are no trainee views yet - chapter 13 adds them.
@@ -180,8 +199,15 @@ flowchart TD
    }
    ```
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
+       return homeRouteFor(role)
+     }
+
+     return true
+   })
+
    export default router
    export { homeRouteFor }
    ```
@@ -193,6 +219,7 @@ flowchart TD
 
    Change `src/views/LoginView.vue`:
 
+   **✎ `src/views/LoginView.vue`** — changed
    <!-- from: tutorial/steps/09-router-guards/src/views/LoginView.vue -->
    ```ts
    <script setup lang="ts">
@@ -207,6 +234,8 @@ flowchart TD
    const router = useRouter()
    const route = useRoute()
    …
+     if (!auth.login(username.value, password.value)) {
+       password.value = ''
        return
      }
 
@@ -242,6 +271,7 @@ flowchart TD
 7. **Add a route for unknown addresses** with `path: '/:pathMatch(.*)*'` and
    `meta: { public: true }`, so that a mistyped address shows a helpful page rather than an empty one. The route itself is in the list of step 2. Create the view `src/views/NotFoundView.vue`:
 
+   **★ `src/views/NotFoundView.vue`** — new file
    <!-- from: tutorial/steps/09-router-guards/src/views/NotFoundView.vue -->
    ```vue
    <script setup lang="ts">
@@ -266,6 +296,7 @@ flowchart TD
    start page, the first name of the signed-in person and the sign-out button, which moves here from
    `App.vue`. `App.vue` then becomes a frame, with `<AppNav />` at the top and a `<main>` containing `<RouterView />` below it:
 
+   **★ `src/components/AppNav.vue`** — new file
    <!-- from: tutorial/steps/09-router-guards/src/components/AppNav.vue -->
    ```vue
    <script setup lang="ts">
@@ -310,6 +341,7 @@ flowchart TD
 
    And `src/App.vue`:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/09-router-guards/src/App.vue -->
    ```vue
    <script setup lang="ts">

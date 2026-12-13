@@ -32,8 +32,11 @@ flowchart LR
 1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
    the types and then builds, one after the other. Replace it with two scripts:
 
+   **✎ `package.json`** — changed
    <!-- from: tutorial/steps/20-build-deployment/package.json -->
    ```json
+     "scripts": {
+       "dev": "vite",
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
    ```
@@ -55,6 +58,7 @@ flowchart LR
 
    `Containerfile`:
 
+   **★ `Containerfile`** — new file
    <!-- from: tutorial/steps/20-build-deployment/Containerfile -->
    ```dockerfile
    # A multi-stage build: the heavy Node image builds, the lean nginx image serves.
@@ -80,6 +84,7 @@ flowchart LR
 
    `.containerignore`:
 
+   **★ `.containerignore`** — new file
    <!-- from: tutorial/steps/20-build-deployment/.containerignore -->
    ```gitignore
    node_modules
@@ -95,6 +100,7 @@ flowchart LR
 
    `nginx.conf`:
 
+   **★ `nginx.conf`** — new file
    <!-- from: tutorial/steps/20-build-deployment/nginx.conf -->
    ```nginx
    server {
@@ -145,6 +151,7 @@ flowchart LR
    anything in CI, the commit was not clean, and the pipeline should fail rather than pass silently. The
    workflow is written for GitHub. Other platforms look different but run the same commands. `.github/workflows/ci.yml`:
 
+   **★ `.github/workflows/ci.yml`** — new file
    <!-- from: tutorial/steps/20-build-deployment/.github/workflows/ci.yml -->
    ```yaml
    # Runs the same checks as your machine on every push and pull request.

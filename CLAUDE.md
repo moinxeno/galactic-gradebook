@@ -80,7 +80,9 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
     each step saying which file and where. Only files that are pure data or boilerplate (long seed
     lists, locale JSON) may instead be marked `<!-- copy: tutorial/steps/N-…/path -->`, and the text
     then says "copy it". `check-docs.mjs` enforces this for every chapter except 00, the create-vite
-    scaffold. When a snapshot changes, the chapter's blocks change with it. The code blocks are the same in `tutorial/en/` and `tutorial/de/`. Every chapter closes
+    scaffold. Each `from:` block has a bold label above it, `**✎ \`src/App.vue\`** — changed` (★ new,
+    ✎ changed, no mark if unchanged), and blocks of changed files start with unchanged anchor lines
+    from the file so the learner finds the place; check-docs checks the label. When a snapshot changes, the chapter's blocks change with it. The code blocks are the same in `tutorial/en/` and `tutorial/de/`. Every chapter closes
     with 1–2 "Try it" experiments, and notes `scripts/compare.sh NN` for when the app doesn't match.
 
 ## Working here

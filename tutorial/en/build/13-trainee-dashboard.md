@@ -37,13 +37,21 @@ flowchart TD
 
    In `src/stores/grades.ts`, extend the type import and add the type above the store:
 
+   **✎ `src/stores/grades.ts`** — changed
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
+   import { isGrade } from '@/lib/grades'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
    import type { Grade, GradeBook, StudentId, Subject, SubjectId } from '@/types/domain'
    ```
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
+   import type { Grade, GradeBook, StudentId, Subject, SubjectId } from '@/types/domain'
+
+   const GRADES_KEY = 'gradebook.grades'
+
    /** One grade per subject - the view a trainee has of themselves. */
    export interface StudentGradeRow {
      subject: Subject
@@ -53,8 +61,13 @@ flowchart TD
 
    Then add the function itself, next to `gradeOf`, and add it to the `return` of the store:
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
+       // directly - and "discard" would be impossible.
+       return Object.fromEntries(students.map((student) => [student.id, row[student.id] ?? null]))
+     }
+
      /** Every subject with this trainee's grade. */
      function gradesForStudent(studentId: StudentId): StudentGradeRow[] {
        return subjects.map((subject) => ({
@@ -64,8 +77,11 @@ flowchart TD
      }
    ```
 
+   **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
+       book,
+       gradedCountBySubject,
        gradesForSubject,
        gradeMapForSubject,
        gradesForStudent,
@@ -82,8 +98,12 @@ flowchart TD
 
    In `src/router/index.ts`, add the route before the catch-all and change `homeRouteFor`:
 
+   **✎ `src/router/index.ts`** — changed
    <!-- from: tutorial/steps/13-trainee-dashboard/src/router/index.ts -->
    ```ts
+         component: () => import('@/views/lecturer/GradeEntryView.vue'),
+         meta: { role: 'lecturer' },
+       },
        {
          path: '/student/grades',
          name: 'student-dashboard',
@@ -92,8 +112,15 @@ flowchart TD
        },
    ```
 
+   **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/router/index.ts -->
    ```ts
+         component: () => import('@/views/NotFoundView.vue'),
+         meta: { public: true },
+       },
+     ],
+   })
+
    /** Where a role lands after signing in. */
    function homeRouteFor(role: Role) {
      return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }
@@ -105,6 +132,7 @@ flowchart TD
 
    Create `src/views/student/DashboardView.vue`. The file already contains the key figures and the empty state of steps 4 and 5, so type all of it now and read on afterwards:
 
+   **★ `src/views/student/DashboardView.vue`** — new file
    <!-- from: tutorial/steps/13-trainee-dashboard/src/views/student/DashboardView.vue -->
    ```vue
    <script setup lang="ts">
@@ -205,6 +233,7 @@ flowchart TD
    `title`, an optional `description` and a default slot for an action. An empty table looks like a
    mistake, while a sentence explaining the situation does not:
 
+   **★ `src/components/EmptyState.vue`** — new file
    <!-- from: tutorial/steps/13-trainee-dashboard/src/components/EmptyState.vue -->
    ```vue
    <script setup lang="ts">
@@ -233,15 +262,25 @@ flowchart TD
    `active-class` to style the link while its route is active. The router adds and removes that class
    for you, so you do not need to keep track of it yourself:
 
+   **✎ `src/components/AppNav.vue`** — changed
    <!-- from: tutorial/steps/13-trainee-dashboard/src/components/AppNav.vue -->
    ```ts
+   import { useAuthStore } from '@/stores/auth'
+
+   const auth = useAuthStore()
+
    // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
    // the value once, and the navigation would never update.
    const { currentUser, isLecturer } = storeToRefs(auth)
    ```
 
+   **✎ `src/components/AppNav.vue`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/components/AppNav.vue -->
    ```vue
+         <RouterLink :to="{ name: 'home' }" class="font-semibold text-slate-800">
+           Galactic Gradebook
+         </RouterLink>
+
          <!-- One link per role. `active-class` applies while the route matches. -->
          <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
            <RouterLink

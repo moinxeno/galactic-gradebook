@@ -30,12 +30,18 @@ flowchart TD
 > stuck, copy a single file with `scripts/compare.sh 01 --copy src/App.vue`. More in
 > [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
+> **How to read the code blocks.** The bold line above each block names its file: ★ new, ✎ changed.
+> What is already in your file shows you the place; `…` stands for code you leave alone. Details in
+> the [chapter overview](README.md#snapshots-the-code-after-every-chapter).
+
 1. **Write the state.** We start with the data, because everything else on the page will be
    calculated from it. In the `<script setup>` block of `App.vue`, create a `ref` that holds eight
    grades:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed, ref, watch } from 'vue'
 
    // Hardcoded. Where the numbers really come from is chapter 04.
@@ -53,8 +59,12 @@ flowchart TD
    Instead of saving them in variables of their own, which we would then have to keep up to date by
    hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+   const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
+
+   // Derived values are computed, never stored: they follow `grades` on their own.
    const average = computed(() => {
      if (grades.value.length === 0) return null
      const sum = grades.value.reduce((a, b) => a + b, 0)
@@ -79,8 +89,15 @@ flowchart TD
 
 3. **Render it.** Now that the values exist, you can show them. The template needs a heading, the average, the list of grades and the distribution. Below `</script>`, write the template:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```vue
+     (count, previous) => {
+       console.log(`grades: ${previous} -> ${count}`)
+     },
+   )
+   </script>
+
    <template>
      <main class="mx-auto max-w-3xl space-y-6 p-8">
        <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
@@ -126,8 +143,13 @@ flowchart TD
    to change. The template above already has a button labelled *Add a 3*. Its click handler,
    `addThree`, calls `grades.value.push(3)`. Write the function in the script, below `distribution`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+     for (const grade of grades.value) counts[grade] += 1
+     return counts
+   })
+
    function addThree() {
      grades.value.push(3)
    }
@@ -144,8 +166,13 @@ flowchart TD
    value changes, such as saving data or writing a log message. That is the job of `watch`. Add one
    that logs the number of grades to the console:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+     grades.value.push(3)
+   }
+
+   // Not needed by the app - it is here so you see once when a watcher fires.
    watch(
      () => grades.value.length,
      (count, previous) => {
@@ -173,8 +200,10 @@ flowchart TD
 
    We use `-D` because this is a tool for development only; your users will never need it. To activate the plugin, open `vite.config.ts` and add the import and the plugin:
 
+   **✎ `vite.config.ts`** — changed
    <!-- from: tutorial/steps/01-first-grades/vite.config.ts -->
    ```ts
+   import tailwindcss from '@tailwindcss/vite'
    import vue from '@vitejs/plugin-vue'
    import { defineConfig } from 'vite'
    import vueDevTools from 'vite-plugin-vue-devtools'

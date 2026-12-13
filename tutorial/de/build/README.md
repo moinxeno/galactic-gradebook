@@ -45,6 +45,13 @@ in dieser Reihenfolge:
    `scripts/compare.sh 07 --copy src/App.vue` eine einzelne Datei aus dem Snapshot in dein Projekt.
    Siehe [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
 
+**So liest du einen Codeblock.** Über jedem Block steht fett die Datei, in der er steht, mit dem
+Zeichen aus dem Dateibaum am Kapitelende: **★** heißt, du legst die Datei neu an, **✎**, du änderst
+eine vorhandene. Bei der ersten Erwähnung in einem Kapitel steht dahinter „neue Datei“ oder
+„geändert“; ein weiterer Block derselben Datei trägt nur den Pfad. Ein ✎-Block besteht nicht nur aus neuen
+Zeilen: Was schon in deiner Datei steht, zeigt dir die **Stelle**, und du tippst, was fehlt oder
+anders ist. Eine Zeile `…` steht für Code, den du unverändert lässt.
+
 Das Listing **Code am Ende dieses Kapitels** ist zum Prüfen gedacht, wenn du fertig bist, oder um
 eine Datei vollständig nachzuschlagen.
 

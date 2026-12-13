@@ -39,6 +39,7 @@ flowchart TD
    Template, Skript und eigenen Styles. Diese bekommt von ihrer Elternkomponente eine Note und zeigt sie
    an:
 
+   **★ `src/components/GradeBadge.vue`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/src/components/GradeBadge.vue -->
    ```vue
    <script setup lang="ts">
@@ -76,6 +77,7 @@ flowchart TD
 3. **Lege `src/components/StatTile.vue` an.** Die zweite Komponente bekommt ein `label`, einen `value`
    und einen optionalen `hint`:
 
+   **★ `src/components/StatTile.vue`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/src/components/StatTile.vue -->
    ```vue
    <script setup lang="ts">
@@ -91,6 +93,7 @@ flowchart TD
    Das Fragezeichen kennzeichnet `hint` als optional, eine Kachel kann also mit oder ohne Hinweis
    verwendet werden. Schreibe unter das Script das Template. Es besteht aus drei `<p>`-Elementen in einer Karte, und das für den Hinweis erscheint dank `v-if="hint"` nur, wenn ein Hinweis übergeben wurde:
 
+   **★ `src/components/StatTile.vue`**
    <!-- from: tutorial/steps/02-first-component/src/components/StatTile.vue -->
    ```vue
    <template>
@@ -106,6 +109,7 @@ flowchart TD
    `<GradeBadge :grade="grade" />`, und drei `<StatTile>`-Komponenten über der Liste zeigen die Anzahl
    der Noten, den Durchschnitt und die häufigste Note. Beginne im Script von `src/App.vue`: Importiere die beiden Komponenten und entferne `watch` und `addThree` samt ihren Imports (Schritt 1). Die Imports sehen danach so aus:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
    ```ts
    <script setup lang="ts">
@@ -119,8 +123,11 @@ flowchart TD
 
    Für die letzte Kennzahl brauchst du ein weiteres `computed`, das auf `distribution` aufbaut. Ergänze es darunter:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
    ```vue
+     for (const grade of grades.value) counts[grade] += 1
+     return counts
    })
 
    /** The grade that occurs most often - the first one wins a tie. */
@@ -136,8 +143,11 @@ flowchart TD
 
    Entferne im Template den Button *Add a 3*, setze die Kacheln über die Liste und lass die Liste die Badges rendern. Die Verteilung unten bleibt, an ihrer neuen Stelle:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
    ```vue
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
        <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
 
        <div class="grid gap-4 sm:grid-cols-3">
@@ -155,7 +165,8 @@ flowchart TD
            <GradeBadge :grade="grade" />
          </li>
        </ul>
-   …
+
+       <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
          {{ grade }}: {{ count }}×
        </p>
      </main>
@@ -194,6 +205,7 @@ flowchart TD
 
    Lege als Nächstes die Konfigurationsdateien im Projektwurzelverzeichnis an. Zuerst Prettier. Diese Einstellungen bedeuten: keine Semikolons, einfache Anführungszeichen und Zeilen von höchstens 100 Zeichen:
 
+   **★ `.prettierrc.json`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/.prettierrc.json -->
    ```json
    {
@@ -206,6 +218,7 @@ flowchart TD
 
    Dann oxlint:
 
+   **★ `.oxlintrc.json`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/.oxlintrc.json -->
    ```json
    {
@@ -222,6 +235,7 @@ flowchart TD
 
    Und ESLint, das in TypeScript konfiguriert wird (dafür ist `jiti` da):
 
+   **★ `eslint.config.ts`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/eslint.config.ts -->
    ```ts
    import { globalIgnores } from 'eslint/config'
@@ -254,6 +268,7 @@ flowchart TD
 
    `.editorconfig` und `.gitattributes` sagen Editoren und Git, wie eingerückt wird und welche Zeilenenden gelten:
 
+   **★ `.editorconfig`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/.editorconfig -->
    ```ini
    [*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl}]
@@ -266,6 +281,7 @@ flowchart TD
    max_line_length = 100
    ```
 
+   **★ `.gitattributes`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/.gitattributes -->
    ```text
    * text=auto eol=lf
@@ -273,8 +289,11 @@ flowchart TD
 
    Auch drei bestehende Dateien ändern sich. `tsconfig.node.json` nimmt `eslint.config.ts` in seine `include`-Liste auf, damit auch die Konfiguration typgeprüft wird:
 
+   **✎ `tsconfig.node.json`** — geändert
    <!-- from: tutorial/steps/02-first-component/tsconfig.node.json -->
    ```json
+       "noUnusedParameters": true,
+       "erasableSyntaxOnly": true,
        "noFallthroughCasesInSwitch": true
      },
      "include": ["vite.config.ts", "eslint.config.ts"]
@@ -283,6 +302,7 @@ flowchart TD
 
    `.gitignore` bekommt `.eslintcache`, weil ein Cache nicht in die Historie gehört:
 
+   **✎ `.gitignore`** — geändert
    <!-- from: tutorial/steps/02-first-component/.gitignore -->
    ```gitignore
    *.sln
@@ -294,6 +314,7 @@ flowchart TD
 
    Und `.vscode/extensions.json` empfiehlt die passenden Editor-Erweiterungen:
 
+   **✎ `.vscode/extensions.json`** — geändert
    <!-- from: tutorial/steps/02-first-component/.vscode/extensions.json -->
    ```json
    {
@@ -309,8 +330,11 @@ flowchart TD
 
    Füge zum Schluss vier Skripte zur `package.json` hinzu:
 
+   **✎ `package.json`** — geändert
    <!-- from: tutorial/steps/02-first-component/package.json -->
    ```json
+       "preview": "vite preview",
+       "type-check": "vue-tsc --build",
    "lint": "run-s \"lint:*\"",
    "lint:oxlint": "oxlint . --fix",
    "lint:eslint": "eslint . --fix --cache",

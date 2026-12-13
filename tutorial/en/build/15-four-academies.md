@@ -53,8 +53,18 @@ flowchart LR
 
    In `src/types/domain.ts`, the new types are `AcademyId` and `Academy`. The `academyId` fields of `Person` and `Subject` (step 2) are in the same changes:
 
+   **✎ `src/types/domain.ts`** — changed
    <!-- from: tutorial/steps/15-four-academies/src/types/domain.ts -->
    ```ts
+   /**
+    * The application's domain model.
+    *
+    * Deliberately free of Vue: only types here, no reactivity. That keeps the
+    * domain testable without a framework - and you could swap in a real backend
+    * later without touching the views.
+    */
+
+   /** There are exactly two roles. A union, not a string - a typo fails at compile time. */
    export type Role = 'lecturer' | 'student'
 
    /**
@@ -66,6 +76,9 @@ flowchart LR
 
    /** Anything with a stable ID can go into a `Collection<T>` (see lib/collection.ts). */
    …
+   export type Grade = 1 | 2 | 3 | 4 | 5
+
+   /** All valid grades as a runtime value - for loops and charts. */
    export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
 
    /**
@@ -99,12 +112,17 @@ flowchart LR
      readonly academyId: AcademyId
    }
    …
+     /** An identifier like a module number. */
+     readonly shortName: string
      readonly semester: number
      readonly ects: number
      /** A subject belongs to exactly one academy - everything else follows from that. */
      readonly academyId: AcademyId
    }
-   …
+
+   export type SubjectId = string
+   export type StudentId = string
+
    /**
     * The grade matrix: subject -> trainee -> grade.
     *
@@ -140,6 +158,7 @@ flowchart LR
 
    In `src/data/seed.ts`, the collections and these two functions are at the top of the file. The same changes contain `accessEntriesFor`, which step 11 uses:
 
+   **✎ `src/data/seed.ts`** — changed
    <!-- from: tutorial/steps/15-four-academies/src/data/seed.ts -->
    ```ts
    import { Collection } from '@/lib/collection'
@@ -193,6 +212,9 @@ flowchart LR
        .all()
    }
    …
+     readonly login: string
+     readonly isLecturer: boolean
+   }
 
    /**
     * Every account of one academy: the instructor first, then the trainees
@@ -217,6 +239,9 @@ flowchart LR
 
      return people.map((person) => ({
    …
+       login: toUsername(person.lastName),
+       isLecturer: person.role === 'lecturer',
+     }))
    }
 
    /**
@@ -245,8 +270,13 @@ flowchart LR
 
 5. **Adjust `createGradeBook`.** It now loops over `studentsOf(subject.academyId)`, and `PREFILLED` gets two subjects for each academy:
 
+   **✎ `src/data/seed.ts`**
    <!-- from: tutorial/steps/15-four-academies/src/data/seed.ts -->
    ```ts
+     f19: [1, 2, 3, 2, 1, 3, 2, 4, 2, 1],
+     f22: [4, 3, 2, 3, 4, 2, 5, 3, 3, 4],
+   }
+
    /**
     * Builds the grade matrix.
     *
@@ -260,6 +290,8 @@ flowchart LR
     * reference, and one test would influence the next.
     */
    …
+     for (const subject of subjects) {
+       const prefilled = PREFILLED[subject.id]
        const row: Record<string, Grade | null> = {}
 
        studentsOf(subject.academyId).forEach((student, index) => {
@@ -283,6 +315,7 @@ flowchart LR
    and [Domain model](../concepts/06-domain-model.md#the-generic-collection) pages show how. Add it
    **after** the first five steps and not before, because by then you know exactly which methods you need. Write the class like this:
 
+   **★ `src/lib/collection.ts`** — new file
    <!-- from: tutorial/steps/15-four-academies/src/lib/collection.ts -->
    ```ts
    import type { Identifiable } from '@/types/domain'
@@ -381,6 +414,7 @@ flowchart LR
 
    In `src/stores/auth.ts`:
 
+   **✎ `src/stores/auth.ts`** — changed
    <!-- from: tutorial/steps/15-four-academies/src/stores/auth.ts -->
    ```ts
    import { computed, ref } from 'vue'
@@ -390,6 +424,13 @@ flowchart LR
    import { useLocalStorage } from '@/composables/useLocalStorage'
    import type { Academy, User } from '@/types/domain'
    …
+     const error = ref<string | null>(null)
+
+     /**
+      * The user object is read fresh from the master data on every access.
+      * Storing it would create a second source of truth that goes stale after
+      * the next data change.
+      */
      const currentUser = computed<User | null>(() => {
        if (currentUserId.value === null) return null
        return users.byId(currentUserId.value) ?? null
@@ -408,6 +449,10 @@ flowchart LR
      })
 
    …
+       error.value = null
+     }
+
+     return {
        currentUserId,
        currentUser,
        academy,
@@ -422,6 +467,7 @@ flowchart LR
    store: `gradesForStudent(studentId, academyId)` only lists the subjects of that academy, and
    `studentCountOf(academyId)` gives the subject list its denominator. In `src/stores/grades.ts`:
 
+   **✎ `src/stores/grades.ts`** — changed
    <!-- from: tutorial/steps/15-four-academies/src/stores/grades.ts -->
    ```ts
    import { computed } from 'vue'
@@ -439,6 +485,13 @@ flowchart LR
      SubjectId,
    } from '@/types/domain'
    …
+   export const useGradesStore = defineStore('grades', () => {
+     /**
+      * The grade book, mirrored into localStorage. The third parameter merges
+      * stored data with the current seed: add a subject later and it's missing
+      * from old stored states - without the merge `book.value['f07']` would be
+      * `undefined` and the view would run into an error.
+      */
      const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
 
      /**
@@ -463,6 +516,8 @@ flowchart LR
        return rosterFor(subjectId).map((student) => row[student.id] ?? null)
      }
    …
+       const row = book.value[subjectId] ?? {}
+       // A shallow copy: the caller must not mutate the store by accident.
        // Without it, every keystroke in the form would land in the store
        // directly - and "discard" would be impossible.
        return Object.fromEntries(
@@ -474,10 +529,22 @@ flowchart LR
      function gradesForStudent(studentId: StudentId, academyId: AcademyId): StudentGradeRow[] {
        return subjectsOf(academyId).map((subject) => ({
    …
+     /**
+      * Takes over a complete draft for one subject.
+      *
+      * Deliberately *one* call instead of many single setters: the form works on
+      * a local draft and commits only on save. Exactly one write - and from
+      * chapter 12 on, exactly one localStorage write.
+      */
+     function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
        const row: Record<StudentId, Grade | null> = {}
 
        for (const student of rosterFor(subjectId)) {
    …
+           subject.id,
+           gradesForSubject(subject.id).filter((grade) => grade !== null).length,
+         ]),
+       ),
      )
 
      /** How many trainees an academy has - the denominator of the progress column. */
@@ -495,14 +562,19 @@ flowchart LR
 
    In `src/views/lecturer/GradeEntryView.vue`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — changed
    <!-- from: tutorial/steps/15-four-academies/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+   <script setup lang="ts">
    import { computed, ref, watch } from 'vue'
    import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
    import { storeToRefs } from 'pinia'
    import { studentsOf, subjects } from '@/data/seed'
    import { useAuthStore } from '@/stores/auth'
    …
+   import StatTile from '@/components/StatTile.vue'
+
+   // Comes from the route (`props: true` in the router).
    const props = defineProps<{ subjectId: string }>()
 
    const auth = useAuthStore()
@@ -537,14 +609,24 @@ flowchart LR
     * "Save" writes it into the store in one go.
     */
    …
+   // keep the old draft: the route changes, but Vue reuses the component.
+   watch(() => props.subjectId, loadDraft, { immediate: true })
 
    /** Grades in roster order - the input for the metrics. */
    const draftGrades = computed(() => roster.value.map((student) => draft.value[student.id] ?? null))
-   …
+
+   // The metrics follow the DRAFT, not the store: they update as you type.
+   const stats = useGradeStats(draftGrades)
+
    /** Does the draft differ from the saved state? Derived, never maintained. */
    const isDirty = computed(() =>
      roster.value.some(
    …
+       (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+     ),
+   )
+
+   function fillRandom() {
      // One new object instead of ten single assignments: one assignment, one
      // render. And it fills the draft, not the store - you see the result first.
      draft.value = randomGradesFor(roster.value.map((student) => student.id))
@@ -554,6 +636,10 @@ flowchart LR
      draft.value = Object.fromEntries(roster.value.map((student) => [student.id, null]))
    }
    …
+       <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+         Saved at {{ savedAt.toLocaleTimeString() }}.
+       </p>
+
        <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
          <li
            v-for="student in roster"
@@ -588,6 +674,7 @@ flowchart LR
     `computed(() => accessEntriesFor(selectedAcademyId.value))`, and the instructor's entry shows
     `selectedAcademy.lecturerLabel` instead of "(instructor)". In [chapter 18](18-academy-themes.md) the same choice will also switch the design. Change `src/views/LoginView.vue`:
 
+    **✎ `src/views/LoginView.vue`** — changed
     <!-- from: tutorial/steps/15-four-academies/src/views/LoginView.vue -->
     ```vue
     <script setup lang="ts">
@@ -600,6 +687,8 @@ flowchart LR
     import { homeRouteFor } from '@/router'
     import type { AcademyId } from '@/types/domain'
     …
+    const username = ref('')
+    const password = ref('')
     const accountsOpen = ref(false)
 
     /** Which academy the accounts list shows. Chapter 18 also switches the design with it. */
@@ -610,6 +699,11 @@ flowchart LR
     const accounts = computed(() => accessEntriesFor(selectedAcademyId.value))
 
     …
+        'All recorded assessments will be restored to their shipped state. Continue?',
+      )
+      if (confirmed) gradesStore.resetAll()
+    }
+    </script>
 
     <template>
       <div class="mx-auto max-w-3xl space-y-8">
@@ -728,13 +822,20 @@ flowchart LR
     `academy.lecturerLabel`, and `gradeLabel(grade, academy?.gradeLabels)` passes the academy's table
     along. The subject list and the dashboard get a heading with the academy's name and motto, and the navigation shows its `shortName`. The changes, file by file. First the navigation:
 
+    **✎ `src/components/AppNav.vue`** — changed
     <!-- from: tutorial/steps/15-four-academies/src/components/AppNav.vue -->
     ```vue
+    import { useAuthStore } from '@/stores/auth'
+
+    const auth = useAuthStore()
+
     // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
     // the value once, and the navigation would never update.
     const { currentUser, academy, isLecturer } = storeToRefs(auth)
     </script>
     …
+              :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
+              class="rounded px-3 py-1.5 text-slate-600 hover:bg-slate-100"
               active-class="bg-slate-100 font-medium text-slate-900"
             >
               {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
@@ -750,8 +851,11 @@ flowchart LR
 
     The subject list:
 
+    **✎ `src/views/lecturer/SubjectListView.vue`** — changed
     <!-- from: tutorial/steps/15-four-academies/src/views/lecturer/SubjectListView.vue -->
     ```vue
+    <script setup lang="ts">
+    import { computed } from 'vue'
     import { RouterLink } from 'vue-router'
     import { storeToRefs } from 'pinia'
     import { subjectsOf } from '@/data/seed'
@@ -780,11 +884,18 @@ flowchart LR
      */
     const rows = computed(() =>
       ownSubjects.value.map((subject) => {
-    …
+        const graded = gradedCountBySubject.value[subject.id] ?? 0
+
+        return {
           subject,
           graded,
           isComplete: graded === studentCount.value,
     …
+          average: average(gradesStore.gradesForSubject(subject.id)),
+        }
+      }),
+    )
+
     const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
     const totalAverage = computed(() =>
       average(ownSubjects.value.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
@@ -802,10 +913,16 @@ flowchart LR
           <!-- `+ 's'` is a naive plural. Watch what it does to "Class" - chapter 21 fixes it. -->
           <StatTile :label="`${academy.subjectLabel}s`" :value="String(ownSubjects.length)" />
     …
+          <StatTile label="Overall average" :value="formatAverage(totalAverage)" />
+        </div>
+
+        <table class="w-full text-left text-sm">
           <thead class="border-b border-slate-300 text-slate-500">
             <tr>
               <th class="py-2 pr-4 font-medium">{{ academy.subjectLabel }}</th>
     …
+              <td
+                class="py-3 pr-4 tabular-nums"
                 :class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"
               >
                 {{ row.graded }} / {{ studentCount }}
@@ -814,12 +931,25 @@ flowchart LR
 
     The dashboard:
 
+    **✎ `src/views/student/DashboardView.vue`** — changed
     <!-- from: tutorial/steps/15-four-academies/src/views/student/DashboardView.vue -->
     ```vue
+    import GradeBadge from '@/components/GradeBadge.vue'
+    import StatTile from '@/components/StatTile.vue'
+
     const auth = useAuthStore()
     const gradesStore = useGradesStore()
     const { currentUser, academy } = storeToRefs(auth)
     …
+    /**
+     * Every subject with your own grade. The person comes from the store, NOT
+     * from the URL: with /student/grades/:studentId a foreign ID in the address
+     * bar could read someone else's grades.
+     *
+     * `currentUser` can be `null` in theory - the route guard rules that out in
+     * practice, but the compiler doesn't know that, so the case is handled.
+     */
+    const rows = computed(() => {
       const user = currentUser.value
       if (user === null) return []
       // The academy comes from the user themselves - so a Padawan never sees an
@@ -827,13 +957,19 @@ flowchart LR
       return gradesStore.gradesForStudent(user.id, user.academyId)
     })
     …
+    const ownGrades = computed(() => rows.value.map((row) => row.grade))
+    const stats = useGradeStats(ownGrades)
+    </script>
+
     <template>
       <div class="space-y-6">
         <div v-if="currentUser && academy">
           <h2 class="text-2xl font-semibold">Hello {{ currentUser.firstName }}</h2>
           <p class="text-sm text-slate-500">{{ academy.studentLabel }} · {{ academy.name }}</p>
         </div>
-    …
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <StatTile
             label="Average"
             :value="formatAverage(stats.average.value)"
             :hint="`across all assessed ${academy?.subjectLabel ?? 'subject'}s`"
@@ -844,14 +980,22 @@ flowchart LR
           />
           <StatTile
     …
+          <!-- An empty table looks like a bug. Say what's going on instead. -->
+          <EmptyState
             v-if="stats.isEmpty.value"
             title="No assessments yet"
             :description="`Once your ${academy?.lecturerLabel ?? 'instructor'} records something, it shows up here.`"
-    …
+          />
+
+          <table v-else class="w-full text-left text-sm">
             <thead class="border-b border-slate-300 text-slate-500">
               <tr>
                 <th class="px-4 py-2 font-medium">{{ academy?.subjectLabel }}</th>
     …
+                    {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
                 <td class="px-4 py-3"><GradeBadge :grade="row.grade" /></td>
                 <td class="px-4 py-3 text-slate-500">
                   {{
@@ -864,8 +1008,13 @@ flowchart LR
 
     And the comparison:
 
+    **✎ `src/views/student/SubjectMirrorView.vue`** — changed
     <!-- from: tutorial/steps/15-four-academies/src/views/student/SubjectMirrorView.vue -->
     ```vue
+    import StatTile from '@/components/StatTile.vue'
+
+    const props = defineProps<{ subjectId: string }>()
+
     const auth = useAuthStore()
     const gradesStore = useGradesStore()
     const { currentUser, academy } = storeToRefs(auth)
@@ -884,6 +1033,8 @@ flowchart LR
       return found.academyId === academy.value.id ? found : undefined
     })
     …
+            <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">My assessment</p>
+            <div class="mt-2 flex items-center gap-3">
               <GradeBadge :grade="ownGrade" highlight />
               <span class="text-sm text-slate-500">
                 {{
@@ -891,6 +1042,11 @@ flowchart LR
                 }}
               </span>
     …
+            :value="rank === null ? '–' : `${rank.position} of ${rank.of}`"
+            hint="shared on equal grades"
+          />
+        </div>
+
         <section class="rounded-lg border border-slate-200 bg-white p-6">
           <h3 class="font-semibold">Comparison</h3>
           <p class="mb-6 text-sm text-slate-500">

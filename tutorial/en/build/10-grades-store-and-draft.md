@@ -65,6 +65,7 @@ the way it does.
 
    Start with the state and the three functions that read it:
 
+   **★ `src/stores/grades.ts`** — new file
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/stores/grades.ts -->
    ```ts
    import { computed, ref } from 'vue'
@@ -111,6 +112,7 @@ the way it does.
    Continue directly below `gradeOf`, still inside the store function. Now the write path, the
    progress counter and the `return`:
 
+   **★ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/stores/grades.ts -->
    ```ts
      /**
@@ -162,8 +164,10 @@ the way it does.
    needs `ref` and `watch`, the store, a few more helpers and `StatTile`. Replace the imports and the
    line `const book = createGradeBook()`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — changed
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed, ref, watch } from 'vue'
    import { RouterLink } from 'vue-router'
    import { students, subjects } from '@/data/seed'
@@ -181,8 +185,15 @@ the way it does.
 3. **Create the draft.** Below the `subject` computed, delete the old `grades` computed and put the
    draft in its place:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   /**
+    * The ID comes from the URL and is freely chosen - /lecturer/subjects/f99
+    * must not crash the view. `undefined` means: no such subject.
+    */
+   const subject = computed(() => subjects.find((entry) => entry.id === props.subjectId))
+
    /**
     * The draft is a LOCAL copy, not store state. Typing changes only the draft;
     * "Save" writes it into the store in one go.
@@ -198,8 +209,13 @@ the way it does.
 
 4. **Add the watcher that reloads the draft.** Without it, the view is broken:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+     draft.value = gradesStore.gradeMapForSubject(props.subjectId)
+     savedAt.value = null
+   }
+
    // `immediate: true` runs the watcher once right away - so the draft is filled
    // on the first render. Without the watcher, switching from f02 to f03 would
    // keep the old draft: the route changes, but Vue reuses the component.
@@ -222,8 +238,12 @@ the way it does.
    unsaved changes. Rather than setting a flag by hand, compare the draft with the store. Add both
    below the watcher, followed by the two functions the buttons will call:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   // keep the old draft: the route changes, but Vue reuses the component.
+   watch(() => props.subjectId, loadDraft, { immediate: true })
+
    /** Grades in roster order - the input for the metrics. */
    const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
 
@@ -257,8 +277,14 @@ the way it does.
    enabled while `isDirty` is true. *Discard* simply calls `loadDraft` again. Last, a short hint that
    shows either "Unsaved changes" or "Saved at HH:MM:SS":
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+         <p class="text-sm text-slate-500">
+           {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+         </p>
+       </div>
+
        <div class="grid gap-4 sm:grid-cols-2">
          <StatTile label="Assessed" :value="`${gradedCount(draftGrades)} / ${students.length}`" />
          <StatTile label="Average" :value="formatAverage(average(draftGrades))" />
@@ -303,8 +329,13 @@ the way it does.
    plain number input, bound directly to the draft, and let the distribution below read `draftGrades`
    instead of `grades`. Rewrite the `<ul>` and the `<p>` below it like this:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+       <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+         Saved at {{ savedAt.toLocaleTimeString() }}.
+       </p>
+
        <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
          <li
            v-for="student in students"
@@ -354,8 +385,10 @@ the way it does.
    You take the state with `storeToRefs` and call `gradesStore.gradesForSubject(...)` for the
    function. Both views can now drop their `createGradeBook()` call and the duplicated helper:
 
+   **✎ `src/views/lecturer/SubjectListView.vue`** — changed
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/SubjectListView.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed } from 'vue'
    import { RouterLink } from 'vue-router'
    import { storeToRefs } from 'pinia'

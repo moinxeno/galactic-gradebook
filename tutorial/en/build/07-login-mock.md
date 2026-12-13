@@ -35,6 +35,7 @@ flowchart TD
 1. **Create `src/session.ts`.** The app needs to remember whether someone is signed in, and more than
    one component needs to know it. For now, a single `ref` outside any component does the job:
 
+   **★ `src/session.ts`** — new file
    <!-- from: tutorial/steps/07-login-mock/src/session.ts -->
    ```ts
    import { ref } from 'vue'
@@ -54,6 +55,7 @@ flowchart TD
 2. **Create `src/views/LoginView.vue`** with a real `<form>`, two `<input>` fields and a submit
    button. Write the script first, then the template:
 
+   **★ `src/views/LoginView.vue`** — new file
    <!-- from: tutorial/steps/07-login-mock/src/views/LoginView.vue -->
    ```vue
    <script setup lang="ts">
@@ -116,8 +118,11 @@ flowchart TD
 3. **Add the `/login` route,** and change the redirect for `/` so that it points there instead of to
    the subject list. A visitor now starts at the sign-in screen. In `src/router/index.ts`:
 
+   **✎ `src/router/index.ts`** — changed
    <!-- from: tutorial/steps/07-login-mock/src/router/index.ts -->
    ```ts
+     // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
+     history: createWebHistory(import.meta.env.BASE_URL),
      routes: [
        {
          path: '/login',
@@ -135,6 +140,7 @@ flowchart TD
    and call `router.push({ name: 'login' })`. Notice that this is the same `isAuthenticated` that
    `LoginView` imports. The two files share one value, which is the whole point of declaring it in a module of its own. `App.vue` now looks like this:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/07-login-mock/src/App.vue -->
    ```vue
    <script setup lang="ts">

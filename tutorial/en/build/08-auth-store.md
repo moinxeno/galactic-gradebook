@@ -32,23 +32,40 @@ flowchart TD
 > stuck, copy a single file with `scripts/compare.sh 08 --copy src/App.vue`. More in
 > [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
-1. **Extend the master data.** To check a sign-in, the app needs to know who exists. Add
-   `src/data/lecturers.ts` with **one** instructor, Yoda, and describe the roles in
-   `types/domain.ts`. The fields that every person has, `firstName` and `lastName`, move into a shared
-   `Person` type:
+1. **Extend the master data.** To check a sign-in, the app needs to know who exists. You
+   change `src/types/domain.ts`, `src/data/students.ts` and `src/data/seed.ts`, and you create
+   `src/data/lecturers.ts` with **one** instructor, Yoda. The fields that every person has,
+   `firstName` and `lastName`, move into a shared `Person` type.
 
-   Start with `src/types/domain.ts`:
+   Open `src/types/domain.ts` first. Right below the comment at the top of the file, before
+   `Identifiable`, add the two roles:
 
+   **✎ `src/types/domain.ts`** — changed
    <!-- from: tutorial/steps/08-auth-store/src/types/domain.ts -->
    ```ts
+   /**
+    * The application's domain model.
+    *
+    * Deliberately free of Vue: only types here, no reactivity. That keeps the
+    * domain testable without a framework - and you could swap in a real backend
+    * later without touching the views.
+    */
+
    /** There are exactly two roles. A union, not a string - a typo fails at compile time. */
    export type Role = 'lecturer' | 'student'
    ```
 
-   Then the people and the union:
+   Further down in the same file, right after `GRADES`, there is so far an
+   `interface Student extends Identifiable` with `firstName`, `lastName` and `matriculationNumber`.
+   Replace that interface with the following group: `Person` gets the shared fields, `Student`
+   extends it, and `Lecturer` and the union `User` are new:
 
+   **✎ `src/types/domain.ts`**
    <!-- from: tutorial/steps/08-auth-store/src/types/domain.ts -->
    ```ts
+   /** All valid grades as a runtime value - for loops and charts. */
+   export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
+
    export interface Person extends Identifiable {
      readonly firstName: string
      readonly lastName: string
@@ -71,10 +88,20 @@ flowchart TD
    export type User = Student | Lecturer
    ```
 
-   And the two type guards at the end of the file:
+   At the very end of `domain.ts`, after `GradeBook`, the two type guards are added:
 
+   **✎ `src/types/domain.ts`**
    <!-- from: tutorial/steps/08-auth-store/src/types/domain.ts -->
    ```ts
+   export type StudentId = string
+
+   /**
+    * The grade matrix: subject -> trainee -> grade.
+    *
+    * `null` means "not assessed yet". Deliberately not `undefined` (that would be
+    * indistinguishable from "key missing") and deliberately not `0` (that would be
+    * a value you can accidentally do arithmetic with).
+    */
    export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 
    /** Type guard: narrows `User` to `Student`. */
@@ -89,8 +116,9 @@ flowchart TD
    ```
 
    The union `User` lets code treat both kinds of people alike, while the `role` field still tells them
-   apart. Add the two type guards `isStudent(user)` and `isLecturer(user)` for this. The lecturer goes into a file of his own:
+   apart. The two type guards `isStudent(user)` and `isLecturer(user)` are there for this. Next you create the new file `src/data/lecturers.ts`:
 
+   **★ `src/data/lecturers.ts`** — new file
    <!-- from: tutorial/steps/08-auth-store/src/data/lecturers.ts -->
    ```ts
    import type { Lecturer } from '@/types/domain'
@@ -110,8 +138,11 @@ flowchart TD
    ] as const satisfies readonly Lecturer[]
    ```
 
-   In `students.ts`, add `role: 'student'` where the list is mapped:
+   Open `src/data/students.ts`. There you extend the comment above the list with the sentence about the
+   login, and at the bottom, inside the `map`, add the line `role: 'student'`. The `ROSTER` list in
+   between stays as it is:
 
+   **✎ `src/data/students.ts`** — changed
    <!-- from: tutorial/steps/08-auth-store/src/data/students.ts -->
    ```ts
    import type { Student } from '@/types/domain'
@@ -121,19 +152,34 @@ flowchart TD
     * The login is the lowercased last name (see `toUsername` in lib/strings.ts).
     */
    …
+     { id: 's10', firstName: 'Reva', lastName: 'Sevander' },
+   ] as const satisfies readonly { id: string; firstName: string; lastName: string }[]
+
    export const STUDENTS = ROSTER.map<Student>((person, index) => ({
      ...person,
      role: 'student',
    ```
 
-   In `seed.ts`, add `users: readonly User[] = [...LECTURERS, ...STUDENTS]`, so that the sign-in has **one** list to search. The same hunk contains `accessEntries()`, which step 6 explains, and it needs `fullName` and `toUsername` from step 2:
+   Open `src/data/seed.ts`. At the very top you add the imports. After the function `sortKey` and
+   before `createGradeBook` come `lecturers` and
+   `users: readonly User[] = [...LECTURERS, ...STUDENTS]`, so that the sign-in has **one** list to
+   search. Behind them is `accessEntries()`, which step 6 explains; it needs `fullName` and
+   `toUsername` from step 2:
 
+   **✎ `src/data/seed.ts`** — changed
    <!-- from: tutorial/steps/08-auth-store/src/data/seed.ts -->
    ```ts
    import type { Grade, GradeBook, User } from '@/types/domain'
    import { fullName, toUsername } from '@/lib/strings'
    import { LECTURERS } from './lecturers'
    …
+   /**
+    * By semester, and within a semester by number. One sort key instead of a
+    * two-step comparator: the semester dominates, because its contribution
+    * (x 1000) is always larger than anything the number can add.
+    */
+   export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
+
    function sortKey(subject: { semester: number; id: string }): number {
      return subject.semester * 1000 + Number(subject.id.slice(1))
    }
@@ -175,6 +221,7 @@ flowchart TD
    characters such as `ä` with `ae` and `ß` with `ss`, and removes accents with `normalize('NFD')`.
    The name `Sabé`, for example, becomes `sabe`. The same file gets `fullName(person)`, which shows `Yoda` instead of `Yoda Yoda`, because people with a single name exist in the real world too:
 
+   **★ `src/lib/strings.ts`** — new file
    <!-- from: tutorial/steps/08-auth-store/src/lib/strings.ts -->
    ```ts
    /** Umlauts must be replaced before the accent normalisation - "ü" would become "u". */
@@ -225,13 +272,22 @@ flowchart TD
 
 3. **Install Pinia** with `npm install pinia`. It is part of the application that runs in the browser,
    so you leave out `-D`. Then add `app.use(createPinia())` in `main.ts`, **before**
-   `app.use(router)`. The order will matter in chapter 09, when the router needs to ask a store who is signed in. In `src/main.ts`:
+   `app.use(router)`. The order will matter in chapter 09, when the router needs to ask a store who is signed in.
 
+   Open `src/main.ts`. The `createPinia` import goes with the other imports, and
+   `app.use(createPinia())` comes right after `const app = createApp(App)`, before the router:
+
+   **✎ `src/main.ts`** — changed
    <!-- from: tutorial/steps/08-auth-store/src/main.ts -->
    ```ts
+   import './assets/main.css'
+
    import { createApp } from 'vue'
    import { createPinia } from 'pinia'
-   …
+
+   import App from './App.vue'
+   import router from './router'
+
    const app = createApp(App)
 
    // Pinia before the router: chapter 09's route guard uses a store.
@@ -242,6 +298,7 @@ flowchart TD
    `<script setup>` block: a `ref` holds state, a `computed` derives a value from it, and a plain
    function changes it.
 
+   **★ `src/stores/auth.ts`** — new file
    <!-- from: tutorial/steps/08-auth-store/src/stores/auth.ts -->
    ```ts
    import { computed, ref } from 'vue'
@@ -341,11 +398,18 @@ flowchart TD
 5. **Rework `LoginView`.** Call `auth.login(username, password)`. If it returns `false`, clear the
    password field and show the `error` message; if it returns `true`, navigate onwards. Typing in the
    username field should call `auth.clearError()`, so that an old message does not linger while the
-   user is correcting their input. The sign-out button in `App.vue` now calls `auth.logout()` and
-   checks `auth.isAuthenticated`. After that you can delete `src/session.ts`. Replace `src/views/LoginView.vue` with this version. It already contains the list of accounts from step 6:
+   user is correcting their input.
 
+   Open `src/views/LoginView.vue`. In the `<script setup>` block you replace the import of
+   `@/session` with the imports from the block below, create `auth` and `error`, rebuild
+   `handleSubmit`, and add `pickLogin`. In the template you add a hint under the heading, `placeholder`
+   and `@input` on the username field, `:class` and the error message on the password field, and under
+   the form the list of accounts from step 6. What the block does not show (`…`) stays as it is:
+
+   **✎ `src/views/LoginView.vue`** — changed
    <!-- from: tutorial/steps/08-auth-store/src/views/LoginView.vue -->
    ```vue
+   <script setup lang="ts">
    import { ref } from 'vue'
    import { useRouter } from 'vue-router'
    import { storeToRefs } from 'pinia'
@@ -382,17 +446,22 @@ flowchart TD
      accountsOpen.value = false
    }
    </script>
-   …
+
+   <template>
      <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
        <h2 class="text-xl font-semibold">Sign in</h2>
        <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
    …
+           Username
+           <input
              v-model="username"
              autocomplete="username"
              placeholder="e.g. yoda"
              class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
              @input="auth.clearError()"
    …
+           <input
+             v-model="password"
              type="password"
              autocomplete="current-password"
              class="mt-1 block w-full rounded border px-3 py-2"
@@ -401,6 +470,9 @@ flowchart TD
          </label>
          <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
    …
+           class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+         >
+           Sign in
          </button>
        </form>
 
@@ -432,8 +504,11 @@ flowchart TD
      </div>
    ```
 
-   And in `src/App.vue`:
+   Then open `src/App.vue`. In the script, replace the import of `isAuthenticated` from `@/session`
+   with the store and call `auth.logout()` in `signOut()`. In the template, the sign-out button now
+   checks `auth.isAuthenticated`. Finally you can delete `src/session.ts`:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/08-auth-store/src/App.vue -->
    ```vue
    <script setup lang="ts">
@@ -446,6 +521,8 @@ flowchart TD
    function signOut() {
      auth.logout()
    …
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <div class="flex items-center justify-between">
          <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
          <button
            v-if="auth.isAuthenticated"

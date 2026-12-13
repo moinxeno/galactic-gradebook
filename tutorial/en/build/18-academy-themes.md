@@ -45,8 +45,11 @@ of it on the page changes colour.
    `[data-academy='jedi'] { --color-brand-600: …; … }`. All four must define **the same** properties,
    so that no theme accidentally inherits a value from another. Steps 2 and 3 describe what goes into these blocks. In `src/assets/main.css`:
 
+   **✎ `src/assets/main.css`** — changed
    <!-- from: tutorial/steps/18-academy-themes/src/assets/main.css -->
    ```css
+   @import 'tailwindcss';
+
    /*
      Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
      Everything inside @theme becomes CSS custom properties AND utility classes,
@@ -62,11 +65,17 @@ of it on the page changes colour.
    */
    @theme {
      /* Neutral defaults - they apply wherever no academy is set. */
-   …
+     --color-brand-50: oklch(0.97 0.01 250);
+     --color-brand-100: oklch(0.93 0.02 250);
+     --color-brand-500: oklch(0.6 0.1 250);
+     --color-brand-600: oklch(0.52 0.1 250);
      --color-brand-700: oklch(0.44 0.09 250);
 
      /* Surfaces and text. Overridden per academy. */
    …
+     --color-ink: oklch(0.25 0.02 250);
+     --color-ink-soft: oklch(0.52 0.02 250);
+
      /*
        Link and status colors kept apart from --color-brand-*.
        Reason: brand-600 has to carry WHITE text (buttons) and at the same time
@@ -74,6 +83,8 @@ of it on the page changes colour.
        On the dark academies these tokens sit considerably lighter.
      */
    …
+     /* Shape and type belong to the identity just as much as color does. */
+     --radius-card: 0.75rem;
      --font-display: ui-sans-serif, system-ui, sans-serif;
      --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -195,6 +206,8 @@ of it on the page changes colour.
      color-scheme: dark;
    }
    …
+     font-family: var(--font-sans);
+     -webkit-font-smoothing: antialiased;
    }
 
    /* Headings carry the academy's typeface. */
@@ -222,6 +235,7 @@ of it on the page changes colour.
 
    Write the whole file `src/composables/useAcademyTheme.ts` now. Steps 5 and 6 explain its other two parts:
 
+   **★ `src/composables/useAcademyTheme.ts`** — new file
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    import { ref, watch, watchEffect } from 'vue'
@@ -289,6 +303,7 @@ of it on the page changes colour.
 
    The first part, with the `ref` outside the function, is the one to look at:
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
@@ -307,6 +322,7 @@ of it on the page changes colour.
 
 5. **Set the attribute:**
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watchEffect(() => {
@@ -317,8 +333,10 @@ of it on the page changes colour.
    We use `watchEffect` rather than `watch` here, because it runs immediately and finds out by itself
    which values it depends on. The function is called once in `App.vue`, so it applies to the whole app. In `src/App.vue`:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/18-academy-themes/src/App.vue -->
    ```vue
+   <script setup lang="ts">
    import { RouterView } from 'vue-router'
    import AppNav from '@/components/AppNav.vue'
    import { useAcademyTheme } from '@/composables/useAcademyTheme'
@@ -342,8 +360,11 @@ of it on the page changes colour.
 
    The template keeps its `v-model="selectedAcademyId"`, and the page changes colour on its own. Change `src/views/LoginView.vue`:
 
+   **✎ `src/views/LoginView.vue`** — changed
    <!-- from: tutorial/steps/18-academy-themes/src/views/LoginView.vue -->
    ```vue
+   import { academies, accessEntriesFor } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
    import { useGradesStore } from '@/stores/grades'
    import { homeRouteFor } from '@/router'
    import { useAcademyPreview } from '@/composables/useAcademyTheme'
@@ -353,12 +374,20 @@ of it on the page changes colour.
    import BaseInput from '@/components/base/BaseInput.vue'
    import AcademyEmblem from '@/components/AcademyEmblem.vue'
    …
+   const username = ref('')
+   const password = ref('')
    const accountsOpen = ref(false)
 
    // Shared state from the composable: the same choice that switches the theme.
    // That's why a v-model is enough here - the recoloring happens elsewhere.
    const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
    …
+       'All recorded assessments will be restored to their shipped state. Continue?',
+     )
+     if (confirmed) gradesStore.resetAll()
+   }
+   </script>
+
    <template>
      <div class="mx-auto max-w-3xl space-y-8">
        <div class="text-center">
@@ -371,11 +400,15 @@ of it on the page changes colour.
          <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
            Choose an academy — the look switches right away
          </legend>
-   …
+
+         <div class="grid gap-3 sm:grid-cols-2">
+           <label
              v-for="academy in academies.all()"
              :key="academy.id"
              class="flex cursor-pointer items-start gap-3 rounded-card bg-surface p-4 transition-colors"
    …
+               name="academy"
+               :value="academy.id"
                class="sr-only"
              />
              <span
@@ -396,6 +429,7 @@ of it on the page changes colour.
    leaving the Sith academy would suddenly find themselves in the bright Jedi design. Add this watcher to
    `useAcademyTheme`:
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watch(
@@ -418,6 +452,7 @@ of it on the page changes colour.
    Sith will still see the Jedi colours for a split second after a reload. Fixing that would require an
    inline script that reads the session before the app loads, which is not worth it here. In `index.html`:
 
+   **✎ `index.html`** — changed
    <!-- from: tutorial/steps/18-academy-themes/index.html -->
    ```html
    <!doctype html>
@@ -442,6 +477,7 @@ of it on the page changes colour.
 
    `AcademyEmblem.vue` is short enough to type:
 
+   **★ `src/components/AcademyEmblem.vue`** — new file
    <!-- from: tutorial/steps/18-academy-themes/src/components/AcademyEmblem.vue -->
    ```vue
    <script setup lang="ts">
@@ -475,12 +511,19 @@ of it on the page changes colour.
 
    And in `src/components/AppNav.vue` the crest appears next to the name:
 
+   **✎ `src/components/AppNav.vue`** — changed
    <!-- from: tutorial/steps/18-academy-themes/src/components/AppNav.vue -->
    ```vue
+   <script setup lang="ts">
+   import { storeToRefs } from 'pinia'
+   import { RouterLink } from 'vue-router'
+   import { signOut } from '@/router'
    import { useAuthStore } from '@/stores/auth'
    import BaseButton from '@/components/base/BaseButton.vue'
    import AcademyEmblem from '@/components/AcademyEmblem.vue'
    …
+   <template>
+     <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
      <header class="border-b border-line bg-surface/85 backdrop-blur">
        <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
          <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2.5">
@@ -501,6 +544,7 @@ of it on the page changes colour.
    overlay with `bg-black/55` on top of it keeps white text readable, and the crest stands next to the
    name. The `<img>` gets `alt=""`, because it is decoration and the name is already there as text. In `src/components/AcademyBanner.vue`:
 
+   **✎ `src/components/AcademyBanner.vue`** — changed
    <!-- from: tutorial/steps/18-academy-themes/src/components/AcademyBanner.vue -->
    ```vue
    <script setup lang="ts">
@@ -516,6 +560,10 @@ of it on the page changes colour.
     * four palettes.
     */
    …
+     title?: string
+     subtitle?: string
+   }>()
+   </script>
 
    <template>
      <div class="relative overflow-hidden rounded-card">

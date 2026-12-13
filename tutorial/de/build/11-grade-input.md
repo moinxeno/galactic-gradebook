@@ -36,8 +36,13 @@ flowchart TD
 1. **Schreibe `parseGrade` in `lib/grades.ts`.** Der Text aus einem Feld kann drei verschiedene Dinge
    bedeuten, und sie auseinanderzuhalten ist der Schlüssel zur ganzen Komponente:
 
+   **✎ `src/lib/grades.ts`** — geändert
    <!-- from: tutorial/steps/11-grade-input/src/lib/grades.ts -->
    ```ts
+   export function isGrade(value: unknown): value is Grade {
+     return typeof value === 'number' && GRADES.includes(value as Grade)
+   }
+
    /**
     * Parses form input into a grade.
     * Empty input -> `null` (= not assessed). Invalid input -> `undefined`.
@@ -63,6 +68,7 @@ flowchart TD
    ein `Grade | null`. Die Komponente führt deshalb einen eigenen `ref` für den Text und übersetzt in
    beide Richtungen:
 
+   **★ `src/components/GradeInput.vue`** — neue Datei
    <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
    ```vue
    <script setup lang="ts">
@@ -174,6 +180,7 @@ flowchart TD
 
    Öffne `src/views/lecturer/GradeEntryView.vue`. Importiere oben im Script die Komponente und was du aus `vue-router` brauchst:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — geändert
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    <script setup lang="ts">
@@ -190,6 +197,7 @@ flowchart TD
 
    Im Template wird das schlichte Eingabefeld in der Zeile jeder lernenden Person zur Komponente:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
            <GradeInput
@@ -209,6 +217,7 @@ flowchart TD
    Note für Note davon ab, bis sie null erreicht. So wird jede Note genau mit der Wahrscheinlichkeit ihres
    Gewichts gewählt. Schreibe die Datei so:
 
+   **★ `src/composables/useRandomGrades.ts`** — neue Datei
    <!-- from: tutorial/steps/11-grade-input/src/composables/useRandomGrades.ts -->
    ```ts
    import { GRADES, type Grade, type StudentId } from '@/types/domain'
@@ -256,16 +265,26 @@ flowchart TD
 
    Hole die Funktion im Script von `GradeEntryView.vue` unter `gradesStore`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   // Comes from the route (`props: true` in the router).
+   const props = defineProps<{ subjectId: string }>()
+
    const gradesStore = useGradesStore()
    const { randomGradesFor } = useRandomGrades()
    ```
 
    und verwende sie so:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+     students.some(
+       (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+     ),
+   )
+
    function fillRandom() {
      // One new object instead of ten single assignments: one assignment, one
      // render. And it fills the draft, not the store - you see the result first.
@@ -279,8 +298,13 @@ flowchart TD
 
    Ergänze neben den anderen drei einen Button mit der Beschriftung *Fill at random*:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+         <StatTile label="Assessed" :value="`${gradedCount(draftGrades)} / ${students.length}`" />
+         <StatTile label="Average" :value="formatAverage(average(draftGrades))" />
+       </div>
+
        <div class="flex flex-wrap items-center gap-2">
          <button
            type="button"
@@ -305,8 +329,13 @@ flowchart TD
 
    Schreibe beide Guards ans Ende des Scripts von `GradeEntryView.vue`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   function clearAll() {
+     draft.value = Object.fromEntries(students.map((student) => [student.id, null]))
+   }
+
    function save() {
      gradesStore.saveSubject(props.subjectId, draft.value)
      savedAt.value = new Date()
@@ -338,14 +367,19 @@ flowchart TD
    Reihenfolge muss umgekehrt sein: erst die Seite verlassen, dann abmelden. Ergänze in
    `router/index.ts`:
 
+   **✎ `src/router/index.ts`** — geändert
    <!-- from: tutorial/steps/11-grade-input/src/router/index.ts -->
    ```ts
+     // There are no trainee views yet - chapter 13 adds them.
+     return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
    }
 
    /** True while `signOut()` is navigating; the guard below reads it. */
    let signingOut = false
 
    …
+     // The store may only be fetched *inside* the guard - when this module is
+     // imported, the Pinia instance doesn't exist yet.
      const auth = useAuthStore()
 
      // Signing out. A view's own leave guard has run before this one, with the
@@ -356,6 +390,10 @@ flowchart TD
      }
 
    …
+       return homeRouteFor(role)
+     }
+
+     return true
    })
 
    /**
@@ -381,6 +419,7 @@ flowchart TD
    der Guard eine angemeldete Person von `login` sofort zurück auf ihre Startseite. In `AppNav` ruft der
    Button nun `signOut` auf, `handleLogout` und `useRouter` werden nicht mehr gebraucht:
 
+   **✎ `src/components/AppNav.vue`** — geändert
    <!-- from: tutorial/steps/11-grade-input/src/components/AppNav.vue -->
    ```vue
    <script setup lang="ts">
@@ -396,6 +435,8 @@ flowchart TD
    const { currentUser } = storeToRefs(auth)
    </script>
    …
+           <span class="text-sm text-slate-500">Hello {{ currentUser.firstName }}</span>
+           <button
              type="button"
              class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
              @click="signOut"

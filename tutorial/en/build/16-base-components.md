@@ -41,6 +41,7 @@ flowchart TD
    `type`. Every attribute that you do not declare as a prop is passed on to the root element
    automatically, so you do not need to forward `disabled`, `aria-*` or `@click` yourself. Create the folder `src/components/base/` and write the file `src/components/base/BaseButton.vue`:
 
+   **★ `src/components/base/BaseButton.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/BaseButton.vue -->
    ```vue
    <script setup lang="ts">
@@ -89,6 +90,7 @@ flowchart TD
    in the top right corner. Unlike a prop, a slot lets the parent hand over markup and not just text.
    Check `$slots.header`, so that the header disappears completely when nobody fills it. In `src/components/base/BaseCard.vue`:
 
+   **★ `src/components/base/BaseCard.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/BaseCard.vue -->
    ```vue
    <script setup lang="ts">
@@ -127,6 +129,7 @@ flowchart TD
    `for` and `id` belongs here, so you never have to write it by hand again. The component also connects
    the input to its error message with `aria-describedby`, using an ID from `useId()`. In `src/components/base/BaseInput.vue`:
 
+   **★ `src/components/base/BaseInput.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/BaseInput.vue -->
    ```vue
    <script setup lang="ts">
@@ -187,6 +190,7 @@ flowchart TD
    Whether you go that far or settle for a component with a `#head` slot and a free default slot is a
    matter of taste. The snapshot does the latter. In `src/components/base/BaseTable.vue`:
 
+   **★ `src/components/base/BaseTable.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/BaseTable.vue -->
    ```vue
    <script setup lang="ts">
@@ -222,6 +226,7 @@ flowchart TD
    `showModal()` and `close()` to a `defineModel<boolean>()`, as shown in
    [Components](../concepts/05-components.md#a-modal-without-a-library-the-native-dialog). In `src/components/base/BaseDialog.vue`:
 
+   **★ `src/components/base/BaseDialog.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/BaseDialog.vue -->
    ```vue
    <script setup lang="ts">
@@ -310,6 +315,7 @@ flowchart TD
 7. **Create `BaseBadge`** with a `tone` of `success`, `warning` or `neutral`, and move **`EmptyState`**
    from `components/`, where [chapter 13](13-trainee-dashboard.md) left it, into `components/base/`. It belongs there now that it is used in more than one place. In `src/components/base/BaseBadge.vue`:
 
+   **★ `src/components/base/BaseBadge.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/BaseBadge.vue -->
    ```vue
    <script setup lang="ts">
@@ -336,6 +342,7 @@ flowchart TD
 
    The moved file `src/components/base/EmptyState.vue` has the same content as before. Move it with your editor and check that it matches:
 
+   **★ `src/components/base/EmptyState.vue`** — new file
    <!-- from: tutorial/steps/16-base-components/src/components/base/EmptyState.vue -->
    ```vue
    <script setup lang="ts">
@@ -370,6 +377,7 @@ flowchart TD
 
    The changes, file by file. The `NotFoundView`:
 
+   **✎ `src/views/NotFoundView.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/views/NotFoundView.vue -->
    ```vue
    <script setup lang="ts">
@@ -391,14 +399,20 @@ flowchart TD
 
    The subject list:
 
+   **✎ `src/views/lecturer/SubjectListView.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/views/lecturer/SubjectListView.vue -->
    ```vue
+   import { subjectsOf } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
    import { useGradesStore } from '@/stores/grades'
    import { average, formatAverage } from '@/lib/grades'
    import BaseBadge from '@/components/base/BaseBadge.vue'
    import BaseCard from '@/components/base/BaseCard.vue'
    import BaseTable from '@/components/base/BaseTable.vue'
    …
+           :hint="openCount === 0 ? 'all assessed' : 'not fully assessed yet'"
+         />
+         <StatTile label="Overall average" :value="formatAverage(totalAverage)" />
        </div>
 
        <BaseCard :title="`${academy.subjectLabel}s`" subtitle="Pick one to record assessments.">
@@ -413,6 +427,9 @@ flowchart TD
 
            <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
    …
+               <div class="text-xs text-slate-500">
+                 {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+               </div>
              </td>
              <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
              <td class="py-3 pr-4">
@@ -422,6 +439,10 @@ flowchart TD
                </BaseBadge>
              </td>
    …
+                 class="font-medium text-sky-700 hover:underline"
+               >
+                 {{ row.isComplete ? 'Edit' : 'Assess' }}
+               </RouterLink>
              </td>
            </tr>
          </BaseTable>
@@ -431,8 +452,11 @@ flowchart TD
 
    The assessment form:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+   import { formatAverage } from '@/lib/grades'
+   import { GRADES, type Grade, type StudentId } from '@/types/domain'
    import { useGradeStats } from '@/composables/useGradeStats'
    import { useRandomGrades } from '@/composables/useRandomGrades'
    import BaseBadge from '@/components/base/BaseBadge.vue'
@@ -441,6 +465,9 @@ flowchart TD
    import BaseTable from '@/components/base/BaseTable.vue'
    import EmptyState from '@/components/base/EmptyState.vue'
    …
+   onBeforeRouteLeave(confirmDiscard)
+   onBeforeRouteUpdate(confirmDiscard)
+   </script>
 
    <template>
      <BaseCard v-if="subject === undefined">
@@ -457,11 +484,16 @@ flowchart TD
        </EmptyState>
      </BaseCard>
    …
+         <RouterLink
+           :to="{ name: 'lecturer-subjects' }"
            class="text-sm text-slate-500 hover:underline"
          >
            ← All {{ academy?.subjectLabel ?? 'subject' }}s
          </RouterLink>
    …
+           label="Passed"
+           :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
+         />
        </div>
 
        <BaseCard
@@ -524,14 +556,20 @@ flowchart TD
 
    The dashboard:
 
+   **✎ `src/views/student/DashboardView.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/views/student/DashboardView.vue -->
    ```vue
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
    import { useGradeStats } from '@/composables/useGradeStats'
    import { formatAverage, gradeLabel } from '@/lib/grades'
    import BaseCard from '@/components/base/BaseCard.vue'
    import BaseTable from '@/components/base/BaseTable.vue'
    import EmptyState from '@/components/base/EmptyState.vue'
    …
+           label="Passed"
+           :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
+         />
        </div>
 
        <BaseCard
@@ -539,6 +577,8 @@ flowchart TD
          :subtitle="`Pick one to compare yourself with the other ${academy?.studentPlural ?? 'trainees'}.`"
        >
    …
+           title="No assessments yet"
+           :description="`Once your ${academy?.lecturerLabel ?? 'instructor'} records something, it shows up here.`"
          />
 
          <BaseTable v-else>
@@ -580,25 +620,42 @@ flowchart TD
 
    The comparison:
 
+   **✎ `src/views/student/SubjectMirrorView.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/views/student/SubjectMirrorView.vue -->
    ```vue
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
    import { useGradeStats } from '@/composables/useGradeStats'
    import { formatAverage, gradeLabel } from '@/lib/grades'
    import BaseCard from '@/components/base/BaseCard.vue'
    import EmptyState from '@/components/base/EmptyState.vue'
    …
+     const better = classGrades.value.filter((grade) => grade !== null && grade < own).length
+     return { position: better + 1, of: stats.count.value }
+   })
+   </script>
 
    <template>
      <BaseCard v-if="subject === undefined">
    …
+           class="text-sm font-medium text-sky-700 hover:underline"
+         >
+           To my assessments
          </RouterLink>
        </EmptyState>
      </BaseCard>
    …
+         <p class="text-sm text-slate-500">
+           {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+         </p>
+       </div>
 
        <div class="grid gap-4 sm:grid-cols-4">
          <div class="rounded-lg bg-white p-4 ring-1 ring-slate-200">
    …
+           :value="rank === null ? '–' : `${rank.position} of ${rank.of}`"
+           hint="shared on equal grades"
+         />
        </div>
 
        <BaseCard
@@ -606,6 +663,8 @@ flowchart TD
          :subtitle="`Distribution of all assessments among the ${academy?.studentPlural ?? 'trainees'} – anonymous.`"
        >
    …
+           v-else
+           :distribution="stats.distribution.value"
            :own-grade="ownGrade"
          />
        </BaseCard>
@@ -614,8 +673,11 @@ flowchart TD
 
    The sign-in screen:
 
+   **✎ `src/views/LoginView.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/views/LoginView.vue -->
    ```vue
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
    import { homeRouteFor } from '@/router'
    import type { AcademyId } from '@/types/domain'
    import BaseButton from '@/components/base/BaseButton.vue'
@@ -623,6 +685,8 @@ flowchart TD
    import BaseDialog from '@/components/base/BaseDialog.vue'
    import BaseInput from '@/components/base/BaseInput.vue'
    …
+         <div class="grid gap-3 sm:grid-cols-2">
+           <label
              v-for="academy in academies.all()"
              :key="academy.id"
              class="flex cursor-pointer flex-col rounded-lg bg-white p-4"
@@ -631,6 +695,10 @@ flowchart TD
                  ? 'ring-2 ring-sky-600'
                  : 'ring-1 ring-slate-200 hover:bg-slate-50'
    …
+             <span class="font-medium">{{ academy.name }}</span>
+             <span class="mt-0.5 text-xs text-slate-500 italic">“{{ academy.motto }}”</span>
+           </label>
+         </div>
        </fieldset>
 
        <div class="mx-auto max-w-md">
@@ -666,8 +734,15 @@ flowchart TD
          </BaseCard>
    ```
 
+   **✎ `src/views/LoginView.vue`**
    <!-- from: tutorial/steps/16-base-components/src/views/LoginView.vue -->
    ```vue
+             <BaseButton variant="secondary" block @click="accountsOpen = true">
+               Show accounts of {{ selectedAcademy.shortName }}
+             </BaseButton>
+           </div>
+         </BaseCard>
+
          <p class="mt-6 text-center text-xs text-slate-500">
            All assessments live in this browser only.
            <button type="button" class="underline hover:text-slate-800" @click="resetData">
@@ -703,16 +778,24 @@ flowchart TD
 
    And the navigation:
 
+   **✎ `src/components/AppNav.vue`** — changed
    <!-- from: tutorial/steps/16-base-components/src/components/AppNav.vue -->
    ```vue
+   <script setup lang="ts">
+   import { storeToRefs } from 'pinia'
+   import { RouterLink } from 'vue-router'
    import { signOut } from '@/router'
    import { useAuthStore } from '@/stores/auth'
    import BaseButton from '@/components/base/BaseButton.vue'
    …
+         <!-- One link per role. `active-class` applies while the route matches. -->
+         <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
            <RouterLink
              :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
              class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100"
    …
+           <span class="text-sm text-slate-500">
+             Hello {{ currentUser.firstName }}
              <span v-if="academy" class="text-slate-400">· {{ academy.shortName }}</span>
            </span>
            <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>

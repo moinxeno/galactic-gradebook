@@ -33,8 +33,12 @@ flowchart TD
 1. **Give every entry an ID.** Before you can remove entries, each one needs an identity that stays
    the same when the list changes. Instead of a list of plain numbers, you now keep a list of objects. Open `src/App.vue` and change the start of the script. The last line derives the list of plain numbers from the entries, which step 4 explains:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```ts
+   <script setup lang="ts">
+   import { computed, ref } from 'vue'
+   import GradeBadge from './components/GradeBadge.vue'
    import StatTile from './components/StatTile.vue'
 
    // Every entry gets a stable identity - the prerequisite for removing one.
@@ -64,8 +68,12 @@ flowchart TD
 
    Add the state of the field and the two functions at the end of the script, below `mostCommon`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```vue
+     for (const [grade, count] of Object.entries(distribution.value)) {
+       if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
+     }
      return best
    })
 
@@ -86,8 +94,12 @@ flowchart TD
 
    Then, in the template, put the form above the list and use the ID as the key:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```vue
+           :value="mostCommon === null ? '–' : String(mostCommon)"
+           hint="the first one wins a tie"
+         />
        </div>
 
        <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
@@ -122,8 +134,11 @@ flowchart TD
 
    Open `src/components/GradeBadge.vue` and change it like this:
 
+   **✎ `src/components/GradeBadge.vue`** — changed
    <!-- from: tutorial/steps/03-raw-input/src/components/GradeBadge.vue -->
    ```vue
+   <script setup lang="ts">
+   defineProps<{
      grade: number | null
    }>()
 
@@ -141,6 +156,8 @@ flowchart TD
      </span>
    </template>
    …
+   <style scoped>
+   .badge {
      display: inline-flex;
      min-width: 2rem;
      align-items: center;
@@ -176,8 +193,13 @@ flowchart TD
    `{ 1: 0, …, 5: 0 }`, and adding 1 to `undefined` gives `NaN`. Writing
    `counts[grade] = (counts[grade] ?? 0) + 1` avoids that:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```ts
+     const sum = grades.value.reduce((a, b) => a + b, 0)
+     return sum / grades.value.length
+   })
+
    const distribution = computed(() => {
      const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
      // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.

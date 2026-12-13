@@ -56,8 +56,13 @@ flowchart LR
    installieren genügt aber nicht, denn deine App muss den Router auch kennen. Registriere ihn in
    `main.ts`, bevor die App eingehängt wird:
 
+   **✎ `src/main.ts`** — geändert
    <!-- from: tutorial/steps/06-router-two-views/src/main.ts -->
    ```ts
+   import './assets/main.css'
+
+   import { createApp } from 'vue'
+
    import App from './App.vue'
    import router from './router'
 
@@ -70,6 +75,7 @@ flowchart LR
 
    `app.use` stellt den Router jeder Komponente zur Verfügung. `App.vue` kann nun auf die Überschrift und ein einziges `<RouterView />` zusammenschrumpfen:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/06-router-two-views/src/App.vue -->
    ```vue
    <script setup lang="ts">
@@ -95,6 +101,7 @@ flowchart LR
    von `/` auf die Fächerliste, damit Besuchende der Startseite nicht vor einem leeren Bildschirm stehen,
    und die beiden Routen:
 
+   **★ `src/router/index.ts`** — neue Datei
    <!-- from: tutorial/steps/06-router-two-views/src/router/index.ts -->
    ```ts
    import { createRouter, createWebHistory } from 'vue-router'
@@ -141,6 +148,7 @@ flowchart LR
 3. **Lege die beiden Views an.** Verschiebe den Inhalt aus `App.vue` in `SubjectListView.vue` und
    `GradeEntryView.vue` unter `src/views/lecturer/`. Ersetze in der Liste den Button durch einen Link: `<RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }">`. Lege zuerst `src/views/lecturer/SubjectListView.vue` an:
 
+   **★ `src/views/lecturer/SubjectListView.vue`** — neue Datei
    <!-- from: tutorial/steps/06-router-two-views/src/views/lecturer/SubjectListView.vue -->
    ```vue
    <script setup lang="ts">
@@ -243,6 +251,7 @@ flowchart LR
 4. **Lass `GradeEntryView` ihr Fach finden.** Die View deklariert
    `defineProps<{ subjectId: string }>()` und sucht mit der ID das Fach in den Seed-Daten. Lege `src/views/lecturer/GradeEntryView.vue` an und beginne mit dem Script:
 
+   **★ `src/views/lecturer/GradeEntryView.vue`** — neue Datei
    <!-- from: tutorial/steps/06-router-two-views/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <script setup lang="ts">
@@ -281,6 +290,7 @@ flowchart LR
    eines ersten Versuchs: Die Suche hat nichts gefunden, und das Template hat trotzdem versucht, den Namen
    des fehlenden Fachs zu lesen. Prüfe diesen Fall und zeige stattdessen eine freundliche Meldung mit einem Link zurück zur Liste. Das Template unter dem Script beginnt mit diesem Fall und zeigt sonst das Fach wie vorher die Liste:
 
+   **★ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/06-router-two-views/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <template>

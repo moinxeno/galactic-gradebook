@@ -41,8 +41,12 @@ aussieht.
    nach `seed.ts` und nicht in die View. Statt eines zweistufigen Vergleichs genügt ein einziger
    Sortierschlüssel. Ersetze in `src/data/seed.ts` die Zeile `export const subjects = …` durch:
 
+   **✎ `src/data/seed.ts`** — geändert
    <!-- from: tutorial/steps/05-subject-list/src/data/seed.ts -->
    ```ts
+   /** Alphabetical by last name. The prefilled grades below follow this order. */
+   export const students = [...STUDENTS].sort((a, b) => a.lastName.localeCompare(b.lastName, 'en'))
+
    /**
     * By semester, and within a semester by number. One sort key instead of a
     * two-step comparator: the semester dominates, because its contribution
@@ -71,8 +75,10 @@ aussieht.
    Reihenfolge der Liste der Lernenden einsammelt. Es ist die eine Zeile aus Kapitel 04, nun als
    Funktion, weil die Tabelle sie für jedes Fach braucht:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed, ref } from 'vue'
    import { createGradeBook, students, subjects } from '@/data/seed'
    import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
@@ -92,8 +98,13 @@ aussieht.
    Durchschnitt. Berechne diese Werte einmal in einem `computed` und nicht im Template, wo die
    Berechnung bei jedem Neuzeichnen der Seite erneut liefe:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+   function gradesOf(subjectId: SubjectId) {
+     return students.map((student) => book.value[subjectId]?.[student.id] ?? null)
+   }
+
    /**
     * A row is more than a subject: it carries progress and average along with
     * it. That enrichment belongs in a `computed`, not in the template - there it
@@ -124,8 +135,15 @@ aussieht.
    Werkzeug, denn es verbindet die Noten aller Fächer zu einer Liste, auf die du dann `average`
    anwenden kannst:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+         isComplete: graded === students.length,
+         average: average(grades),
+       }
+     }),
+   )
+
    const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
 
    // flatMap: one list of every grade across every subject, then one average.
@@ -136,8 +154,12 @@ aussieht.
    Andernfalls zeigt sie die Noten des gewählten Fachs zusammen mit einem Button, der zurückführt.
    Ergänze das am Ende des Scripts, oberhalb von `</script>`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
+   // flatMap: one list of every grade across every subject, then one average.
+   const totalAverage = computed(() => average(subjects.flatMap((subject) => gradesOf(subject.id))))
+
    // The selection lives in a ref. A reload forgets it - chapter 06 fixes that.
    const selectedId = ref<SubjectId | null>(null)
 
@@ -153,8 +175,13 @@ aussieht.
    Screenreader dann Zeilen und Spalten richtig ansagen können. Jede Zeile braucht
    `:key="row.subject.id"`:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```vue
+   const selected = computed(() => subjects.find((subject) => subject.id === selectedId.value))
+   const selectedGrades = computed(() => (selectedId.value === null ? [] : gradesOf(selectedId.value)))
+   </script>
+
    <template>
      <main class="mx-auto max-w-3xl space-y-6 p-8">
        <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
@@ -220,8 +247,19 @@ aussieht.
    von `<main>`, kommt der zweite Zweig. Er zeigt die Noten des gewählten Fachs, eine Zeile je
    Lernender oder Lernendem, und darunter, wie oft jede Note vorkommt:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```vue
+                   @click="selectedId = row.subject.id"
+                 >
+                   {{ row.isComplete ? 'Edit' : 'Assess' }}
+                 </button>
+               </td>
+             </tr>
+           </tbody>
+         </table>
+       </template>
+
        <!-- One subject -->
        <template v-else>
          <div>

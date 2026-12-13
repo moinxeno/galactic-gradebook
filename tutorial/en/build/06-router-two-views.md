@@ -56,8 +56,13 @@ flowchart LR
    the package is not enough, though, because your app also has to know about the router. Register
    it in `main.ts` before the app is mounted:
 
+   **✎ `src/main.ts`** — changed
    <!-- from: tutorial/steps/06-router-two-views/src/main.ts -->
    ```ts
+   import './assets/main.css'
+
+   import { createApp } from 'vue'
+
    import App from './App.vue'
    import router from './router'
 
@@ -70,6 +75,7 @@ flowchart LR
 
    `app.use` makes the router available to every component. `App.vue` can now shrink to the heading and a single `<RouterView />`:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/06-router-two-views/src/App.vue -->
    ```vue
    <script setup lang="ts">
@@ -93,6 +99,7 @@ flowchart LR
    `/lecturer/subjects` instead of paths with a `#` in them. It also contains a redirect from `/`
    to the subject list, so that visitors of the start page do not end up on an empty screen, and the two routes:
 
+   **★ `src/router/index.ts`** — new file
    <!-- from: tutorial/steps/06-router-two-views/src/router/index.ts -->
    ```ts
    import { createRouter, createWebHistory } from 'vue-router'
@@ -139,6 +146,7 @@ flowchart LR
 3. **Create the two views.** Move the content out of `App.vue` into `SubjectListView.vue` and
    `GradeEntryView.vue` in `src/views/lecturer/`. In the list, replace the button with a link: `<RouterLink :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }">`. Create `src/views/lecturer/SubjectListView.vue` first:
 
+   **★ `src/views/lecturer/SubjectListView.vue`** — new file
    <!-- from: tutorial/steps/06-router-two-views/src/views/lecturer/SubjectListView.vue -->
    ```vue
    <script setup lang="ts">
@@ -240,6 +248,7 @@ flowchart LR
 4. **Let `GradeEntryView` find its subject.** The view declares
    `defineProps<{ subjectId: string }>()` and uses the ID to look the subject up in the seed data. Create `src/views/lecturer/GradeEntryView.vue` and start with the script:
 
+   **★ `src/views/lecturer/GradeEntryView.vue`** — new file
    <!-- from: tutorial/steps/06-router-two-views/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <script setup lang="ts">
@@ -278,6 +287,7 @@ flowchart LR
    first attempt: the lookup found nothing, and the template still tried to read the name of the
    missing subject. Check for this case and show a friendly message with a link back to the list instead. The template below the script starts with that case, and otherwise shows the subject like the list did:
 
+   **★ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/06-router-two-views/src/views/lecturer/GradeEntryView.vue -->
    ```vue
    <template>

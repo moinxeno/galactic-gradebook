@@ -45,11 +45,15 @@ flowchart TD
 
    Ergänze den Import und den Alias:
 
+   **✎ `vite.config.ts`** — geändert
    <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
    ```ts
    import { fileURLToPath, URL } from 'node:url'
 
    …
+   import vueDevTools from 'vite-plugin-vue-devtools'
+
+   // https://vite.dev/config/
    export default defineConfig({
      plugins: [vue(), vueDevTools(), tailwindcss()],
      resolve: {
@@ -67,8 +71,11 @@ flowchart TD
 
    Ergänze den Eintrag `paths` (innerhalb von `compilerOptions`):
 
+   **✎ `tsconfig.app.json`** — geändert
    <!-- from: tutorial/steps/04-seed-and-types/tsconfig.app.json -->
    ```json
+       /* Linting */
+       "noUnusedLocals": true,
        "noUnusedParameters": true,
        "erasableSyntaxOnly": true,
        "noFallthroughCasesInSwitch": true,
@@ -90,6 +97,7 @@ flowchart TD
 2. **Beschreibe die Daten in `src/types/domain.ts`.** Diese Typen sind der Kern der Anwendung. Eine
    Akademie enthalten sie noch **nicht**:
 
+   **★ `src/types/domain.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/types/domain.ts -->
    ```ts
    export interface Identifiable {
@@ -138,6 +146,7 @@ flowchart TD
 3. **Lege zehn Lernende in `src/data/students.ts` an.** Nimm diese Namen, denn sie selbst zu erfinden würde dir nichts beibringen. Die Matrikelnummer wird aus der Position in der
    Liste erzeugt:
 
+   **★ `src/data/students.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/data/students.ts -->
    ```ts
    import type { Student } from '@/types/domain'
@@ -170,6 +179,7 @@ flowchart TD
 4. **Lege sechs Fächer in `src/data/subjects.ts` an.** Jedes Fach hat einen `name`, ein `shortName`, ein
    `semester` und seine `ects`-Punkte, verteilt auf vier Semester. Verwende dasselbe Muster `as const satisfies`:
 
+   **★ `src/data/subjects.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/data/subjects.ts -->
    ```ts
    import type { Subject } from '@/types/domain'
@@ -193,6 +203,7 @@ flowchart TD
 5. **Lege `src/data/seed.ts` an.** Diese Datei ist der einzige Einstieg für alles, was Daten sind. Andere
    Teile der App importieren von hier und müssen nicht wissen, wie die Daten dahinter organisiert sind:
 
+   **★ `src/data/seed.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/data/seed.ts -->
    ```ts
    import type { Grade, GradeBook } from '@/types/domain'
@@ -245,6 +256,7 @@ flowchart TD
 
    Schreibe die Datei so:
 
+   **★ `src/lib/grades.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/lib/grades.ts -->
    ```ts
    import { GRADES, type Grade } from '@/types/domain'
@@ -313,6 +325,7 @@ flowchart TD
    (`const subjectId = 'f01'`), hole seine Noten aus `createGradeBook()` und liste die Lernenden mit ihren
    Noten auf, links der Name und rechts das `GradeBadge`. Die Kennzahlen kommen nun aus `average`, `distribution` und `gradedCount`. Ersetze die ganze Datei durch diese:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/04-seed-and-types/src/App.vue -->
    ```vue
    <script setup lang="ts">
@@ -393,6 +406,7 @@ flowchart TD
 8. **Passe `GradeBadge` an.** Sein Prop ändert sich von `number | null` zu `Grade | null`, und den Text
    formatiert es mit `formatGrade`. Der Button zum Entfernen und sein Emit fallen weg, weil es nichts mehr zu entfernen gibt:
 
+   **✎ `src/components/GradeBadge.vue`** — geändert
    <!-- from: tutorial/steps/04-seed-and-types/src/components/GradeBadge.vue -->
    ```vue
    <script setup lang="ts">
@@ -408,6 +422,8 @@ flowchart TD
      <span class="badge">{{ formatGrade(grade) }}</span>
    </template>
    …
+   <style scoped>
+   .badge {
      display: inline-flex;
      min-width: 2rem;
      justify-content: center;

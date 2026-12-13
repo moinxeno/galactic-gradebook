@@ -39,8 +39,12 @@ flowchart TD
    `1: 'very good'` bis `5: 'insufficient'`. Der optionale zweite Parameter bereitet
    [Kapitel 15](15-four-academies.md) vor, in dem jede Akademie ihre eigenen Formulierungen mitbringt. Ändere `src/lib/grades.ts` so:
 
+   **✎ `src/lib/grades.ts`** — geändert
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/lib/grades.ts -->
    ```ts
+   import { GRADES, type Grade } from '@/types/domain'
+
+   /** Distribution: how often each grade occurs. */
    export type GradeDistribution = Record<Grade, number>
 
    /** Neutral labels - they apply as long as no academy is involved. */
@@ -53,6 +57,8 @@ flowchart TD
    }
 
    …
+     const value = Number(trimmed.replace(',', '.'))
+     return isGrade(value) ? value : undefined
    }
 
    /**
@@ -68,6 +74,8 @@ flowchart TD
    }
 
    …
+   export function formatAverage(value: number | null): string {
+     return value === null ? '–' : value.toFixed(1).replace('.', ',')
    }
 
    /** A 5 counts as failed, everything else as passed. */
@@ -76,6 +84,10 @@ flowchart TD
    }
 
    …
+     return result
+   }
+
+   /** Number of grades actually assigned. */
    export function gradedCount(grades: readonly (Grade | null)[]): number {
      return grades.reduce<number>((count, grade) => (grade === null ? count : count + 1), 0)
    }
@@ -93,6 +105,7 @@ flowchart TD
    `computed`-Werten: `count`, `total`, `average`, `distribution`, `passRate`, `peak`, `isEmpty` und
    `isComplete`. Am lehrreichsten ist seine Signatur:
 
+   **★ `src/composables/useGradeStats.ts`** — neue Datei
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/composables/useGradeStats.ts -->
    ```ts
    import { computed, toValue, type MaybeRefOrGetter } from 'vue'
@@ -143,20 +156,30 @@ flowchart TD
 
    In `src/views/lecturer/GradeEntryView.vue`:
 
+   **✎ `src/views/lecturer/GradeEntryView.vue`** — geändert
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/views/lecturer/GradeEntryView.vue -->
    ```vue
+   <script setup lang="ts">
+   import { computed, ref, watch } from 'vue'
+   import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
    import { students, subjects } from '@/data/seed'
    import { useGradesStore } from '@/stores/grades'
    import { formatAverage } from '@/lib/grades'
    import { GRADES, type Grade, type StudentId } from '@/types/domain'
    import { useGradeStats } from '@/composables/useGradeStats'
    …
+   watch(() => props.subjectId, loadDraft, { immediate: true })
+
+   /** Grades in roster order - the input for the metrics. */
    const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
 
    // The metrics follow the DRAFT, not the store: they update as you type.
    const stats = useGradeStats(draftGrades)
 
    …
+         <p class="text-sm text-slate-500">
+           {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+         </p>
        </div>
 
        <div class="grid gap-4 sm:grid-cols-3">
@@ -168,6 +191,12 @@ flowchart TD
          />
        </div>
    …
+             :label="`Assessment for ${student.firstName} ${student.lastName}`"
+             @update:model-value="(value) => (draft[student.id] = value)"
+           />
+         </li>
+       </ul>
+
        <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
          <span v-for="grade in GRADES" :key="grade">
            {{ grade }}: {{ stats.distribution.value[grade] }}×
@@ -176,6 +205,7 @@ flowchart TD
 
    In `src/views/student/DashboardView.vue`, das auch die Spalte *Rating* und den Link *Compare* aus Schritt 4 bekommt:
 
+   **✎ `src/views/student/DashboardView.vue`** — geändert
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/views/student/DashboardView.vue -->
    ```vue
    <script setup lang="ts">
@@ -187,11 +217,17 @@ flowchart TD
    import { useGradeStats } from '@/composables/useGradeStats'
    import { formatAverage, gradeLabel } from '@/lib/grades'
    …
+     if (user === null) return []
+     return gradesStore.gradesForStudent(user.id)
+   })
 
    const ownGrades = computed(() => rows.value.map((row) => row.grade))
    const stats = useGradeStats(ownGrades)
    </script>
    …
+       <h2 v-if="currentUser" class="text-2xl font-semibold">Hello {{ currentUser.firstName }}</h2>
+
+       <div class="grid gap-4 sm:grid-cols-3">
          <StatTile
            label="Average"
            :value="formatAverage(stats.average.value)"
@@ -203,11 +239,14 @@ flowchart TD
            :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
          />
        </div>
-   …
+
+       <div class="rounded-lg border border-slate-200 bg-white">
          <!-- An empty table looks like a bug. Say what's going on instead. -->
          <EmptyState
            v-if="stats.isEmpty.value"
    …
+             <tr>
+               <th class="px-4 py-2 font-medium">Subject</th>
                <th class="px-4 py-2 font-medium">Semester</th>
                <th class="px-4 py-2 font-medium">Grade</th>
                <th class="px-4 py-2 font-medium">Rating</th>
@@ -217,6 +256,10 @@ flowchart TD
            <tbody class="divide-y divide-slate-200">
              <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
    …
+                 <div class="text-xs text-slate-500">
+                   {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+                 </div>
+               </td>
                <td class="px-4 py-3 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
                <td class="px-4 py-3"><GradeBadge :grade="row.grade" /></td>
                <td class="px-4 py-3 text-slate-500">
@@ -241,8 +284,11 @@ flowchart TD
    `student-subject` und `props: true`. Ergänze im Dashboard eine Spalte *Rating*, die
    `gradeLabel(row.grade)` zeigt, und in jeder Zeile einen Link *Compare*, der auf diese Seite führt. Ergänze die Route in `src/router/index.ts`:
 
+   **✎ `src/router/index.ts`** — geändert
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/router/index.ts -->
    ```ts
+         component: () => import('@/views/student/DashboardView.vue'),
+         meta: { role: 'student' },
        },
        {
          path: '/student/grades/:subjectId',
@@ -256,6 +302,7 @@ flowchart TD
 
    Die View mit der Rang-Kachel aus Schritt 8 und dem Diagramm aus Schritt 6:
 
+   **★ `src/views/student/SubjectMirrorView.vue`** — neue Datei
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/views/student/SubjectMirrorView.vue -->
    ```vue
    <script setup lang="ts">
@@ -395,6 +442,7 @@ flowchart TD
    Ein Diagramm sagt einem Screenreader von sich aus nichts. Gib deshalb jedem Balken ein `aria-label`, das
    Note und Anzahl nennt. Die ganze Komponente:
 
+   **★ `src/components/GradeDistributionChart.vue`** — neue Datei
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/components/GradeDistributionChart.vue -->
    ```vue
    <script setup lang="ts">
@@ -499,6 +547,7 @@ flowchart TD
    Das Badge verwendet weiterhin sein Scoped CSS aus [Kapitel 02](02-first-component.md). Ist `highlight`
    gesetzt, ergänzt es eine Klasse `.highlight`, die einen Umriss zeichnet:
 
+   **✎ `src/components/GradeBadge.vue`** — geändert
    <!-- from: tutorial/steps/14-cohort-comparison-chart/src/components/GradeBadge.vue -->
    ```vue
    <script setup lang="ts">
@@ -519,6 +568,8 @@ flowchart TD
      <span class="badge" :class="{ highlight }" :title="title">{{ formatGrade(grade) }}</span>
    </template>
    …
+     border-radius: 0.5rem;
+     padding: 0.25rem 0.5rem;
      background: #e2e8f0;
      font-variant-numeric: tabular-nums;
    }

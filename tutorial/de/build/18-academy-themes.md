@@ -45,8 +45,11 @@ Verwendung auf der Seite wechselt die Farbe.
    `[data-academy='jedi'] { --color-brand-600: …; … }`. Alle vier müssen **dieselben** Properties
    definieren, damit kein Theme versehentlich einen Wert von einem anderen erbt. Die Schritte 2 und 3 beschreiben, was in diese Blöcke gehört. In `src/assets/main.css`:
 
+   **✎ `src/assets/main.css`** — geändert
    <!-- from: tutorial/steps/18-academy-themes/src/assets/main.css -->
    ```css
+   @import 'tailwindcss';
+
    /*
      Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
      Everything inside @theme becomes CSS custom properties AND utility classes,
@@ -62,11 +65,17 @@ Verwendung auf der Seite wechselt die Farbe.
    */
    @theme {
      /* Neutral defaults - they apply wherever no academy is set. */
-   …
+     --color-brand-50: oklch(0.97 0.01 250);
+     --color-brand-100: oklch(0.93 0.02 250);
+     --color-brand-500: oklch(0.6 0.1 250);
+     --color-brand-600: oklch(0.52 0.1 250);
      --color-brand-700: oklch(0.44 0.09 250);
 
      /* Surfaces and text. Overridden per academy. */
    …
+     --color-ink: oklch(0.25 0.02 250);
+     --color-ink-soft: oklch(0.52 0.02 250);
+
      /*
        Link and status colors kept apart from --color-brand-*.
        Reason: brand-600 has to carry WHITE text (buttons) and at the same time
@@ -74,6 +83,8 @@ Verwendung auf der Seite wechselt die Farbe.
        On the dark academies these tokens sit considerably lighter.
      */
    …
+     /* Shape and type belong to the identity just as much as color does. */
+     --radius-card: 0.75rem;
      --font-display: ui-sans-serif, system-ui, sans-serif;
      --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -195,6 +206,8 @@ Verwendung auf der Seite wechselt die Farbe.
      color-scheme: dark;
    }
    …
+     font-family: var(--font-sans);
+     -webkit-font-smoothing: antialiased;
    }
 
    /* Headings carry the academy's typeface. */
@@ -223,6 +236,7 @@ Verwendung auf der Seite wechselt die Farbe.
 
    Schreibe jetzt die ganze Datei `src/composables/useAcademyTheme.ts`. Die Schritte 5 und 6 erklären ihre beiden anderen Teile:
 
+   **★ `src/composables/useAcademyTheme.ts`** — neue Datei
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    import { ref, watch, watchEffect } from 'vue'
@@ -290,6 +304,7 @@ Verwendung auf der Seite wechselt die Farbe.
 
    Der erste Teil mit dem `ref` außerhalb der Funktion ist der, den man sich ansehen sollte:
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
@@ -309,6 +324,7 @@ Verwendung auf der Seite wechselt die Farbe.
 
 5. **Setze das Attribut:**
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watchEffect(() => {
@@ -319,8 +335,10 @@ Verwendung auf der Seite wechselt die Farbe.
    Wir verwenden hier `watchEffect` statt `watch`, weil es sofort läuft und selbst herausfindet, von welchen
    Werten es abhängt. Die Funktion wird einmal in `App.vue` aufgerufen und gilt damit für die ganze App. In `src/App.vue`:
 
+   **✎ `src/App.vue`** — geändert
    <!-- from: tutorial/steps/18-academy-themes/src/App.vue -->
    ```vue
+   <script setup lang="ts">
    import { RouterView } from 'vue-router'
    import AppNav from '@/components/AppNav.vue'
    import { useAcademyTheme } from '@/composables/useAcademyTheme'
@@ -344,8 +362,11 @@ Verwendung auf der Seite wechselt die Farbe.
 
    Das Template behält sein `v-model="selectedAcademyId"`, und die Seite wechselt die Farben von selbst. Ändere `src/views/LoginView.vue`:
 
+   **✎ `src/views/LoginView.vue`** — geändert
    <!-- from: tutorial/steps/18-academy-themes/src/views/LoginView.vue -->
    ```vue
+   import { academies, accessEntriesFor } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
    import { useGradesStore } from '@/stores/grades'
    import { homeRouteFor } from '@/router'
    import { useAcademyPreview } from '@/composables/useAcademyTheme'
@@ -355,12 +376,20 @@ Verwendung auf der Seite wechselt die Farbe.
    import BaseInput from '@/components/base/BaseInput.vue'
    import AcademyEmblem from '@/components/AcademyEmblem.vue'
    …
+   const username = ref('')
+   const password = ref('')
    const accountsOpen = ref(false)
 
    // Shared state from the composable: the same choice that switches the theme.
    // That's why a v-model is enough here - the recoloring happens elsewhere.
    const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
    …
+       'All recorded assessments will be restored to their shipped state. Continue?',
+     )
+     if (confirmed) gradesStore.resetAll()
+   }
+   </script>
+
    <template>
      <div class="mx-auto max-w-3xl space-y-8">
        <div class="text-center">
@@ -373,11 +402,15 @@ Verwendung auf der Seite wechselt die Farbe.
          <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
            Choose an academy — the look switches right away
          </legend>
-   …
+
+         <div class="grid gap-3 sm:grid-cols-2">
+           <label
              v-for="academy in academies.all()"
              :key="academy.id"
              class="flex cursor-pointer items-start gap-3 rounded-card bg-surface p-4 transition-colors"
    …
+               name="academy"
+               :value="academy.id"
                class="sr-only"
              />
              <span
@@ -398,6 +431,7 @@ Verwendung auf der Seite wechselt die Farbe.
    und wer die Sith-Akademie verlässt, stünde plötzlich im hellen Jedi-Design. Ergänze dafür diesen Watcher
    in `useAcademyTheme`:
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watch(
@@ -420,6 +454,7 @@ Verwendung auf der Seite wechselt die Farbe.
    ist, sieht nach einem Neuladen trotzdem für einen Sekundenbruchteil die Jedi-Farben. Das zu beheben,
    bräuchte ein Inline-Skript, das die Sitzung liest, bevor die App lädt, was sich hier nicht lohnt. In `index.html`:
 
+   **✎ `index.html`** — geändert
    <!-- from: tutorial/steps/18-academy-themes/index.html -->
    ```html
    <!doctype html>
@@ -445,6 +480,7 @@ Verwendung auf der Seite wechselt die Farbe.
 
    `AcademyEmblem.vue` ist kurz genug zum Abtippen:
 
+   **★ `src/components/AcademyEmblem.vue`** — neue Datei
    <!-- from: tutorial/steps/18-academy-themes/src/components/AcademyEmblem.vue -->
    ```vue
    <script setup lang="ts">
@@ -478,12 +514,19 @@ Verwendung auf der Seite wechselt die Farbe.
 
    Und in `src/components/AppNav.vue` erscheint das Wappen neben dem Namen:
 
+   **✎ `src/components/AppNav.vue`** — geändert
    <!-- from: tutorial/steps/18-academy-themes/src/components/AppNav.vue -->
    ```vue
+   <script setup lang="ts">
+   import { storeToRefs } from 'pinia'
+   import { RouterLink } from 'vue-router'
+   import { signOut } from '@/router'
    import { useAuthStore } from '@/stores/auth'
    import BaseButton from '@/components/base/BaseButton.vue'
    import AcademyEmblem from '@/components/AcademyEmblem.vue'
    …
+   <template>
+     <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
      <header class="border-b border-line bg-surface/85 backdrop-blur">
        <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
          <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2.5">
@@ -504,6 +547,7 @@ Verwendung auf der Seite wechselt die Farbe.
    Overlay mit `bg-black/55` darüber hält weißen Text lesbar, und das Wappen steht neben dem Namen. Das
    `<img>` bekommt `alt=""`, weil es Dekoration ist und der Name schon als Text dasteht. In `src/components/AcademyBanner.vue`:
 
+   **✎ `src/components/AcademyBanner.vue`** — geändert
    <!-- from: tutorial/steps/18-academy-themes/src/components/AcademyBanner.vue -->
    ```vue
    <script setup lang="ts">
@@ -519,6 +563,10 @@ Verwendung auf der Seite wechselt die Farbe.
     * four palettes.
     */
    …
+     title?: string
+     subtitle?: string
+   }>()
+   </script>
 
    <template>
      <div class="relative overflow-hidden rounded-card">

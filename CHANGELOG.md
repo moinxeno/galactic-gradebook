@@ -11,6 +11,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   by step with the file and the place, plus a hint to `scripts/compare.sh` and "Try it" experiments.
   Only pure data (the four academies' master data, the language files, the crests) is marked
   "copy it". `scripts/check-docs.mjs` checks this (new rule 12, `<!-- copy: … -->` marker).
+  Every code block carries a bold file label above it (★ new, ✎ changed, with the path), and blocks
+  of changed files start with unchanged lines from the file so you can find the place; the build
+  README explains how to read them. `check-docs.mjs` fails if a label is missing or wrong.
 - **`scripts/compare.sh <chapter>`**: opens every file of your project that differs from the
   chapter's snapshot in VS Code's diff editor; `--list` and `--copy <file>` for the other two cases.
 - Changed files in "Code at the end of this chapter" are shown as a diff of the whole file
