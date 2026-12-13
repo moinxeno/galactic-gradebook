@@ -200,43 +200,46 @@ tsconfig.node.json
 vite.config.ts
 ```
 
-<details><summary><code>src/router/index.ts</code> — changed</summary>
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
 
-```ts
-import { createRouter, createWebHistory } from 'vue-router'
+<details open><summary><code>src/router/index.ts</code> — changed</summary>
 
-const router = createRouter({
-  // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('@/views/LoginView.vue'),
-    },
-    {
-      path: '/',
-      redirect: { name: 'login' },
-    },
-    {
-      path: '/lecturer/subjects',
-      name: 'lecturer-subjects',
-      // `() => import(...)` loads the view on its first visit only - the build
-      // turns it into a separate file (chapter 20 shows it).
-      component: () => import('@/views/lecturer/SubjectListView.vue'),
-    },
-    {
-      path: '/lecturer/subjects/:subjectId',
-      name: 'lecturer-grade-entry',
-      // `props: true` passes the route params in as props. The view never
-      // calls useRoute() itself and stays testable in isolation.
-      props: true,
-      component: () => import('@/views/lecturer/GradeEntryView.vue'),
-    },
-  ],
-})
-
-export default router
+```diff
+ import { createRouter, createWebHistory } from 'vue-router'
+ 
+ const router = createRouter({
+   // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
+   history: createWebHistory(import.meta.env.BASE_URL),
+   routes: [
+     {
++      path: '/login',
++      name: 'login',
++      component: () => import('@/views/LoginView.vue'),
++    },
++    {
+       path: '/',
+-      redirect: { name: 'lecturer-subjects' },
++      redirect: { name: 'login' },
+     },
+     {
+       path: '/lecturer/subjects',
+       name: 'lecturer-subjects',
+       // `() => import(...)` loads the view on its first visit only - the build
+       // turns it into a separate file (chapter 20 shows it).
+       component: () => import('@/views/lecturer/SubjectListView.vue'),
+     },
+     {
+       path: '/lecturer/subjects/:subjectId',
+       name: 'lecturer-grade-entry',
+       // `props: true` passes the route params in as props. The view never
+       // calls useRoute() itself and stays testable in isolation.
+       props: true,
+       component: () => import('@/views/lecturer/GradeEntryView.vue'),
+     },
+   ],
+ })
+ 
+ export default router
 ```
 
 </details>
@@ -299,38 +302,40 @@ function handleSubmit() {
 
 </details>
 
-<details><summary><code>src/App.vue</code> — changed</summary>
+<details open><summary><code>src/App.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { RouterView, useRouter } from 'vue-router'
-import { isAuthenticated } from '@/session'
-
-const router = useRouter()
-
-function signOut() {
-  isAuthenticated.value = false
-  router.push({ name: 'login' })
-}
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-      <button
-        v-if="isAuthenticated"
-        type="button"
-        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
-        @click="signOut"
-      >
-        Sign out
-      </button>
-    </div>
-    <!-- The router renders the view that matches the URL here. -->
-    <RouterView />
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+-import { RouterView } from 'vue-router'
++import { RouterView, useRouter } from 'vue-router'
++import { isAuthenticated } from '@/session'
++
++const router = useRouter()
++
++function signOut() {
++  isAuthenticated.value = false
++  router.push({ name: 'login' })
++}
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
++    <div class="flex items-center justify-between">
++      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
++      <button
++        v-if="isAuthenticated"
++        type="button"
++        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
++        @click="signOut"
++      >
++        Sign out
++      </button>
++    </div>
+     <!-- The router renders the view that matches the URL here. -->
+     <RouterView />
+   </main>
+ </template>
 ```
 
 </details>

@@ -271,6 +271,8 @@ tsconfig.node.json
 vite.config.ts
 ```
 
+In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.
+
 **Gelöscht:** `src/session.ts`
 
 <details><summary><code>src/data/lecturers.ts</code> — neu</summary>
@@ -295,121 +297,123 @@ export const LECTURERS = [
 
 </details>
 
-<details><summary><code>src/data/seed.ts</code> — geändert</summary>
+<details open><summary><code>src/data/seed.ts</code> — geändert</summary>
 
-```ts
-import type { Grade, GradeBook, User } from '@/types/domain'
-import { fullName, toUsername } from '@/lib/strings'
-import { LECTURERS } from './lecturers'
-import { STUDENTS } from './students'
-import { SUBJECTS } from './subjects'
-
-/** Alphabetical by last name. The prefilled grades below follow this order. */
-export const students = [...STUDENTS].sort((a, b) => a.lastName.localeCompare(b.lastName, 'en'))
-
-/**
- * By semester, and within a semester by number. One sort key instead of a
- * two-step comparator: the semester dominates, because its contribution
- * (x 1000) is always larger than anything the number can add.
- */
-export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
-
-function sortKey(subject: { semester: number; id: string }): number {
-  return subject.semester * 1000 + Number(subject.id.slice(1))
-}
-
-export const lecturers = [...LECTURERS]
-
-/** Everyone in one list - sign-in searches here. */
-export const users: readonly User[] = [...LECTURERS, ...STUDENTS]
-
-/** A selectable account on the sign-in screen. */
-export interface AccessEntry {
-  readonly id: string
-  /** "Ahsoka Tano" - the name, nothing else. */
-  readonly name: string
-  /** The username that gets filled in. NOT the same as `name`. */
-  readonly login: string
-  readonly isLecturer: boolean
-}
-
-/**
- * Every account: the instructor first, then the trainees alphabetically.
- *
- * Deliberately returns **raw data**, not a finished display string. Something
- * like "Yoda (Grand Master)" depends on the language and belongs in the view.
- * That keeps this function pure and testable without a component or store.
- */
-export function accessEntries(): AccessEntry[] {
-  return [...lecturers, ...students].map((person) => ({
-    id: person.id,
-    name: fullName(person),
-    login: toUsername(person.lastName),
-    isLecturer: person.role === 'lecturer',
-  }))
-}
-
-/** Two subjects are fully graded, four still empty - otherwise there's nothing to see. */
-const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
-  f01: [2, 3, 1, 2, 4, 2, 3, 1, 3, 2],
-  f04: [3, 2, 2, 4, 3, 1, 2, 3, 5, 3],
-}
-
-/**
- * Builds the grade matrix.
- *
- * A function, not a constant: every call returns a fresh object. Were it an
- * exported constant, a store and the tests would later share the same
- * reference, and one test would influence the next.
- */
-export function createGradeBook(): GradeBook {
-  const book: GradeBook = {}
-
-  for (const subject of subjects) {
-    const prefilled = PREFILLED[subject.id]
-    const row: Record<string, Grade | null> = {}
-
-    students.forEach((student, index) => {
-      row[student.id] = prefilled?.[index] ?? null
-    })
-
-    book[subject.id] = row
-  }
-
-  return book
-}
+```diff
+-import type { Grade, GradeBook } from '@/types/domain'
++import type { Grade, GradeBook, User } from '@/types/domain'
++import { fullName, toUsername } from '@/lib/strings'
++import { LECTURERS } from './lecturers'
+ import { STUDENTS } from './students'
+ import { SUBJECTS } from './subjects'
+ 
+ /** Alphabetical by last name. The prefilled grades below follow this order. */
+ export const students = [...STUDENTS].sort((a, b) => a.lastName.localeCompare(b.lastName, 'en'))
+ 
+ /**
+  * By semester, and within a semester by number. One sort key instead of a
+  * two-step comparator: the semester dominates, because its contribution
+  * (x 1000) is always larger than anything the number can add.
+  */
+ export const subjects = [...SUBJECTS].sort((a, b) => sortKey(a) - sortKey(b))
+ 
+ function sortKey(subject: { semester: number; id: string }): number {
+   return subject.semester * 1000 + Number(subject.id.slice(1))
++}
++
++export const lecturers = [...LECTURERS]
++
++/** Everyone in one list - sign-in searches here. */
++export const users: readonly User[] = [...LECTURERS, ...STUDENTS]
++
++/** A selectable account on the sign-in screen. */
++export interface AccessEntry {
++  readonly id: string
++  /** "Ahsoka Tano" - the name, nothing else. */
++  readonly name: string
++  /** The username that gets filled in. NOT the same as `name`. */
++  readonly login: string
++  readonly isLecturer: boolean
++}
++
++/**
++ * Every account: the instructor first, then the trainees alphabetically.
++ *
++ * Deliberately returns **raw data**, not a finished display string. Something
++ * like "Yoda (Grand Master)" depends on the language and belongs in the view.
++ * That keeps this function pure and testable without a component or store.
++ */
++export function accessEntries(): AccessEntry[] {
++  return [...lecturers, ...students].map((person) => ({
++    id: person.id,
++    name: fullName(person),
++    login: toUsername(person.lastName),
++    isLecturer: person.role === 'lecturer',
++  }))
+ }
+ 
+ /** Two subjects are fully graded, four still empty - otherwise there's nothing to see. */
+ const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
+   f01: [2, 3, 1, 2, 4, 2, 3, 1, 3, 2],
+   f04: [3, 2, 2, 4, 3, 1, 2, 3, 5, 3],
+ }
+ 
+ /**
+  * Builds the grade matrix.
+  *
+  * A function, not a constant: every call returns a fresh object. Were it an
+  * exported constant, a store and the tests would later share the same
+  * reference, and one test would influence the next.
+  */
+ export function createGradeBook(): GradeBook {
+   const book: GradeBook = {}
+ 
+   for (const subject of subjects) {
+     const prefilled = PREFILLED[subject.id]
+     const row: Record<string, Grade | null> = {}
+ 
+     students.forEach((student, index) => {
+       row[student.id] = prefilled?.[index] ?? null
+     })
+ 
+     book[subject.id] = row
+   }
+ 
+   return book
+ }
 ```
 
 </details>
 
-<details><summary><code>src/data/students.ts</code> — geändert</summary>
+<details open><summary><code>src/data/students.ts</code> — geändert</summary>
 
-```ts
-import type { Student } from '@/types/domain'
-
-/**
- * Ten trainees of the Jedi Temple. More academies follow in chapter 15.
- * The login is the lowercased last name (see `toUsername` in lib/strings.ts).
- */
-const ROSTER = [
-  { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
-  { id: 's02', firstName: 'Kanan', lastName: 'Jarrus' },
-  { id: 's03', firstName: 'Barriss', lastName: 'Offee' },
-  { id: 's04', firstName: 'Ezra', lastName: 'Bridger' },
-  { id: 's05', firstName: 'Cal', lastName: 'Kestis' },
-  { id: 's06', firstName: 'Quinlan', lastName: 'Vos' },
-  { id: 's07', firstName: 'Depa', lastName: 'Billaba' },
-  { id: 's08', firstName: 'Luminara', lastName: 'Unduli' },
-  { id: 's09', firstName: 'Bastila', lastName: 'Shan' },
-  { id: 's10', firstName: 'Reva', lastName: 'Sevander' },
-] as const satisfies readonly { id: string; firstName: string; lastName: string }[]
-
-export const STUDENTS = ROSTER.map<Student>((person, index) => ({
-  ...person,
-  role: 'student',
-  // 2400001, 2400002, ... - padStart pads with zeros on the left.
-  matriculationNumber: `24${String(index + 1).padStart(5, '0')}`,
-}))
+```diff
+ import type { Student } from '@/types/domain'
+ 
+-/** Ten trainees of the Jedi Temple. More academies follow in chapter 15. */
++/**
++ * Ten trainees of the Jedi Temple. More academies follow in chapter 15.
++ * The login is the lowercased last name (see `toUsername` in lib/strings.ts).
++ */
+ const ROSTER = [
+   { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
+   { id: 's02', firstName: 'Kanan', lastName: 'Jarrus' },
+   { id: 's03', firstName: 'Barriss', lastName: 'Offee' },
+   { id: 's04', firstName: 'Ezra', lastName: 'Bridger' },
+   { id: 's05', firstName: 'Cal', lastName: 'Kestis' },
+   { id: 's06', firstName: 'Quinlan', lastName: 'Vos' },
+   { id: 's07', firstName: 'Depa', lastName: 'Billaba' },
+   { id: 's08', firstName: 'Luminara', lastName: 'Unduli' },
+   { id: 's09', firstName: 'Bastila', lastName: 'Shan' },
+   { id: 's10', firstName: 'Reva', lastName: 'Sevander' },
+ ] as const satisfies readonly { id: string; firstName: string; lastName: string }[]
+ 
+ export const STUDENTS = ROSTER.map<Student>((person, index) => ({
+   ...person,
++  role: 'student',
+   // 2400001, 2400002, ... - padStart pads with zeros on the left.
+   matriculationNumber: `24${String(index + 1).padStart(5, '0')}`,
+ }))
 ```
 
 </details>
@@ -551,302 +555,310 @@ export const useAuthStore = defineStore('auth', () => {
 
 </details>
 
-<details><summary><code>src/types/domain.ts</code> — geändert</summary>
+<details open><summary><code>src/types/domain.ts</code> — geändert</summary>
 
-```ts
-/**
- * The application's domain model.
- *
- * Deliberately free of Vue: only types here, no reactivity. That keeps the
- * domain testable without a framework - and you could swap in a real backend
- * later without touching the views.
- */
-
-/** There are exactly two roles. A union, not a string - a typo fails at compile time. */
-export type Role = 'lecturer' | 'student'
-
-/** Anything with a stable ID. */
-export interface Identifiable {
-  readonly id: string
-}
-
-/**
- * The complete range of a grade lives in the type system, not in if-cascades.
- * `const g: Grade = 6` is a compile error.
- */
-export type Grade = 1 | 2 | 3 | 4 | 5
-
-/** All valid grades as a runtime value - for loops and charts. */
-export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
-
-export interface Person extends Identifiable {
-  readonly firstName: string
-  readonly lastName: string
-}
-
-export interface Student extends Person {
-  readonly role: 'student'
-  readonly matriculationNumber: string
-}
-
-export interface Lecturer extends Person {
-  readonly role: 'lecturer'
-  readonly academicTitle: string
-}
-
-/**
- * Discriminated union: the shared field `role` with literal types lets
- * TypeScript narrow to `Student` after `if (user.role === 'student')`.
- */
-export type User = Student | Lecturer
-
-export interface Subject extends Identifiable {
-  readonly name: string
-  /** An identifier like a module number. */
-  readonly shortName: string
-  readonly semester: number
-  readonly ects: number
-}
-
-export type SubjectId = string
-export type StudentId = string
-
-/**
- * The grade matrix: subject -> trainee -> grade.
- *
- * `null` means "not assessed yet". Deliberately not `undefined` (that would be
- * indistinguishable from "key missing") and deliberately not `0` (that would be
- * a value you can accidentally do arithmetic with).
- */
-export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
-
-/** Type guard: narrows `User` to `Student`. */
-export function isStudent(user: User): user is Student {
-  return user.role === 'student'
-}
-
-/** Type guard: narrows `User` to `Lecturer`. */
-export function isLecturer(user: User): user is Lecturer {
-  return user.role === 'lecturer'
-}
+```diff
+ /**
+  * The application's domain model.
+  *
+  * Deliberately free of Vue: only types here, no reactivity. That keeps the
+  * domain testable without a framework - and you could swap in a real backend
+  * later without touching the views.
+  */
+ 
++/** There are exactly two roles. A union, not a string - a typo fails at compile time. */
++export type Role = 'lecturer' | 'student'
++
+ /** Anything with a stable ID. */
+ export interface Identifiable {
+   readonly id: string
+ }
+ 
+ /**
+  * The complete range of a grade lives in the type system, not in if-cascades.
+  * `const g: Grade = 6` is a compile error.
+  */
+ export type Grade = 1 | 2 | 3 | 4 | 5
+ 
+ /** All valid grades as a runtime value - for loops and charts. */
+ export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
+ 
+-export interface Student extends Identifiable {
++export interface Person extends Identifiable {
+   readonly firstName: string
+   readonly lastName: string
++}
++
++export interface Student extends Person {
++  readonly role: 'student'
+   readonly matriculationNumber: string
+ }
+ 
++export interface Lecturer extends Person {
++  readonly role: 'lecturer'
++  readonly academicTitle: string
++}
++
++/**
++ * Discriminated union: the shared field `role` with literal types lets
++ * TypeScript narrow to `Student` after `if (user.role === 'student')`.
++ */
++export type User = Student | Lecturer
++
+ export interface Subject extends Identifiable {
+   readonly name: string
+   /** An identifier like a module number. */
+   readonly shortName: string
+   readonly semester: number
+   readonly ects: number
+ }
+ 
+ export type SubjectId = string
+ export type StudentId = string
+ 
+ /**
+  * The grade matrix: subject -> trainee -> grade.
+  *
+  * `null` means "not assessed yet". Deliberately not `undefined` (that would be
+  * indistinguishable from "key missing") and deliberately not `0` (that would be
+  * a value you can accidentally do arithmetic with).
+  */
+ export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
++
++/** Type guard: narrows `User` to `Student`. */
++export function isStudent(user: User): user is Student {
++  return user.role === 'student'
++}
++
++/** Type guard: narrows `User` to `Lecturer`. */
++export function isLecturer(user: User): user is Lecturer {
++  return user.role === 'lecturer'
++}
 ```
 
 </details>
 
-<details><summary><code>src/views/LoginView.vue</code> — geändert</summary>
+<details open><summary><code>src/views/LoginView.vue</code> — geändert</summary>
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { accessEntries } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-
-const auth = useAuthStore()
-const router = useRouter()
-
-// storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
-// value once, and the connection to the store is gone.
-const { error } = storeToRefs(auth)
-
-const username = ref('')
-const password = ref('')
-const accountsOpen = ref(false)
-
-const accounts = accessEntries()
-
-function handleSubmit() {
-  if (!auth.login(username.value, password.value)) {
-    password.value = ''
-    return
-  }
-  // The role doesn't change the destination yet - chapter 09 does that.
-  router.push({ name: 'lecturer-subjects' })
-}
-
-/** Copies an account from the list into both fields. */
-function pickLogin(login: string) {
-  username.value = login
-  password.value = login
-  auth.clearError()
-  accountsOpen.value = false
-}
-</script>
-
-<template>
-  <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
-    <h2 class="text-xl font-semibold">Sign in</h2>
-    <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
-
-    <!--
-      A real <form> with @submit.prevent instead of a button with @click: only
-      then does Enter in a field work, and password managers recognise it.
-    -->
-    <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
-      <label class="block text-sm font-medium">
-        Username
-        <input
-          v-model="username"
-          autocomplete="username"
-          placeholder="e.g. yoda"
-          class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
-          @input="auth.clearError()"
-        />
-      </label>
-      <label class="block text-sm font-medium">
-        Password
-        <input
-          v-model="password"
-          type="password"
-          autocomplete="current-password"
-          class="mt-1 block w-full rounded border px-3 py-2"
-          :class="error ? 'border-red-500' : 'border-slate-300'"
-        />
-      </label>
-      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
-      <button
-        type="submit"
-        class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
-      >
-        Sign in
-      </button>
-    </form>
-
-    <div class="mt-4 border-t border-slate-200 pt-4">
-      <button
-        type="button"
-        class="text-sm text-sky-700 hover:underline"
-        :aria-expanded="accountsOpen"
-        @click="accountsOpen = !accountsOpen"
-      >
-        {{ accountsOpen ? 'Hide accounts' : 'Show accounts' }}
-      </button>
-
-      <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
-        <li v-for="entry in accounts" :key="entry.id">
-          <button
-            type="button"
-            class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
-            @click="pickLogin(entry.login)"
-          >
-            <span :class="entry.isLecturer && 'font-medium'">
-              {{ entry.isLecturer ? `${entry.name} (instructor)` : entry.name }}
-            </span>
-            <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
-          </button>
-        </li>
-      </ul>
-    </div>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { ref } from 'vue'
+ import { useRouter } from 'vue-router'
+-import { isAuthenticated } from '@/session'
++import { storeToRefs } from 'pinia'
++import { accessEntries } from '@/data/seed'
++import { useAuthStore } from '@/stores/auth'
+ 
++const auth = useAuthStore()
+ const router = useRouter()
++
++// storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
++// value once, and the connection to the store is gone.
++const { error } = storeToRefs(auth)
++
+ const username = ref('')
+ const password = ref('')
++const accountsOpen = ref(false)
+ 
++const accounts = accessEntries()
++
+ function handleSubmit() {
+-  // Chapter 08 actually checks something here. For now: door's open.
+-  isAuthenticated.value = true
++  if (!auth.login(username.value, password.value)) {
++    password.value = ''
++    return
++  }
++  // The role doesn't change the destination yet - chapter 09 does that.
+   router.push({ name: 'lecturer-subjects' })
+ }
++
++/** Copies an account from the list into both fields. */
++function pickLogin(login: string) {
++  username.value = login
++  password.value = login
++  auth.clearError()
++  accountsOpen.value = false
++}
+ </script>
+ 
+ <template>
+   <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+     <h2 class="text-xl font-semibold">Sign in</h2>
++    <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
+ 
+     <!--
+       A real <form> with @submit.prevent instead of a button with @click: only
+       then does Enter in a field work, and password managers recognise it.
+     -->
+     <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+       <label class="block text-sm font-medium">
+         Username
+         <input
+           v-model="username"
+           autocomplete="username"
++          placeholder="e.g. yoda"
+           class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
++          @input="auth.clearError()"
+         />
+       </label>
+       <label class="block text-sm font-medium">
+         Password
+         <input
+           v-model="password"
+           type="password"
+           autocomplete="current-password"
+-          class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
++          class="mt-1 block w-full rounded border px-3 py-2"
++          :class="error ? 'border-red-500' : 'border-slate-300'"
+         />
+       </label>
++      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+       <button
+         type="submit"
+         class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+       >
+         Sign in
+       </button>
+     </form>
++
++    <div class="mt-4 border-t border-slate-200 pt-4">
++      <button
++        type="button"
++        class="text-sm text-sky-700 hover:underline"
++        :aria-expanded="accountsOpen"
++        @click="accountsOpen = !accountsOpen"
++      >
++        {{ accountsOpen ? 'Hide accounts' : 'Show accounts' }}
++      </button>
++
++      <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
++        <li v-for="entry in accounts" :key="entry.id">
++          <button
++            type="button"
++            class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
++            @click="pickLogin(entry.login)"
++          >
++            <span :class="entry.isLecturer && 'font-medium'">
++              {{ entry.isLecturer ? `${entry.name} (instructor)` : entry.name }}
++            </span>
++            <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
++          </button>
++        </li>
++      </ul>
++    </div>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/App.vue</code> — geändert</summary>
+<details open><summary><code>src/App.vue</code> — geändert</summary>
 
-```vue
-<script setup lang="ts">
-import { RouterView, useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-
-const auth = useAuthStore()
-const router = useRouter()
-
-function signOut() {
-  auth.logout()
-  router.push({ name: 'login' })
-}
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-      <button
-        v-if="auth.isAuthenticated"
-        type="button"
-        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
-        @click="signOut"
-      >
-        Sign out
-      </button>
-    </div>
-    <!-- The router renders the view that matches the URL here. -->
-    <RouterView />
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+ import { RouterView, useRouter } from 'vue-router'
+-import { isAuthenticated } from '@/session'
++import { useAuthStore } from '@/stores/auth'
+ 
++const auth = useAuthStore()
+ const router = useRouter()
+ 
+ function signOut() {
+-  isAuthenticated.value = false
++  auth.logout()
+   router.push({ name: 'login' })
+ }
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+     <div class="flex items-center justify-between">
+       <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+       <button
+-        v-if="isAuthenticated"
++        v-if="auth.isAuthenticated"
+         type="button"
+         class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+         @click="signOut"
+       >
+         Sign out
+       </button>
+     </div>
+     <!-- The router renders the view that matches the URL here. -->
+     <RouterView />
+   </main>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/main.ts</code> — geändert</summary>
+<details open><summary><code>src/main.ts</code> — geändert</summary>
 
-```ts
-import './assets/main.css'
-
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-
-import App from './App.vue'
-import router from './router'
-
-const app = createApp(App)
-
-// Pinia before the router: chapter 09's route guard uses a store.
-app.use(createPinia())
-app.use(router)
-
-app.mount('#app')
+```diff
+ import './assets/main.css'
+ 
+ import { createApp } from 'vue'
++import { createPinia } from 'pinia'
+ 
+ import App from './App.vue'
+ import router from './router'
+ 
+ const app = createApp(App)
+ 
++// Pinia before the router: chapter 09's route guard uses a store.
++app.use(createPinia())
+ app.use(router)
+ 
+ app.mount('#app')
 ```
 
 </details>
 
-<details><summary><code>package.json</code> — geändert</summary>
+<details open><summary><code>package.json</code> — geändert</summary>
 
-```json
-{
-  "name": "my-gradebook",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --build",
-    "lint": "run-s \"lint:*\"",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
-  },
-  "dependencies": {
-    "pinia": "^4.1.0",
-    "vue": "^3.5.46",
-    "vue-router": "^5.6.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/tsconfig": "^0.9.1",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-oxlint": "^1.97.0",
-    "eslint-plugin-vue": "^10.13.0",
-    "jiti": "^2.7.0",
-    "npm-run-all2": "^9.1.0",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14"
-  }
-}
+```diff
+ {
+   "name": "my-gradebook",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+     "build": "vue-tsc -b && vite build",
+     "preview": "vite preview",
+     "type-check": "vue-tsc --build",
+     "lint": "run-s \"lint:*\"",
+     "lint:oxlint": "oxlint . --fix",
+     "lint:eslint": "eslint . --fix --cache",
+     "format": "prettier --write --experimental-cli src/"
+   },
+   "dependencies": {
++    "pinia": "^4.1.0",
+     "vue": "^3.5.46",
+     "vue-router": "^5.6.1"
+   },
+   "devDependencies": {
+     "@tailwindcss/vite": "^4.3.5",
+     "@types/node": "^26.6.6",
+     "@vitejs/plugin-vue": "^6.0.11",
+     "@vue/eslint-config-typescript": "^14.9.0",
+     "@vue/tsconfig": "^0.9.1",
+     "eslint": "^10.16.0",
+     "eslint-config-prettier": "^10.1.9",
+     "eslint-plugin-oxlint": "^1.97.0",
+     "eslint-plugin-vue": "^10.13.0",
+     "jiti": "^2.7.0",
+     "npm-run-all2": "^9.1.0",
+     "oxlint": "^1.97.0",
+     "prettier": "^3.10.2",
+     "tailwindcss": "^4.3.5",
+     "typescript": "~6.0.3",
+     "vite": "^8.4.0",
+     "vite-plugin-vue-devtools": "^8.2.1",
+     "vue-tsc": "^3.3.14"
+   }
+ }
 ```
 
 </details>

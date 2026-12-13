@@ -237,141 +237,147 @@ tsconfig.node.json
 vite.config.ts  ✎ geändert
 ```
 
-<details><summary><code>src/App.vue</code> — geändert</summary>
+In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.
 
-```vue
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+<details open><summary><code>src/App.vue</code> — geändert</summary>
 
-// Hardcoded. Where the numbers really come from is chapter 04.
-const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
-
-// Derived values are computed, never stored: they follow `grades` on their own.
-const average = computed(() => {
-  if (grades.value.length === 0) return null
-  const sum = grades.value.reduce((a, b) => a + b, 0)
-  return sum / grades.value.length
-})
-
-const distribution = computed(() => {
-  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-  for (const grade of grades.value) counts[grade] += 1
-  return counts
-})
-
-function addThree() {
-  grades.value.push(3)
-}
-
-// Not needed by the app - it is here so you see once when a watcher fires.
-watch(
-  () => grades.value.length,
-  (count, previous) => {
-    console.log(`grades: ${previous} -> ${count}`)
-  },
-)
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-
-    <p class="text-lg">
-      Average:
-      <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
-      <span class="text-slate-500">({{ grades.length }} grades)</span>
-    </p>
-
-    <ul class="flex flex-wrap gap-2">
-      <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
-    </ul>
-
-    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
-      {{ grade }}: {{ count }}×
-    </p>
-
-    <button
-      type="button"
-      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
-      @click="addThree"
-    >
-      Add a 3
-    </button>
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+-// Empty for now. Chapter 01 fills it with the first grades.
++import { computed, ref, watch } from 'vue'
++
++// Hardcoded. Where the numbers really come from is chapter 04.
++const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
++
++// Derived values are computed, never stored: they follow `grades` on their own.
++const average = computed(() => {
++  if (grades.value.length === 0) return null
++  const sum = grades.value.reduce((a, b) => a + b, 0)
++  return sum / grades.value.length
++})
++
++const distribution = computed(() => {
++  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
++  for (const grade of grades.value) counts[grade] += 1
++  return counts
++})
++
++function addThree() {
++  grades.value.push(3)
++}
++
++// Not needed by the app - it is here so you see once when a watcher fires.
++watch(
++  () => grades.value.length,
++  (count, previous) => {
++    console.log(`grades: ${previous} -> ${count}`)
++  },
++)
+ </script>
+ 
+ <template>
+-  <main class="mx-auto max-w-3xl p-8">
++  <main class="mx-auto max-w-3xl space-y-6 p-8">
+     <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+-    <p class="mt-2 text-slate-500">The project runs. Tailwind works.</p>
++
++    <p class="text-lg">
++      Average:
++      <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
++      <span class="text-slate-500">({{ grades.length }} grades)</span>
++    </p>
++
++    <ul class="flex flex-wrap gap-2">
++      <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
++    </ul>
++
++    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
++      {{ grade }}: {{ count }}×
++    </p>
++
++    <button
++      type="button"
++      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
++      @click="addThree"
++    >
++      Add a 3
++    </button>
+   </main>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>package.json</code> — geändert</summary>
+<details open><summary><code>package.json</code> — geändert</summary>
 
-```json
-{
-  "name": "my-gradebook",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --build"
-  },
-  "dependencies": {
-    "vue": "^3.5.46"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vue/tsconfig": "^0.9.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14"
-  }
-}
+```diff
+ {
+   "name": "my-gradebook",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+     "build": "vue-tsc -b && vite build",
+     "preview": "vite preview",
+     "type-check": "vue-tsc --build"
+   },
+   "dependencies": {
+     "vue": "^3.5.46"
+   },
+   "devDependencies": {
+     "@tailwindcss/vite": "^4.3.5",
+     "@types/node": "^26.6.6",
+     "@vitejs/plugin-vue": "^6.0.11",
+     "@vue/tsconfig": "^0.9.1",
+     "tailwindcss": "^4.3.5",
+     "typescript": "~6.0.3",
+     "vite": "^8.4.0",
++    "vite-plugin-vue-devtools": "^8.2.1",
+     "vue-tsc": "^3.3.14"
+   }
+ }
 ```
 
 </details>
 
-<details><summary><code>vite.config.ts</code> — geändert</summary>
+<details open><summary><code>vite.config.ts</code> — geändert</summary>
 
-```ts
-import tailwindcss from '@tailwindcss/vite'
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-import vueDevTools from 'vite-plugin-vue-devtools'
-
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  server: {
-    // Inside the container Vite has to listen on every interface. The default
-    // 'localhost' binds to the loopback interface *of the container* only - the
-    // dev server would be unreachable from your machine, port forwarding or not.
-    host: '0.0.0.0',
-    port: 5173,
-    // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
-    // The dev container's port forwarding then points at nothing.
-    strictPort: true,
-    watch: {
-      // No inotify events arrive through a bind mount from the host into the
-      // container (Podman/Docker on macOS and Windows). Without polling Vite
-      // NEVER notices a change: no hot reload, and even a hard reload keeps
-      // serving the old version from its module graph.
-      // Costs a little CPU - in return, save-and-see works.
-      usePolling: true,
-      interval: 300,
-    },
-  },
-  preview: {
-    host: '0.0.0.0',
-    port: 4173,
-    strictPort: true,
-  },
-})
+```diff
+ import tailwindcss from '@tailwindcss/vite'
+ import vue from '@vitejs/plugin-vue'
+ import { defineConfig } from 'vite'
++import vueDevTools from 'vite-plugin-vue-devtools'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
+-  plugins: [vue(), tailwindcss()],
++  plugins: [vue(), vueDevTools(), tailwindcss()],
+   server: {
+     // Inside the container Vite has to listen on every interface. The default
+     // 'localhost' binds to the loopback interface *of the container* only - the
+     // dev server would be unreachable from your machine, port forwarding or not.
+     host: '0.0.0.0',
+     port: 5173,
+     // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
+     // The dev container's port forwarding then points at nothing.
+     strictPort: true,
+     watch: {
+       // No inotify events arrive through a bind mount from the host into the
+       // container (Podman/Docker on macOS and Windows). Without polling Vite
+       // NEVER notices a change: no hot reload, and even a hard reload keeps
+       // serving the old version from its module graph.
+       // Costs a little CPU - in return, save-and-see works.
+       usePolling: true,
+       interval: 300,
+     },
+   },
+   preview: {
+     host: '0.0.0.0',
+     port: 4173,
+     strictPort: true,
+   },
+ })
 ```
 
 </details>

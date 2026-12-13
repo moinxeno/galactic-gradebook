@@ -16,6 +16,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, relative, extname, basename, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { diffLines } from './lib/linediff.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const START = '<!-- listing:start -->'
@@ -29,6 +30,8 @@ const STRINGS = {
     snapshot: 'the complete project at this point.',
     compare: 'Compare it with yours (run from the tutorial repository):',
     none: 'No files changed in this chapter.',
+    legend:
+      'In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.',
     summary: (changed, deleted) =>
       `**${changed} new or changed, ${deleted} deleted** (★ new, ✎ changed):`,
     deleted: 'Deleted',
@@ -43,6 +46,8 @@ const STRINGS = {
     snapshot: 'das vollständige Projekt an dieser Stelle.',
     compare: 'Mit deinem vergleichen (im Tutorial-Repository ausführen):',
     none: 'In diesem Kapitel hat sich keine Datei geändert.',
+    legend:
+      'In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.',
     summary: (changed, deleted) =>
       `**${changed} neu oder geändert, ${deleted} gelöscht** (★ neu, ✎ geändert):`,
     deleted: 'Gelöscht',
@@ -220,6 +225,7 @@ function listing(previousDir, currentDir, pageDir, s) {
     '```',
     '',
   )
+  if ([...status.values()].includes('changed')) out.push(s.legend, '')
 
   if (deleted.length > 0) {
     out.push(`**${s.deleted}:** ${deleted.map((file) => `\`${file}\``).join(', ')}`, '')
@@ -242,12 +248,23 @@ function listing(previousDir, currentDir, pageDir, s) {
       continue
     }
     const text = read(join(ROOT, currentDir), file).toString('utf8').replace(/\n$/, '')
-    const fence = fenceFor(text)
+    // A changed file is shown as a diff of the whole file (like an editor's
+    // "uncommitted changes" view); a new file is just shown.
+    const isDiff = state === 'changed'
+    const shown = isDiff
+      ? diffLines(
+          read(join(ROOT, previousDir), file).toString('utf8').replace(/\n$/, '').split('\n'),
+          text.split('\n'),
+        )
+          .map(({ op, line }) => `${op}${line}`)
+          .join('\n')
+      : text
+    const fence = fenceFor(shown)
     out.push(
-      `<details><summary>${summary}</summary>`,
+      `<details${isDiff ? ' open' : ''}><summary>${summary}</summary>`,
       '',
-      `${fence}${langFor(file)}`,
-      text,
+      `${fence}${isDiff ? 'diff' : langFor(file)}`,
+      shown,
       fence,
       '',
       '</details>',

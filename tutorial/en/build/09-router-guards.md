@@ -233,6 +233,8 @@ tsconfig.node.json
 vite.config.ts
 ```
 
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
+
 <details><summary><code>src/components/AppNav.vue</code> — new</summary>
 
 ```vue
@@ -278,233 +280,236 @@ function handleLogout() {
 
 </details>
 
-<details><summary><code>src/router/index.ts</code> — changed</summary>
+<details open><summary><code>src/router/index.ts</code> — changed</summary>
 
-```ts
-import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import type { Role } from '@/types/domain'
-
-/**
- * Declaration merging: TypeScript lets you extend an interface from a foreign
- * module. That makes `meta` type-safe - `meta: { rolle: 'x' }` is now a compile
- * error instead of a silent bug.
- */
-declare module 'vue-router' {
-  interface RouteMeta {
-    /** Reachable without signing in. */
-    public?: boolean
-    /** Only reachable for this role. */
-    role?: Role
-  }
-}
-
-const router = createRouter({
-  // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('@/views/LoginView.vue'),
-      meta: { public: true },
-    },
-    {
-      // Catch-all entry: the guard below forwards depending on the role.
-      path: '/',
-      name: 'home',
-      redirect: { name: 'login' },
-    },
-    {
-      path: '/lecturer/subjects',
-      name: 'lecturer-subjects',
-      // `() => import(...)` loads the view on its first visit only - the build
-      // turns it into a separate file (chapter 20 shows it).
-      component: () => import('@/views/lecturer/SubjectListView.vue'),
-      meta: { role: 'lecturer' },
-    },
-    {
-      path: '/lecturer/subjects/:subjectId',
-      name: 'lecturer-grade-entry',
-      // `props: true` passes the route params in as props. The view never
-      // calls useRoute() itself and stays testable in isolation.
-      props: true,
-      component: () => import('@/views/lecturer/GradeEntryView.vue'),
-      meta: { role: 'lecturer' },
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      component: () => import('@/views/NotFoundView.vue'),
-      meta: { public: true },
-    },
-  ],
-})
-
-/** Where a role lands after signing in. */
-function homeRouteFor(role: Role) {
-  // There are no trainee views yet - chapter 13 adds them.
-  return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
-}
-
-/**
- * One global guard instead of `beforeEnter` per route: the rule ("signed in,
- * with the right role") applies to everything. Repeat it per route, and the
- * new route you forget stays unprotected.
- *
- * Return value: `true`/nothing = let through, a route object = redirect.
- */
-router.beforeEach((to) => {
-  // The store may only be fetched *inside* the guard - when this module is
-  // imported, the Pinia instance doesn't exist yet.
-  const auth = useAuthStore()
-
-  if (!auth.isAuthenticated) {
-    if (to.meta.public) return true
-    // Remember the destination, so sign-in can continue straight there.
-    return { name: 'login', query: { redirect: to.fullPath } }
-  }
-
-  const role = auth.role!
-
-  // Signed in, but on login or the catch-all entry -> to your own home route.
-  if (to.name === 'login' || to.name === 'home') {
-    return homeRouteFor(role)
-  }
-
-  // Wrong role -> back to your own home route instead of an error page.
-  if (to.meta.role !== undefined && to.meta.role !== role) {
-    return homeRouteFor(role)
-  }
-
-  return true
-})
-
-export default router
-export { homeRouteFor }
+```diff
+ import { createRouter, createWebHistory } from 'vue-router'
++import { useAuthStore } from '@/stores/auth'
++import type { Role } from '@/types/domain'
+ 
++/**
++ * Declaration merging: TypeScript lets you extend an interface from a foreign
++ * module. That makes `meta` type-safe - `meta: { rolle: 'x' }` is now a compile
++ * error instead of a silent bug.
++ */
++declare module 'vue-router' {
++  interface RouteMeta {
++    /** Reachable without signing in. */
++    public?: boolean
++    /** Only reachable for this role. */
++    role?: Role
++  }
++}
++
+ const router = createRouter({
+   // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
+   history: createWebHistory(import.meta.env.BASE_URL),
+   routes: [
+     {
+       path: '/login',
+       name: 'login',
+       component: () => import('@/views/LoginView.vue'),
++      meta: { public: true },
+     },
+     {
++      // Catch-all entry: the guard below forwards depending on the role.
+       path: '/',
++      name: 'home',
+       redirect: { name: 'login' },
+     },
+     {
+       path: '/lecturer/subjects',
+       name: 'lecturer-subjects',
+       // `() => import(...)` loads the view on its first visit only - the build
+       // turns it into a separate file (chapter 20 shows it).
+       component: () => import('@/views/lecturer/SubjectListView.vue'),
++      meta: { role: 'lecturer' },
+     },
+     {
+       path: '/lecturer/subjects/:subjectId',
+       name: 'lecturer-grade-entry',
+       // `props: true` passes the route params in as props. The view never
+       // calls useRoute() itself and stays testable in isolation.
+       props: true,
+       component: () => import('@/views/lecturer/GradeEntryView.vue'),
++      meta: { role: 'lecturer' },
+     },
++    {
++      path: '/:pathMatch(.*)*',
++      name: 'not-found',
++      component: () => import('@/views/NotFoundView.vue'),
++      meta: { public: true },
++    },
+   ],
+ })
+ 
++/** Where a role lands after signing in. */
++function homeRouteFor(role: Role) {
++  // There are no trainee views yet - chapter 13 adds them.
++  return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
++}
++
++/**
++ * One global guard instead of `beforeEnter` per route: the rule ("signed in,
++ * with the right role") applies to everything. Repeat it per route, and the
++ * new route you forget stays unprotected.
++ *
++ * Return value: `true`/nothing = let through, a route object = redirect.
++ */
++router.beforeEach((to) => {
++  // The store may only be fetched *inside* the guard - when this module is
++  // imported, the Pinia instance doesn't exist yet.
++  const auth = useAuthStore()
++
++  if (!auth.isAuthenticated) {
++    if (to.meta.public) return true
++    // Remember the destination, so sign-in can continue straight there.
++    return { name: 'login', query: { redirect: to.fullPath } }
++  }
++
++  const role = auth.role!
++
++  // Signed in, but on login or the catch-all entry -> to your own home route.
++  if (to.name === 'login' || to.name === 'home') {
++    return homeRouteFor(role)
++  }
++
++  // Wrong role -> back to your own home route instead of an error page.
++  if (to.meta.role !== undefined && to.meta.role !== role) {
++    return homeRouteFor(role)
++  }
++
++  return true
++})
++
+ export default router
++export { homeRouteFor }
 ```
 
 </details>
 
-<details><summary><code>src/views/LoginView.vue</code> — changed</summary>
+<details open><summary><code>src/views/LoginView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { accessEntries } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-import { homeRouteFor } from '@/router'
-
-const auth = useAuthStore()
-const router = useRouter()
-const route = useRoute()
-
-// storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
-// value once, and the connection to the store is gone.
-const { error } = storeToRefs(auth)
-
-const username = ref('')
-const password = ref('')
-const accountsOpen = ref(false)
-
-const accounts = accessEntries()
-
-function handleSubmit() {
-  if (!auth.login(username.value, password.value)) {
-    password.value = ''
-    return
-  }
-
-  // `redirect` comes from the guard when someone opened a protected URL
-  // directly. It's a query parameter and therefore controlled from outside, so
-  // accept only a path within this app. `router.push` never leaves the site,
-  // but `window.location` would - and `//example.com` also starts with "/".
-  const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
-    router.push(redirect)
-    return
-  }
-
-  router.push(homeRouteFor(auth.role!))
-}
-
-/** Copies an account from the list into both fields. */
-function pickLogin(login: string) {
-  username.value = login
-  password.value = login
-  auth.clearError()
-  accountsOpen.value = false
-}
-</script>
-
-<template>
-  <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
-    <h2 class="text-xl font-semibold">Sign in</h2>
-    <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
-
-    <!--
-      A real <form> with @submit.prevent instead of a button with @click: only
-      then does Enter in a field work, and password managers recognise it.
-    -->
-    <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
-      <label class="block text-sm font-medium">
-        Username
-        <input
-          v-model="username"
-          autocomplete="username"
-          placeholder="e.g. yoda"
-          class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
-          @input="auth.clearError()"
-        />
-      </label>
-      <label class="block text-sm font-medium">
-        Password
-        <input
-          v-model="password"
-          type="password"
-          autocomplete="current-password"
-          class="mt-1 block w-full rounded border px-3 py-2"
-          :class="error ? 'border-red-500' : 'border-slate-300'"
-        />
-      </label>
-      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
-      <button
-        type="submit"
-        class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
-      >
-        Sign in
-      </button>
-    </form>
-
-    <div class="mt-4 border-t border-slate-200 pt-4">
-      <button
-        type="button"
-        class="text-sm text-sky-700 hover:underline"
-        :aria-expanded="accountsOpen"
-        @click="accountsOpen = !accountsOpen"
-      >
-        {{ accountsOpen ? 'Hide accounts' : 'Show accounts' }}
-      </button>
-
-      <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
-        <li v-for="entry in accounts" :key="entry.id">
-          <button
-            type="button"
-            class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
-            @click="pickLogin(entry.login)"
-          >
-            <span :class="entry.isLecturer && 'font-medium'">
-              {{ entry.isLecturer ? `${entry.name} (instructor)` : entry.name }}
-            </span>
-            <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
-          </button>
-        </li>
-      </ul>
-    </div>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { ref } from 'vue'
+-import { useRouter } from 'vue-router'
++import { useRoute, useRouter } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { accessEntries } from '@/data/seed'
+ import { useAuthStore } from '@/stores/auth'
++import { homeRouteFor } from '@/router'
+ 
+ const auth = useAuthStore()
+ const router = useRouter()
++const route = useRoute()
+ 
+ // storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
+ // value once, and the connection to the store is gone.
+ const { error } = storeToRefs(auth)
+ 
+ const username = ref('')
+ const password = ref('')
+ const accountsOpen = ref(false)
+ 
+ const accounts = accessEntries()
+ 
+ function handleSubmit() {
+   if (!auth.login(username.value, password.value)) {
+     password.value = ''
+     return
+   }
+-  // The role doesn't change the destination yet - chapter 09 does that.
+-  router.push({ name: 'lecturer-subjects' })
++
++  // `redirect` comes from the guard when someone opened a protected URL
++  // directly. It's a query parameter and therefore controlled from outside, so
++  // accept only a path within this app. `router.push` never leaves the site,
++  // but `window.location` would - and `//example.com` also starts with "/".
++  const redirect = route.query.redirect
++  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
++    router.push(redirect)
++    return
++  }
++
++  router.push(homeRouteFor(auth.role!))
+ }
+ 
+ /** Copies an account from the list into both fields. */
+ function pickLogin(login: string) {
+   username.value = login
+   password.value = login
+   auth.clearError()
+   accountsOpen.value = false
+ }
+ </script>
+ 
+ <template>
+   <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+     <h2 class="text-xl font-semibold">Sign in</h2>
+     <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
+ 
+     <!--
+       A real <form> with @submit.prevent instead of a button with @click: only
+       then does Enter in a field work, and password managers recognise it.
+     -->
+     <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+       <label class="block text-sm font-medium">
+         Username
+         <input
+           v-model="username"
+           autocomplete="username"
+           placeholder="e.g. yoda"
+           class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+           @input="auth.clearError()"
+         />
+       </label>
+       <label class="block text-sm font-medium">
+         Password
+         <input
+           v-model="password"
+           type="password"
+           autocomplete="current-password"
+           class="mt-1 block w-full rounded border px-3 py-2"
+           :class="error ? 'border-red-500' : 'border-slate-300'"
+         />
+       </label>
+       <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+       <button
+         type="submit"
+         class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+       >
+         Sign in
+       </button>
+     </form>
+ 
+     <div class="mt-4 border-t border-slate-200 pt-4">
+       <button
+         type="button"
+         class="text-sm text-sky-700 hover:underline"
+         :aria-expanded="accountsOpen"
+         @click="accountsOpen = !accountsOpen"
+       >
+         {{ accountsOpen ? 'Hide accounts' : 'Show accounts' }}
+       </button>
+ 
+       <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
+         <li v-for="entry in accounts" :key="entry.id">
+           <button
+             type="button"
+             class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
+             @click="pickLogin(entry.login)"
+           >
+             <span :class="entry.isLecturer && 'font-medium'">
+               {{ entry.isLecturer ? `${entry.name} (instructor)` : entry.name }}
+             </span>
+             <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
+           </button>
+         </li>
+       </ul>
+     </div>
+   </div>
+ </template>
 ```
 
 </details>
@@ -532,23 +537,48 @@ import { RouterLink } from 'vue-router'
 
 </details>
 
-<details><summary><code>src/App.vue</code> — changed</summary>
+<details open><summary><code>src/App.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { RouterView } from 'vue-router'
-import AppNav from '@/components/AppNav.vue'
-</script>
-
-<template>
-  <div class="min-h-dvh bg-slate-50">
-    <AppNav />
-    <main class="mx-auto max-w-3xl p-8">
-      <!-- The router renders the view that matches the URL here. -->
-      <RouterView />
-    </main>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+-import { RouterView, useRouter } from 'vue-router'
+-import { useAuthStore } from '@/stores/auth'
+-
+-const auth = useAuthStore()
+-const router = useRouter()
+-
+-function signOut() {
+-  auth.logout()
+-  router.push({ name: 'login' })
+-}
++import { RouterView } from 'vue-router'
++import AppNav from '@/components/AppNav.vue'
+ </script>
+ 
+ <template>
+-  <main class="mx-auto max-w-3xl space-y-6 p-8">
+-    <div class="flex items-center justify-between">
+-      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+-      <button
+-        v-if="auth.isAuthenticated"
+-        type="button"
+-        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+-        @click="signOut"
+-      >
+-        Sign out
+-      </button>
+-    </div>
+-    <!-- The router renders the view that matches the URL here. -->
+-    <RouterView />
+-  </main>
++  <div class="min-h-dvh bg-slate-50">
++    <AppNav />
++    <main class="mx-auto max-w-3xl p-8">
++      <!-- The router renders the view that matches the URL here. -->
++      <RouterView />
++    </main>
++  </div>
+ </template>
 ```
 
 </details>

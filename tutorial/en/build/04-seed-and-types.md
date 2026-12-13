@@ -319,38 +319,61 @@ tsconfig.node.json
 vite.config.ts  ✎ changed
 ```
 
-<details><summary><code>src/components/GradeBadge.vue</code> — changed</summary>
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
 
-```vue
-<script setup lang="ts">
-import { formatGrade } from '@/lib/grades'
-import type { Grade } from '@/types/domain'
+<details open><summary><code>src/components/GradeBadge.vue</code> — changed</summary>
 
-defineProps<{
-  grade: Grade | null
-}>()
-</script>
-
-<template>
-  <span class="badge">{{ formatGrade(grade) }}</span>
-</template>
-
-<!--
-  `scoped` limits these rules to this component: Vue adds a unique attribute
-  to the elements and to the selectors. From chapter 17 on, Tailwind classes
-  replace this block - but you should have seen scoped CSS once.
--->
-<style scoped>
-.badge {
-  display: inline-flex;
-  min-width: 2rem;
-  justify-content: center;
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  background: #e2e8f0;
-  font-variant-numeric: tabular-nums;
-}
-</style>
+```diff
+ <script setup lang="ts">
+-defineProps<{
+-  grade: number | null
+-}>()
++import { formatGrade } from '@/lib/grades'
++import type { Grade } from '@/types/domain'
+ 
+-// A component never changes its parent's data. It announces what happened,
+-// and the parent decides. `remove: []` means: an event without payload.
+-const emit = defineEmits<{
+-  remove: []
++defineProps<{
++  grade: Grade | null
+ }>()
+ </script>
+ 
+ <template>
+-  <span class="badge">
+-    {{ grade === null ? '–' : grade }}
+-    <button type="button" class="remove" aria-label="Remove" @click="emit('remove')">×</button>
+-  </span>
++  <span class="badge">{{ formatGrade(grade) }}</span>
+ </template>
+ 
+ <!--
+   `scoped` limits these rules to this component: Vue adds a unique attribute
+   to the elements and to the selectors. From chapter 17 on, Tailwind classes
+   replace this block - but you should have seen scoped CSS once.
+ -->
+ <style scoped>
+ .badge {
+   display: inline-flex;
+   min-width: 2rem;
+-  align-items: center;
+   justify-content: center;
+-  gap: 0.25rem;
+   border-radius: 0.5rem;
+   padding: 0.25rem 0.5rem;
+   background: #e2e8f0;
+   font-variant-numeric: tabular-nums;
+-}
+-
+-.remove {
+-  color: #64748b;
+-}
+-
+-.remove:hover {
+-  color: #dc2626;
+ }
+ </style>
 ```
 
 </details>
@@ -566,151 +589,230 @@ export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 
 </details>
 
-<details><summary><code>src/App.vue</code> — changed</summary>
+<details open><summary><code>src/App.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { createGradeBook, students, subjects } from '@/data/seed'
-import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
-import { GRADES } from '@/types/domain'
-import GradeBadge from '@/components/GradeBadge.vue'
-import StatTile from '@/components/StatTile.vue'
-
-// Hardcoded for one more chapter: chapter 05 lets you pick a subject.
-const subjectId = 'f01'
-
-const book = ref(createGradeBook())
-const subject = subjects.find((entry) => entry.id === subjectId)
-
-/** One grade per trainee, in roster order. */
-const grades = computed(() =>
-  students.map((student) => book.value[subjectId]?.[student.id] ?? null),
-)
-
-const stats = computed(() => ({
-  graded: gradedCount(grades.value),
-  average: average(grades.value),
-  distribution: distribution(grades.value),
-}))
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <div>
-      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-      <p v-if="subject" class="mt-1 text-slate-500">
-        {{ subject.name }} · {{ subject.shortName }} · semester {{ subject.semester }}
-      </p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <StatTile label="Assessed" :value="`${stats.graded} / ${students.length}`" />
-      <StatTile label="Average" :value="formatAverage(stats.average)" />
-    </div>
-
-    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-      <li
-        v-for="(student, index) in students"
-        :key="student.id"
-        class="flex items-center justify-between px-4 py-2"
-      >
-        <span>
-          {{ student.lastName }}, {{ student.firstName }}
-          <span class="ml-2 text-xs text-slate-400 tabular-nums">
-            {{ student.matriculationNumber }}
-          </span>
-        </span>
-        <GradeBadge :grade="grades[index] ?? null" />
-      </li>
-    </ul>
-
-    <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
-      <span v-for="grade in GRADES" :key="grade"
-        >{{ grade }}: {{ stats.distribution[grade] }}×</span
-      >
-    </p>
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed, ref } from 'vue'
+-import GradeBadge from './components/GradeBadge.vue'
+-import StatTile from './components/StatTile.vue'
+-
+-// Every entry gets a stable identity - the prerequisite for removing one.
+-type Entry = { id: number; grade: number }
+-
+-// A module-level counter. Real IDs come from the seed in chapter 04.
+-let nextId = 1
+-const entries = ref<Entry[]>([
+-  { id: nextId++, grade: 1 },
+-  { id: nextId++, grade: 3 },
+-  { id: nextId++, grade: 2 },
+-  { id: nextId++, grade: 5 },
+-  { id: nextId++, grade: 2 },
+-])
+-
+-const grades = computed(() => entries.value.map((entry) => entry.grade))
+-
+-const average = computed(() => {
+-  if (grades.value.length === 0) return null
+-  const sum = grades.value.reduce((a, b) => a + b, 0)
+-  return sum / grades.value.length
+-})
+-
+-const distribution = computed(() => {
+-  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+-  // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.
+-  for (const grade of grades.value) counts[grade] = (counts[grade] ?? 0) + 1
+-  return counts
+-})
++import { createGradeBook, students, subjects } from '@/data/seed'
++import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
++import { GRADES } from '@/types/domain'
++import GradeBadge from '@/components/GradeBadge.vue'
++import StatTile from '@/components/StatTile.vue'
+ 
+-/** The grade that occurs most often - the first one wins a tie. */
+-const mostCommon = computed(() => {
+-  let best: number | null = null
+-  for (const [grade, count] of Object.entries(distribution.value)) {
+-    if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
+-  }
+-  return best
+-})
++// Hardcoded for one more chapter: chapter 05 lets you pick a subject.
++const subjectId = 'f01'
+ 
+-const input = ref('')
++const book = ref(createGradeBook())
++const subject = subjects.find((entry) => entry.id === subjectId)
+ 
+-function addGrade() {
+-  const value = Number(input.value)
+-  // Deliberately unvalidated - chapter 11 turns this into something solid.
+-  entries.value.push({ id: nextId++, grade: value })
+-  input.value = ''
+-}
++/** One grade per trainee, in roster order. */
++const grades = computed(() =>
++  students.map((student) => book.value[subjectId]?.[student.id] ?? null),
++)
+ 
+-function removeGrade(id: number) {
+-  entries.value = entries.value.filter((entry) => entry.id !== id)
+-}
++const stats = computed(() => ({
++  graded: gradedCount(grades.value),
++  average: average(grades.value),
++  distribution: distribution(grades.value),
++}))
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+-
+-    <div class="grid gap-4 sm:grid-cols-3">
+-      <StatTile label="Grades" :value="String(grades.length)" />
+-      <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
+-      <StatTile
+-        label="Most common"
+-        :value="mostCommon === null ? '–' : String(mostCommon)"
+-        hint="the first one wins a tie"
+-      />
++    <div>
++      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
++      <p v-if="subject" class="mt-1 text-slate-500">
++        {{ subject.name }} · {{ subject.shortName }} · semester {{ subject.semester }}
++      </p>
+     </div>
+ 
+-    <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
+-    <form class="flex items-center gap-2" @submit.prevent="addGrade">
+-      <input
+-        v-model="input"
+-        type="number"
+-        min="1"
+-        max="5"
+-        aria-label="New grade"
+-        class="w-20 rounded border border-slate-300 px-2 py-1"
+-      />
+-      <button type="submit" class="rounded bg-slate-800 px-4 py-1.5 text-white hover:bg-slate-700">
+-        Add
+-      </button>
+-    </form>
++    <div class="grid gap-4 sm:grid-cols-2">
++      <StatTile label="Assessed" :value="`${stats.graded} / ${students.length}`" />
++      <StatTile label="Average" :value="formatAverage(stats.average)" />
++    </div>
+ 
+-    <ul class="flex flex-wrap gap-2">
+-      <!-- The key is the ID, not the index: removing from the middle stays correct. -->
+-      <li v-for="entry in entries" :key="entry.id">
+-        <GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />
++    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
++      <li
++        v-for="(student, index) in students"
++        :key="student.id"
++        class="flex items-center justify-between px-4 py-2"
++      >
++        <span>
++          {{ student.lastName }}, {{ student.firstName }}
++          <span class="ml-2 text-xs text-slate-400 tabular-nums">
++            {{ student.matriculationNumber }}
++          </span>
++        </span>
++        <GradeBadge :grade="grades[index] ?? null" />
+       </li>
+     </ul>
+ 
+-    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+-      {{ grade }}: {{ count }}×
++    <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
++      <span v-for="grade in GRADES" :key="grade"
++        >{{ grade }}: {{ stats.distribution[grade] }}×</span
++      >
+     </p>
+   </main>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>tsconfig.app.json</code> — changed</summary>
+<details open><summary><code>tsconfig.app.json</code> — changed</summary>
 
-```json
-{
-  "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": ["vite/client"],
-    "allowArbitraryExtensions": true,
-
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
-    "noUncheckedIndexedAccess": true,
-
-    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
-}
+```diff
+ {
+   "extends": "@vue/tsconfig/tsconfig.dom.json",
+   "compilerOptions": {
+     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+     "types": ["vite/client"],
+     "allowArbitraryExtensions": true,
+ 
+     /* Linting */
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,
+     "erasableSyntaxOnly": true,
+-    "noFallthroughCasesInSwitch": true
++    "noFallthroughCasesInSwitch": true,
++    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
++    "noUncheckedIndexedAccess": true,
++
++    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
++    "paths": {
++      "@/*": ["./src/*"]
++    }
+   },
+   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+ }
 ```
 
 </details>
 
-<details><summary><code>vite.config.ts</code> — changed</summary>
+<details open><summary><code>vite.config.ts</code> — changed</summary>
 
-```ts
-import { fileURLToPath, URL } from 'node:url'
-
-import tailwindcss from '@tailwindcss/vite'
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-import vueDevTools from 'vite-plugin-vue-devtools'
-
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  resolve: {
-    alias: {
-      // `@/types/domain` instead of `../../types/domain`. tsconfig.app.json
-      // needs the same mapping under `paths` - Vite resolves the imports,
-      // TypeScript checks them, and each one only reads its own config.
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
-  server: {
-    // Inside the container Vite has to listen on every interface. The default
-    // 'localhost' binds to the loopback interface *of the container* only - the
-    // dev server would be unreachable from your machine, port forwarding or not.
-    host: '0.0.0.0',
-    port: 5173,
-    // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
-    // The dev container's port forwarding then points at nothing.
-    strictPort: true,
-    watch: {
-      // No inotify events arrive through a bind mount from the host into the
-      // container (Podman/Docker on macOS and Windows). Without polling Vite
-      // NEVER notices a change: no hot reload, and even a hard reload keeps
-      // serving the old version from its module graph.
-      // Costs a little CPU - in return, save-and-see works.
-      usePolling: true,
-      interval: 300,
-    },
-  },
-  preview: {
-    host: '0.0.0.0',
-    port: 4173,
-    strictPort: true,
-  },
-})
+```diff
++import { fileURLToPath, URL } from 'node:url'
++
+ import tailwindcss from '@tailwindcss/vite'
+ import vue from '@vitejs/plugin-vue'
+ import { defineConfig } from 'vite'
+ import vueDevTools from 'vite-plugin-vue-devtools'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
+   plugins: [vue(), vueDevTools(), tailwindcss()],
++  resolve: {
++    alias: {
++      // `@/types/domain` instead of `../../types/domain`. tsconfig.app.json
++      // needs the same mapping under `paths` - Vite resolves the imports,
++      // TypeScript checks them, and each one only reads its own config.
++      '@': fileURLToPath(new URL('./src', import.meta.url)),
++    },
++  },
+   server: {
+     // Inside the container Vite has to listen on every interface. The default
+     // 'localhost' binds to the loopback interface *of the container* only - the
+     // dev server would be unreachable from your machine, port forwarding or not.
+     host: '0.0.0.0',
+     port: 5173,
+     // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
+     // The dev container's port forwarding then points at nothing.
+     strictPort: true,
+     watch: {
+       // No inotify events arrive through a bind mount from the host into the
+       // container (Podman/Docker on macOS and Windows). Without polling Vite
+       // NEVER notices a change: no hot reload, and even a hard reload keeps
+       // serving the old version from its module graph.
+       // Costs a little CPU - in return, save-and-see works.
+       usePolling: true,
+       interval: 300,
+     },
+   },
+   preview: {
+     host: '0.0.0.0',
+     port: 4173,
+     strictPort: true,
+   },
+ })
 ```
 
 </details>

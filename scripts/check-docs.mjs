@@ -3,6 +3,8 @@
 //
 //   node scripts/check-docs.mjs            every check, every language
 //   node scripts/check-docs.mjs --lang en  only one language
+//   node scripts/check-docs.mjs --coverage also list, per build chapter, the lines of its
+//                                           snapshot that the text does not show (see 4.)
 //
 // 1. Snippets. Every code block in a language listed in CODE_LANGS carries an
 //    invisible marker on the line above it:
@@ -17,12 +19,17 @@
 // 3. Paths and links. `src/…`, `reference/…` and `tutorial/steps/…` paths in the text
 //    exist; relative links and #anchors resolve.
 //
+// 4. Coverage. A build chapter shows everything its snapshot adds or changes
+//    (`from:` blocks), or marks a file with <!-- copy: path --> ("copy, don't type").
+//    Only chapters in COVERAGE_ENFORCED fail; --coverage reports the others.
+//
 // Generated listings are skipped - scripts/listings.mjs --check covers them.
 // Only Node built-ins, no dependencies: runs on the host and in the container.
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { join, relative, dirname, basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { diffLines } from './lib/linediff.mjs'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -149,7 +156,7 @@ function findRun(wanted, at, have, from) {
       const target = joined(wanted.slice(at, at + w))
       for (let h = 1; h <= MAX_WRAP && start + h <= have.length; h++) {
         const found = joined(have.slice(start, start + h))
-        if (found === target) return { wanted: w, next: start + h }
+        if (found === target) return { wanted: w, start, next: start + h }
         if (found.length > target.length + 2) break
       }
     }
@@ -159,8 +166,21 @@ function findRun(wanted, at, have, from) {
 
 /** The first line of the block that the file does not contain (in order), or null. */
 export function firstMismatch(block, path) {
+  return matchBlock(block, path).mismatch
+}
+
+/**
+ * Matches a block against the file it quotes. `mismatch` is the first line the
+ * file does not contain (or null); `covered` are the indices (into the file's
+ * lines as `sourceLines` sees them) that the block shows. A block without any
+ * `class` attribute is compared against the file without its classes, so it
+ * does not cover lines that carry one.
+ */
+export function matchBlock(block, path) {
   const body = block.body.join('\n')
-  const haystack = sourceLines(path, block.lang, !/\sclass=/.test(body))
+  const withoutClasses = !/\sclass=/.test(body)
+  const haystack = sourceLines(path, block.lang, withoutClasses)
+  const covered = new Set()
   // A line with "…" is an omission: the parts before and after it are
   // searched one after the other.
   const lines = codeLines(body, block.lang, true)
@@ -180,16 +200,20 @@ export function firstMismatch(block, path) {
         at++
         continue
       }
-      return lines[at].raw
+      return { mismatch: lines[at].raw, covered, withoutClasses }
     }
+    for (let k = run.start; k < run.next; k++) covered.add(k)
     at += run.wanted
     from = run.next
   }
-  return null
+  return { mismatch: null, covered, withoutClasses }
 }
 
-/** The snapshot folders a build chapter may quote: its own and the one before. */
-export function allowedForBuild(file) {
+/**
+ * The snapshots of a build chapter: `own` is the state after it (`reference/`
+ * for the last chapter), `prev` the state after the chapter before.
+ */
+function chapterSnapshots(file) {
   const match = relative(ROOT, file).match(/^tutorial\/\w+\/build\/(\d\d)-/)
   if (!match) return null
   const steps = readdirSync(join(ROOT, 'tutorial', 'steps'))
@@ -197,8 +221,15 @@ export function allowedForBuild(file) {
     const name = steps.find((entry) => entry.startsWith(`${String(number).padStart(2, '0')}-`))
     return name === undefined ? null : `tutorial/steps/${name}/`
   }
-  const own = Number(match[1])
-  return [folder(own) ?? 'reference/', folder(own - 1), 'tutorial/templates/'].filter(Boolean)
+  const number = Number(match[1])
+  return { number: match[1], own: folder(number) ?? 'reference/', prev: folder(number - 1) }
+}
+
+/** The snapshot folders a build chapter may quote: its own and the one before. */
+export function allowedForBuild(file) {
+  const snapshots = chapterSnapshots(file)
+  if (!snapshots) return null
+  return [snapshots.own, snapshots.prev, 'tutorial/templates/'].filter(Boolean)
 }
 
 function checkSnippets(file, page, report) {
@@ -222,6 +253,128 @@ function checkSnippets(file, page, report) {
     }
     const mismatch = firstMismatch(block, path)
     if (mismatch !== null) report(block.line, `not in ${path}: ${mismatch}`)
+  }
+}
+
+// ---------------------------------------------------------------- coverage
+
+// A build chapter has to show everything the learner types: every line that its
+// snapshot adds or changes compared with the previous one occurs in a `from:`
+// block that quotes that file - or the file is marked
+//   <!-- copy: tutorial/steps/05-subject-list/src/data/seed.ts -->
+// somewhere in the text, which says "copy this file from the snapshot, don't type it"
+// (seed data, translations, long boilerplate).
+//
+// Chapters are listed here while they are being reworked; `--coverage` reports the
+// gaps of all the others without failing.
+const COVERAGE_ENFORCED = new Set([])
+
+const FILE_LANGS = {
+  '.vue': 'vue',
+  '.ts': 'ts',
+  '.mts': 'ts',
+  '.js': 'js',
+  '.mjs': 'js',
+  '.css': 'css',
+  '.html': 'html',
+  '.json': 'json',
+  '.yml': 'yaml',
+  '.yaml': 'yaml',
+  '.conf': 'nginx',
+}
+// Written by `npm install`, not typed.
+const NOT_TYPED = new Set(['package.json', 'package-lock.json'])
+const WALK_IGNORED = new Set(['node_modules', 'dist', 'dist-ssr', 'coverage', '.git', '.devcontainer'])
+
+function langOfFile(name) {
+  if (name === 'Containerfile') return 'dockerfile'
+  const dot = name.lastIndexOf('.')
+  return dot === -1 ? null : (FILE_LANGS[name.slice(dot)] ?? null)
+}
+
+/** Code files of a snapshot (relative paths), sorted. */
+function codeFilesOf(dir, base = dir) {
+  const out = []
+  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (!WALK_IGNORED.has(entry.name)) out.push(...codeFilesOf(`${dir}/${entry.name}`, base))
+    } else if (!NOT_TYPED.has(entry.name) && langOfFile(entry.name) !== null) {
+      out.push(relative(join(ROOT, base), join(ROOT, dir, entry.name)))
+    }
+  }
+  return out.sort()
+}
+
+function checkCoverage(file, page, report, showAll) {
+  const snapshots = chapterSnapshots(file)
+  // Chapter 00 is the create-vite scaffold.
+  if (!snapshots || snapshots.prev === null) return
+  const enforced = COVERAGE_ENFORCED.has(snapshots.number)
+  if (!enforced && !showAll) return
+
+  const own = snapshots.own
+  const copies = new Map()
+  for (const { text, line } of page.prose) {
+    const match = text.match(/<!-- copy: (\S+) -->/)
+    if (match) copies.set(match[1], line)
+  }
+  const blocksOf = (path) =>
+    page.blocks.filter((block) => block.above === `<!-- from: ${path} -->` && CODE_LANGS.has(block.lang))
+
+  const say = enforced
+    ? report
+    : (line, message) => console.log(`${relative(ROOT, file)}:${line}  ${message}`)
+  const used = new Set()
+  let missingLines = 0
+  let addedLines = 0
+
+  for (const rel of codeFilesOf(own)) {
+    const path = `${own}${rel}`
+    const lang = langOfFile(basename(rel))
+    const now = sourceLines(path, lang, false)
+    const before = existsSync(join(ROOT, snapshots.prev, rel)) ? sourceLines(`${snapshots.prev}${rel}`, lang, false) : []
+    const added = diffLines(before, now)
+      .filter((entry) => entry.op === '+')
+      .map((entry) => entry.b)
+      .filter((index) => !isPunctuation(now[index]) && !now[index].includes('…'))
+    if (added.length === 0) continue
+    addedLines += added.length
+
+    if (copies.has(path)) {
+      used.add(path)
+      continue
+    }
+
+    const withClasses = sourceLines(path, lang, false)
+    const without = sourceLines(path, lang, true)
+    const shown = new Set()
+    for (const block of blocksOf(path)) {
+      const { covered, withoutClasses } = matchBlock(block, path)
+      for (const index of covered) {
+        // A block without classes does not show the classes of a line.
+        if (!withoutClasses || withClasses[index] === without[index]) shown.add(index)
+      }
+    }
+    const missing = added.filter((index) => !shown.has(index))
+    if (missing.length === 0) continue
+    missingLines += missing.length
+    const raw = codeLines(readFileSync(join(ROOT, path), 'utf8'), lang, true)
+    say(
+      1,
+      `${rel}: ${missing.length} of ${added.length} new or changed lines are not in the text ` +
+        `(first: ${raw[missing[0]].raw}) - show them in a \`from:\` block or mark the file <!-- copy: ${path} -->`,
+    )
+  }
+
+  for (const [path, line] of copies) {
+    if (!path.startsWith(own) || !existsSync(join(ROOT, path))) {
+      say(line, `copy: marker for a file that is not in ${own}: ${path}`)
+    } else if (!used.has(path)) {
+      say(line, `copy: marker for a file that this chapter does not change: ${path}`)
+    }
+  }
+  if (!enforced) {
+    console.log(`${relative(ROOT, file)}  ${missingLines} of ${addedLines} new or changed lines not shown`)
   }
 }
 
@@ -403,6 +556,7 @@ function main() {
     }
     if (tutorial) {
       checkSnippets(file, page, report)
+      checkCoverage(file, page, report, args.includes('--coverage'))
       checkPaths(page, report)
       checkFacts(page, report, seen)
     }

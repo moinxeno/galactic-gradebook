@@ -252,6 +252,8 @@ vitest.config.ts  ★ new
 vitest.setup.ts  ★ new
 ```
 
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
+
 <details><summary><code>src/components/__tests__/BaseDialog.spec.ts</code> — new</summary>
 
 ```ts
@@ -1082,227 +1084,232 @@ describe('GradeEntryView: unsaved changes', () => {
 
 </details>
 
-<details><summary><code>.gitignore</code> — changed</summary>
+<details open><summary><code>.gitignore</code> — changed</summary>
 
-```gitignore
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# ESLint
-.eslintcache
-
-# Vitest
-coverage
+```diff
+ # Logs
+ logs
+ *.log
+ npm-debug.log*
+ yarn-debug.log*
+ yarn-error.log*
+ pnpm-debug.log*
+ lerna-debug.log*
+ 
+ node_modules
+ dist
+ dist-ssr
+ *.local
+ 
+ # Editor directories and files
+ .vscode/*
+ !.vscode/extensions.json
+ .idea
+ .DS_Store
+ *.suo
+ *.ntvs*
+ *.njsproj
+ *.sln
+ *.sw?
+ 
+ # ESLint
+ .eslintcache
++
++# Vitest
++coverage
 ```
 
 </details>
 
-<details><summary><code>.oxlintrc.json</code> — changed</summary>
+<details open><summary><code>.oxlintrc.json</code> — changed</summary>
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue", "vitest"],
-  "env": {
-    "browser": true
-  },
-  "categories": {
-    "correctness": "error"
-  }
-}
+```diff
+ {
+   "$schema": "./node_modules/oxlint/configuration_schema.json",
+-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue"],
++  "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue", "vitest"],
+   "env": {
+     "browser": true
+   },
+   "categories": {
+     "correctness": "error"
+   }
+ }
 ```
 
 </details>
 
-<details><summary><code>eslint.config.ts</code> — changed</summary>
+<details open><summary><code>eslint.config.ts</code> — changed</summary>
 
-```ts
-import { globalIgnores } from 'eslint/config'
-import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
-import pluginVue from 'eslint-plugin-vue'
-import pluginVitest from '@vitest/eslint-plugin'
-import pluginOxlint from 'eslint-plugin-oxlint'
-import skipFormatting from 'eslint-config-prettier/flat'
-
-// Two linters, one job each:
-//   oxlint - very fast, catches the common correctness bugs
-//   ESLint - slower, but knows Vue templates (eslint-plugin-vue)
-// eslint-plugin-oxlint switches off every ESLint rule that oxlint already
-// covers, and eslint-config-prettier every rule Prettier takes care of.
-export default defineConfigWithVueTs(
-  {
-    name: 'app/files-to-lint',
-    files: ['**/*.{vue,ts,mts,tsx}'],
-  },
-
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
-
-  ...pluginVue.configs['flat/essential'],
-  vueTsConfigs.recommended,
-
-  // Test rules only where tests live.
-  {
-    ...pluginVitest.configs.recommended,
-    files: ['src/**/__tests__/*'],
-  },
-
-  ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
-
-  skipFormatting,
-)
+```diff
+ import { globalIgnores } from 'eslint/config'
+ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
+ import pluginVue from 'eslint-plugin-vue'
++import pluginVitest from '@vitest/eslint-plugin'
+ import pluginOxlint from 'eslint-plugin-oxlint'
+ import skipFormatting from 'eslint-config-prettier/flat'
+ 
+ // Two linters, one job each:
+ //   oxlint - very fast, catches the common correctness bugs
+ //   ESLint - slower, but knows Vue templates (eslint-plugin-vue)
+ // eslint-plugin-oxlint switches off every ESLint rule that oxlint already
+ // covers, and eslint-config-prettier every rule Prettier takes care of.
+ export default defineConfigWithVueTs(
+   {
+     name: 'app/files-to-lint',
+     files: ['**/*.{vue,ts,mts,tsx}'],
+   },
+ 
+   globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+ 
+   ...pluginVue.configs['flat/essential'],
+   vueTsConfigs.recommended,
++
++  // Test rules only where tests live.
++  {
++    ...pluginVitest.configs.recommended,
++    files: ['src/**/__tests__/*'],
++  },
+ 
+   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
+ 
+   skipFormatting,
+ )
 ```
 
 </details>
 
-<details><summary><code>package.json</code> — changed</summary>
+<details open><summary><code>package.json</code> — changed</summary>
 
-```json
-{
-  "name": "my-gradebook",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --build",
-    "lint": "run-s \"lint:*\"",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/",
-    "test:unit": "vitest run",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "pinia": "^4.1.0",
-    "vue": "^3.5.46",
-    "vue-router": "^5.6.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vitest/eslint-plugin": "^1.6.28",
-    "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/test-utils": "^2.6.0",
-    "@vue/tsconfig": "^0.9.1",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-oxlint": "^1.97.0",
-    "eslint-plugin-vue": "^10.13.0",
-    "jiti": "^2.7.0",
-    "jsdom": "^31.0.1",
-    "npm-run-all2": "^9.1.0",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.14"
-  }
-}
+```diff
+ {
+   "name": "my-gradebook",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+     "build": "vue-tsc -b && vite build",
+     "preview": "vite preview",
+     "type-check": "vue-tsc --build",
+     "lint": "run-s \"lint:*\"",
+     "lint:oxlint": "oxlint . --fix",
+     "lint:eslint": "eslint . --fix --cache",
+-    "format": "prettier --write --experimental-cli src/"
++    "format": "prettier --write --experimental-cli src/",
++    "test:unit": "vitest run",
++    "test:watch": "vitest"
+   },
+   "dependencies": {
+     "pinia": "^4.1.0",
+     "vue": "^3.5.46",
+     "vue-router": "^5.6.1"
+   },
+   "devDependencies": {
+     "@tailwindcss/vite": "^4.3.5",
++    "@types/jsdom": "^30.0.0",
+     "@types/node": "^26.6.6",
+     "@vitejs/plugin-vue": "^6.0.11",
++    "@vitest/eslint-plugin": "^1.6.28",
+     "@vue/eslint-config-typescript": "^14.9.0",
++    "@vue/test-utils": "^2.6.0",
+     "@vue/tsconfig": "^0.9.1",
+     "eslint": "^10.16.0",
+     "eslint-config-prettier": "^10.1.9",
+     "eslint-plugin-oxlint": "^1.97.0",
+     "eslint-plugin-vue": "^10.13.0",
+     "jiti": "^2.7.0",
++    "jsdom": "^31.0.1",
+     "npm-run-all2": "^9.1.0",
+     "oxlint": "^1.97.0",
+     "prettier": "^3.10.2",
+     "tailwindcss": "^4.3.5",
+     "typescript": "~6.0.3",
+     "vite": "^8.4.0",
+     "vite-plugin-vue-devtools": "^8.2.1",
++    "vitest": "^5.1.2",
+     "vue-tsc": "^3.3.14"
+   }
+ }
 ```
 
 </details>
 
-<details><summary><code>tsconfig.app.json</code> — changed</summary>
+<details open><summary><code>tsconfig.app.json</code> — changed</summary>
 
-```json
-{
-  "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": ["vite/client"],
-    "allowArbitraryExtensions": true,
-
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
-    "noUncheckedIndexedAccess": true,
-
-    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
-  // Tests are checked by tsconfig.vitest.json - with test globals and jsdom types.
-  "exclude": ["src/**/__tests__/*"]
-}
+```diff
+ {
+   "extends": "@vue/tsconfig/tsconfig.dom.json",
+   "compilerOptions": {
+     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+     "types": ["vite/client"],
+     "allowArbitraryExtensions": true,
+ 
+     /* Linting */
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,
+     "erasableSyntaxOnly": true,
+     "noFallthroughCasesInSwitch": true,
+     // `list[i]` and `record[key]` may be undefined - make the compiler say so.
+     "noUncheckedIndexedAccess": true,
+ 
+     /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
+     "paths": {
+       "@/*": ["./src/*"]
+     }
+   },
+-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
++  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
++  // Tests are checked by tsconfig.vitest.json - with test globals and jsdom types.
++  "exclude": ["src/**/__tests__/*"]
+ }
 ```
 
 </details>
 
-<details><summary><code>tsconfig.json</code> — changed</summary>
+<details open><summary><code>tsconfig.json</code> — changed</summary>
 
-```json
-{
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" },
-    { "path": "./tsconfig.vitest.json" }
-  ]
-}
+```diff
+ {
+   "files": [],
+   "references": [
+     { "path": "./tsconfig.app.json" },
+-    { "path": "./tsconfig.node.json" }
++    { "path": "./tsconfig.node.json" },
++    { "path": "./tsconfig.vitest.json" }
+   ]
+ }
 ```
 
 </details>
 
-<details><summary><code>tsconfig.node.json</code> — changed</summary>
+<details open><summary><code>tsconfig.node.json</code> — changed</summary>
 
-```json
-{
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "target": "es2023",
-    "lib": ["ES2023"],
-    "types": ["node"],
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "module": "nodenext",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
-  },
-  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.ts"]
-}
+```diff
+ {
+   "compilerOptions": {
+     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+     "target": "es2023",
+     "lib": ["ES2023"],
+     "types": ["node"],
+     "skipLibCheck": true,
+ 
+     /* Bundler mode */
+     "module": "nodenext",
+     "allowImportingTsExtensions": true,
+     "verbatimModuleSyntax": true,
+     "moduleDetection": "force",
+     "noEmit": true,
+ 
+     /* Linting */
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,
+     "erasableSyntaxOnly": true,
+     "noFallthroughCasesInSwitch": true
+   },
+-  "include": ["vite.config.ts", "eslint.config.ts"]
++  "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.ts"]
+ }
 ```
 
 </details>

@@ -209,6 +209,8 @@ tsconfig.node.json
 vite.config.ts
 ```
 
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
+
 **Deleted:** `src/components/EmptyState.vue`
 
 <details><summary><code>src/components/base/BaseBadge.vue</code> — new</summary>
@@ -515,820 +517,1043 @@ defineProps<{
 
 </details>
 
-<details><summary><code>src/components/AppNav.vue</code> — changed</summary>
+<details open><summary><code>src/components/AppNav.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import { RouterLink } from 'vue-router'
-import { signOut } from '@/router'
-import { useAuthStore } from '@/stores/auth'
-import BaseButton from '@/components/base/BaseButton.vue'
-
-const auth = useAuthStore()
-
-// storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
-// the value once, and the navigation would never update.
-const { currentUser, academy, isLecturer } = storeToRefs(auth)
-</script>
-
-<template>
-  <header class="border-b border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-3xl items-center gap-6 px-8 py-3">
-      <RouterLink :to="{ name: 'home' }" class="font-semibold text-slate-800">
-        Galactic Gradebook
-      </RouterLink>
-
-      <!-- One link per role. `active-class` applies while the route matches. -->
-      <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
-        <RouterLink
-          :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
-          class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100"
-          active-class="bg-slate-100 font-medium text-slate-900"
-        >
-          {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
-        </RouterLink>
-      </nav>
-
-      <div v-if="currentUser" class="ml-auto flex items-center gap-3">
-        <span class="text-sm text-slate-500">
-          Hello {{ currentUser.firstName }}
-          <span v-if="academy" class="text-slate-400">· {{ academy.shortName }}</span>
-        </span>
-        <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
-      </div>
-    </div>
-  </header>
-</template>
+```diff
+ <script setup lang="ts">
+ import { storeToRefs } from 'pinia'
+ import { RouterLink } from 'vue-router'
+ import { signOut } from '@/router'
+ import { useAuthStore } from '@/stores/auth'
++import BaseButton from '@/components/base/BaseButton.vue'
+ 
+ const auth = useAuthStore()
+ 
+ // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+ // the value once, and the navigation would never update.
+ const { currentUser, academy, isLecturer } = storeToRefs(auth)
+ </script>
+ 
+ <template>
+   <header class="border-b border-slate-200 bg-white">
+     <div class="mx-auto flex max-w-3xl items-center gap-6 px-8 py-3">
+       <RouterLink :to="{ name: 'home' }" class="font-semibold text-slate-800">
+         Galactic Gradebook
+       </RouterLink>
+ 
+       <!-- One link per role. `active-class` applies while the route matches. -->
+       <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
+         <RouterLink
+           :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
+-          class="rounded px-3 py-1.5 text-slate-600 hover:bg-slate-100"
++          class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100"
+           active-class="bg-slate-100 font-medium text-slate-900"
+         >
+           {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
+         </RouterLink>
+       </nav>
+ 
+       <div v-if="currentUser" class="ml-auto flex items-center gap-3">
+         <span class="text-sm text-slate-500">
+           Hello {{ currentUser.firstName }}
+           <span v-if="academy" class="text-slate-400">· {{ academy.shortName }}</span>
+         </span>
+-        <button
+-          type="button"
+-          class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+-          @click="signOut"
+-        >
+-          Sign out
+-        </button>
++        <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
+       </div>
+     </div>
+   </header>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/views/lecturer/GradeEntryView.vue</code> — changed</summary>
+<details open><summary><code>src/views/lecturer/GradeEntryView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { studentsOf, subjects } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-import { useGradesStore } from '@/stores/grades'
-import { formatAverage } from '@/lib/grades'
-import { GRADES, type Grade, type StudentId } from '@/types/domain'
-import { useGradeStats } from '@/composables/useGradeStats'
-import { useRandomGrades } from '@/composables/useRandomGrades'
-import BaseBadge from '@/components/base/BaseBadge.vue'
-import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseTable from '@/components/base/BaseTable.vue'
-import EmptyState from '@/components/base/EmptyState.vue'
-import GradeInput from '@/components/GradeInput.vue'
-import StatTile from '@/components/StatTile.vue'
-
-// Comes from the route (`props: true` in the router).
-const props = defineProps<{ subjectId: string }>()
-
-const auth = useAuthStore()
-const { academy } = storeToRefs(auth)
-const gradesStore = useGradesStore()
-const { randomGradesFor } = useRandomGrades()
-
-/**
- * The subject - but only if it belongs to your own academy.
- *
- * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
- * comes from the URL and is freely chosen; without this check a recruit could
- * open the Sith comparison through the address bar. A foreign subject is
- * therefore treated like one that doesn't exist.
- */
-const subject = computed(() => {
-  const found = subjects.byId(props.subjectId)
-  if (found === undefined || academy.value === null) return undefined
-  return found.academyId === academy.value.id ? found : undefined
-})
-
-/**
- * The trainees of THIS subject - those of the academy it belongs to. A
- * `computed`, not a constant array as before: the list depends on the subject.
- */
-const roster = computed(() =>
-  subject.value === undefined ? [] : studentsOf(subject.value.academyId),
-)
-
-/**
- * The draft is a LOCAL copy, not store state. Typing changes only the draft;
- * "Save" writes it into the store in one go.
- */
-const draft = ref<Record<StudentId, Grade | null>>({})
-const savedAt = ref<Date | null>(null)
-
-function loadDraft() {
-  draft.value = gradesStore.gradeMapForSubject(props.subjectId)
-  savedAt.value = null
-}
-
-// `immediate: true` runs the watcher once right away - so the draft is filled
-// on the first render. Without the watcher, switching from f02 to f03 would
-// keep the old draft: the route changes, but Vue reuses the component.
-watch(() => props.subjectId, loadDraft, { immediate: true })
-
-/** Grades in roster order - the input for the metrics. */
-const draftGrades = computed(() => roster.value.map((student) => draft.value[student.id] ?? null))
-
-// The metrics follow the DRAFT, not the store: they update as you type.
-const stats = useGradeStats(draftGrades)
-
-/** Does the draft differ from the saved state? Derived, never maintained. */
-const isDirty = computed(() =>
-  roster.value.some(
-    (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
-  ),
-)
-
-function fillRandom() {
-  // One new object instead of ten single assignments: one assignment, one
-  // render. And it fills the draft, not the store - you see the result first.
-  draft.value = randomGradesFor(roster.value.map((student) => student.id))
-}
-
-function clearAll() {
-  draft.value = Object.fromEntries(roster.value.map((student) => [student.id, null]))
-}
-
-function save() {
-  gradesStore.saveSubject(props.subjectId, draft.value)
-  savedAt.value = new Date()
-}
-
-/**
- * Protection against losing data by accident. These guards are attached to
- * *this component* - they disappear along with it. Two of them, because the
- * draft can get lost in two ways: leaving the view, or staying in it while the
- * URL switches to another subject (the browser history can do that).
- */
-function confirmDiscard() {
-  if (!isDirty.value) return true
-  return window.confirm('There are unsaved assessments. Leave the page anyway?')
-}
-
-onBeforeRouteLeave(confirmDiscard)
-onBeforeRouteUpdate(confirmDiscard)
-</script>
-
-<template>
-  <BaseCard v-if="subject === undefined">
-    <EmptyState
-      title="Subject not found"
-      :description="`There is nothing here with the ID «${subjectId}».`"
-    >
-      <RouterLink
-        :to="{ name: 'lecturer-subjects' }"
-        class="text-sm font-medium text-sky-700 hover:underline"
-      >
-        Back to the overview
-      </RouterLink>
-    </EmptyState>
-  </BaseCard>
-
-  <div v-else class="space-y-6">
-    <div>
-      <RouterLink
-        :to="{ name: 'lecturer-subjects' }"
-        class="text-sm text-slate-500 hover:underline"
-      >
-        ← All {{ academy?.subjectLabel ?? 'subject' }}s
-      </RouterLink>
-      <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
-      <p class="text-sm text-slate-500">
-        {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
-      </p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-3">
-      <StatTile label="Assessed" :value="`${stats.count.value} / ${stats.total.value}`" />
-      <StatTile label="Average" :value="formatAverage(stats.average.value)" />
-      <StatTile
-        label="Passed"
-        :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
-      />
-    </div>
-
-    <BaseCard
-      title="Record grades"
-      subtitle="Values from 1 to 5. An empty field = not assessed yet."
-    >
-      <template #header>
-        <div class="flex flex-wrap gap-2">
-          <BaseButton variant="secondary" @click="fillRandom">Fill at random</BaseButton>
-          <BaseButton variant="ghost" @click="clearAll">Clear</BaseButton>
-          <BaseButton variant="ghost" :disabled="!isDirty" @click="loadDraft">Discard</BaseButton>
-          <BaseButton :disabled="!isDirty" @click="save">Save</BaseButton>
-        </div>
-      </template>
-
-      <p v-if="isDirty" class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-        Unsaved changes.
-      </p>
-      <p
-        v-else-if="savedAt"
-        class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
-      >
-        Saved at {{ savedAt.toLocaleTimeString() }}.
-      </p>
-
-      <BaseTable>
-        <template #head>
-          <th class="py-2 pr-4 font-medium">{{ academy?.studentLabel ?? 'Trainee' }}</th>
-          <th class="py-2 pr-4 font-medium">Matriculation no.</th>
-          <th class="py-2 text-right font-medium">Grade</th>
-        </template>
-
-        <tr v-for="student in roster" :key="student.id">
-          <td class="py-2 pr-4">{{ student.lastName }}, {{ student.firstName }}</td>
-          <td class="py-2 pr-4 text-slate-500 tabular-nums">{{ student.matriculationNumber }}</td>
-          <td class="py-2 text-right">
-            <!--
-              `v-model` written out in its two halves. The reason is the type:
-              draft[id] may be `undefined` according to TypeScript
-              (noUncheckedIndexedAccess), but GradeInput wants `Grade | null`.
-              With the two halves the value can be normalised on the way in.
-            -->
-            <GradeInput
-              :model-value="draft[student.id] ?? null"
-              :label="`Assessment for ${student.firstName} ${student.lastName}`"
-              @update:model-value="(value) => (draft[student.id] = value)"
-            />
-          </td>
-        </tr>
-      </BaseTable>
-
-      <div class="mt-4 flex flex-wrap gap-2">
-        <BaseBadge v-for="grade in GRADES" :key="grade">
-          {{ grade }}: {{ stats.distribution.value[grade] }}×
-        </BaseBadge>
-      </div>
-    </BaseCard>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed, ref, watch } from 'vue'
+ import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { studentsOf, subjects } from '@/data/seed'
+ import { useAuthStore } from '@/stores/auth'
+ import { useGradesStore } from '@/stores/grades'
+ import { formatAverage } from '@/lib/grades'
+ import { GRADES, type Grade, type StudentId } from '@/types/domain'
+ import { useGradeStats } from '@/composables/useGradeStats'
+ import { useRandomGrades } from '@/composables/useRandomGrades'
++import BaseBadge from '@/components/base/BaseBadge.vue'
++import BaseButton from '@/components/base/BaseButton.vue'
++import BaseCard from '@/components/base/BaseCard.vue'
++import BaseTable from '@/components/base/BaseTable.vue'
++import EmptyState from '@/components/base/EmptyState.vue'
+ import GradeInput from '@/components/GradeInput.vue'
+ import StatTile from '@/components/StatTile.vue'
+ 
+ // Comes from the route (`props: true` in the router).
+ const props = defineProps<{ subjectId: string }>()
+ 
+ const auth = useAuthStore()
+ const { academy } = storeToRefs(auth)
+ const gradesStore = useGradesStore()
+ const { randomGradesFor } = useRandomGrades()
+ 
+ /**
+  * The subject - but only if it belongs to your own academy.
+  *
+  * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
+  * comes from the URL and is freely chosen; without this check a recruit could
+  * open the Sith comparison through the address bar. A foreign subject is
+  * therefore treated like one that doesn't exist.
+  */
+ const subject = computed(() => {
+   const found = subjects.byId(props.subjectId)
+   if (found === undefined || academy.value === null) return undefined
+   return found.academyId === academy.value.id ? found : undefined
+ })
+ 
+ /**
+  * The trainees of THIS subject - those of the academy it belongs to. A
+  * `computed`, not a constant array as before: the list depends on the subject.
+  */
+ const roster = computed(() =>
+   subject.value === undefined ? [] : studentsOf(subject.value.academyId),
+ )
+ 
+ /**
+  * The draft is a LOCAL copy, not store state. Typing changes only the draft;
+  * "Save" writes it into the store in one go.
+  */
+ const draft = ref<Record<StudentId, Grade | null>>({})
+ const savedAt = ref<Date | null>(null)
+ 
+ function loadDraft() {
+   draft.value = gradesStore.gradeMapForSubject(props.subjectId)
+   savedAt.value = null
+ }
+ 
+ // `immediate: true` runs the watcher once right away - so the draft is filled
+ // on the first render. Without the watcher, switching from f02 to f03 would
+ // keep the old draft: the route changes, but Vue reuses the component.
+ watch(() => props.subjectId, loadDraft, { immediate: true })
+ 
+ /** Grades in roster order - the input for the metrics. */
+ const draftGrades = computed(() => roster.value.map((student) => draft.value[student.id] ?? null))
+ 
+ // The metrics follow the DRAFT, not the store: they update as you type.
+ const stats = useGradeStats(draftGrades)
+ 
+ /** Does the draft differ from the saved state? Derived, never maintained. */
+ const isDirty = computed(() =>
+   roster.value.some(
+     (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+   ),
+ )
+ 
+ function fillRandom() {
+   // One new object instead of ten single assignments: one assignment, one
+   // render. And it fills the draft, not the store - you see the result first.
+   draft.value = randomGradesFor(roster.value.map((student) => student.id))
+ }
+ 
+ function clearAll() {
+   draft.value = Object.fromEntries(roster.value.map((student) => [student.id, null]))
+ }
+ 
+ function save() {
+   gradesStore.saveSubject(props.subjectId, draft.value)
+   savedAt.value = new Date()
+ }
+ 
+ /**
+  * Protection against losing data by accident. These guards are attached to
+  * *this component* - they disappear along with it. Two of them, because the
+  * draft can get lost in two ways: leaving the view, or staying in it while the
+  * URL switches to another subject (the browser history can do that).
+  */
+ function confirmDiscard() {
+   if (!isDirty.value) return true
+   return window.confirm('There are unsaved assessments. Leave the page anyway?')
+ }
+ 
+ onBeforeRouteLeave(confirmDiscard)
+ onBeforeRouteUpdate(confirmDiscard)
+ </script>
+ 
+ <template>
+-  <div v-if="subject === undefined" class="rounded-lg border border-slate-200 bg-white p-8">
+-    <p class="font-medium">Subject not found</p>
+-    <p class="mt-1 text-sm text-slate-500">There is nothing here with the ID «{{ subjectId }}».</p>
+-    <RouterLink
+-      :to="{ name: 'lecturer-subjects' }"
+-      class="mt-4 inline-block text-sm font-medium text-sky-700 hover:underline"
++  <BaseCard v-if="subject === undefined">
++    <EmptyState
++      title="Subject not found"
++      :description="`There is nothing here with the ID «${subjectId}».`"
+     >
+-      Back to the overview
+-    </RouterLink>
+-  </div>
++      <RouterLink
++        :to="{ name: 'lecturer-subjects' }"
++        class="text-sm font-medium text-sky-700 hover:underline"
++      >
++        Back to the overview
++      </RouterLink>
++    </EmptyState>
++  </BaseCard>
+ 
+   <div v-else class="space-y-6">
+     <div>
+       <RouterLink
+         :to="{ name: 'lecturer-subjects' }"
+         class="text-sm text-slate-500 hover:underline"
+       >
+-        ← All subjects
++        ← All {{ academy?.subjectLabel ?? 'subject' }}s
+       </RouterLink>
+       <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
+       <p class="text-sm text-slate-500">
+         {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+       </p>
+     </div>
+ 
+     <div class="grid gap-4 sm:grid-cols-3">
+       <StatTile label="Assessed" :value="`${stats.count.value} / ${stats.total.value}`" />
+       <StatTile label="Average" :value="formatAverage(stats.average.value)" />
+       <StatTile
+         label="Passed"
+         :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
+       />
+     </div>
+ 
+-    <div class="flex flex-wrap items-center gap-2">
+-      <button
+-        type="button"
+-        class="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-100"
+-        @click="fillRandom"
+-      >
+-        Fill at random
+-      </button>
+-      <button
+-        type="button"
+-        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+-        @click="clearAll"
+-      >
+-        Clear
+-      </button>
+-      <button
+-        type="button"
+-        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200 disabled:opacity-50"
+-        :disabled="!isDirty"
+-        @click="loadDraft"
+-      >
+-        Discard
+-      </button>
+-      <button
+-        type="button"
+-        class="rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+-        :disabled="!isDirty"
+-        @click="save"
++    <BaseCard
++      title="Record grades"
++      subtitle="Values from 1 to 5. An empty field = not assessed yet."
++    >
++      <template #header>
++        <div class="flex flex-wrap gap-2">
++          <BaseButton variant="secondary" @click="fillRandom">Fill at random</BaseButton>
++          <BaseButton variant="ghost" @click="clearAll">Clear</BaseButton>
++          <BaseButton variant="ghost" :disabled="!isDirty" @click="loadDraft">Discard</BaseButton>
++          <BaseButton :disabled="!isDirty" @click="save">Save</BaseButton>
++        </div>
++      </template>
++
++      <p v-if="isDirty" class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
++        Unsaved changes.
++      </p>
++      <p
++        v-else-if="savedAt"
++        class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+       >
+-        Save
+-      </button>
+-    </div>
++        Saved at {{ savedAt.toLocaleTimeString() }}.
++      </p>
+ 
+-    <p v-if="isDirty" class="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
+-      Unsaved changes.
+-    </p>
+-    <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+-      Saved at {{ savedAt.toLocaleTimeString() }}.
+-    </p>
++      <BaseTable>
++        <template #head>
++          <th class="py-2 pr-4 font-medium">{{ academy?.studentLabel ?? 'Trainee' }}</th>
++          <th class="py-2 pr-4 font-medium">Matriculation no.</th>
++          <th class="py-2 text-right font-medium">Grade</th>
++        </template>
+ 
+-    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+-      <li
+-        v-for="student in roster"
+-        :key="student.id"
+-        class="flex items-center justify-between px-4 py-2"
+-      >
+-        <span>
+-          {{ student.lastName }}, {{ student.firstName }}
+-          <span class="ml-2 text-xs text-slate-400 tabular-nums">
+-            {{ student.matriculationNumber }}
+-          </span>
+-        </span>
+-        <!--
+-          `v-model` written out in its two halves. The reason is the type:
+-          draft[id] may be `undefined` according to TypeScript
+-          (noUncheckedIndexedAccess), but GradeInput wants `Grade | null`. With
+-          the two halves the value can be normalised on the way in. v-model is
+-          exactly this shorthand.
+-        -->
+-        <GradeInput
+-          :model-value="draft[student.id] ?? null"
+-          :label="`Assessment for ${student.firstName} ${student.lastName}`"
+-          @update:model-value="(value) => (draft[student.id] = value)"
+-        />
+-      </li>
+-    </ul>
++        <tr v-for="student in roster" :key="student.id">
++          <td class="py-2 pr-4">{{ student.lastName }}, {{ student.firstName }}</td>
++          <td class="py-2 pr-4 text-slate-500 tabular-nums">{{ student.matriculationNumber }}</td>
++          <td class="py-2 text-right">
++            <!--
++              `v-model` written out in its two halves. The reason is the type:
++              draft[id] may be `undefined` according to TypeScript
++              (noUncheckedIndexedAccess), but GradeInput wants `Grade | null`.
++              With the two halves the value can be normalised on the way in.
++            -->
++            <GradeInput
++              :model-value="draft[student.id] ?? null"
++              :label="`Assessment for ${student.firstName} ${student.lastName}`"
++              @update:model-value="(value) => (draft[student.id] = value)"
++            />
++          </td>
++        </tr>
++      </BaseTable>
+ 
+-    <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+-      <span v-for="grade in GRADES" :key="grade">
+-        {{ grade }}: {{ stats.distribution.value[grade] }}×
+-      </span>
+-    </p>
++      <div class="mt-4 flex flex-wrap gap-2">
++        <BaseBadge v-for="grade in GRADES" :key="grade">
++          {{ grade }}: {{ stats.distribution.value[grade] }}×
++        </BaseBadge>
++      </div>
++    </BaseCard>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/views/lecturer/SubjectListView.vue</code> — changed</summary>
+<details open><summary><code>src/views/lecturer/SubjectListView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { subjectsOf } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-import { useGradesStore } from '@/stores/grades'
-import { average, formatAverage } from '@/lib/grades'
-import BaseBadge from '@/components/base/BaseBadge.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseTable from '@/components/base/BaseTable.vue'
-import StatTile from '@/components/StatTile.vue'
-
-const auth = useAuthStore()
-const gradesStore = useGradesStore()
-const { academy } = storeToRefs(auth)
-const { gradedCountBySubject } = storeToRefs(gradesStore)
-
-/** Only your own academy's subjects - the separation happens here. */
-const ownSubjects = computed(() => (academy.value === null ? [] : subjectsOf(academy.value.id)))
-
-const studentCount = computed(() =>
-  academy.value === null ? 0 : gradesStore.studentCountOf(academy.value.id),
-)
-
-/**
- * A row is more than a subject: it carries progress and average along with
- * it. That enrichment belongs in a `computed`, not in the template - there it
- * would run again on every render.
- */
-const rows = computed(() =>
-  ownSubjects.value.map((subject) => {
-    const graded = gradedCountBySubject.value[subject.id] ?? 0
-
-    return {
-      subject,
-      graded,
-      isComplete: graded === studentCount.value,
-      average: average(gradesStore.gradesForSubject(subject.id)),
-    }
-  }),
-)
-
-const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
-const totalAverage = computed(() =>
-  average(ownSubjects.value.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
-)
-</script>
-
-<template>
-  <div v-if="academy" class="space-y-6">
-    <div>
-      <h2 class="text-2xl font-semibold">{{ academy.name }}</h2>
-      <p class="text-sm text-slate-500 italic">“{{ academy.motto }}”</p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-3">
-      <!-- `+ 's'` is a naive plural. Watch what it does to "Class" - chapter 21 fixes it. -->
-      <StatTile :label="`${academy.subjectLabel}s`" :value="String(ownSubjects.length)" />
-      <StatTile
-        label="Open"
-        :value="String(openCount)"
-        :hint="openCount === 0 ? 'all assessed' : 'not fully assessed yet'"
-      />
-      <StatTile label="Overall average" :value="formatAverage(totalAverage)" />
-    </div>
-
-    <BaseCard :title="`${academy.subjectLabel}s`" subtitle="Pick one to record assessments.">
-      <BaseTable>
-        <template #head>
-          <th class="py-2 pr-4 font-medium">{{ academy.subjectLabel }}</th>
-          <th class="py-2 pr-4 font-medium">Semester</th>
-          <th class="py-2 pr-4 font-medium">Progress</th>
-          <th class="py-2 pr-4 text-right font-medium">Ø</th>
-          <th class="py-2"><span class="sr-only">Action</span></th>
-        </template>
-
-        <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
-          <td class="py-3 pr-4">
-            <div class="font-medium">{{ row.subject.name }}</div>
-            <div class="text-xs text-slate-500">
-              {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
-            </div>
-          </td>
-          <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
-          <td class="py-3 pr-4">
-            <!-- Text plus color: the state must never be told by color alone. -->
-            <BaseBadge :tone="row.isComplete ? 'success' : 'warning'">
-              {{ row.graded }} / {{ studentCount }}
-            </BaseBadge>
-          </td>
-          <td class="py-3 pr-4 text-right tabular-nums">{{ formatAverage(row.average) }}</td>
-          <td class="py-3 text-right">
-            <!-- A named route with params - no URL strings glued together by hand. -->
-            <RouterLink
-              :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }"
-              class="font-medium text-sky-700 hover:underline"
-            >
-              {{ row.isComplete ? 'Edit' : 'Assess' }}
-            </RouterLink>
-          </td>
-        </tr>
-      </BaseTable>
-    </BaseCard>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed } from 'vue'
+ import { RouterLink } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { subjectsOf } from '@/data/seed'
+ import { useAuthStore } from '@/stores/auth'
+ import { useGradesStore } from '@/stores/grades'
+ import { average, formatAverage } from '@/lib/grades'
++import BaseBadge from '@/components/base/BaseBadge.vue'
++import BaseCard from '@/components/base/BaseCard.vue'
++import BaseTable from '@/components/base/BaseTable.vue'
+ import StatTile from '@/components/StatTile.vue'
+ 
+ const auth = useAuthStore()
+ const gradesStore = useGradesStore()
+ const { academy } = storeToRefs(auth)
+ const { gradedCountBySubject } = storeToRefs(gradesStore)
+ 
+ /** Only your own academy's subjects - the separation happens here. */
+ const ownSubjects = computed(() => (academy.value === null ? [] : subjectsOf(academy.value.id)))
+ 
+ const studentCount = computed(() =>
+   academy.value === null ? 0 : gradesStore.studentCountOf(academy.value.id),
+ )
+ 
+ /**
+  * A row is more than a subject: it carries progress and average along with
+  * it. That enrichment belongs in a `computed`, not in the template - there it
+  * would run again on every render.
+  */
+ const rows = computed(() =>
+   ownSubjects.value.map((subject) => {
+     const graded = gradedCountBySubject.value[subject.id] ?? 0
+ 
+     return {
+       subject,
+       graded,
+       isComplete: graded === studentCount.value,
+       average: average(gradesStore.gradesForSubject(subject.id)),
+     }
+   }),
+ )
+ 
+ const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
+ const totalAverage = computed(() =>
+   average(ownSubjects.value.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
+ )
+ </script>
+ 
+ <template>
+   <div v-if="academy" class="space-y-6">
+     <div>
+       <h2 class="text-2xl font-semibold">{{ academy.name }}</h2>
+       <p class="text-sm text-slate-500 italic">“{{ academy.motto }}”</p>
+     </div>
+ 
+     <div class="grid gap-4 sm:grid-cols-3">
+       <!-- `+ 's'` is a naive plural. Watch what it does to "Class" - chapter 21 fixes it. -->
+       <StatTile :label="`${academy.subjectLabel}s`" :value="String(ownSubjects.length)" />
+       <StatTile
+         label="Open"
+         :value="String(openCount)"
+         :hint="openCount === 0 ? 'all assessed' : 'not fully assessed yet'"
+       />
+       <StatTile label="Overall average" :value="formatAverage(totalAverage)" />
+     </div>
+ 
+-    <table class="w-full text-left text-sm">
+-      <thead class="border-b border-slate-300 text-slate-500">
+-        <tr>
++    <BaseCard :title="`${academy.subjectLabel}s`" subtitle="Pick one to record assessments.">
++      <BaseTable>
++        <template #head>
+           <th class="py-2 pr-4 font-medium">{{ academy.subjectLabel }}</th>
+           <th class="py-2 pr-4 font-medium">Semester</th>
+           <th class="py-2 pr-4 font-medium">Progress</th>
+           <th class="py-2 pr-4 text-right font-medium">Ø</th>
+-          <th class="py-2"></th>
+-        </tr>
+-      </thead>
+-      <tbody class="divide-y divide-slate-200">
+-        <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-100">
++          <th class="py-2"><span class="sr-only">Action</span></th>
++        </template>
++
++        <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
+           <td class="py-3 pr-4">
+             <div class="font-medium">{{ row.subject.name }}</div>
+             <div class="text-xs text-slate-500">
+               {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+             </div>
+           </td>
+           <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+-          <td
+-            class="py-3 pr-4 tabular-nums"
+-            :class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"
+-          >
+-            {{ row.graded }} / {{ studentCount }}
++          <td class="py-3 pr-4">
++            <!-- Text plus color: the state must never be told by color alone. -->
++            <BaseBadge :tone="row.isComplete ? 'success' : 'warning'">
++              {{ row.graded }} / {{ studentCount }}
++            </BaseBadge>
+           </td>
+           <td class="py-3 pr-4 text-right tabular-nums">{{ formatAverage(row.average) }}</td>
+           <td class="py-3 text-right">
+             <!-- A named route with params - no URL strings glued together by hand. -->
+             <RouterLink
+               :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }"
+               class="font-medium text-sky-700 hover:underline"
+             >
+               {{ row.isComplete ? 'Edit' : 'Assess' }}
+             </RouterLink>
+           </td>
+         </tr>
+-      </tbody>
+-    </table>
++      </BaseTable>
++    </BaseCard>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/views/student/DashboardView.vue</code> — changed</summary>
+<details open><summary><code>src/views/student/DashboardView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { useAuthStore } from '@/stores/auth'
-import { useGradesStore } from '@/stores/grades'
-import { useGradeStats } from '@/composables/useGradeStats'
-import { formatAverage, gradeLabel } from '@/lib/grades'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseTable from '@/components/base/BaseTable.vue'
-import EmptyState from '@/components/base/EmptyState.vue'
-import GradeBadge from '@/components/GradeBadge.vue'
-import StatTile from '@/components/StatTile.vue'
-
-const auth = useAuthStore()
-const gradesStore = useGradesStore()
-const { currentUser, academy } = storeToRefs(auth)
-
-/**
- * Every subject with your own grade. The person comes from the store, NOT
- * from the URL: with /student/grades/:studentId a foreign ID in the address
- * bar could read someone else's grades.
- *
- * `currentUser` can be `null` in theory - the route guard rules that out in
- * practice, but the compiler doesn't know that, so the case is handled.
- */
-const rows = computed(() => {
-  const user = currentUser.value
-  if (user === null) return []
-  // The academy comes from the user themselves - so a Padawan never sees an
-  // Imperial subject, whatever is in the URL.
-  return gradesStore.gradesForStudent(user.id, user.academyId)
-})
-
-const ownGrades = computed(() => rows.value.map((row) => row.grade))
-const stats = useGradeStats(ownGrades)
-</script>
-
-<template>
-  <div class="space-y-6">
-    <div v-if="currentUser && academy">
-      <h2 class="text-2xl font-semibold">Hello {{ currentUser.firstName }}</h2>
-      <p class="text-sm text-slate-500">{{ academy.studentLabel }} · {{ academy.name }}</p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-3">
-      <StatTile
-        label="Average"
-        :value="formatAverage(stats.average.value)"
-        :hint="`across all assessed ${academy?.subjectLabel ?? 'subject'}s`"
-      />
-      <StatTile
-        :label="`Assessed ${academy?.subjectLabel ?? 'subject'}s`"
-        :value="`${stats.count.value} / ${stats.total.value}`"
-      />
-      <StatTile
-        label="Passed"
-        :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
-      />
-    </div>
-
-    <BaseCard
-      title="My assessments"
-      :subtitle="`Pick one to compare yourself with the other ${academy?.studentPlural ?? 'trainees'}.`"
-    >
-      <!-- An empty table looks like a bug. Say what's going on instead. -->
-      <EmptyState
-        v-if="stats.isEmpty.value"
-        title="No assessments yet"
-        :description="`Once your ${academy?.lecturerLabel ?? 'instructor'} records something, it shows up here.`"
-      />
-
-      <BaseTable v-else>
-        <template #head>
-          <th class="py-2 pr-4 font-medium">{{ academy?.subjectLabel }}</th>
-          <th class="py-2 pr-4 font-medium">Semester</th>
-          <th class="py-2 pr-4 font-medium">Grade</th>
-          <th class="py-2 pr-4 font-medium">Rating</th>
-          <th class="py-2"><span class="sr-only">Action</span></th>
-        </template>
-
-        <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
-          <td class="py-3 pr-4">
-            <div class="font-medium">{{ row.subject.name }}</div>
-            <div class="text-xs text-slate-500">
-              {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
-            </div>
-          </td>
-          <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
-          <td class="py-3 pr-4"><GradeBadge :grade="row.grade" /></td>
-          <td class="py-3 pr-4 text-slate-500">
-            {{
-              row.grade === null ? 'not assessed yet' : gradeLabel(row.grade, academy?.gradeLabels)
-            }}
-          </td>
-          <td class="py-3 text-right">
-            <RouterLink
-              :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
-              class="font-medium text-sky-700 hover:underline"
-            >
-              Compare
-            </RouterLink>
-          </td>
-        </tr>
-      </BaseTable>
-    </BaseCard>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed } from 'vue'
+ import { RouterLink } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { useAuthStore } from '@/stores/auth'
+ import { useGradesStore } from '@/stores/grades'
+ import { useGradeStats } from '@/composables/useGradeStats'
+ import { formatAverage, gradeLabel } from '@/lib/grades'
+-import EmptyState from '@/components/EmptyState.vue'
++import BaseCard from '@/components/base/BaseCard.vue'
++import BaseTable from '@/components/base/BaseTable.vue'
++import EmptyState from '@/components/base/EmptyState.vue'
+ import GradeBadge from '@/components/GradeBadge.vue'
+ import StatTile from '@/components/StatTile.vue'
+ 
+ const auth = useAuthStore()
+ const gradesStore = useGradesStore()
+ const { currentUser, academy } = storeToRefs(auth)
+ 
+ /**
+  * Every subject with your own grade. The person comes from the store, NOT
+  * from the URL: with /student/grades/:studentId a foreign ID in the address
+  * bar could read someone else's grades.
+  *
+  * `currentUser` can be `null` in theory - the route guard rules that out in
+  * practice, but the compiler doesn't know that, so the case is handled.
+  */
+ const rows = computed(() => {
+   const user = currentUser.value
+   if (user === null) return []
+   // The academy comes from the user themselves - so a Padawan never sees an
+   // Imperial subject, whatever is in the URL.
+   return gradesStore.gradesForStudent(user.id, user.academyId)
+ })
+ 
+ const ownGrades = computed(() => rows.value.map((row) => row.grade))
+ const stats = useGradeStats(ownGrades)
+ </script>
+ 
+ <template>
+   <div class="space-y-6">
+     <div v-if="currentUser && academy">
+       <h2 class="text-2xl font-semibold">Hello {{ currentUser.firstName }}</h2>
+       <p class="text-sm text-slate-500">{{ academy.studentLabel }} · {{ academy.name }}</p>
+     </div>
+ 
+     <div class="grid gap-4 sm:grid-cols-3">
+       <StatTile
+         label="Average"
+         :value="formatAverage(stats.average.value)"
+         :hint="`across all assessed ${academy?.subjectLabel ?? 'subject'}s`"
+       />
+       <StatTile
+         :label="`Assessed ${academy?.subjectLabel ?? 'subject'}s`"
+         :value="`${stats.count.value} / ${stats.total.value}`"
+       />
+       <StatTile
+         label="Passed"
+         :value="stats.passRate.value === null ? '–' : `${Math.round(stats.passRate.value)} %`"
+       />
+     </div>
+ 
+-    <div class="rounded-lg border border-slate-200 bg-white">
++    <BaseCard
++      title="My assessments"
++      :subtitle="`Pick one to compare yourself with the other ${academy?.studentPlural ?? 'trainees'}.`"
++    >
+       <!-- An empty table looks like a bug. Say what's going on instead. -->
+       <EmptyState
+         v-if="stats.isEmpty.value"
+         title="No assessments yet"
+         :description="`Once your ${academy?.lecturerLabel ?? 'instructor'} records something, it shows up here.`"
+       />
+ 
+-      <table v-else class="w-full text-left text-sm">
+-        <thead class="border-b border-slate-300 text-slate-500">
+-          <tr>
+-            <th class="px-4 py-2 font-medium">{{ academy?.subjectLabel }}</th>
+-            <th class="px-4 py-2 font-medium">Semester</th>
+-            <th class="px-4 py-2 font-medium">Grade</th>
+-            <th class="px-4 py-2 font-medium">Rating</th>
+-            <th class="px-4 py-2"><span class="sr-only">Action</span></th>
+-          </tr>
+-        </thead>
+-        <tbody class="divide-y divide-slate-200">
+-          <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
+-            <td class="px-4 py-3">
+-              <div class="font-medium">{{ row.subject.name }}</div>
+-              <div class="text-xs text-slate-500">
+-                {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+-              </div>
+-            </td>
+-            <td class="px-4 py-3 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+-            <td class="px-4 py-3"><GradeBadge :grade="row.grade" /></td>
+-            <td class="px-4 py-3 text-slate-500">
+-              {{
+-                row.grade === null
+-                  ? 'not assessed yet'
+-                  : gradeLabel(row.grade, academy?.gradeLabels)
+-              }}
+-            </td>
+-            <td class="px-4 py-3 text-right">
+-              <RouterLink
+-                :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
+-                class="font-medium text-sky-700 hover:underline"
+-              >
+-                Compare
+-              </RouterLink>
+-            </td>
+-          </tr>
+-        </tbody>
+-      </table>
+-    </div>
++      <BaseTable v-else>
++        <template #head>
++          <th class="py-2 pr-4 font-medium">{{ academy?.subjectLabel }}</th>
++          <th class="py-2 pr-4 font-medium">Semester</th>
++          <th class="py-2 pr-4 font-medium">Grade</th>
++          <th class="py-2 pr-4 font-medium">Rating</th>
++          <th class="py-2"><span class="sr-only">Action</span></th>
++        </template>
++
++        <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
++          <td class="py-3 pr-4">
++            <div class="font-medium">{{ row.subject.name }}</div>
++            <div class="text-xs text-slate-500">
++              {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
++            </div>
++          </td>
++          <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
++          <td class="py-3 pr-4"><GradeBadge :grade="row.grade" /></td>
++          <td class="py-3 pr-4 text-slate-500">
++            {{
++              row.grade === null ? 'not assessed yet' : gradeLabel(row.grade, academy?.gradeLabels)
++            }}
++          </td>
++          <td class="py-3 text-right">
++            <RouterLink
++              :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
++              class="font-medium text-sky-700 hover:underline"
++            >
++              Compare
++            </RouterLink>
++          </td>
++        </tr>
++      </BaseTable>
++    </BaseCard>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/views/student/SubjectMirrorView.vue</code> — changed</summary>
+<details open><summary><code>src/views/student/SubjectMirrorView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { subjects } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-import { useGradesStore } from '@/stores/grades'
-import { useGradeStats } from '@/composables/useGradeStats'
-import { formatAverage, gradeLabel } from '@/lib/grades'
-import BaseCard from '@/components/base/BaseCard.vue'
-import EmptyState from '@/components/base/EmptyState.vue'
-import GradeBadge from '@/components/GradeBadge.vue'
-import GradeDistributionChart from '@/components/GradeDistributionChart.vue'
-import StatTile from '@/components/StatTile.vue'
-
-const props = defineProps<{ subjectId: string }>()
-
-const auth = useAuthStore()
-const gradesStore = useGradesStore()
-const { currentUser, academy } = storeToRefs(auth)
-
-/**
- * The subject - but only if it belongs to your own academy.
- *
- * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
- * comes from the URL and is freely chosen; without this check a recruit could
- * open the Sith comparison through the address bar. A foreign subject is
- * therefore treated like one that doesn't exist.
- */
-const subject = computed(() => {
-  const found = subjects.byId(props.subjectId)
-  if (found === undefined || academy.value === null) return undefined
-  return found.academyId === academy.value.id ? found : undefined
-})
-
-/**
- * The comparison contains ONLY the grades - no names, no attribution.
- * What the view never receives, it can't display by accident.
- */
-const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
-const stats = useGradeStats(classGrades)
-
-const ownGrade = computed(() => {
-  const user = currentUser.value
-  if (user === null) return null
-  return gradesStore.gradeOf(props.subjectId, user.id)
-})
-
-/** How many cohort grades are better than your own? That gives the rank. */
-const rank = computed(() => {
-  const own = ownGrade.value
-  if (own === null) return null
-
-  const better = classGrades.value.filter((grade) => grade !== null && grade < own).length
-  return { position: better + 1, of: stats.count.value }
-})
-</script>
-
-<template>
-  <BaseCard v-if="subject === undefined">
-    <EmptyState
-      title="Subject not found"
-      :description="`There is no subject with the ID «${subjectId}».`"
-    >
-      <RouterLink
-        :to="{ name: 'student-dashboard' }"
-        class="text-sm font-medium text-sky-700 hover:underline"
-      >
-        To my assessments
-      </RouterLink>
-    </EmptyState>
-  </BaseCard>
-
-  <div v-else class="space-y-6">
-    <div>
-      <RouterLink
-        :to="{ name: 'student-dashboard' }"
-        class="text-sm text-slate-500 hover:underline"
-      >
-        ← My assessments
-      </RouterLink>
-      <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
-      <p class="text-sm text-slate-500">
-        {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
-      </p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-4">
-      <div class="rounded-lg bg-white p-4 ring-1 ring-slate-200">
-        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">My assessment</p>
-        <div class="mt-2 flex items-center gap-3">
-          <GradeBadge :grade="ownGrade" highlight />
-          <span class="text-sm text-slate-500">
-            {{
-              ownGrade === null ? 'not assessed yet' : gradeLabel(ownGrade, academy?.gradeLabels)
-            }}
-          </span>
-        </div>
-      </div>
-      <StatTile label="Average" :value="formatAverage(stats.average.value)" />
-      <StatTile label="Assessed" :value="`${stats.count.value} / ${stats.total.value}`" />
-      <StatTile
-        label="Rank"
-        :value="rank === null ? '–' : `${rank.position} of ${rank.of}`"
-        hint="shared on equal grades"
-      />
-    </div>
-
-    <BaseCard
-      title="Comparison"
-      :subtitle="`Distribution of all assessments among the ${academy?.studentPlural ?? 'trainees'} – anonymous.`"
-    >
-      <EmptyState
-        v-if="stats.isEmpty.value"
-        title="Nothing assessed here yet"
-        description="The comparison appears once there are assessments."
-      />
-      <GradeDistributionChart
-        v-else
-        :distribution="stats.distribution.value"
-        :own-grade="ownGrade"
-      />
-    </BaseCard>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed } from 'vue'
+ import { RouterLink } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { subjects } from '@/data/seed'
+ import { useAuthStore } from '@/stores/auth'
+ import { useGradesStore } from '@/stores/grades'
+ import { useGradeStats } from '@/composables/useGradeStats'
+ import { formatAverage, gradeLabel } from '@/lib/grades'
+-import EmptyState from '@/components/EmptyState.vue'
++import BaseCard from '@/components/base/BaseCard.vue'
++import EmptyState from '@/components/base/EmptyState.vue'
+ import GradeBadge from '@/components/GradeBadge.vue'
+ import GradeDistributionChart from '@/components/GradeDistributionChart.vue'
+ import StatTile from '@/components/StatTile.vue'
+ 
+ const props = defineProps<{ subjectId: string }>()
+ 
+ const auth = useAuthStore()
+ const gradesStore = useGradesStore()
+ const { currentUser, academy } = storeToRefs(auth)
+ 
+ /**
+  * The subject - but only if it belongs to your own academy.
+  *
+  * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
+  * comes from the URL and is freely chosen; without this check a recruit could
+  * open the Sith comparison through the address bar. A foreign subject is
+  * therefore treated like one that doesn't exist.
+  */
+ const subject = computed(() => {
+   const found = subjects.byId(props.subjectId)
+   if (found === undefined || academy.value === null) return undefined
+   return found.academyId === academy.value.id ? found : undefined
+ })
+ 
+ /**
+  * The comparison contains ONLY the grades - no names, no attribution.
+  * What the view never receives, it can't display by accident.
+  */
+ const classGrades = computed(() => gradesStore.gradesForSubject(props.subjectId))
+ const stats = useGradeStats(classGrades)
+ 
+ const ownGrade = computed(() => {
+   const user = currentUser.value
+   if (user === null) return null
+   return gradesStore.gradeOf(props.subjectId, user.id)
+ })
+ 
+ /** How many cohort grades are better than your own? That gives the rank. */
+ const rank = computed(() => {
+   const own = ownGrade.value
+   if (own === null) return null
+ 
+   const better = classGrades.value.filter((grade) => grade !== null && grade < own).length
+   return { position: better + 1, of: stats.count.value }
+ })
+ </script>
+ 
+ <template>
+-  <div v-if="subject === undefined" class="rounded-lg border border-slate-200 bg-white">
++  <BaseCard v-if="subject === undefined">
+     <EmptyState
+       title="Subject not found"
+       :description="`There is no subject with the ID «${subjectId}».`"
+     >
+       <RouterLink
+         :to="{ name: 'student-dashboard' }"
+         class="text-sm font-medium text-sky-700 hover:underline"
+       >
+         To my assessments
+       </RouterLink>
+     </EmptyState>
+-  </div>
++  </BaseCard>
+ 
+   <div v-else class="space-y-6">
+     <div>
+       <RouterLink
+         :to="{ name: 'student-dashboard' }"
+         class="text-sm text-slate-500 hover:underline"
+       >
+         ← My assessments
+       </RouterLink>
+       <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
+       <p class="text-sm text-slate-500">
+         {{ subject.shortName }} · semester {{ subject.semester }} · {{ subject.ects }} ECTS
+       </p>
+     </div>
+ 
+     <div class="grid gap-4 sm:grid-cols-4">
+-      <div class="rounded-lg border border-slate-200 bg-white p-4">
++      <div class="rounded-lg bg-white p-4 ring-1 ring-slate-200">
+         <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">My assessment</p>
+         <div class="mt-2 flex items-center gap-3">
+           <GradeBadge :grade="ownGrade" highlight />
+           <span class="text-sm text-slate-500">
+             {{
+               ownGrade === null ? 'not assessed yet' : gradeLabel(ownGrade, academy?.gradeLabels)
+             }}
+           </span>
+         </div>
+       </div>
+       <StatTile label="Average" :value="formatAverage(stats.average.value)" />
+       <StatTile label="Assessed" :value="`${stats.count.value} / ${stats.total.value}`" />
+       <StatTile
+         label="Rank"
+         :value="rank === null ? '–' : `${rank.position} of ${rank.of}`"
+         hint="shared on equal grades"
+       />
+     </div>
+ 
+-    <section class="rounded-lg border border-slate-200 bg-white p-6">
+-      <h3 class="font-semibold">Comparison</h3>
+-      <p class="mb-6 text-sm text-slate-500">
+-        Distribution of all assessments among the {{ academy?.studentPlural ?? 'trainees' }} –
+-        anonymous.
+-      </p>
+-
++    <BaseCard
++      title="Comparison"
++      :subtitle="`Distribution of all assessments among the ${academy?.studentPlural ?? 'trainees'} – anonymous.`"
++    >
+       <EmptyState
+         v-if="stats.isEmpty.value"
+         title="Nothing assessed here yet"
+         description="The comparison appears once there are assessments."
+       />
+       <GradeDistributionChart
+         v-else
+         :distribution="stats.distribution.value"
+         :own-grade="ownGrade"
+       />
+-    </section>
++    </BaseCard>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/views/LoginView.vue</code> — changed</summary>
+<details open><summary><code>src/views/LoginView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { academies, accessEntriesFor } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-import { useGradesStore } from '@/stores/grades'
-import { homeRouteFor } from '@/router'
-import type { AcademyId } from '@/types/domain'
-import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseDialog from '@/components/base/BaseDialog.vue'
-import BaseInput from '@/components/base/BaseInput.vue'
-
-const auth = useAuthStore()
-const gradesStore = useGradesStore()
-const router = useRouter()
-const route = useRoute()
-
-// storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
-// value once, and the connection to the store is gone.
-const { error } = storeToRefs(auth)
-
-const username = ref('')
-const password = ref('')
-const accountsOpen = ref(false)
-
-/** Which academy the accounts list shows. Chapter 18 also switches the design with it. */
-const selectedAcademyId = ref<AcademyId>('jedi')
-const selectedAcademy = computed(() => academies.require(selectedAcademyId.value))
-
-// A computed, not a constant: picking another academy recomputes the list.
-const accounts = computed(() => accessEntriesFor(selectedAcademyId.value))
-
-function handleSubmit() {
-  if (!auth.login(username.value, password.value)) {
-    password.value = ''
-    return
-  }
-
-  // `redirect` comes from the guard when someone opened a protected URL
-  // directly. It's a query parameter and therefore controlled from outside, so
-  // accept only a path within this app. `router.push` never leaves the site,
-  // but `window.location` would - and `//example.com` also starts with "/".
-  const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
-    router.push(redirect)
-    return
-  }
-
-  router.push(homeRouteFor(auth.role!))
-}
-
-/** Copies an account from the list into both fields. */
-function pickLogin(login: string) {
-  username.value = login
-  password.value = login
-  auth.clearError()
-  accountsOpen.value = false
-}
-
-function resetData() {
-  const confirmed = window.confirm(
-    'All recorded assessments will be restored to their shipped state. Continue?',
-  )
-  if (confirmed) gradesStore.resetAll()
-}
-</script>
-
-<template>
-  <div class="mx-auto max-w-3xl space-y-8">
-    <!--
-      Real radio buttons instead of four <button>s: grouping, arrow-key
-      navigation and focus behaviour come from the browser this way. Only the
-      <label> is visible; the input sits next to it as sr-only.
-    -->
-    <fieldset>
-      <legend class="mb-3 w-full text-center text-sm font-medium text-slate-500">
-        Choose an academy
-      </legend>
-
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label
-          v-for="academy in academies.all()"
-          :key="academy.id"
-          class="flex cursor-pointer flex-col rounded-lg bg-white p-4"
-          :class="
-            selectedAcademyId === academy.id
-              ? 'ring-2 ring-sky-600'
-              : 'ring-1 ring-slate-200 hover:bg-slate-50'
-          "
-        >
-          <input
-            v-model="selectedAcademyId"
-            type="radio"
-            name="academy"
-            :value="academy.id"
-            class="sr-only"
-          />
-          <span class="font-medium">{{ academy.name }}</span>
-          <span class="mt-0.5 text-xs text-slate-500 italic">“{{ academy.motto }}”</span>
-        </label>
-      </div>
-    </fieldset>
-
-    <div class="mx-auto max-w-md">
-      <BaseCard title="Sign in" subtitle="Username and password are both the last name.">
-        <!--
-          A real <form> with @submit.prevent instead of a button with @click:
-          only then does Enter in a field work, and password managers
-          recognise it.
-        -->
-        <form class="space-y-4" @submit.prevent="handleSubmit">
-          <BaseInput
-            v-model="username"
-            label="Username"
-            autocomplete="username"
-            placeholder="e.g. yoda"
-            @update:model-value="auth.clearError()"
-          />
-          <BaseInput
-            v-model="password"
-            label="Password"
-            type="password"
-            autocomplete="current-password"
-            :error="error"
-          />
-          <BaseButton type="submit" block>Sign in</BaseButton>
-        </form>
-
-        <div class="mt-4 border-t border-slate-200 pt-4">
-          <BaseButton variant="secondary" block @click="accountsOpen = true">
-            Show accounts of {{ selectedAcademy.shortName }}
-          </BaseButton>
-        </div>
-      </BaseCard>
-
-      <p class="mt-6 text-center text-xs text-slate-500">
-        All assessments live in this browser only.
-        <button type="button" class="underline hover:text-slate-800" @click="resetData">
-          Reset demo data
-        </button>
-      </p>
-    </div>
-
-    <BaseDialog
-      v-model="accountsOpen"
-      :title="`Accounts — ${selectedAcademy.name}`"
-      description="Picking one fills in username and password. Both are the last name, lowercased."
-    >
-      <ul class="divide-y divide-slate-200">
-        <li v-for="entry in accounts" :key="entry.id">
-          <button
-            type="button"
-            class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-sky-700"
-            @click="pickLogin(entry.login)"
-          >
-            <span class="min-w-0 truncate" :class="entry.isLecturer && 'font-medium'">
-              {{
-                entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
-              }}
-            </span>
-            <code class="shrink-0 font-mono text-xs text-slate-500">{{ entry.login }}</code>
-          </button>
-        </li>
-      </ul>
-    </BaseDialog>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed, ref } from 'vue'
+ import { useRoute, useRouter } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { academies, accessEntriesFor } from '@/data/seed'
+ import { useAuthStore } from '@/stores/auth'
+ import { useGradesStore } from '@/stores/grades'
+ import { homeRouteFor } from '@/router'
+ import type { AcademyId } from '@/types/domain'
++import BaseButton from '@/components/base/BaseButton.vue'
++import BaseCard from '@/components/base/BaseCard.vue'
++import BaseDialog from '@/components/base/BaseDialog.vue'
++import BaseInput from '@/components/base/BaseInput.vue'
+ 
+ const auth = useAuthStore()
+ const gradesStore = useGradesStore()
+ const router = useRouter()
+ const route = useRoute()
+ 
+ // storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
+ // value once, and the connection to the store is gone.
+ const { error } = storeToRefs(auth)
+ 
+ const username = ref('')
+ const password = ref('')
+ const accountsOpen = ref(false)
+ 
+ /** Which academy the accounts list shows. Chapter 18 also switches the design with it. */
+ const selectedAcademyId = ref<AcademyId>('jedi')
+ const selectedAcademy = computed(() => academies.require(selectedAcademyId.value))
+ 
+ // A computed, not a constant: picking another academy recomputes the list.
+ const accounts = computed(() => accessEntriesFor(selectedAcademyId.value))
+ 
+ function handleSubmit() {
+   if (!auth.login(username.value, password.value)) {
+     password.value = ''
+     return
+   }
+ 
+   // `redirect` comes from the guard when someone opened a protected URL
+   // directly. It's a query parameter and therefore controlled from outside, so
+   // accept only a path within this app. `router.push` never leaves the site,
+   // but `window.location` would - and `//example.com` also starts with "/".
+   const redirect = route.query.redirect
+   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+     router.push(redirect)
+     return
+   }
+ 
+   router.push(homeRouteFor(auth.role!))
+ }
+ 
+ /** Copies an account from the list into both fields. */
+ function pickLogin(login: string) {
+   username.value = login
+   password.value = login
+   auth.clearError()
+   accountsOpen.value = false
+ }
+ 
+ function resetData() {
+   const confirmed = window.confirm(
+     'All recorded assessments will be restored to their shipped state. Continue?',
+   )
+   if (confirmed) gradesStore.resetAll()
+ }
+ </script>
+ 
+ <template>
+   <div class="mx-auto max-w-3xl space-y-8">
+     <!--
+       Real radio buttons instead of four <button>s: grouping, arrow-key
+       navigation and focus behaviour come from the browser this way. Only the
+       <label> is visible; the input sits next to it as sr-only.
+     -->
+     <fieldset>
+       <legend class="mb-3 w-full text-center text-sm font-medium text-slate-500">
+         Choose an academy
+       </legend>
+ 
+       <div class="grid gap-3 sm:grid-cols-2">
+         <label
+           v-for="academy in academies.all()"
+           :key="academy.id"
+-          class="flex cursor-pointer flex-col rounded-lg border bg-white p-4"
++          class="flex cursor-pointer flex-col rounded-lg bg-white p-4"
+           :class="
+             selectedAcademyId === academy.id
+-              ? 'border-sky-600 ring-1 ring-sky-600'
+-              : 'border-slate-200 hover:bg-slate-50'
++              ? 'ring-2 ring-sky-600'
++              : 'ring-1 ring-slate-200 hover:bg-slate-50'
+           "
+         >
+           <input
+             v-model="selectedAcademyId"
+             type="radio"
+             name="academy"
+             :value="academy.id"
+             class="sr-only"
+           />
+           <span class="font-medium">{{ academy.name }}</span>
+           <span class="mt-0.5 text-xs text-slate-500 italic">“{{ academy.motto }}”</span>
+         </label>
+       </div>
+     </fieldset>
+ 
+-    <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+-      <h2 class="text-xl font-semibold">Sign in</h2>
+-      <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
+-
+-      <!--
+-      A real <form> with @submit.prevent instead of a button with @click: only
+-      then does Enter in a field work, and password managers recognise it.
+-    -->
+-      <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+-        <label class="block text-sm font-medium">
+-          Username
+-          <input
++    <div class="mx-auto max-w-md">
++      <BaseCard title="Sign in" subtitle="Username and password are both the last name.">
++        <!--
++          A real <form> with @submit.prevent instead of a button with @click:
++          only then does Enter in a field work, and password managers
++          recognise it.
++        -->
++        <form class="space-y-4" @submit.prevent="handleSubmit">
++          <BaseInput
+             v-model="username"
++            label="Username"
+             autocomplete="username"
+             placeholder="e.g. yoda"
+-            class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+-            @input="auth.clearError()"
++            @update:model-value="auth.clearError()"
+           />
+-        </label>
+-        <label class="block text-sm font-medium">
+-          Password
+-          <input
++          <BaseInput
+             v-model="password"
++            label="Password"
+             type="password"
+             autocomplete="current-password"
+-            class="mt-1 block w-full rounded border px-3 py-2"
+-            :class="error ? 'border-red-500' : 'border-slate-300'"
++            :error="error"
+           />
+-        </label>
+-        <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+-        <button
+-          type="submit"
+-          class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+-        >
+-          Sign in
+-        </button>
+-      </form>
+-
+-      <div class="mt-4 border-t border-slate-200 pt-4">
+-        <button
+-          type="button"
+-          class="text-sm text-sky-700 hover:underline"
+-          :aria-expanded="accountsOpen"
+-          @click="accountsOpen = !accountsOpen"
+-        >
+-          {{ accountsOpen ? 'Hide accounts' : `Show accounts of ${selectedAcademy.shortName}` }}
+-        </button>
++          <BaseButton type="submit" block>Sign in</BaseButton>
++        </form>
+ 
+-        <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
+-          <li v-for="entry in accounts" :key="entry.id">
+-            <button
+-              type="button"
+-              class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
+-              @click="pickLogin(entry.login)"
+-            >
+-              <span :class="entry.isLecturer && 'font-medium'">
+-                {{
+-                  entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
+-                }}
+-              </span>
+-              <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
+-            </button>
+-          </li>
+-        </ul>
+-      </div>
++        <div class="mt-4 border-t border-slate-200 pt-4">
++          <BaseButton variant="secondary" block @click="accountsOpen = true">
++            Show accounts of {{ selectedAcademy.shortName }}
++          </BaseButton>
++        </div>
++      </BaseCard>
+ 
+       <p class="mt-6 text-center text-xs text-slate-500">
+         All assessments live in this browser only.
+         <button type="button" class="underline hover:text-slate-800" @click="resetData">
+           Reset demo data
+         </button>
+       </p>
+     </div>
++
++    <BaseDialog
++      v-model="accountsOpen"
++      :title="`Accounts — ${selectedAcademy.name}`"
++      description="Picking one fills in username and password. Both are the last name, lowercased."
++    >
++      <ul class="divide-y divide-slate-200">
++        <li v-for="entry in accounts" :key="entry.id">
++          <button
++            type="button"
++            class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-sky-700"
++            @click="pickLogin(entry.login)"
++          >
++            <span class="min-w-0 truncate" :class="entry.isLecturer && 'font-medium'">
++              {{
++                entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
++              }}
++            </span>
++            <code class="shrink-0 font-mono text-xs text-slate-500">{{ entry.login }}</code>
++          </button>
++        </li>
++      </ul>
++    </BaseDialog>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/views/NotFoundView.vue</code> — changed</summary>
+<details open><summary><code>src/views/NotFoundView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import BaseCard from '@/components/base/BaseCard.vue'
-import EmptyState from '@/components/base/EmptyState.vue'
-</script>
-
-<template>
-  <BaseCard>
-    <EmptyState title="Page not found" description="There is nothing at this address.">
-      <RouterLink :to="{ name: 'home' }" class="text-sm font-medium text-sky-700 hover:underline">
-        Go to start
-      </RouterLink>
-    </EmptyState>
-  </BaseCard>
-</template>
+```diff
+ <script setup lang="ts">
+ import { RouterLink } from 'vue-router'
++import BaseCard from '@/components/base/BaseCard.vue'
++import EmptyState from '@/components/base/EmptyState.vue'
+ </script>
+ 
+ <template>
+-  <div class="rounded-lg border border-slate-200 bg-white p-8 text-center">
+-    <p class="font-medium">Page not found</p>
+-    <p class="mt-1 text-sm text-slate-500">There is nothing at this address.</p>
+-    <RouterLink
+-      :to="{ name: 'home' }"
+-      class="mt-4 inline-block text-sm font-medium text-sky-700 hover:underline"
+-    >
+-      Go to start
+-    </RouterLink>
+-  </div>
++  <BaseCard>
++    <EmptyState title="Page not found" description="There is nothing at this address.">
++      <RouterLink :to="{ name: 'home' }" class="text-sm font-medium text-sky-700 hover:underline">
++        Go to start
++      </RouterLink>
++    </EmptyState>
++  </BaseCard>
+ </template>
 ```
 
 </details>
