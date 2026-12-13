@@ -128,7 +128,9 @@ function sourceLines(path, lang, withoutClasses) {
   const key = `${lang} ${withoutClasses} ${path}`
   if (!sources.has(key)) {
     let text = readFileSync(join(ROOT, path), 'utf8')
-    if (withoutClasses) text = text.replace(/\s+class="[^"]*"/g, '')
+    // Blanks only, never a line break: a line that held nothing but the
+    // class attribute disappears, all others keep their place (see classFreeIndexes).
+    if (withoutClasses) text = text.replace(/[ \t]+class="[^"]*"/g, '')
     sources.set(
       key,
       codeLines(text, lang, true).map((l) => l.norm),
@@ -267,7 +269,7 @@ function checkSnippets(file, page, report) {
 //
 // Chapters are listed here while they are being reworked; `--coverage` reports the
 // gaps of all the others without failing.
-const COVERAGE_ENFORCED = new Set(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'])
+const COVERAGE_ENFORCED = new Set(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'])
 
 const FILE_LANGS = {
   '.vue': 'vue',
@@ -347,12 +349,20 @@ function checkCoverage(file, page, report, showAll) {
 
     const withClasses = sourceLines(path, lang, false)
     const without = sourceLines(path, lang, true)
+    // Index in `withClasses` of every line of `without` (lines that held only a
+    // class attribute are gone from `without`).
+    const rawLines = codeLines(readFileSync(join(ROOT, path), 'utf8'), lang, true)
+    const originOf = []
+    rawLines.forEach((line, index) => {
+      if (!/^class="[^"]*"$/.test(line.raw)) originOf.push(index)
+    })
     const shown = new Set()
     for (const block of blocksOf(path)) {
       const { covered, withoutClasses } = matchBlock(block, path)
       for (const index of covered) {
+        if (!withoutClasses) shown.add(index)
         // A block without classes does not show the classes of a line.
-        if (!withoutClasses || withClasses[index] === without[index]) shown.add(index)
+        else if (withClasses[originOf[index]] === without[index]) shown.add(originOf[index])
       }
     }
     const missing = added.filter((index) => !shown.has(index))

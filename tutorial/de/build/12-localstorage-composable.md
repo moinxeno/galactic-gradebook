@@ -25,6 +25,12 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 12` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 12 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Beginne mit der Signatur.** Durch den Typparameter `T` funktioniert das Composable mit jeder Art von
    Wert, und der Typ des Ergebnisses folgt aus dem Fallback-Wert, den du übergibst:
 
@@ -55,29 +61,227 @@ flowchart TD
    Schreiben braucht ein `catch`, denn der Speicher kann nicht verfügbar oder voll sein. Das Speichern ist
    hier ein Komfort, ein Fehlschlag darf die App also nie anhalten.
 
+   Zusammengesetzt sieht die Datei `src/composables/useLocalStorage.ts` so aus:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
+   ```ts
+   import { ref, watch, type Ref } from 'vue'
+
+   /**
+    * A `ref` that mirrors itself into localStorage.
+    *
+    * The type parameter `<T>` makes the composable universal: the return type
+    * follows from whatever you pass in as the fallback.
+    *
+    *   const token = useLocalStorage<string | null>('session', null)  // Ref<string | null>
+    *   const book  = useLocalStorage('grades', createGradeBook())     // Ref<GradeBook>
+    *
+    * `parse` is optional and checks stored data or merges it with new fields -
+    * localStorage is persistent, but your data model changes over time.
+    */
+   export function useLocalStorage<T>(
+     key: string,
+     fallback: T,
+     parse: (raw: unknown, fallback: T) => T = (raw) => raw as T,
+   ): Ref<T> {
+     const initial = readFromStorage(key)
+     const state = ref(initial === undefined ? fallback : parse(initial, fallback)) as Ref<T>
+
+     // `deep: true`, because with nested objects (the grade book) only a swap of
+     // the whole reference would be reported otherwise, not a change to a single
+     // entry.
+     watch(
+       state,
+       (value) => {
+         try {
+           window.localStorage.setItem(key, JSON.stringify(value))
+         } catch {
+           // Private mode or a full quota: persistence is a convenience here,
+           // not a requirement - the app keeps running without it.
+         }
+       },
+       { deep: true },
+     )
+
+     return state
+   }
+
+   /**
+    * `undefined` means "nothing usable stored".
+    * The try/catch is not optional: a half-written or hand-edited entry makes
+    * `JSON.parse` throw and would otherwise take down the app on startup.
+    */
+   function readFromStorage(key: string): unknown {
+     try {
+       const raw = window.localStorage.getItem(key)
+       return raw === null ? undefined : JSON.parse(raw)
+     } catch {
+       return undefined
+     }
+   }
+   ```
+
 4. **Setze es im `auth`-Store ein.** `currentUserId` wird zu einem `useLocalStorage`-Wert. Beachte, dass
-   wir weiterhin **nur die ID** speichern und `currentUser` weiterhin daraus abgeleitet wird. Sonst könnten
-   veraltete Personendaten im Speicher liegen bleiben.
+   wir weiterhin **nur die ID** speichern und `currentUser` weiterhin daraus abgeleitet wird. Sonst könnten veraltete Personendaten im Speicher liegen bleiben. In `src/stores/auth.ts`:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
+   ```ts
+   import { computed, ref } from 'vue'
+   import { defineStore } from 'pinia'
+   import { users } from '@/data/seed'
+   import { toUsername } from '@/lib/strings'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
+   import type { User } from '@/types/domain'
+
+   const SESSION_KEY = 'gradebook.session'
+   ```
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
+   ```ts
+   export const useAuthStore = defineStore('auth', () => {
+     /** Only the ID gets persisted, not the whole user object. */
+     const currentUserId = useLocalStorage<string | null>(SESSION_KEY, null)
+   ```
+
+   **Probier's aus:** Melde dich an und lade die Seite neu. Diesmal bleibst du angemeldet, anders als in
+   [Kapitel 07](07-login-mock.md). Melde dich dann ab und sieh dir den Schlüssel `gradebook.session` in
+   den Browser-DevTools an (*Application*, *Local Storage*).
 
 5. **Jetzt zahlt sich der Parameter `parse` aus.** Dein Datenmodell wird sich mit der Zeit ändern, während
    der `localStorage` alte Stände behält. Ergänzt du in `subjects.ts` ein Fach, fehlt es in den früher
    gespeicherten Daten, und ohne besondere Behandlung würde die View `undefined` lesen und abstürzen.
 
-   <!-- example -->
+   In `src/stores/grades.ts` kommt die Notenmatrix nun aus dem Composable. Zuerst die Imports oben, dann der Anfang des Stores:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
-   const book = useLocalStorage('gradebook.grades', createGradeBook(), mergeWithSeed)
+   import { computed } from 'vue'
+   import { defineStore } from 'pinia'
+   import { createGradeBook, students, subjects } from '@/data/seed'
+   import { isGrade } from '@/lib/grades'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
+   import type { Grade, GradeBook, StudentId, SubjectId } from '@/types/domain'
+
+   const GRADES_KEY = 'gradebook.grades'
+   ```
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+   export const useGradesStore = defineStore('grades', () => {
+     /**
+      * The grade book, mirrored into localStorage. The third parameter merges
+      * stored data with the current seed: add a subject later and it's missing
+      * from old stored states - without the merge `book.value['f07']` would be
+      * `undefined` and the view would run into an error.
+      */
+     const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
    ```
 
    Die Funktion `mergeWithSeed` lässt die Beispieldaten die **Struktur** liefern und die gespeicherten
    Daten die **Werte** und nimmt nur Werte an, die `isGrade` bestehen. Ein Detail macht man leicht falsch:
    „Der Schlüssel fehlt" und „der Wert ist `null`" bedeuten Verschiedenes. Ein fehlender Schlüssel heißt,
    dass die Person neu ist, also gilt der Wert aus den Beispieldaten. Ein gespeichertes `null` heißt, dass
-   jemand die Note absichtlich geleert hat, also muss es `null` bleiben.
+   jemand die Note absichtlich geleert hat, also muss es `null` bleiben. Schreibe `mergeWithSeed` unter den Store, ans Ende der Datei:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+   /**
+    * Merges stored data with the current seed.
+    * The seed provides the structure (which subjects, which students), the
+    * stored state provides the values - and only if they are valid.
+    */
+   function mergeWithSeed(raw: unknown, fallback: GradeBook): GradeBook {
+     if (typeof raw !== 'object' || raw === null) return fallback
+
+     const stored = raw as Record<string, unknown>
+     const merged: GradeBook = {}
+
+     for (const [subjectId, seedRow] of Object.entries(fallback)) {
+       const storedRow = stored[subjectId]
+       if (typeof storedRow !== 'object' || storedRow === null) {
+         merged[subjectId] = { ...seedRow }
+         continue
+       }
+
+       const row: Record<StudentId, Grade | null> = {}
+       for (const studentId of Object.keys(seedRow)) {
+         // "Key missing" and "value is null" are two different things: a missing
+         // key means the person is new -> seed value. A stored null means the
+         // grade was cleared on purpose -> null stays null.
+         if (!Object.hasOwn(storedRow, studentId)) {
+           row[studentId] = seedRow[studentId] ?? null
+           continue
+         }
+         const value = (storedRow as Record<string, unknown>)[studentId]
+         row[studentId] = isGrade(value) ? value : null
+       }
+       merged[subjectId] = row
+     }
+
+     return merged
+   }
+   ```
 
 6. **Biete ein Zurücksetzen an.** Ergänze `resetAll()` im Store (es weist
    `book.value = createGradeBook()` zu) und einen unauffälligen Link auf dem Anmeldebildschirm, der mit
    `window.confirm` nachfragt. Ohne ihn kämst du während der Entwicklung nie mehr zu einem sauberen
-   Ausgangsstand.
+   Ausgangsstand:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+     /** Back to the shipped state. */
+     function resetAll(): void {
+       book.value = createGradeBook()
+     }
+   ```
+
+   Nimm `resetAll` in das `return` des Stores auf:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+       gradedCountBySubject,
+       gradesForSubject,
+       gradeMapForSubject,
+       gradeOf,
+       saveSubject,
+       resetAll,
+     }
+   ```
+
+   Ändere dann `src/views/LoginView.vue`:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/views/LoginView.vue -->
+   ```vue
+   import { accessEntries } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
+   import { homeRouteFor } from '@/router'
+
+   const auth = useAuthStore()
+   const gradesStore = useGradesStore()
+   …
+     accountsOpen.value = false
+   }
+
+   function resetData() {
+     const confirmed = window.confirm(
+       'All recorded assessments will be restored to their shipped state. Continue?',
+     )
+     if (confirmed) gradesStore.resetAll()
+   }
+   </script>
+   …
+         </ul>
+       </div>
+
+       <p class="mt-6 text-center text-xs text-slate-500">
+         All assessments live in this browser only.
+         <button type="button" class="underline hover:text-slate-800" @click="resetData">
+           Reset demo data
+         </button>
+       </p>
+     </div>
+   ```
 
 7. **Sieh dir die gespeicherten Daten an.** Öffne in den Browser-DevTools *Application*, dann
    *Local Storage*, dann `localhost:5173`. Du findest zwei Schlüssel, `gradebook.session` und

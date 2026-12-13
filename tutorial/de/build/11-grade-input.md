@@ -27,13 +27,32 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 11` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 11 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Schreibe `parseGrade` in `lib/grades.ts`.** Der Text aus einem Feld kann drei verschiedene Dinge
    bedeuten, und sie auseinanderzuhalten ist der Schlüssel zur ganzen Komponente:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/11-grade-input/src/lib/grades.ts -->
    ```ts
-   /** '' -> null (not assessed) · '3' -> 3 · '9' -> undefined (error) */
-   export function parseGrade(input: string): Grade | null | undefined
+   /**
+    * Parses form input into a grade.
+    * Empty input -> `null` (= not assessed). Invalid input -> `undefined`.
+    *
+    * The distinction matters: "field cleared" is a valid action, "field contains
+    * 7" is an error the UI has to report.
+    */
+   export function parseGrade(input: string): Grade | null | undefined {
+     const trimmed = input.trim()
+     if (trimmed === '') return null
+
+     // Number('') would be 0 - that's why the empty check comes first.
+     const value = Number(trimmed.replace(',', '.'))
+     return isGrade(value) ? value : undefined
+   }
    ```
 
    Ein Feld zu leeren ist eine völlig gültige Aktion, ein Feld mit einer 9 dagegen ein Fehler, den die
@@ -45,30 +64,87 @@ flowchart TD
    beide Richtungen:
 
    <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
-   ```ts
+   ```vue
+   <script setup lang="ts">
+   import { computed, ref, useId, watch } from 'vue'
+   import { parseGrade } from '@/lib/grades'
+   import type { Grade } from '@/types/domain'
+
+   /**
+    * An input field for exactly one grade.
+    *
+    * The crux: an <input> always produces a string, but the model wants
+    * `Grade | null`. So the component keeps its own text `ref` and translates in
+    * both directions. Invalid input is displayed, but NOT reported upward - the
+    * model stays valid at every point in time.
+    */
    const model = defineModel<Grade | null>({ required: true })
+
+   defineProps<{
+     label: string
+   }>()
+
    const text = ref(model.value === null ? '' : String(model.value))
    const invalid = ref(false)
 
-   // outside in: random fill, switching subjects
+   // Changes from outside ("fill at random", switching subjects) have to reach
+   // the text field. Without this watch the old text would stay put.
    watch(model, (value) => {
      const next = value === null ? '' : String(value)
-     if (next !== text.value) {          // without this check: infinite loop
+     // Without this check: an endless back and forth between the two watchers.
+     if (next !== text.value) {
        text.value = next
        invalid.value = false
      }
    })
 
-   // inside out: typing
    watch(text, (value) => {
      const parsed = parseGrade(value)
+
+     // parseGrade distinguishes three cases:
+     //   null      -> field cleared, that's allowed
+     //   undefined -> nonsense typed, don't touch the model
+     //   1..5      -> a valid grade
      if (parsed === undefined) {
-       invalid.value = true              // show it, but do NOT report it
+       invalid.value = true
        return
      }
+
      invalid.value = false
      model.value = parsed
    })
+
+   // An invalid entry never reaches the model, so it must not outlive the visit to
+   // the field. Otherwise a "9" stays on screen while the old grade is what counts,
+   // and nothing can reset it, because the model doesn't change.
+   function restore() {
+     if (invalid.value) text.value = String(model.value ?? '')
+   }
+
+   // Unique per instance - the component sits on the page ten times, and
+   // duplicate IDs break the link for screen readers.
+   const hintId = useId()
+   const describedBy = computed(() => (invalid.value ? hintId : undefined))
+   </script>
+
+   <template>
+     <div class="inline-flex flex-col items-end">
+       <input
+         v-model="text"
+         type="text"
+         inputmode="numeric"
+         maxlength="1"
+         :aria-label="label"
+         :aria-invalid="invalid"
+         :aria-describedby="describedBy"
+         placeholder="–"
+         class="h-9 w-14 rounded border text-center text-sm font-semibold tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none"
+         :class="invalid ? 'border-red-500' : 'border-slate-300'"
+         @blur="restore"
+       />
+       <span v-if="invalid" :id="hintId" class="mt-1 text-xs text-red-600">only 1–5</span>
+     </div>
+   </template>
    ```
 
    `defineModel` deklariert den Wert, den die Elternkomponente mit `v-model` bindet. Der erste Watcher
@@ -78,17 +154,13 @@ flowchart TD
    vorherige Note bleibt unangetastet.
 
    Ein Fall bleibt übrig. Die abgelehnte 9 steht noch im Feld, obwohl sie nicht zählt, und von außen kann
-   sie nichts überschreiben, weil sich `model` nicht geändert hat. *Discard* wäre nicht einmal aktiv. Die
-   Komponente nimmt den Text deshalb zurück, sobald das Feld verlassen wird:
+   sie nichts überschreiben, weil sich `model` nicht geändert hat. *Discard* wäre nicht einmal aktiv. Die Komponente nimmt den Text deshalb zurück, sobald das Feld verlassen wird. Das ist die Funktion `restore`, die das `<input>` im Template oben mit `@blur="restore"` aufruft.
 
-   <!-- from: tutorial/steps/11-grade-input/src/components/GradeInput.vue -->
-   ```ts
-   function restore() {
-     if (invalid.value) text.value = String(model.value ?? '')
-   }
-   ```
+   **Probier's aus:** Tippe eine `9` in ein Feld und klicke woanders hin: Die alte Note kommt zurück.
+   Entferne dann `@blur="restore"` vom `<input>` und versuche es erneut. Die `9` bleibt im Feld stehen,
+   obwohl sie nicht zählt. Setze das Attribut danach wieder ein.
 
-   Binde die Funktion mit `@blur="restore"` an das `<input>`.
+   
 
 3. **Ergänze Barrierefreiheit, die fast nichts kostet.** Zehn Felder ohne sichtbare Beschriftung brauchen
    je ein `aria-label` wie `Assessment for Ahsoka Tano`, sonst würde ein Screenreader zehnmal
@@ -100,13 +172,31 @@ flowchart TD
    `draft[student.id]` hat den Typ `Grade | null | undefined`, `GradeInput` erwartet aber `Grade | null`.
    Deshalb schreibst du `v-model` in seinen beiden Hälften aus:
 
+   Öffne `src/views/lecturer/GradeEntryView.vue`. Importiere oben im Script die Komponente und was du aus `vue-router` brauchst:
+
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   ```ts
+   <script setup lang="ts">
+   import { computed, ref, watch } from 'vue'
+   import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+   import { students, subjects } from '@/data/seed'
+   import { useGradesStore } from '@/stores/grades'
+   import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+   import { GRADES, type Grade, type StudentId } from '@/types/domain'
+   import { useRandomGrades } from '@/composables/useRandomGrades'
+   import GradeInput from '@/components/GradeInput.vue'
+   import StatTile from '@/components/StatTile.vue'
+   ```
+
+   Im Template wird das schlichte Eingabefeld in der Zeile jeder lernenden Person zur Komponente:
+
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```vue
-   <GradeInput
-     :model-value="draft[student.id] ?? null"
-     :label="`Assessment for ${student.firstName} ${student.lastName}`"
-     @update:model-value="(value) => (draft[student.id] = value)"
-   />
+           <GradeInput
+             :model-value="draft[student.id] ?? null"
+             :label="`Assessment for ${student.firstName} ${student.lastName}`"
+             @update:model-value="(value) => (draft[student.id] = value)"
+           />
    ```
 
    Daran sieht man, was `v-model` an einer Komponente wirklich ist: ein Prop namens `modelValue` und ein
@@ -117,12 +207,69 @@ flowchart TD
    eine gewichtete Verteilung, weil eine echte Prüfung selten so viele Fünfen wie Dreien hervorbringt. Das
    Verfahren funktioniert wie ein Glücksrad: Nimm eine Zufallszahl zwischen 0 und 1 und ziehe die Gewichte
    Note für Note davon ab, bis sie null erreicht. So wird jede Note genau mit der Wahrscheinlichkeit ihres
-   Gewichts gewählt. Die vollständige Datei steht im Listing. Die View verwendet sie so:
+   Gewichts gewählt. Schreibe die Datei so:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/11-grade-input/src/composables/useRandomGrades.ts -->
+   ```ts
+   import { GRADES, type Grade, type StudentId } from '@/types/domain'
+
+   /**
+    * A weighted distribution instead of a uniform one: a real exam rarely
+    * produces as many ones as fives. With `Math.random() * 5` the comparison
+    * chart would look like a bar chart that says nothing.
+    */
+   const WEIGHTS: Record<Grade, number> = {
+     1: 0.15,
+     2: 0.3,
+     3: 0.3,
+     4: 0.17,
+     5: 0.08,
+   }
+
+   /**
+    * Draws a grade according to WEIGHTS.
+    *
+    * The method ("roulette wheel"): take a random number in [0,1) and subtract
+    * the weights from it until it drops to zero or below - so each grade's
+    * chance of being hit is exactly its weight.
+    */
+   export function randomGrade(): Grade {
+     let threshold = Math.random()
+
+     for (const grade of GRADES) {
+       threshold -= WEIGHTS[grade]
+       if (threshold <= 0) return grade
+     }
+     // Only reachable if the weights add up to less than 1 (rounding).
+     return 3
+   }
+
+   export function useRandomGrades() {
+     /** Creates a random grade for every student ID passed in. */
+     function randomGradesFor(studentIds: readonly StudentId[]): Record<StudentId, Grade> {
+       return Object.fromEntries(studentIds.map((id) => [id, randomGrade()]))
+     }
+
+     return { randomGrade, randomGradesFor }
+   }
+   ```
+
+   Hole die Funktion im Script von `GradeEntryView.vue` unter `gradesStore`:
+
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   ```ts
+   const gradesStore = useGradesStore()
+   const { randomGradesFor } = useRandomGrades()
+   ```
+
+   und verwende sie so:
+
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
    function fillRandom() {
-     draft.value = randomGradesFor(students.map((s) => s.id))
+     // One new object instead of ten single assignments: one assignment, one
+     // render. And it fills the draft, not the store - you see the result first.
+     draft.value = randomGradesFor(students.map((student) => student.id))
    }
    ```
 
@@ -130,14 +277,47 @@ flowchart TD
    Seite nur einmal aktualisieren muss. Außerdem schreibt sie in den *Draft* und nicht in den Store: Der
    Generator füllt die Felder, und du siehst dir das Ergebnis an, bevor du es bestätigst.
 
-   Ergänze neben den anderen drei einen Button mit der Beschriftung *Fill at random*.
+   Ergänze neben den anderen drei einen Button mit der Beschriftung *Fill at random*:
+
+   <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
+   ```vue
+       <div class="flex flex-wrap items-center gap-2">
+         <button
+           type="button"
+           class="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-100"
+           @click="fillRandom"
+         >
+           Fill at random
+         </button>
+         <button
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+           @click="clearAll"
+         >
+           Clear
+         </button>
+         <button
+   ```
 
 6. **Frage nach, bevor ungespeicherte Änderungen verloren gehen.** Ein Guard, den du innerhalb einer
    Komponente registrierst, gehört zu ihr und verschwindet mit ihr. Du brauchst zwei davon, weil der Draft
    auf zwei Wegen verloren gehen kann:
 
+   Schreibe beide Guards ans Ende des Scripts von `GradeEntryView.vue`:
+
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   function save() {
+     gradesStore.saveSubject(props.subjectId, draft.value)
+     savedAt.value = new Date()
+   }
+
+   /**
+    * Protection against losing data by accident. These guards are attached to
+    * *this component* - they disappear along with it. Two of them, because the
+    * draft can get lost in two ways: leaving the view, or staying in it while the
+    * URL switches to another subject (the browser history can do that).
+    */
    function confirmDiscard() {
      if (!isDirty.value) return true
      return window.confirm('There are unsaved assessments. Leave the page anyway?')
@@ -160,15 +340,28 @@ flowchart TD
 
    <!-- from: tutorial/steps/11-grade-input/src/router/index.ts -->
    ```ts
-   let signingOut = false
-
-   // inside router.beforeEach, before the other checks
-   if (signingOut && to.name === 'login') {
-     auth.logout()
-     return true
    }
 
-   // below the guard; export it next to homeRouteFor
+   /** True while `signOut()` is navigating; the guard below reads it. */
+   let signingOut = false
+
+   …
+     const auth = useAuthStore()
+
+     // Signing out. A view's own leave guard has run before this one, with the
+     // user still signed in, and has agreed. Only now does the session end.
+     if (signingOut && to.name === 'login') {
+       auth.logout()
+       return true
+     }
+
+   …
+   })
+
+   /**
+    * Leaves the page first and signs out second. The other way round, a view with
+    * unsaved work would be asked about it when its user is already gone.
+    */
    async function signOut() {
      signingOut = true
      try {
@@ -177,13 +370,36 @@ flowchart TD
        signingOut = false
      }
    }
+
+   export default router
+   export { homeRouteFor, signOut }
    ```
 
    Das funktioniert, weil der Leave-Guard einer Komponente *vor* dem globalen `beforeEach` läuft. Zum
    Zeitpunkt der Frage bist du noch angemeldet, und „Nein" bricht die gesamte Navigation ab. Erst wenn die
    Navigation daran vorbeikommt, beendet der globale Guard die Sitzung. Ohne diesen Sonderfall schickte
    der Guard eine angemeldete Person von `login` sofort zurück auf ihre Startseite. In `AppNav` ruft der
-   Button nun `signOut` auf, `handleLogout` und `useRouter` werden nicht mehr gebraucht.
+   Button nun `signOut` auf, `handleLogout` und `useRouter` werden nicht mehr gebraucht:
+
+   <!-- from: tutorial/steps/11-grade-input/src/components/AppNav.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { storeToRefs } from 'pinia'
+   import { RouterLink } from 'vue-router'
+   import { signOut } from '@/router'
+   import { useAuthStore } from '@/stores/auth'
+
+   const auth = useAuthStore()
+
+   // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+   // the value once, and the navigation would never update.
+   const { currentUser } = storeToRefs(auth)
+   </script>
+   …
+             type="button"
+             class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+             @click="signOut"
+   ```
 
 ### Feinschliff
 

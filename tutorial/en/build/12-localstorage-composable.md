@@ -25,6 +25,12 @@ flowchart TD
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 12` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 12 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **Start with the signature.** The type parameter `T` makes the composable work with any kind of
    value, and the type of the result follows from the fallback value that you pass in:
 
@@ -51,32 +57,228 @@ flowchart TD
 
 3. **Write with a `watch` that uses `deep: true`.** Without `deep`, the watcher would only notice when
    the whole grade book is replaced, not when a single grade inside it changes. Writing needs a `catch`
-   as well, because storage can be unavailable or full. Saving is a convenience here, so a failure to
-   save should never stop the app.
+   as well, because storage can be unavailable or full. Saving is a convenience here, so a failure to save should never stop the app.
+
+   Put together, the file `src/composables/useLocalStorage.ts` looks like this:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/composables/useLocalStorage.ts -->
+   ```ts
+   import { ref, watch, type Ref } from 'vue'
+
+   /**
+    * A `ref` that mirrors itself into localStorage.
+    *
+    * The type parameter `<T>` makes the composable universal: the return type
+    * follows from whatever you pass in as the fallback.
+    *
+    *   const token = useLocalStorage<string | null>('session', null)  // Ref<string | null>
+    *   const book  = useLocalStorage('grades', createGradeBook())     // Ref<GradeBook>
+    *
+    * `parse` is optional and checks stored data or merges it with new fields -
+    * localStorage is persistent, but your data model changes over time.
+    */
+   export function useLocalStorage<T>(
+     key: string,
+     fallback: T,
+     parse: (raw: unknown, fallback: T) => T = (raw) => raw as T,
+   ): Ref<T> {
+     const initial = readFromStorage(key)
+     const state = ref(initial === undefined ? fallback : parse(initial, fallback)) as Ref<T>
+
+     // `deep: true`, because with nested objects (the grade book) only a swap of
+     // the whole reference would be reported otherwise, not a change to a single
+     // entry.
+     watch(
+       state,
+       (value) => {
+         try {
+           window.localStorage.setItem(key, JSON.stringify(value))
+         } catch {
+           // Private mode or a full quota: persistence is a convenience here,
+           // not a requirement - the app keeps running without it.
+         }
+       },
+       { deep: true },
+     )
+
+     return state
+   }
+
+   /**
+    * `undefined` means "nothing usable stored".
+    * The try/catch is not optional: a half-written or hand-edited entry makes
+    * `JSON.parse` throw and would otherwise take down the app on startup.
+    */
+   function readFromStorage(key: string): unknown {
+     try {
+       const raw = window.localStorage.getItem(key)
+       return raw === null ? undefined : JSON.parse(raw)
+     } catch {
+       return undefined
+     }
+   }
+   ```
 
 4. **Use it in the `auth` store.** `currentUserId` becomes a `useLocalStorage` value. Notice that we
-   still store **only the ID**, and `currentUser` is still derived from it. Otherwise outdated data
-   about a person could remain in storage.
+   still store **only the ID**, and `currentUser` is still derived from it. Otherwise outdated data about a person could remain in storage. In `src/stores/auth.ts`:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
+   ```ts
+   import { computed, ref } from 'vue'
+   import { defineStore } from 'pinia'
+   import { users } from '@/data/seed'
+   import { toUsername } from '@/lib/strings'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
+   import type { User } from '@/types/domain'
+
+   const SESSION_KEY = 'gradebook.session'
+   ```
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
+   ```ts
+   export const useAuthStore = defineStore('auth', () => {
+     /** Only the ID gets persisted, not the whole user object. */
+     const currentUserId = useLocalStorage<string | null>(SESSION_KEY, null)
+   ```
+
+   **Try it:** sign in, then reload the page. This time you stay signed in, unlike in
+   [chapter 07](07-login-mock.md). Then sign out and look at the key `gradebook.session` in the browser
+   DevTools (*Application*, *Local Storage*).
 
 5. **Now the `parse` parameter earns its place.** Your data model will change over time, while
    `localStorage` keeps old versions. If you add a subject to `subjects.ts`, it is missing from data
    that was saved earlier, and without special handling the view would read `undefined` and crash.
 
-   <!-- example -->
+   In `src/stores/grades.ts`, the grade book now comes from the composable. First the imports at the top, then the beginning of the store:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
-   const book = useLocalStorage('gradebook.grades', createGradeBook(), mergeWithSeed)
+   import { computed } from 'vue'
+   import { defineStore } from 'pinia'
+   import { createGradeBook, students, subjects } from '@/data/seed'
+   import { isGrade } from '@/lib/grades'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
+   import type { Grade, GradeBook, StudentId, SubjectId } from '@/types/domain'
+
+   const GRADES_KEY = 'gradebook.grades'
+   ```
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+   export const useGradesStore = defineStore('grades', () => {
+     /**
+      * The grade book, mirrored into localStorage. The third parameter merges
+      * stored data with the current seed: add a subject later and it's missing
+      * from old stored states - without the merge `book.value['f07']` would be
+      * `undefined` and the view would run into an error.
+      */
+     const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
    ```
 
    The function `mergeWithSeed` lets the sample data provide the **structure** and the stored data
    provide the **values**, and it only accepts values that pass `isGrade`. One detail is easy to get
    wrong: "the key is missing" and "the value is `null`" mean different things. A missing key means
    that the person is new, so the value from the sample data is used. A stored `null` means that someone
-   deliberately cleared the grade, so it must stay `null`.
+   deliberately cleared the grade, so it must stay `null`. Write `mergeWithSeed` below the store, at the end of the file:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+   /**
+    * Merges stored data with the current seed.
+    * The seed provides the structure (which subjects, which students), the
+    * stored state provides the values - and only if they are valid.
+    */
+   function mergeWithSeed(raw: unknown, fallback: GradeBook): GradeBook {
+     if (typeof raw !== 'object' || raw === null) return fallback
+
+     const stored = raw as Record<string, unknown>
+     const merged: GradeBook = {}
+
+     for (const [subjectId, seedRow] of Object.entries(fallback)) {
+       const storedRow = stored[subjectId]
+       if (typeof storedRow !== 'object' || storedRow === null) {
+         merged[subjectId] = { ...seedRow }
+         continue
+       }
+
+       const row: Record<StudentId, Grade | null> = {}
+       for (const studentId of Object.keys(seedRow)) {
+         // "Key missing" and "value is null" are two different things: a missing
+         // key means the person is new -> seed value. A stored null means the
+         // grade was cleared on purpose -> null stays null.
+         if (!Object.hasOwn(storedRow, studentId)) {
+           row[studentId] = seedRow[studentId] ?? null
+           continue
+         }
+         const value = (storedRow as Record<string, unknown>)[studentId]
+         row[studentId] = isGrade(value) ? value : null
+       }
+       merged[subjectId] = row
+     }
+
+     return merged
+   }
+   ```
 
 6. **Offer a way to reset.** Add `resetAll()` to the store (it assigns
    `book.value = createGradeBook()`) and a modest link on the sign-in screen that asks for confirmation
-   with `window.confirm`. Without it, you could never return to a clean starting state while you are
-   developing.
+   with `window.confirm`. Without it, you could never return to a clean starting state while you are developing:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+     /** Back to the shipped state. */
+     function resetAll(): void {
+       book.value = createGradeBook()
+     }
+   ```
+
+   Add `resetAll` to the `return` of the store:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
+   ```ts
+       gradedCountBySubject,
+       gradesForSubject,
+       gradeMapForSubject,
+       gradeOf,
+       saveSubject,
+       resetAll,
+     }
+   ```
+
+   Then change `src/views/LoginView.vue`:
+
+   <!-- from: tutorial/steps/12-localstorage-composable/src/views/LoginView.vue -->
+   ```vue
+   import { accessEntries } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
+   import { homeRouteFor } from '@/router'
+
+   const auth = useAuthStore()
+   const gradesStore = useGradesStore()
+   …
+     accountsOpen.value = false
+   }
+
+   function resetData() {
+     const confirmed = window.confirm(
+       'All recorded assessments will be restored to their shipped state. Continue?',
+     )
+     if (confirmed) gradesStore.resetAll()
+   }
+   </script>
+   …
+         </ul>
+       </div>
+
+       <p class="mt-6 text-center text-xs text-slate-500">
+         All assessments live in this browser only.
+         <button type="button" class="underline hover:text-slate-800" @click="resetData">
+           Reset demo data
+         </button>
+       </p>
+     </div>
+   ```
 
 7. **Look at the stored data.** In the browser DevTools, open *Application*, then *Local Storage*, then
    `localhost:5173`. You will find two keys, `gradebook.session` and `gradebook.grades`. Change a value
