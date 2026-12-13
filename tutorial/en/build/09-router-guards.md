@@ -176,7 +176,13 @@ git add -A && git commit -m "feat: protect routes with a global guard"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/09-router-guards/`](../../steps/09-router-guards/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 09
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/09-router-guards

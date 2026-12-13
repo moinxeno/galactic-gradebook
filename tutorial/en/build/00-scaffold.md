@@ -200,7 +200,13 @@ You already made this chapter's commit in step 10, and it is the first one in yo
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/00-scaffold/`](../../steps/00-scaffold/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 00
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/00-scaffold

@@ -273,7 +273,13 @@ git add -A && git commit -m "refactor: move domain model, seed and grade logic i
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/04-seed-and-types/`](../../steps/04-seed-and-types/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 04
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/04-seed-and-types

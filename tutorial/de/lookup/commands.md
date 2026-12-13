@@ -42,6 +42,7 @@ Im Wurzelverzeichnis des Tutorial-Repos ausführen.
 | --- | --- |
 | `scripts/try-step.sh <chapter> [script]` | kopiert einen Snapshot nach `/tmp/steps/`, installiert und startet ein Skript (Standard `dev`); im DevContainer |
 | `scripts/verify-steps.sh [chapter…\|reference]` | installiert, typprüft, lintet, testet und baut jeden Snapshot, danach beide Doku-Prüfungen; startet seinen eigenen Podman-Container |
+| `scripts/compare.sh <chapter> [project] [--list\|--copy <file>]` | öffnet jede Datei deines Projekts, die vom Snapshot des Kapitels abweicht, in VS Codes Diff-Editor (deine links); `--list` listet sie nur auf, `--copy` kopiert eine Datei aus dem Snapshot; läuft auf dem Host |
 | `node scripts/listings.mjs` | erzeugt die Code-Listings in den Build-Kapiteln neu |
 | `node scripts/listings.mjs --check` | schlägt fehl, wenn ein Listing veraltet ist |
 | `node scripts/check-docs.mjs [--lang en\|de]` | schlägt fehl, wenn zitierter Code, Faktentabellen, Pfade oder Links nicht mehr passen |

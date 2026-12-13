@@ -133,7 +133,13 @@ git add -A && git commit -m "refactor: recurring markup into base components"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/16-base-components/`](../../steps/16-base-components/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 16
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/16-base-components

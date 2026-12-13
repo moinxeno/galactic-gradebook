@@ -183,7 +183,13 @@ git add -A && git commit -m "feat: router with subject list and assessment form"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/06-router-two-views/`](../../steps/06-router-two-views/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 06
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/06-router-two-views

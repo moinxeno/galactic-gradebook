@@ -28,7 +28,9 @@ const STRINGS = {
   en: {
     heading: '## Code at the end of this chapter',
     snapshot: 'the complete project at this point.',
-    compare: 'Compare it with yours (run from the tutorial repository):',
+    compare:
+      "Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:",
+    orTerminal: 'Or in the terminal:',
     none: 'No files changed in this chapter.',
     legend:
       'In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.',
@@ -44,7 +46,9 @@ const STRINGS = {
   de: {
     heading: '## Code am Ende dieses Kapitels',
     snapshot: 'das vollständige Projekt an dieser Stelle.',
-    compare: 'Mit deinem vergleichen (im Tutorial-Repository ausführen):',
+    compare:
+      'Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:',
+    orTerminal: 'Oder im Terminal:',
     none: 'In diesem Kapitel hat sich keine Datei geändert.',
     legend:
       'In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.',
@@ -207,6 +211,12 @@ function listing(previousDir, currentDir, pageDir, s) {
   out.push(
     `Snapshot: [\`${currentDir}/\`](${link(currentDir)}/) — ${s.snapshot}`,
     s.compare,
+    '',
+    '```bash',
+    `scripts/compare.sh ${currentDir === 'reference' ? '21' : basename(currentDir).slice(0, 2)}`,
+    '```',
+    '',
+    s.orTerminal,
     '',
     '```bash',
     `diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook ${currentDir}`,

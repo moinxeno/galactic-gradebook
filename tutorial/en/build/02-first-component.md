@@ -200,7 +200,13 @@ git add -A && git commit -m "refactor: GradeBadge and StatTile; Prettier, oxlint
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/02-first-component/`](../../steps/02-first-component/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 02
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/02-first-component

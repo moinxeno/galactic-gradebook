@@ -42,8 +42,10 @@ nachsehen. Konzeptseiten enden mit den passenden Dateipfaden — die beginnen mi
 `reference/` und meinen immer die fertige App, nie dein Projekt.
 
 Willst du einen Zwischenstand statt der fertigen App prüfen, endet jedes Kapitel mit **Code am
-Ende dieses Kapitels**: dem vollständigen Listing jeder Datei, die es angefasst hat, und einem
-`diff`-Befehl gegen den passenden Snapshot in `tutorial/steps/`.
+Ende dieses Kapitels**: dem vollständigen Listing jeder Datei, die es angefasst hat (geänderte
+Dateien als Diff), und einem `diff`-Befehl gegen den passenden Snapshot in `tutorial/steps/`. Die
+Kapitel selbst zeigen den Code, den du abtippst; passt deine App nicht, öffnet `scripts/compare.sh`
+die Unterschiede in VS Code. Siehe [Build-Spur](build/README.md).
 
 > **Ein Hinweis zum Code.** Kommentare in `tutorial/steps/` und `reference/` sind englisch, ebenso die
 > Oberfläche der App. Deutsch kommt in Kapitel 21 als zweite Sprache dazu.

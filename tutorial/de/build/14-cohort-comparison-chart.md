@@ -165,7 +165,13 @@ git add -A && git commit -m "feat: cohort comparison with grade distribution"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/14-cohort-comparison-chart/`](../../steps/14-cohort-comparison-chart/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 14
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/14-cohort-comparison-chart

@@ -134,7 +134,13 @@ git add -A && git commit -m "style: design tokens and layout with Tailwind"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/17-tailwind-layout/`](../../steps/17-tailwind-layout/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 17
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/17-tailwind-layout

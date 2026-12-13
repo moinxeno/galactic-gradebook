@@ -7,6 +7,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Chapters you can type along.** Chapters 05 and 10 now show every line their snapshot adds, step
+  by step with the file and the place, plus "Try it" experiments (the other chapters follow).
+  `scripts/check-docs.mjs` checks this (new rule 12, `<!-- copy: … -->` marker for data files;
+  `--coverage` lists the gaps of the chapters not converted yet).
+- **`scripts/compare.sh <chapter>`**: opens every file of your project that differs from the
+  chapter's snapshot in VS Code's diff editor; `--list` and `--copy <file>` for the other two cases.
+- Changed files in "Code at the end of this chapter" are shown as a diff of the whole file
+  (`+` new, `-` removed) instead of plain code.
 - **Snapshots** `tutorial/steps/00-scaffold/` … `tutorial/steps/20-build-deployment/`: the complete, runnable
   project after every chapter, each with its own `package-lock.json`.
 - Every build chapter ends with **Code at the end of this chapter**: a `diff` command, the file

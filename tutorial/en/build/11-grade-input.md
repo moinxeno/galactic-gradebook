@@ -240,7 +240,13 @@ git add -A && git commit -m "feat: GradeInput with validation and random fill"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/11-grade-input/`](../../steps/11-grade-input/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 11
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/11-grade-input

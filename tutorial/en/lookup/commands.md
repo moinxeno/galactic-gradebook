@@ -42,6 +42,7 @@ Run from the root of the tutorial repository.
 | --- | --- |
 | `scripts/try-step.sh <chapter> [script]` | copies a snapshot to `/tmp/steps/`, installs, runs a script (default `dev`); inside the dev container |
 | `scripts/verify-steps.sh [chapter…\|reference]` | installs, type-checks, lints, tests and builds each snapshot, then runs both doc checks; starts its own Podman container |
+| `scripts/compare.sh <chapter> [project] [--list\|--copy <file>]` | opens every file of your project that differs from the chapter's snapshot in VS Code's diff editor (yours left); `--list` only lists them, `--copy` copies one file from the snapshot; runs on the host |
 | `node scripts/listings.mjs` | regenerates the code listings in the build chapters |
 | `node scripts/listings.mjs --check` | fails if a listing is out of date |
 | `node scripts/check-docs.mjs [--lang en\|de]` | fails if quoted code, tables of facts, paths or links no longer match |

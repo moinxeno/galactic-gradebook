@@ -172,7 +172,13 @@ git add -A && git commit -m "feat: add and remove grades"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/03-raw-input/`](../../steps/03-raw-input/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 03
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/03-raw-input

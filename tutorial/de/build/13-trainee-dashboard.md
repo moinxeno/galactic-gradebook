@@ -133,7 +133,13 @@ git add -A && git commit -m "feat: dashboard with your own grades"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/13-trainee-dashboard/`](../../steps/13-trainee-dashboard/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 13
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/13-trainee-dashboard
