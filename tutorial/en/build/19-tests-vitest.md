@@ -172,8 +172,8 @@ src/
     main.css
   components/
     __tests__/
-      BaseDialog.spec.ts ........     ★ new
-      GradeInput.spec.ts ........     ★ new
+      BaseDialog.spec.ts .........     ★ new
+      GradeInput.spec.ts .........     ★ new
     base/
       BaseBadge.vue
       BaseButton.vue
@@ -196,15 +196,15 @@ src/
     StatTile.vue
   composables/
     __tests__/
-      useAcademyTheme.spec.ts ...     ★ new
-      useGradeStats.spec.ts .....     ★ new
+      useAcademyTheme.spec.ts ....     ★ new
+      useGradeStats.spec.ts ......     ★ new
     useAcademyTheme.ts
     useGradeStats.ts
     useLocalStorage.ts
     useRandomGrades.ts
   data/
     __tests__/
-      academies.spec.ts .........     ★ new
+      academies.spec.ts ..........     ★ new
     academies.ts
     lecturers.ts
     seed.ts
@@ -212,9 +212,9 @@ src/
     subjects.ts
   lib/
     __tests__/
-      collection.spec.ts ........     ★ new
-      grades.spec.ts ............     ★ new
-      strings.spec.ts ...........     ★ new
+      collection.spec.ts .........     ★ new
+      grades.spec.ts .............     ★ new
+      strings.spec.ts ............     ★ new
     collection.ts
     grades.ts
     strings.ts
@@ -222,14 +222,14 @@ src/
     index.ts
   stores/
     __tests__/
-      auth.spec.ts ..............     ★ new
+      auth.spec.ts ...............     ★ new
     auth.ts
     grades.ts
   types/
     domain.ts
   views/
     __tests__/
-      GradeEntryView.spec.ts ....     ★ new
+      GradeEntryView.spec.ts .....     ★ new
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
@@ -242,20 +242,20 @@ src/
   main.ts
 .editorconfig
 .gitattributes
-.gitignore ...................... ✎ changed
-.oxlintrc.json .................. ✎ changed
+.gitignore ....................... ✎ changed
+.oxlintrc.json ................... ✎ changed
 .prettierrc.json
-eslint.config.ts ................ ✎ changed
+eslint.config.ts ................. ✎ changed
 index.html
-package-lock.json ............... ✎ changed  (generated)
-package.json .................... ✎ changed
-tsconfig.app.json ............... ✎ changed
-tsconfig.json ................... ✎ changed
-tsconfig.node.json .............. ✎ changed
-tsconfig.vitest.json ............     ★ new
+package-lock.json ................ ✎ changed  (generated)
+package.json ..................... ✎ changed
+tsconfig.app.json ................ ✎ changed
+tsconfig.json .................... ✎ changed
+tsconfig.node.json ............... ✎ changed
+tsconfig.vitest.json .............     ★ new
 vite.config.ts
-vitest.config.ts ................     ★ new
-vitest.setup.ts .................     ★ new
+vitest.config.ts .................     ★ new
+vitest.setup.ts ..................     ★ new
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.

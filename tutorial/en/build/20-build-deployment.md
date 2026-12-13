@@ -151,7 +151,7 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
 ```text
 .github/
   workflows/
-    ci.yml .........     ★ new
+    ci.yml .......................     ★ new
 .vscode/
   extensions.json
 public/
@@ -234,18 +234,18 @@ src/
     NotFoundView.vue
   App.vue
   main.ts
-.containerignore ...     ★ new
+.containerignore .................     ★ new
 .editorconfig
 .gitattributes
 .gitignore
 .oxlintrc.json
 .prettierrc.json
-Containerfile ......     ★ new
+Containerfile ....................     ★ new
 eslint.config.ts
 index.html
-nginx.conf .........     ★ new
+nginx.conf .......................     ★ new
 package-lock.json  (generated)
-package.json ....... ✎ changed
+package.json ..................... ✎ changed
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json

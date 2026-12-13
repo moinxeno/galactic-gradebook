@@ -200,14 +200,14 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
   extensions.json
 public/
   backgrounds/
-    empire.jpg ...........      ★ neu  (binär)
-    jedi.jpg .............      ★ neu  (binär)
-    rebels.jpg ...........      ★ neu  (binär)
-    sith.jpg .............      ★ neu  (binär)
+    empire.jpg ...................      ★ neu  (binär)
+    jedi.jpg .....................      ★ neu  (binär)
+    rebels.jpg ...................      ★ neu  (binär)
+    sith.jpg .....................      ★ neu  (binär)
   favicon.svg
 src/
   assets/
-    main.css ............. ✎ geändert
+    main.css ..................... ✎ geändert
   components/
     base/
       BaseBadge.vue
@@ -218,19 +218,19 @@ src/
       BaseTable.vue
       EmptyState.vue
     emblems/
-      EmpireEmblem.vue ...      ★ neu
-      JediEmblem.vue .....      ★ neu
-      RebelEmblem.vue ....      ★ neu
-      SithEmblem.vue .....      ★ neu
-    AcademyBanner.vue .... ✎ geändert
-    AcademyEmblem.vue ....      ★ neu
-    AppNav.vue ........... ✎ geändert
+      EmpireEmblem.vue ...........      ★ neu
+      JediEmblem.vue .............      ★ neu
+      RebelEmblem.vue ............      ★ neu
+      SithEmblem.vue .............      ★ neu
+    AcademyBanner.vue ............ ✎ geändert
+    AcademyEmblem.vue ............      ★ neu
+    AppNav.vue ................... ✎ geändert
     GradeBadge.vue
     GradeDistributionChart.vue
     GradeInput.vue
     StatTile.vue
   composables/
-    useAcademyTheme.ts ...      ★ neu
+    useAcademyTheme.ts ...........      ★ neu
     useGradeStats.ts
     useLocalStorage.ts
     useRandomGrades.ts
@@ -258,9 +258,9 @@ src/
     student/
       DashboardView.vue
       SubjectMirrorView.vue
-    LoginView.vue ........ ✎ geändert
+    LoginView.vue ................ ✎ geändert
     NotFoundView.vue
-  App.vue ................ ✎ geändert
+  App.vue ........................ ✎ geändert
   main.ts
 .editorconfig
 .gitattributes
@@ -268,7 +268,7 @@ src/
 .oxlintrc.json
 .prettierrc.json
 eslint.config.ts
-index.html ............... ✎ geändert
+index.html ....................... ✎ geändert
 package-lock.json  (generiert)
 package.json
 tsconfig.app.json

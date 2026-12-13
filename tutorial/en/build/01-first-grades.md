@@ -229,16 +229,16 @@ public/
 src/
   assets/
     main.css
-  App.vue ........... ✎ changed
+  App.vue ............ ✎ changed
   main.ts
 .gitignore
 index.html
-package-lock.json ... ✎ changed  (generated)
-package.json ........ ✎ changed
+package-lock.json .... ✎ changed  (generated)
+package.json ......... ✎ changed
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json
-vite.config.ts ...... ✎ changed
+vite.config.ts ....... ✎ changed
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.

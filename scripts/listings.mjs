@@ -195,7 +195,9 @@ function tree(files, status, s) {
   }
 
   const annotated = rows.filter((row) => row.right !== '')
-  const leftWidth = Math.max(0, ...annotated.map((row) => row.left.length))
+  // The widest entry of the whole tree (marked or not) sets the column: if it has a
+  // mark, it gets exactly three dots, every other mark is pushed to the same end.
+  const leftWidth = Math.max(0, ...rows.map((row) => row.left.length))
   const rightWidth = Math.max(0, ...annotated.map((row) => row.right.length))
   return rows
     .map(({ left, right, note }) => {

@@ -243,7 +243,7 @@ src/
   assets/
     main.css
   components/
-    AppNav.vue ................ ✎ geändert
+    AppNav.vue ................... ✎ geändert
     EmptyState.vue
     GradeBadge.vue
     GradeDistributionChart.vue
@@ -254,30 +254,30 @@ src/
     useLocalStorage.ts
     useRandomGrades.ts
   data/
-    academies.ts ..............      ★ neu
-    lecturers.ts .............. ✎ geändert
-    seed.ts ................... ✎ geändert
-    students.ts ............... ✎ geändert
-    subjects.ts ............... ✎ geändert
+    academies.ts .................      ★ neu
+    lecturers.ts ................. ✎ geändert
+    seed.ts ...................... ✎ geändert
+    students.ts .................. ✎ geändert
+    subjects.ts .................. ✎ geändert
   lib/
-    collection.ts .............      ★ neu
+    collection.ts ................      ★ neu
     grades.ts
     strings.ts
   router/
     index.ts
   stores/
-    auth.ts ................... ✎ geändert
-    grades.ts ................. ✎ geändert
+    auth.ts ...................... ✎ geändert
+    grades.ts .................... ✎ geändert
   types/
-    domain.ts ................. ✎ geändert
+    domain.ts .................... ✎ geändert
   views/
     lecturer/
-      GradeEntryView.vue ...... ✎ geändert
-      SubjectListView.vue ..... ✎ geändert
+      GradeEntryView.vue ......... ✎ geändert
+      SubjectListView.vue ........ ✎ geändert
     student/
-      DashboardView.vue ....... ✎ geändert
-      SubjectMirrorView.vue ... ✎ geändert
-    LoginView.vue ............. ✎ geändert
+      DashboardView.vue .......... ✎ geändert
+      SubjectMirrorView.vue ...... ✎ geändert
+    LoginView.vue ................ ✎ geändert
     NotFoundView.vue
   App.vue
   main.ts

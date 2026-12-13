@@ -156,8 +156,8 @@ src/
   assets/
     main.css
   components/
-    AppNav.vue ............ ✎ geändert
-    EmptyState.vue ........      ★ neu
+    AppNav.vue .............. ✎ geändert
+    EmptyState.vue ..........      ★ neu
     GradeBadge.vue
     GradeInput.vue
     StatTile.vue
@@ -173,10 +173,10 @@ src/
     grades.ts
     strings.ts
   router/
-    index.ts .............. ✎ geändert
+    index.ts ................ ✎ geändert
   stores/
     auth.ts
-    grades.ts ............. ✎ geändert
+    grades.ts ............... ✎ geändert
   types/
     domain.ts
   views/
@@ -184,7 +184,7 @@ src/
       GradeEntryView.vue
       SubjectListView.vue
     student/
-      DashboardView.vue ...      ★ neu
+      DashboardView.vue .....      ★ neu
     LoginView.vue
     NotFoundView.vue
   App.vue

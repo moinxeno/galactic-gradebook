@@ -198,14 +198,14 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
   extensions.json
 public/
   backgrounds/
-    empire.jpg ...........     ★ new  (binary)
-    jedi.jpg .............     ★ new  (binary)
-    rebels.jpg ...........     ★ new  (binary)
-    sith.jpg .............     ★ new  (binary)
+    empire.jpg ...................     ★ new  (binary)
+    jedi.jpg .....................     ★ new  (binary)
+    rebels.jpg ...................     ★ new  (binary)
+    sith.jpg .....................     ★ new  (binary)
   favicon.svg
 src/
   assets/
-    main.css ............. ✎ changed
+    main.css ..................... ✎ changed
   components/
     base/
       BaseBadge.vue
@@ -216,19 +216,19 @@ src/
       BaseTable.vue
       EmptyState.vue
     emblems/
-      EmpireEmblem.vue ...     ★ new
-      JediEmblem.vue .....     ★ new
-      RebelEmblem.vue ....     ★ new
-      SithEmblem.vue .....     ★ new
-    AcademyBanner.vue .... ✎ changed
-    AcademyEmblem.vue ....     ★ new
-    AppNav.vue ........... ✎ changed
+      EmpireEmblem.vue ...........     ★ new
+      JediEmblem.vue .............     ★ new
+      RebelEmblem.vue ............     ★ new
+      SithEmblem.vue .............     ★ new
+    AcademyBanner.vue ............ ✎ changed
+    AcademyEmblem.vue ............     ★ new
+    AppNav.vue ................... ✎ changed
     GradeBadge.vue
     GradeDistributionChart.vue
     GradeInput.vue
     StatTile.vue
   composables/
-    useAcademyTheme.ts ...     ★ new
+    useAcademyTheme.ts ...........     ★ new
     useGradeStats.ts
     useLocalStorage.ts
     useRandomGrades.ts
@@ -256,9 +256,9 @@ src/
     student/
       DashboardView.vue
       SubjectMirrorView.vue
-    LoginView.vue ........ ✎ changed
+    LoginView.vue ................ ✎ changed
     NotFoundView.vue
-  App.vue ................ ✎ changed
+  App.vue ........................ ✎ changed
   main.ts
 .editorconfig
 .gitattributes
@@ -266,7 +266,7 @@ src/
 .oxlintrc.json
 .prettierrc.json
 eslint.config.ts
-index.html ............... ✎ changed
+index.html ....................... ✎ changed
 package-lock.json  (generated)
 package.json
 tsconfig.app.json

@@ -231,16 +231,16 @@ public/
 src/
   assets/
     main.css
-  App.vue ........... ✎ geändert
+  App.vue ............ ✎ geändert
   main.ts
 .gitignore
 index.html
-package-lock.json ... ✎ geändert  (generiert)
-package.json ........ ✎ geändert
+package-lock.json .... ✎ geändert  (generiert)
+package.json ......... ✎ geändert
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json
-vite.config.ts ...... ✎ geändert
+vite.config.ts ....... ✎ geändert
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

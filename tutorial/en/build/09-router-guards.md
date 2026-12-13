@@ -199,7 +199,7 @@ src/
   assets/
     main.css
   components/
-    AppNav.vue .........     ★ new
+    AppNav.vue ..............     ★ new
     GradeBadge.vue
     StatTile.vue
   data/
@@ -211,7 +211,7 @@ src/
     grades.ts
     strings.ts
   router/
-    index.ts ........... ✎ changed
+    index.ts ................ ✎ changed
   stores/
     auth.ts
   types/
@@ -220,9 +220,9 @@ src/
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
-    LoginView.vue ...... ✎ changed
-    NotFoundView.vue ...     ★ new
-  App.vue .............. ✎ changed
+    LoginView.vue ........... ✎ changed
+    NotFoundView.vue ........     ★ new
+  App.vue ................... ✎ changed
   main.ts
 .editorconfig
 .gitattributes

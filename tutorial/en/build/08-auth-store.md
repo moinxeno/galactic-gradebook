@@ -241,26 +241,26 @@ src/
     GradeBadge.vue
     StatTile.vue
   data/
-    lecturers.ts ....     ★ new
-    seed.ts ......... ✎ changed
-    students.ts ..... ✎ changed
+    lecturers.ts ............     ★ new
+    seed.ts ................. ✎ changed
+    students.ts ............. ✎ changed
     subjects.ts
   lib/
     grades.ts
-    strings.ts ......     ★ new
+    strings.ts ..............     ★ new
   router/
     index.ts
   stores/
-    auth.ts .........     ★ new
+    auth.ts .................     ★ new
   types/
-    domain.ts ....... ✎ changed
+    domain.ts ............... ✎ changed
   views/
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
-    LoginView.vue ... ✎ changed
-  App.vue ........... ✎ changed
-  main.ts ........... ✎ changed
+    LoginView.vue ........... ✎ changed
+  App.vue ................... ✎ changed
+  main.ts ................... ✎ changed
 .editorconfig
 .gitattributes
 .gitignore
@@ -268,8 +268,8 @@ src/
 .prettierrc.json
 eslint.config.ts
 index.html
-package-lock.json ... ✎ changed  (generated)
-package.json ........ ✎ changed
+package-lock.json ........... ✎ changed  (generated)
+package.json ................ ✎ changed
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json

@@ -355,14 +355,14 @@ src/
     GradeBadge.vue
     StatTile.vue
   data/
-    seed.ts ... ✎ geändert
+    seed.ts .......... ✎ geändert
     students.ts
     subjects.ts
   lib/
     grades.ts
   types/
     domain.ts
-  App.vue ..... ✎ geändert
+  App.vue ............ ✎ geändert
   main.ts
 .editorconfig
 .gitattributes

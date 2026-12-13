@@ -156,14 +156,14 @@ src/
     main.css
   components/
     base/
-      BaseBadge.vue ...........     ★ new
-      BaseButton.vue ..........     ★ new
-      BaseCard.vue ............     ★ new
-      BaseDialog.vue ..........     ★ new
-      BaseInput.vue ...........     ★ new
-      BaseTable.vue ...........     ★ new
-      EmptyState.vue ..........     ★ new
-    AppNav.vue ................ ✎ changed
+      BaseBadge.vue ..............     ★ new
+      BaseButton.vue .............     ★ new
+      BaseCard.vue ...............     ★ new
+      BaseDialog.vue .............     ★ new
+      BaseInput.vue ..............     ★ new
+      BaseTable.vue ..............     ★ new
+      EmptyState.vue .............     ★ new
+    AppNav.vue ................... ✎ changed
     GradeBadge.vue
     GradeDistributionChart.vue
     GradeInput.vue
@@ -191,13 +191,13 @@ src/
     domain.ts
   views/
     lecturer/
-      GradeEntryView.vue ...... ✎ changed
-      SubjectListView.vue ..... ✎ changed
+      GradeEntryView.vue ......... ✎ changed
+      SubjectListView.vue ........ ✎ changed
     student/
-      DashboardView.vue ....... ✎ changed
-      SubjectMirrorView.vue ... ✎ changed
-    LoginView.vue ............. ✎ changed
-    NotFoundView.vue .......... ✎ changed
+      DashboardView.vue .......... ✎ changed
+      SubjectMirrorView.vue ...... ✎ changed
+    LoginView.vue ................ ✎ changed
+    NotFoundView.vue ............. ✎ changed
   App.vue
   main.ts
 .editorconfig

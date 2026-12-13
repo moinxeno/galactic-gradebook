@@ -263,22 +263,22 @@ src/
   assets/
     main.css
   components/
-    AppNav.vue ............. ✎ changed
+    AppNav.vue .............. ✎ changed
     GradeBadge.vue
-    GradeInput.vue .........     ★ new
+    GradeInput.vue ..........     ★ new
     StatTile.vue
   composables/
-    useRandomGrades.ts .....     ★ new
+    useRandomGrades.ts ......     ★ new
   data/
     lecturers.ts
     seed.ts
     students.ts
     subjects.ts
   lib/
-    grades.ts .............. ✎ changed
+    grades.ts ............... ✎ changed
     strings.ts
   router/
-    index.ts ............... ✎ changed
+    index.ts ................ ✎ changed
   stores/
     auth.ts
     grades.ts
@@ -286,7 +286,7 @@ src/
     domain.ts
   views/
     lecturer/
-      GradeEntryView.vue ... ✎ changed
+      GradeEntryView.vue .... ✎ changed
       SubjectListView.vue
     LoginView.vue
     NotFoundView.vue

@@ -165,7 +165,7 @@ src/
     GradeInput.vue
     StatTile.vue
   composables/
-    useLocalStorage.ts ...      ★ neu
+    useLocalStorage.ts ......      ★ neu
     useRandomGrades.ts
   data/
     lecturers.ts
@@ -178,15 +178,15 @@ src/
   router/
     index.ts
   stores/
-    auth.ts .............. ✎ geändert
-    grades.ts ............ ✎ geändert
+    auth.ts ................. ✎ geändert
+    grades.ts ............... ✎ geändert
   types/
     domain.ts
   views/
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
-    LoginView.vue ........ ✎ geändert
+    LoginView.vue ........... ✎ geändert
     NotFoundView.vue
   App.vue
   main.ts

@@ -180,17 +180,17 @@ src/
   lib/
     grades.ts
   router/
-    index.ts ........ ✎ geändert
+    index.ts ................ ✎ geändert
   types/
     domain.ts
   views/
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
-    LoginView.vue ...      ★ neu
-  App.vue ........... ✎ geändert
+    LoginView.vue ...........      ★ neu
+  App.vue ................... ✎ geändert
   main.ts
-  session.ts ........      ★ neu
+  session.ts ................      ★ neu
 .editorconfig
 .gitattributes
 .gitignore
