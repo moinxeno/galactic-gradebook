@@ -213,10 +213,6 @@ warum er so aussieht.
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
-     draft.value = gradesStore.gradeMapForSubject(props.subjectId)
-     savedAt.value = null
-   }
-
    // `immediate: true` runs the watcher once right away - so the draft is filled
    // on the first render. Without the watcher, switching from f02 to f03 would
    // keep the old draft: the route changes, but Vue reuses the component.
@@ -243,9 +239,6 @@ warum er so aussieht.
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
-   // keep the old draft: the route changes, but Vue reuses the component.
-   watch(() => props.subjectId, loadDraft, { immediate: true })
-
    /** Grades in roster order - the input for the metrics. */
    const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
 
@@ -335,10 +328,6 @@ warum er so aussieht.
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```vue
-       <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-         Saved at {{ savedAt.toLocaleTimeString() }}.
-       </p>
-
        <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
          <li
            v-for="student in students"

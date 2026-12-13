@@ -142,8 +142,6 @@ flowchart TD
    **✎ `src/stores/auth.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
    ```ts
-   const SESSION_KEY = 'gradebook.session'
-
    /**
     * Setup store: the function is shaped like a `<script setup>`.
     * `ref` -> state, `computed` -> getters, plain functions -> actions.
@@ -184,8 +182,6 @@ flowchart TD
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
-   const GRADES_KEY = 'gradebook.grades'
-
    /**
     * The grade book as shared state: list and form read from the same place,
     * so a save in the form shows up in the list without any syncing by hand.
@@ -209,11 +205,6 @@ flowchart TD
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
-       saveSubject,
-       resetAll,
-     }
-   })
-
    /**
     * Merges stored data with the current seed.
     * The seed provides the structure (which subjects, which students), the

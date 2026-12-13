@@ -32,10 +32,7 @@ flowchart TD
 > nicht weiterkommst, kopierst du mit `scripts/compare.sh 08 --copy src/App.vue` eine einzelne
 > Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
 
-1. **Erweitere die Stammdaten.** Um eine Anmeldung zu prüfen, muss die App wissen, wen es gibt. Dafür
-   änderst du `src/types/domain.ts`, `src/data/students.ts` und `src/data/seed.ts` und legst
-   `src/data/lecturers.ts` neu an, mit **einer** lehrenden Person, Yoda. Die Felder, die jede Person
-   hat, `firstName` und `lastName`, wandern in einen gemeinsamen Typ `Person`.
+1. **Erweitere die Stammdaten.** Um eine Anmeldung zu prüfen, muss die App wissen, wen es gibt. Dafür änderst du `src/types/domain.ts`, `src/data/students.ts` und `src/data/seed.ts` und legst `src/data/lecturers.ts` neu an, mit **einer** lehrenden Person, Yoda. Die Felder, die jede Person hat, `firstName` und `lastName`, wandern in einen gemeinsamen Typ `Person`.
 
    Öffne zuerst `src/types/domain.ts`. Gleich unter dem Kommentar am Dateianfang, vor `Identifiable`,
    ergänzt du die beiden Rollen:
@@ -116,8 +113,7 @@ flowchart TD
    ```
 
    Durch die Union `User` kann Code beide Arten von Personen gleich behandeln, während das Feld `role`
-   sie weiterhin unterscheidet. Dafür sind die beiden Type Guards `isStudent(user)` und
-   `isLecturer(user)` da. Als Nächstes legst du die neue Datei `src/data/lecturers.ts` an:
+   sie weiterhin unterscheidet. Dafür sind die beiden Type Guards `isStudent(user)` und `isLecturer(user)` da. Als Nächstes legst du die neue Datei `src/data/lecturers.ts` an:
 
    **★ `src/data/lecturers.ts`** — neue Datei
    <!-- from: tutorial/steps/08-auth-store/src/data/lecturers.ts -->
@@ -162,9 +158,9 @@ flowchart TD
    ```
 
    Öffne `src/data/seed.ts`. Ganz oben ergänzt du die Importe. Nach der Funktion `sortKey` und vor
-   `createGradeBook` kommen `lecturers` und `users: readonly User[] = [...LECTURERS, ...STUDENTS]` dazu, damit die
-   Anmeldung **eine** Liste zu durchsuchen hat. Dahinter steht `accessEntries()`, das Schritt 6
-   erklärt; es braucht `fullName` und `toUsername` aus Schritt 2:
+   `createGradeBook` kommen `lecturers` und `users: readonly User[] = [...LECTURERS, ...STUDENTS]`
+   dazu, damit die Anmeldung **eine** Liste zu durchsuchen hat. Dahinter steht `accessEntries()`, das
+   Schritt 6 erklärt; es braucht `fullName` und `toUsername` aus Schritt 2:
 
    **✎ `src/data/seed.ts`** — geändert
    <!-- from: tutorial/steps/08-auth-store/src/data/seed.ts -->
@@ -401,12 +397,12 @@ flowchart TD
    jemand in das Feld für den Benutzernamen, sollte `auth.clearError()` aufgerufen werden, damit eine alte
    Meldung nicht stehen bleibt, während die Eingabe korrigiert wird.
 
-   Öffne `src/views/LoginView.vue`. Im `<script setup>`-Block ersetzt du den Import von
-   `@/session` durch die Importe aus dem Block unten, legst `auth` und `error` an und baust
-   `handleSubmit` um; `pickLogin` kommt dazu. Im Template ergänzt du einen Hinweis unter der
-   Überschrift, am Benutzernamen-Feld `placeholder` und `@input`, am Passwort-Feld `:class` und die
-   Fehlermeldung, und unter dem Formular die Liste der Zugänge aus Schritt 6. Was nicht im Block steht
-   (`…`), bleibt, wie es ist:
+   Öffne `src/views/LoginView.vue`. Im `<script setup>`-Block ersetzt du den Import von `@/session`
+   durch die Importe aus dem Block unten, legst `auth` und `error` an und baust `handleSubmit` um;
+   `pickLogin` kommt dazu. Im Template ergänzt du einen Hinweis unter der Überschrift, am
+   Benutzernamen-Feld `placeholder` und `@input`, am Passwort-Feld `:class` und die Fehlermeldung, und
+   unter dem Formular die Liste der Zugänge aus Schritt 6. Was nicht im Block steht (`…`), bleibt, wie
+   es ist:
 
    **✎ `src/views/LoginView.vue`** — geändert
    <!-- from: tutorial/steps/08-auth-store/src/views/LoginView.vue -->

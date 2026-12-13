@@ -273,8 +273,6 @@ flowchart LR
    **✎ `src/data/seed.ts`**
    <!-- from: tutorial/steps/15-four-academies/src/data/seed.ts -->
    ```ts
-     f19: [1, 2, 3, 2, 1, 3, 2, 4, 2, 1],
-     f22: [4, 3, 2, 3, 4, 2, 5, 3, 3, 4],
    }
 
    /**

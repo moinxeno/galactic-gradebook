@@ -63,9 +63,6 @@ flowchart TD
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
-   const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
-
-   // Derived values are computed, never stored: they follow `grades` on their own.
    const average = computed(() => {
      if (grades.value.length === 0) return null
      const sum = grades.value.reduce((a, b) => a + b, 0)
@@ -93,10 +90,6 @@ flowchart TD
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```vue
-     (count, previous) => {
-       console.log(`grades: ${previous} -> ${count}`)
-     },
-   )
    </script>
 
    <template>
@@ -148,10 +141,6 @@ flowchart TD
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
-     for (const grade of grades.value) counts[grade] += 1
-     return counts
-   })
-
    function addThree() {
      grades.value.push(3)
    }
@@ -171,10 +160,6 @@ flowchart TD
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
-     grades.value.push(3)
-   }
-
-   // Not needed by the app - it is here so you see once when a watcher fires.
    watch(
      () => grades.value.length,
      (count, previous) => {

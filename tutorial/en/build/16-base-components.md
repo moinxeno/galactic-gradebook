@@ -737,11 +737,6 @@ flowchart TD
    **✎ `src/views/LoginView.vue`**
    <!-- from: tutorial/steps/16-base-components/src/views/LoginView.vue -->
    ```vue
-             <BaseButton variant="secondary" block @click="accountsOpen = true">
-               Show accounts of {{ selectedAcademy.shortName }}
-             </BaseButton>
-           </div>
-         </BaseCard>
 
          <p class="mt-6 text-center text-xs text-slate-500">
            All assessments live in this browser only.

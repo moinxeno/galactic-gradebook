@@ -32,10 +32,7 @@ flowchart TD
 > stuck, copy a single file with `scripts/compare.sh 08 --copy src/App.vue`. More in
 > [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
-1. **Extend the master data.** To check a sign-in, the app needs to know who exists. You
-   change `src/types/domain.ts`, `src/data/students.ts` and `src/data/seed.ts`, and you create
-   `src/data/lecturers.ts` with **one** instructor, Yoda. The fields that every person has,
-   `firstName` and `lastName`, move into a shared `Person` type.
+1. **Extend the master data.** To check a sign-in, the app needs to know who exists. You change `src/types/domain.ts`, `src/data/students.ts` and `src/data/seed.ts`, and you create `src/data/lecturers.ts` with **one** instructor, Yoda. The fields that every person has, `firstName` and `lastName`, move into a shared `Person` type.
 
    Open `src/types/domain.ts` first. Right below the comment at the top of the file, before
    `Identifiable`, add the two roles:

@@ -146,6 +146,8 @@ flowchart TD
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
    ```vue
+   </script>
+
    <template>
      <main class="mx-auto max-w-3xl space-y-6 p-8">
        <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
@@ -333,8 +335,6 @@ flowchart TD
    **✎ `package.json`** — geändert
    <!-- from: tutorial/steps/02-first-component/package.json -->
    ```json
-       "preview": "vite preview",
-       "type-check": "vue-tsc --build",
    "lint": "run-s \"lint:*\"",
    "lint:oxlint": "oxlint . --fix",
    "lint:eslint": "eslint . --fix --cache",

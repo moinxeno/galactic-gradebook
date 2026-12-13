@@ -48,7 +48,6 @@ flowchart TD
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
-   import type { Grade, GradeBook, StudentId, Subject, SubjectId } from '@/types/domain'
 
    const GRADES_KEY = 'gradebook.grades'
 
@@ -277,10 +276,6 @@ flowchart TD
    **✎ `src/components/AppNav.vue`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/components/AppNav.vue -->
    ```vue
-         <RouterLink :to="{ name: 'home' }" class="font-semibold text-slate-800">
-           Galactic Gradebook
-         </RouterLink>
-
          <!-- One link per role. `active-class` applies while the route matches. -->
          <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
            <RouterLink

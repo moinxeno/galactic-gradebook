@@ -81,11 +81,6 @@ flowchart TD
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
-       /** Only reachable for this role. */
-       role?: Role
-     }
-   }
-
    const router = createRouter({
      // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
      history: createWebHistory(import.meta.env.BASE_URL),
@@ -138,10 +133,6 @@ flowchart TD
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
-     // There are no trainee views yet - chapter 13 adds them.
-     return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
-   }
-
    /**
     * One global guard instead of `beforeEnter` per route: the rule ("signed in,
     * with the right role") applies to everything. Repeat it per route, and the
@@ -187,9 +178,6 @@ flowchart TD
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
-         component: () => import('@/views/NotFoundView.vue'),
-         meta: { public: true },
-       },
      ],
    })
 
@@ -203,12 +191,6 @@ flowchart TD
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
    ```ts
-       return homeRouteFor(role)
-     }
-
-     return true
-   })
-
    export default router
    export { homeRouteFor }
    ```

@@ -100,10 +100,6 @@ template are both rewritten). Type the code yourself; the text says why it looks
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
-   function gradesOf(subjectId: SubjectId) {
-     return students.map((student) => book.value[subjectId]?.[student.id] ?? null)
-   }
-
    /**
     * A row is more than a subject: it carries progress and average along with
     * it. That enrichment belongs in a `computed`, not in the template - there it
@@ -135,10 +131,6 @@ template are both rewritten). Type the code yourself; the text says why it looks
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
-         isComplete: graded === students.length,
-         average: average(grades),
-       }
-     }),
    )
 
    const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
@@ -154,9 +146,6 @@ template are both rewritten). Type the code yourself; the text says why it looks
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```ts
-   // flatMap: one list of every grade across every subject, then one average.
-   const totalAverage = computed(() => average(subjects.flatMap((subject) => gradesOf(subject.id))))
-
    // The selection lives in a ref. A reload forgets it - chapter 06 fixes that.
    const selectedId = ref<SubjectId | null>(null)
 
@@ -174,8 +163,6 @@ template are both rewritten). Type the code yourself; the text says why it looks
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```vue
-   const selected = computed(() => subjects.find((subject) => subject.id === selectedId.value))
-   const selectedGrades = computed(() => (selectedId.value === null ? [] : gradesOf(selectedId.value)))
    </script>
 
    <template>
@@ -246,16 +233,6 @@ template are both rewritten). Type the code yourself; the text says why it looks
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
    ```vue
-                   @click="selectedId = row.subject.id"
-                 >
-                   {{ row.isComplete ? 'Edit' : 'Assess' }}
-                 </button>
-               </td>
-             </tr>
-           </tbody>
-         </table>
-       </template>
-
        <!-- One subject -->
        <template v-else>
          <div>
