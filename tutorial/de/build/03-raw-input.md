@@ -25,20 +25,33 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 03` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 03 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Gib jedem Eintrag eine ID.** Bevor du Einträge entfernen kannst, braucht jeder eine Identität, die
-   gleich bleibt, wenn sich die Liste ändert. Statt einer Liste schlichter Zahlen führst du nun eine
-   Liste von Objekten:
+   gleich bleibt, wenn sich die Liste ändert. Statt einer Liste schlichter Zahlen führst du nun eine Liste von Objekten. Öffne `src/App.vue` und ändere den Anfang des Scripts. Die letzte Zeile leitet die Liste schlichter Zahlen aus den Einträgen ab, das erklärt Schritt 4:
 
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```ts
+   import StatTile from './components/StatTile.vue'
+
+   // Every entry gets a stable identity - the prerequisite for removing one.
    type Entry = { id: number; grade: number }
 
+   // A module-level counter. Real IDs come from the seed in chapter 04.
    let nextId = 1
    const entries = ref<Entry[]>([
      { id: nextId++, grade: 1 },
      { id: nextId++, grade: 3 },
      { id: nextId++, grade: 2 },
+     { id: nextId++, grade: 5 },
+     { id: nextId++, grade: 2 },
    ])
+
+   const grades = computed(() => entries.value.map((entry) => entry.grade))
    ```
 
    Verwende im Template `:key="entry.id"`. Das ist mehr als eine Kleinigkeit. Mit `:key="index"` kann beim
@@ -50,9 +63,13 @@ flowchart TD
    beide Richtungen synchron: Was die Nutzenden tippen, landet in der Variable, und eine Änderung der
    Variable erscheint im Feld.
 
+   Ergänze am Ende des Scripts, unter `mostCommon`, den Zustand des Feldes und die beiden Funktionen:
+
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```vue
-   <script setup lang="ts">
+     return best
+   })
+
    const input = ref('')
 
    function addGrade() {
@@ -66,13 +83,34 @@ flowchart TD
      entries.value = entries.value.filter((entry) => entry.id !== id)
    }
    </script>
+   ```
 
-   <template>
-     <form @submit.prevent="addGrade">
-       <input v-model="input" type="number" min="1" max="5" aria-label="New grade" />
-       <button type="submit">Add</button>
-     </form>
-   </template>
+   Setze dann im Template das Formular über die Liste und verwende die ID als Schlüssel:
+
+   <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
+   ```vue
+       </div>
+
+       <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
+       <form class="flex items-center gap-2" @submit.prevent="addGrade">
+         <input
+           v-model="input"
+           type="number"
+           min="1"
+           max="5"
+           aria-label="New grade"
+           class="w-20 rounded border border-slate-300 px-2 py-1"
+         />
+         <button type="submit" class="rounded bg-slate-800 px-4 py-1.5 text-white hover:bg-slate-700">
+           Add
+         </button>
+       </form>
+
+       <ul class="flex flex-wrap gap-2">
+         <!-- The key is the ID, not the index: removing from the middle stays correct. -->
+         <li v-for="entry in entries" :key="entry.id">
+           <GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />
+         </li>
    ```
 
    Beachte, dass die Funktion das Feld nach dem Hinzufügen leert, sodass man gleich die nächste Note
@@ -83,11 +121,45 @@ flowchart TD
 3. **Entferne Einträge mit einem Emit.** Gib `GradeBadge` einen Button und lass die Komponente beim
    Klick ein Ereignis `remove` melden. Das ist die kleinste sinnvolle Übung für Emits:
 
+   Öffne `src/components/GradeBadge.vue` und ändere es so:
+
    <!-- from: tutorial/steps/03-raw-input/src/components/GradeBadge.vue -->
-   ```ts
+   ```vue
+     grade: number | null
+   }>()
+
+   // A component never changes its parent's data. It announces what happened,
+   // and the parent decides. `remove: []` means: an event without payload.
    const emit = defineEmits<{
      remove: []
    }>()
+   </script>
+
+   <template>
+     <span class="badge">
+       {{ grade === null ? '–' : grade }}
+       <button type="button" class="remove" aria-label="Remove" @click="emit('remove')">×</button>
+     </span>
+   </template>
+   …
+     display: inline-flex;
+     min-width: 2rem;
+     align-items: center;
+     justify-content: center;
+     gap: 0.25rem;
+     border-radius: 0.5rem;
+     padding: 0.25rem 0.5rem;
+     background: #e2e8f0;
+     font-variant-numeric: tabular-nums;
+   }
+
+   .remove {
+     color: #64748b;
+   }
+
+   .remove:hover {
+     color: #dc2626;
+   }
    ```
 
    Der Eintrag `remove: []` deklariert ein Ereignis ohne Daten. Im Template ruft der Button
@@ -99,17 +171,19 @@ flowchart TD
    Props nur in eine Richtung fließen.
 
 4. **Leite die Notenliste wieder ab.** Durchschnitt, Verteilung und häufigste Note aus Kapitel 02
-   arbeiten alle mit einer Liste schlichter Zahlen. Statt sie umzuschreiben, leitest du eine solche Liste
-   aus deinen Einträgen ab:
-
-   <!-- example -->
-   ```ts
-   const grades = computed(() => entries.value.map((entry) => entry.grade))
-   ```
+   arbeiten alle mit einer Liste schlichter Zahlen. Statt sie umzuschreiben, leitest du eine solche Liste aus deinen Einträgen ab. Diese Zeile hast du in Schritt 1 geschrieben: das `computed` `grades`.
 
    Die Verteilung braucht eine kleine Änderung. Ein Wert außerhalb von 1 bis 5 hat in
    `{ 1: 0, …, 5: 0 }` keinen Platz, und `undefined` plus 1 ergibt `NaN`. Mit
-   `counts[grade] = (counts[grade] ?? 0) + 1` vermeidest du das.
+   `counts[grade] = (counts[grade] ?? 0) + 1` vermeidest du das:
+
+   <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
+   ```ts
+   const distribution = computed(() => {
+     const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+     // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.
+     for (const grade of grades.value) counts[grade] = (counts[grade] ?? 0) + 1
+   ```
 
 5. **Finde die Lücke.** Tippe zuerst eine `9` ein und drücke *Add*. Der Browser hält dich auf und zeigt
    eine Meldung, weil das Feld `min="1"` und `max="5"` angibt. Das kann sich wie eine Prüfung anfühlen,
@@ -119,6 +193,10 @@ flowchart TD
 
    Dein eigener Code hat an keiner Stelle etwas geprüft. Merke dir, wie das aussieht, denn
    [Kapitel 11](11-grade-input.md) behebt es richtig.
+
+   **Probier's aus:** Ersetze in `removeGrade` das `filter` durch `entries.value.splice(id, 1)`. Füge ein
+   paar Noten hinzu und entferne das dritte Badge, dann ein weiteres. Welches Badge verschwindet, und
+   warum ist eine ID nicht dasselbe wie eine Position? Setze danach das `filter` wieder ein.
 
 ### Feinschliff
 

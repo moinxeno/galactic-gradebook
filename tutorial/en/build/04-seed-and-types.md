@@ -32,35 +32,58 @@ flowchart TD
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 04` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 04 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **Set up the `@/` alias.** From now on, files import each other across folders, and paths such as
    `../../types/domain` quickly become hard to read. The alias `@/` stands for the `src` folder. You
    have to declare it in two places, because two different tools read your imports. The first is
    `vite.config.ts`, since Vite resolves the imports when it serves and bundles your code:
 
-     <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
-     ```ts
-     import { fileURLToPath, URL } from 'node:url'
-     // …
+     Add the import and the alias:
+
+   <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
+   ```ts
+   import { fileURLToPath, URL } from 'node:url'
+
+   …
+   export default defineConfig({
+     plugins: [vue(), vueDevTools(), tailwindcss()],
      resolve: {
        alias: {
+         // `@/types/domain` instead of `../../types/domain`. tsconfig.app.json
+         // needs the same mapping under `paths` - Vite resolves the imports,
+         // TypeScript checks them, and each one only reads its own config.
          '@': fileURLToPath(new URL('./src', import.meta.url)),
        },
      },
-     ```
+   ```
 
    The second is `tsconfig.app.json`, since TypeScript checks the imports and knows nothing about
    Vite's settings:
 
-     <!-- from: tutorial/steps/04-seed-and-types/tsconfig.app.json -->
-     ```jsonc
-     "paths": {
-       "@/*": ["./src/*"]
-     }
-     ```
+   Add the `paths` entry (inside `compilerOptions`):
+
+   <!-- from: tutorial/steps/04-seed-and-types/tsconfig.app.json -->
+   ```json
+       "noUnusedParameters": true,
+       "erasableSyntaxOnly": true,
+       "noFallthroughCasesInSwitch": true,
+       // `list[i]` and `record[key]` may be undefined - make the compiler say so.
+       "noUncheckedIndexedAccess": true,
+
+       /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
+       "paths": {
+         "@/*": ["./src/*"]
+       }
+     },
+   ```
 
    If you forget one of the two, you get a confusing mismatch: the app runs but `type-check` fails, or
-   the other way round. While you are in `tsconfig.app.json`, also add
-   `"noUncheckedIndexedAccess": true`. With this option, TypeScript treats `list[i]` and
+   the other way round. The block above also contains a second option, `"noUncheckedIndexedAccess": true`. With this option, TypeScript treats `list[i]` and
    `record[key]` as *possibly `undefined`*, which is the truth, and it makes you handle that case.
    The [TypeScript](../concepts/03-typescript.md) page explains the option.
 
@@ -102,20 +125,33 @@ flowchart TD
    the data itself, but the fact that invalid values can no longer be created without the compiler
    complaining.
 
+   **Try it:** add the line `const g: Grade = 7` to the script of `App.vue` (and import `Grade`), then run
+   `npm run type-check`. Read the error, and remove the line again.
+
    You may wonder why a missing assessment is `null` rather than `undefined` or `0`. `undefined`
    could not be told apart from a key that does not exist at all, and `0` invites someone to include
    it in a calculation by accident. The [Domain model](../concepts/06-domain-model.md) page discusses
    this choice in detail.
 
-3. **Add ten trainees in `src/data/students.ts`.** Take the names from the listing below, since
-   inventing them yourself would teach you nothing. The matriculation number is generated from the
+3. **Add ten trainees in `src/data/students.ts`.** Use these names, since inventing them yourself would teach you nothing. The matriculation number is generated from the
    position in the list:
 
    <!-- from: tutorial/steps/04-seed-and-types/src/data/students.ts -->
    ```ts
+   import type { Student } from '@/types/domain'
+
+   /** Ten trainees of the Jedi Temple. More academies follow in chapter 15. */
    const ROSTER = [
      { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
-     // … nine more
+     { id: 's02', firstName: 'Kanan', lastName: 'Jarrus' },
+     { id: 's03', firstName: 'Barriss', lastName: 'Offee' },
+     { id: 's04', firstName: 'Ezra', lastName: 'Bridger' },
+     { id: 's05', firstName: 'Cal', lastName: 'Kestis' },
+     { id: 's06', firstName: 'Quinlan', lastName: 'Vos' },
+     { id: 's07', firstName: 'Depa', lastName: 'Billaba' },
+     { id: 's08', firstName: 'Luminara', lastName: 'Unduli' },
+     { id: 's09', firstName: 'Bastila', lastName: 'Shan' },
+     { id: 's10', firstName: 'Reva', lastName: 'Sevander' },
    ] as const satisfies readonly { id: string; firstName: string; lastName: string }[]
 
    export const STUDENTS = ROSTER.map<Student>((person, index) => ({
@@ -130,8 +166,27 @@ flowchart TD
    [TypeScript](../concepts/03-typescript.md) page explains why that difference matters.
 
 4. **Add six subjects in `src/data/subjects.ts`.** Each subject has a `name`, a `shortName`, a
-   `semester` and its `ects` credits, spread across four semesters. Use the same
-   `as const satisfies` pattern.
+   `semester` and its `ects` credits, spread across four semesters. Use the same `as const satisfies` pattern:
+
+   <!-- from: tutorial/steps/04-seed-and-types/src/data/subjects.ts -->
+   ```ts
+   import type { Subject } from '@/types/domain'
+
+   /**
+    * Six subjects across four semesters.
+    *
+    * `satisfies` instead of `: readonly Subject[]`: the compiler checks the
+    * structure against `Subject`, but keeps the narrow literal types.
+    */
+   export const SUBJECTS = [
+     { id: 'f01', name: 'Force Control', shortName: 'MK', semester: 1, ects: 6 },
+     { id: 'f02', name: 'Lightsaber Forms I', shortName: 'LSF1', semester: 1, ects: 6 },
+     { id: 'f03', name: 'Meditation and Mindfulness', shortName: 'MED', semester: 2, ects: 4 },
+     { id: 'f04', name: 'History of the Order', shortName: 'GDO', semester: 2, ects: 4 },
+     { id: 'f05', name: 'Galactic Diplomacy', shortName: 'DIP', semester: 3, ects: 5 },
+     { id: 'f06', name: 'Mind Influence', shortName: 'GED', semester: 4, ects: 5 },
+   ] as const satisfies readonly Subject[]
+   ```
 
 5. **Create `src/data/seed.ts`.** This file is the single entry point for everything that is data.
    Other parts of the app import from here, so they do not need to know how the data is organised
@@ -187,6 +242,65 @@ flowchart TD
    | `formatGrade(grade)` | The grade as text, or `'–'` for `null`. |
    | `formatAverage(value)` | A text such as `'2,3'`, with one decimal place and a German decimal comma. |
 
+   Write the file like this:
+
+   <!-- from: tutorial/steps/04-seed-and-types/src/lib/grades.ts -->
+   ```ts
+   import { GRADES, type Grade } from '@/types/domain'
+
+   /** Distribution: how often each grade occurs. */
+   export type GradeDistribution = Record<Grade, number>
+
+   /**
+    * Type guard from `unknown` to `Grade`.
+    *
+    * After `if (isGrade(x))`, TypeScript treats `x` as a `Grade` - the only clean
+    * way to get from runtime data (form input, localStorage, an HTTP response)
+    * into a narrow type.
+    */
+   export function isGrade(value: unknown): value is Grade {
+     return typeof value === 'number' && GRADES.includes(value as Grade)
+   }
+
+   /** Display of a possibly missing grade. */
+   export function formatGrade(grade: Grade | null): string {
+     return grade === null ? '–' : String(grade)
+   }
+
+   /** German grade notation with one decimal place: 2.3333 -> "2,3". */
+   export function formatAverage(value: number | null): string {
+     return value === null ? '–' : value.toFixed(1).replace('.', ',')
+   }
+
+   /**
+    * Average across all *assigned* grades. `null` entries don't count (they are
+    * not 0, they simply don't exist).
+    * Returns `null` when there is nothing to average - never NaN to the outside.
+    */
+   export function average(grades: readonly (Grade | null)[]): number | null {
+     const given = grades.filter((grade): grade is Grade => grade !== null)
+     if (given.length === 0) return null
+
+     const sum = given.reduce((total, grade) => total + grade, 0)
+     return sum / given.length
+   }
+
+   /** Counts per grade. Grades with no occurrence are in there with 0, not missing. */
+   export function distribution(grades: readonly (Grade | null)[]): GradeDistribution {
+     const result = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } satisfies GradeDistribution
+
+     for (const grade of grades) {
+       if (grade !== null) result[grade] += 1
+     }
+     return result
+   }
+
+   /** Number of grades actually assigned. */
+   export function gradedCount(grades: readonly (Grade | null)[]): number {
+     return grades.reduce<number>((count, grade) => (grade === null ? count : count + 1), 0)
+   }
+   ```
+
    Keeping Vue out of this file is deliberate. Pure functions can be tested without any framework,
    which pays off in [chapter 19](19-tests-vitest.md). The
    [Domain model](../concepts/06-domain-model.md#why-vue-has-no-business-here) page explains the
@@ -197,8 +311,74 @@ flowchart TD
    every grade belongs to a person, and grades will be entered row by row in
    [chapter 10](10-grades-store-and-draft.md). For now, choose one fixed subject
    (`const subjectId = 'f01'`), take its grades from `createGradeBook()` and list the trainees with
-   their grades, name on the left and `GradeBadge` on the right. The key figures now come from
-   `average`, `distribution` and `gradedCount`.
+   their grades, name on the left and `GradeBadge` on the right. The key figures now come from `average`, `distribution` and `gradedCount`. Replace the whole file with this:
+
+   <!-- from: tutorial/steps/04-seed-and-types/src/App.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { computed, ref } from 'vue'
+   import { createGradeBook, students, subjects } from '@/data/seed'
+   import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+   import { GRADES } from '@/types/domain'
+   import GradeBadge from '@/components/GradeBadge.vue'
+   import StatTile from '@/components/StatTile.vue'
+
+   // Hardcoded for one more chapter: chapter 05 lets you pick a subject.
+   const subjectId = 'f01'
+
+   const book = ref(createGradeBook())
+   const subject = subjects.find((entry) => entry.id === subjectId)
+
+   /** One grade per trainee, in roster order. */
+   const grades = computed(() =>
+     students.map((student) => book.value[subjectId]?.[student.id] ?? null),
+   )
+
+   const stats = computed(() => ({
+     graded: gradedCount(grades.value),
+     average: average(grades.value),
+     distribution: distribution(grades.value),
+   }))
+   </script>
+
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <div>
+         <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+         <p v-if="subject" class="mt-1 text-slate-500">
+           {{ subject.name }} · {{ subject.shortName }} · semester {{ subject.semester }}
+         </p>
+       </div>
+
+       <div class="grid gap-4 sm:grid-cols-2">
+         <StatTile label="Assessed" :value="`${stats.graded} / ${students.length}`" />
+         <StatTile label="Average" :value="formatAverage(stats.average)" />
+       </div>
+
+       <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+         <li
+           v-for="(student, index) in students"
+           :key="student.id"
+           class="flex items-center justify-between px-4 py-2"
+         >
+           <span>
+             {{ student.lastName }}, {{ student.firstName }}
+             <span class="ml-2 text-xs text-slate-400 tabular-nums">
+               {{ student.matriculationNumber }}
+             </span>
+           </span>
+           <GradeBadge :grade="grades[index] ?? null" />
+         </li>
+       </ul>
+
+       <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+         <span v-for="grade in GRADES" :key="grade"
+           >{{ grade }}: {{ stats.distribution[grade] }}×</span
+         >
+       </p>
+     </main>
+   </template>
+   ```
 
    One line in the template shows `noUncheckedIndexedAccess` at work:
 
@@ -211,8 +391,32 @@ flowchart TD
    `undefined`. The expression `?? null` turns "there is no entry" into "not assessed".
 
 8. **Update `GradeBadge`.** Its prop changes from `number | null` to `Grade | null`, and it formats
-   the text with `formatGrade`. The remove button and its emit go away, because there is nothing left
-   to remove.
+   the text with `formatGrade`. The remove button and its emit go away, because there is nothing left to remove:
+
+   <!-- from: tutorial/steps/04-seed-and-types/src/components/GradeBadge.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { formatGrade } from '@/lib/grades'
+   import type { Grade } from '@/types/domain'
+
+   defineProps<{
+     grade: Grade | null
+   }>()
+   </script>
+
+   <template>
+     <span class="badge">{{ formatGrade(grade) }}</span>
+   </template>
+   …
+     display: inline-flex;
+     min-width: 2rem;
+     justify-content: center;
+     border-radius: 0.5rem;
+     padding: 0.25rem 0.5rem;
+     background: #e2e8f0;
+     font-variant-numeric: tabular-nums;
+   }
+   ```
 
 ### Polish
 

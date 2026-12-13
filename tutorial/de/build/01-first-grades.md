@@ -26,6 +26,12 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 01` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 01 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Schreibe den Zustand.** Wir beginnen mit den Daten, weil alles Weitere auf der Seite daraus
    berechnet wird. Lege im Block `<script setup>` von `App.vue` einen `ref` an, der acht Noten enthält:
 
@@ -72,10 +78,40 @@ flowchart TD
    `distribution` beginnen wir mit allen fünf Noten auf null, damit auch eine Note, die niemand bekommen
    hat, im Ergebnis auftaucht.
 
-3. **Zeige die Werte an.** Jetzt, wo es die Werte gibt, kannst du sie darstellen. Das Template braucht
-   eine Überschrift, den Durchschnitt, die Notenliste und die Verteilung. Das vollständige Template
-   findest du im Listing am Ende dieses Kapitels, aber die folgende Zeile verdient einen genaueren
-   Blick:
+3. **Zeige die Werte an.** Jetzt, wo es die Werte gibt, kannst du sie darstellen. Das Template braucht eine Überschrift, den Durchschnitt, die Notenliste und die Verteilung. Schreibe es unter `</script>`:
+
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
+   ```vue
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+
+       <p class="text-lg">
+         Average:
+         <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
+         <span class="text-slate-500">({{ grades.length }} grades)</span>
+       </p>
+
+       <ul class="flex flex-wrap gap-2">
+         <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
+       </ul>
+
+       <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+         {{ grade }}: {{ count }}×
+       </p>
+
+       <button
+         type="button"
+         class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
+         @click="addThree"
+       >
+         Add a 3
+       </button>
+     </main>
+   </template>
+   ```
+
+   Die folgende Zeile verdient einen genaueren Blick:
 
    <!-- example -->
    ```vue
@@ -89,10 +125,22 @@ flowchart TD
    behebt.
 
 4. **Übe den Umgang mit `.value`.** Eine Seite, die sich nie ändert, kann dir Reaktivität nicht zeigen,
-   also gib ihr eine Möglichkeit, sich zu ändern. Füge einen Button mit der Beschriftung *Add a 3* hinzu,
-   dessen Klick-Handler `addThree` `grades.value.push(3)` aufruft. Beim Klicken wächst die Liste, und
-   Durchschnitt und Verteilung aktualisieren sich mit. Dafür hast du keinen Code geschrieben: Vue weiß,
-   dass beide berechneten Werte `grades` lesen, und berechnet sie für dich neu.
+   also gib ihr eine Möglichkeit, sich zu ändern. Das Template oben hat bereits einen Button mit der Beschriftung *Add a 3*. Sein Klick-Handler
+   `addThree` ruft `grades.value.push(3)` auf. Schreibe die Funktion im Script, unter `distribution`:
+
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
+   ```ts
+   function addThree() {
+     grades.value.push(3)
+   }
+   ```
+
+   Beim Klicken wächst die Liste, und
+   Durchschnitt und Verteilung aktualisieren sich mit. Dafür hast du keinen Code geschrieben: Vue weiß, dass beide berechneten Werte `grades` lesen, und berechnet sie für dich neu.
+
+   **Probier's aus:** Ändere `grades.value.push(3)` zu `grades.push(3)`, speichere und klicke den
+   Button. Lies den Fehler in der Browser-Konsole und überlege, warum das Template `grades` sagen
+   darf, das Script aber `grades.value` braucht. Setze danach das `.value` wieder ein.
 
 5. **Füge einen `watch` hinzu.** Manchmal willst du keinen Wert berechnen, sondern etwas *tun*, wenn
    sich ein Wert ändert, zum Beispiel Daten speichern oder eine Meldung protokollieren. Dafür ist `watch`
@@ -125,9 +173,20 @@ flowchart TD
    ```
 
    Wir verwenden `-D`, weil dieses Werkzeug nur für die Entwicklung da ist; deine Nutzenden brauchen es
-   nie. Um das Plugin zu aktivieren, öffne `vite.config.ts`, ergänze
-   `import vueDevTools from 'vite-plugin-vue-devtools'` und erweitere die Pluginliste zu
-   `plugins: [vue(), vueDevTools(), tailwindcss()]`. Starte danach `npm run dev` neu.
+   nie. Um das Plugin zu aktivieren, öffne `vite.config.ts` und ergänze den Import und das Plugin:
+
+   <!-- from: tutorial/steps/01-first-grades/vite.config.ts -->
+   ```ts
+   import vue from '@vitejs/plugin-vue'
+   import { defineConfig } from 'vite'
+   import vueDevTools from 'vite-plugin-vue-devtools'
+
+   // https://vite.dev/config/
+   export default defineConfig({
+     plugins: [vue(), vueDevTools(), tailwindcss()],
+   ```
+
+   Starte danach `npm run dev` neu.
 
    Unten auf der Seite erscheint nun ein kleines Vue-Logo. Klicke es an und wähle im Komponentenbaum
    `App`. Dort siehst du `grades`, `average` und `distribution` mit ihren aktuellen Werten. Klicke deinen
@@ -138,8 +197,7 @@ flowchart TD
 
 ### Feinschliff
 
-Das Listing gestaltet die Seite mit einer Handvoll Tailwind-Klassen. Wir empfehlen, sie selbst zu
-tippen, statt sie einzufügen, denn so bleibt dieses Vokabular hängen.
+Das Template oben gestaltet die Seite mit einer Handvoll Tailwind-Klassen. Wir empfehlen, sie selbst zu tippen, statt sie einzufügen, denn so bleibt dieses Vokabular hängen.
 
 - An `<main>` sorgt `space-y-6` für vertikalen Abstand zwischen allen Kindelementen, sodass du nicht
   jedem einzeln einen Außenabstand geben musst.
