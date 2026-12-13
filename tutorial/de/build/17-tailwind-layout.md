@@ -25,6 +25,12 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 17` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 17 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Verstehe, wie Tailwind 4 konfiguriert wird.** Es wird in CSS konfiguriert, eine `tailwind.config.js`
    gibt es nicht mehr. Die meisten Tutorials im Netz beschreiben Version 3, lies deshalb vor dem Start
    [Styling mit Tailwind](../concepts/12-styling-tailwind.md#tailwind-4-ist-anders-als-alle-tutorials-die-du-findest).
@@ -32,7 +38,81 @@ flowchart TD
 
 2. **Ergänze einen `@theme`-Block in `assets/main.css`.** Alles, was du dort definierst, wird sowohl zu
    einer CSS Custom Property **als auch** zu einem Satz von Utility-Klassen. `--color-grade-1` gibt dir
-   zum Beispiel `bg-grade-1`, `text-grade-1` und weitere.
+   zum Beispiel `bg-grade-1`, `text-grade-1` und weitere. Ersetze den Inhalt von `src/assets/main.css` durch den folgenden. Der Block `@theme` enthält die Tokens; die Farben der Akademien kommen in [Kapitel 18](18-academy-themes.md):
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/assets/main.css -->
+   ```css
+   @import 'tailwindcss';
+
+   /*
+     Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
+     Everything inside @theme becomes CSS custom properties AND utility classes,
+     i.e. --color-grade-1 automatically produces bg-grade-1, text-grade-1, ...
+
+     The names are SEMANTIC: `surface`, `ink`, `line` say what a color is for,
+     not what it looks like. `bg-surface` can be dark in another theme;
+     `bg-gray-100` can't. Chapter 18 builds on exactly that.
+   */
+   @theme {
+     --color-brand-50: oklch(0.97 0.01 250);
+     --color-brand-100: oklch(0.93 0.02 250);
+     --color-brand-500: oklch(0.6 0.1 250);
+     --color-brand-600: oklch(0.52 0.1 250);
+     --color-brand-700: oklch(0.44 0.09 250);
+
+     /* Surfaces and text. */
+     --color-surface: oklch(0.99 0 0);
+     --color-surface-2: oklch(0.97 0.003 250);
+     --color-line: oklch(0.9 0.005 250);
+     --color-ink: oklch(0.25 0.02 250);
+     --color-ink-soft: oklch(0.52 0.02 250);
+
+     /*
+       Link and status colors kept apart from --color-brand-*.
+       Reason: brand-600 has to carry WHITE text (buttons) and at the same time
+       stay readable as a text color on the surface. One value can't do both.
+     */
+     --color-link: oklch(0.5 0.1 250);
+     --color-ok: oklch(0.45 0.13 155);
+     --color-warn: oklch(0.5 0.12 70);
+
+     /* Grade colors: 1 = best to 5 = worst. */
+     --color-grade-1: oklch(0.65 0.16 155);
+     --color-grade-2: oklch(0.72 0.16 130);
+     --color-grade-3: oklch(0.78 0.15 85);
+     --color-grade-4: oklch(0.7 0.16 55);
+     --color-grade-5: oklch(0.62 0.19 25);
+
+     /* Shape and type belong to the identity just as much as color does. */
+     --radius-card: 0.75rem;
+     --font-display: ui-sans-serif, system-ui, sans-serif;
+     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+     --tracking-display: 0em;
+   }
+
+   html {
+     color-scheme: light;
+   }
+
+   body {
+     background-color: var(--color-surface-2);
+     color: var(--color-ink);
+     font-family: var(--font-sans);
+     -webkit-font-smoothing: antialiased;
+   }
+
+   h1,
+   h2 {
+     font-family: var(--font-display);
+     letter-spacing: var(--tracking-display);
+   }
+
+   /* A visible focus ring for keyboard users - don't optimise it away. */
+   :focus-visible {
+     outline: 2px solid var(--color-brand-500);
+     outline-offset: 2px;
+   }
+   ```
 
 3. **Benenne Tokens nach ihrem Zweck, nicht nach ihrer Farbe.** Verwende Namen wie `--color-surface`,
    `--color-ink`, `--color-line` und `--color-link`, nicht `--color-gray-100`. Dieser Unterschied macht
@@ -63,6 +143,302 @@ flowchart TD
    von `--color-brand-600` getrennt bleiben. Die Markenfarbe muss auf Buttons weißen Text tragen, und ein
    Link muss als Text auf heller Fläche lesbar sein. Ein einziger Wert kann nicht in jedem Theme beides.
 
+   Hier sind die Ergebnisse, Datei für Datei, damit du deine eigene Arbeit prüfen kannst. In vielen dieser Ausschnitte steht nichts weiter als die Ersetzungen aus der Tabelle:
+
+   `src/components/base/BaseBadge.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseBadge.vue -->
+   ```ts
+   const TONE_CLASSES: Record<Tone, string> = {
+     neutral: 'bg-ink/10 text-ink-soft',
+     success: 'bg-ok/12 text-ok',
+     warning: 'bg-warn/12 text-warn',
+   }
+   ```
+
+   `src/components/base/BaseButton.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseButton.vue -->
+   ```vue
+   const VARIANT_CLASSES: Record<Variant, string> = {
+     primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700',
+     secondary: 'bg-surface text-ink ring-1 ring-line hover:bg-surface-2',
+     ghost: 'text-ink-soft hover:bg-surface-2',
+   }
+   …
+     <button
+       :type="type"
+       class="inline-flex items-center justify-center gap-2 rounded-card px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+   ```
+
+   `src/components/base/BaseCard.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseCard.vue -->
+   ```vue
+   <template>
+     <section class="rounded-card bg-surface ring-1 ring-line">
+   …
+       <header
+         v-if="title || $slots.header"
+         class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4"
+       >
+         <div>
+           <h2 v-if="title" class="text-base font-semibold">{{ title }}</h2>
+           <p v-if="subtitle" class="mt-0.5 text-sm text-ink-soft">{{ subtitle }}</p>
+         </div>
+   ```
+
+   `src/components/base/BaseDialog.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseDialog.vue -->
+   ```vue
+     <dialog
+       ref="dialog"
+       class="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] rounded-card bg-surface p-0 shadow-xl backdrop:bg-black/60"
+       :aria-label="title"
+       @close="open = false"
+       @click.self="open = false"
+     >
+       <header class="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+         <div class="min-w-0">
+           <h2 class="text-base font-semibold">{{ title }}</h2>
+           <p v-if="description" class="mt-0.5 text-sm text-ink-soft">{{ description }}</p>
+         </div>
+         <button
+           type="button"
+           class="-mr-1 shrink-0 rounded-card px-2 py-1 text-xl leading-none text-ink-soft hover:bg-surface-2"
+   ```
+
+   `src/components/base/BaseInput.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseInput.vue -->
+   ```vue
+         :aria-invalid="Boolean(error)"
+         :aria-describedby="error ? errorId : undefined"
+         class="mt-1 block w-full rounded-card border-0 bg-surface px-3 py-2 text-sm ring-1 placeholder:text-ink-soft focus:ring-2 focus:ring-brand-500 focus:outline-none"
+         :class="error ? 'ring-red-500' : 'ring-line'"
+   ```
+
+   `src/components/base/BaseTable.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/BaseTable.vue -->
+   ```vue
+     <div class="-mx-5 overflow-x-auto px-5">
+       <table class="w-full min-w-lg border-collapse text-left text-sm">
+         <thead class="text-ink-soft">
+           <tr class="border-b border-line">
+             <slot name="head" />
+           </tr>
+         </thead>
+         <tbody class="divide-y divide-line">
+   ```
+
+   `src/components/base/EmptyState.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/base/EmptyState.vue -->
+   ```vue
+   <template>
+     <div class="px-4 py-12 text-center">
+       <p class="text-sm font-medium text-ink">{{ title }}</p>
+       <p v-if="description" class="mx-auto mt-1 max-w-md text-sm text-ink-soft">
+   ```
+
+   `src/components/StatTile.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/StatTile.vue -->
+   ```vue
+   <template>
+     <div class="rounded-card border border-line bg-surface p-4">
+       <p class="text-xs font-medium tracking-wide text-ink-soft uppercase">{{ label }}</p>
+       <p class="mt-1 text-2xl font-semibold tabular-nums">{{ value }}</p>
+       <p v-if="hint" class="mt-1 text-xs text-ink-soft">{{ hint }}</p>
+     </div>
+   ```
+
+   `src/components/GradeInput.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/GradeInput.vue -->
+   ```vue
+         :aria-describedby="describedBy"
+         placeholder="–"
+         class="h-9 w-14 rounded-card border-0 bg-surface text-center text-sm font-semibold text-ink tabular-nums ring-1 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+         :class="invalid ? 'ring-red-500' : 'ring-line'"
+   ```
+
+   `src/views/NotFoundView.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/views/NotFoundView.vue -->
+   ```vue
+     <BaseCard>
+       <EmptyState title="Page not found" description="There is nothing at this address.">
+         <RouterLink :to="{ name: 'home' }" class="text-sm font-medium text-link hover:underline">
+   ```
+
+   `src/views/LoginView.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/views/LoginView.vue -->
+   ```vue
+       <!--
+         Real radio buttons instead of four <button>s: grouping, arrow-key
+         navigation and focus behaviour come from the browser this way. Only the
+         <label> is visible; the input sits next to it as sr-only.
+       -->
+       <fieldset>
+         <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
+   …
+             v-for="academy in academies.all()"
+             :key="academy.id"
+             class="flex cursor-pointer flex-col rounded-card bg-surface p-4"
+             :class="
+               selectedAcademyId === academy.id
+                 ? 'ring-2 ring-link'
+                 : 'ring-1 ring-line hover:bg-surface-2'
+   …
+             />
+             <span class="font-medium">{{ academy.name }}</span>
+             <span class="mt-0.5 text-xs text-ink-soft italic">“{{ academy.motto }}”</span>
+           </label>
+   …
+           </form>
+
+           <div class="mt-4 border-t border-line pt-4">
+   …
+         </BaseCard>
+
+         <p class="mt-6 text-center text-xs text-ink-soft">
+           All assessments live in this browser only.
+           <button type="button" class="underline hover:text-ink" @click="resetData">
+   …
+         description="Picking one fills in username and password. Both are the last name, lowercased."
+       >
+         <ul class="divide-y divide-line">
+           <li v-for="entry in accounts" :key="entry.id">
+             <button
+               type="button"
+               class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-link"
+   …
+                 }}
+               </span>
+               <code class="shrink-0 font-mono text-xs text-ink-soft">{{ entry.login }}</code>
+             </button>
+   ```
+
+   `src/views/lecturer/SubjectListView.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/views/lecturer/SubjectListView.vue -->
+   ```vue
+   import { useGradesStore } from '@/stores/grades'
+   import { average, formatAverage } from '@/lib/grades'
+   import AcademyBanner from '@/components/AcademyBanner.vue'
+   …
+   <template>
+     <div v-if="academy" class="space-y-6">
+       <AcademyBanner :academy="academy" />
+   …
+           </template>
+
+           <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-surface-2">
+             <td class="py-3 pr-4">
+               <div class="font-medium">{{ row.subject.name }}</div>
+               <div class="text-xs text-ink-soft">
+                 {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+               </div>
+             </td>
+             <td class="py-3 pr-4 text-ink-soft tabular-nums">{{ row.subject.semester }}</td>
+   …
+               <RouterLink
+                 :to="{ name: 'lecturer-grade-entry', params: { subjectId: row.subject.id } }"
+                 class="font-medium text-link hover:underline"
+   ```
+
+   `src/views/lecturer/GradeEntryView.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/views/lecturer/GradeEntryView.vue -->
+   ```vue
+         <RouterLink
+           :to="{ name: 'lecturer-subjects' }"
+           class="text-sm font-medium text-link hover:underline"
+   …
+     <div v-else class="space-y-6">
+       <div>
+         <RouterLink :to="{ name: 'lecturer-subjects' }" class="text-sm text-ink-soft hover:underline">
+           ← All {{ academy?.subjectLabel ?? 'subject' }}s
+         </RouterLink>
+         <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
+         <p class="text-sm text-ink-soft">
+   …
+         </template>
+
+         <p v-if="isDirty" class="mb-4 rounded-card bg-warn/12 px-3 py-2 text-sm text-warn">
+           Unsaved changes.
+         </p>
+         <p v-else-if="savedAt" class="mb-4 rounded-card bg-ok/12 px-3 py-2 text-sm text-ok">
+   …
+           <tr v-for="student in roster" :key="student.id">
+             <td class="py-2 pr-4">{{ student.lastName }}, {{ student.firstName }}</td>
+             <td class="py-2 pr-4 text-ink-soft tabular-nums">{{ student.matriculationNumber }}</td>
+   ```
+
+   `src/views/student/DashboardView.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/views/student/DashboardView.vue -->
+   ```vue
+   import { useGradeStats } from '@/composables/useGradeStats'
+   import { formatAverage, gradeLabel } from '@/lib/grades'
+   import AcademyBanner from '@/components/AcademyBanner.vue'
+   …
+   <template>
+     <div class="space-y-6">
+       <AcademyBanner
+         v-if="currentUser && academy"
+         :academy="academy"
+         :title="`Hello ${currentUser.firstName}`"
+         :subtitle="`${academy.studentLabel} · ${academy.name}`"
+       />
+   …
+           </template>
+
+           <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-surface-2">
+             <td class="py-3 pr-4">
+               <div class="font-medium">{{ row.subject.name }}</div>
+               <div class="text-xs text-ink-soft">
+                 {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+               </div>
+             </td>
+             <td class="py-3 pr-4 text-ink-soft tabular-nums">{{ row.subject.semester }}</td>
+             <td class="py-3 pr-4"><GradeBadge :grade="row.grade" /></td>
+             <td class="py-3 pr-4 text-ink-soft">
+   …
+               <RouterLink
+                 :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
+                 class="font-medium text-link hover:underline"
+   ```
+
+   `src/views/student/SubjectMirrorView.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/views/student/SubjectMirrorView.vue -->
+   ```vue
+         <RouterLink
+           :to="{ name: 'student-dashboard' }"
+           class="text-sm font-medium text-link hover:underline"
+   …
+     <div v-else class="space-y-6">
+       <div>
+         <RouterLink :to="{ name: 'student-dashboard' }" class="text-sm text-ink-soft hover:underline">
+           ← My assessments
+         </RouterLink>
+         <h2 class="mt-1 text-2xl font-semibold">{{ subject.name }}</h2>
+         <p class="text-sm text-ink-soft">
+   …
+
+       <div class="grid gap-4 sm:grid-cols-4">
+         <div class="rounded-card bg-surface p-4 ring-1 ring-line">
+           <p class="text-xs font-medium tracking-wide text-ink-soft uppercase">My assessment</p>
+           <div class="mt-2 flex items-center gap-3">
+             <GradeBadge :grade="ownGrade" highlight />
+             <span class="text-sm text-ink-soft">
+   ```
+
 4. **Definiere Farben für die Noten,** `--color-grade-1` bis `--color-grade-5`. `GradeBadge` und das
    Diagramm brauchen dann eine Tabelle, in der jede Klasse vollständig ausgeschrieben ist:
 
@@ -76,7 +452,79 @@ flowchart TD
    nie im fertigen Stylesheet.
 
    `GradeBadge` verliert nun den Block `<style scoped>` aus Kapitel 02, weil Notenfarbe, Größe und der Ring
-   zum Hervorheben (`ring-2 ring-brand-600 ring-offset-2`) jetzt alle Utility-Klassen sind.
+   zum Hervorheben (`ring-2 ring-brand-600 ring-offset-2`) jetzt alle Utility-Klassen sind:
+
+   `src/components/GradeBadge.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/GradeBadge.vue -->
+   ```vue
+   }>()
+
+   // Tailwind can't find class names assembled at runtime (`bg-grade-${grade}`
+   // would simply not be in the finished CSS). Hence a written-out mapping.
+   const GRADE_CLASSES: Record<Grade, string> = {
+     1: 'bg-grade-1 text-white',
+     2: 'bg-grade-2 text-white',
+     3: 'bg-grade-3 text-ink',
+     4: 'bg-grade-4 text-white',
+     5: 'bg-grade-5 text-white',
+   }
+
+   const classes = computed(() =>
+     grade === null ? 'bg-surface-2 text-ink-soft' : GRADE_CLASSES[grade],
+   )
+
+   const title = computed(() => (grade === null ? 'Not assessed yet' : gradeLabel(grade)))
+   </script>
+
+   <template>
+     <!-- The scoped CSS from chapter 02 is gone: the tokens do the job now. -->
+     <span
+       class="inline-flex h-8 w-8 items-center justify-center rounded-card text-sm font-semibold tabular-nums"
+       :class="[classes, highlight && 'ring-2 ring-brand-600 ring-offset-2 ring-offset-surface']"
+       :title="title"
+     >
+       {{ formatGrade(grade) }}
+     </span>
+   </template>
+   ```
+
+   `src/components/GradeDistributionChart.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/GradeDistributionChart.vue -->
+   ```vue
+   }>()
+
+   // Tailwind can't find class names assembled at runtime (`bg-grade-${grade}`
+   // would simply not be in the finished CSS). Hence a written-out mapping.
+   const BAR_CLASSES: Record<Grade, string> = {
+     1: 'bg-grade-1',
+     2: 'bg-grade-2',
+     3: 'bg-grade-3',
+     4: 'bg-grade-4',
+     5: 'bg-grade-5',
+   }
+   …
+       <div class="flex items-end gap-2 sm:gap-4">
+         <div v-for="bar in bars" :key="bar.grade" class="flex flex-1 flex-col items-center gap-2">
+           <span class="text-xs font-medium text-ink-soft tabular-nums">{{ bar.count }}</span>
+   …
+                 BAR_CLASSES[bar.grade],
+                 bar.count === 0 && 'opacity-25',
+                 bar.isOwn && 'ring-2 ring-ink',
+   …
+           <span
+             class="text-sm font-semibold tabular-nums"
+             :class="bar.isOwn ? 'text-link' : 'text-ink-soft'"
+           >
+             {{ bar.grade }}
+           </span>
+           <span class="text-xs text-ink-soft tabular-nums">{{ bar.share }} %</span>
+         </div>
+       </div>
+
+       <p v-if="ownGrade !== null" class="mt-4 text-xs text-ink-soft">
+   ```
 
 5. **Baue das Layout mit den drei Werkzeugen, die reichen:** einem zentrierten Container
    (`mx-auto max-w-5xl px-4`), `grid` für Reihen von Kacheln und `flex` für Zeilen. Entwirf zuerst für den
@@ -85,8 +533,75 @@ flowchart TD
 6. **Lege `components/AcademyBanner.vue` an,** ein Band in `bg-brand-600` mit Name und Motto der Akademie,
    die sich über die optionalen Props `title` und `subtitle` überschreiben lassen. Es ersetzt die schlichten
    Überschriften in der Fächerliste und im Dashboard, wo der Titel ein Gruß wie `Hello …` ist. `AppNav`
-   bekommt denselben Container `max-w-5xl` wie `<main>`, `flex-wrap` für schmale Bildschirme und mit
-   `bg-surface/85 backdrop-blur` einen durchscheinenden Hintergrund.
+   bekommt denselben Container `max-w-5xl` wie `<main>`, `flex-wrap` für schmale Bildschirme und mit `bg-surface/85 backdrop-blur` einen durchscheinenden Hintergrund. Zuerst das Banner:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/AcademyBanner.vue -->
+   ```vue
+   <script setup lang="ts">
+   import type { Academy } from '@/types/domain'
+
+   /**
+    * The academy's header band: name and motto, or a title and subtitle of
+    * your own. Chapter 18 adds a crest and a background image.
+    */
+   const { academy, title, subtitle } = defineProps<{
+     academy: Academy
+     title?: string
+     subtitle?: string
+   }>()
+   </script>
+
+   <template>
+     <div class="rounded-card bg-brand-600 px-5 py-6 sm:px-7">
+       <h1 class="truncate text-xl font-semibold text-white sm:text-2xl">
+         {{ title ?? academy.name }}
+       </h1>
+       <p class="mt-0.5 truncate text-sm text-white/80 italic">
+         {{ subtitle ?? `“${academy.motto}”` }}
+       </p>
+     </div>
+   </template>
+   ```
+
+   Dann die Navigation und der Rahmen:
+
+   `src/components/AppNav.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/components/AppNav.vue -->
+   ```vue
+   <template>
+     <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
+     <header class="border-b border-line bg-surface/85 backdrop-blur">
+       <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+         <RouterLink :to="{ name: 'home' }" class="text-sm font-semibold tracking-tight">
+           {{ academy?.shortName ?? 'Galactic Gradebook' }}
+         </RouterLink>
+   …
+           <RouterLink
+             :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
+             class="rounded-card px-3 py-1.5 text-ink-soft hover:bg-surface-2"
+             active-class="bg-surface-2 font-medium text-ink"
+   …
+
+         <div v-if="currentUser" class="ml-auto flex items-center gap-3">
+           <!-- `hidden sm:inline`: on a phone the greeting gives way to the button. -->
+           <span class="hidden text-sm text-ink-soft sm:inline">
+             Hello {{ currentUser.firstName }}
+           </span>
+   ```
+
+   `src/App.vue`:
+
+   <!-- from: tutorial/steps/17-tailwind-layout/src/App.vue -->
+   ```vue
+   <template>
+     <div class="min-h-dvh">
+       <AppNav />
+       <!-- Mobile first: px-4 on a phone, the max width only bites on wide screens. -->
+       <main class="mx-auto max-w-5xl px-4 py-8">
+   ```
+
+   **Probier's aus:** Ändere in `main.css` den Wert von `--color-brand-600` auf eine andere Farbe, zum Beispiel `oklch(55% 0.2 150)`. Buttons, Links und das Banner ändern sich sofort, in jeder Datei. Das ist der Gewinn der Tokens.
 
 7. **Denke beim Arbeiten an Barrierefreiheit.** Behalte einen sichtbaren Fokusrahmen und schreibe nie
    einfach `outline: none`, strebe einen Kontrast von mindestens 4,5:1 an und drücke einen Zustand nie
