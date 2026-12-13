@@ -191,55 +191,55 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/09-router-guards
 ```
 
-**5 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
+**5 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-     components/
-🟢     AppNav.vue  neu
-       GradeBadge.vue
-       StatTile.vue
-     data/
-       lecturers.ts
-       seed.ts
-       students.ts
-       subjects.ts
-     lib/
-       grades.ts
-       strings.ts
-     router/
-🟡     index.ts  geändert
-     stores/
-       auth.ts
-     types/
-       domain.ts
-     views/
-       lecturer/
-         GradeEntryView.vue
-         SubjectListView.vue
-🟡     LoginView.vue  geändert
-🟢     NotFoundView.vue  neu
-🟡   App.vue  geändert
-     main.ts
-   .editorconfig
-   .gitattributes
-   .gitignore
-   .oxlintrc.json
-   .prettierrc.json
-   eslint.config.ts
-   index.html
-   package-lock.json  (generiert)
-   package.json
-   tsconfig.app.json
-   tsconfig.json
-   tsconfig.node.json
-   vite.config.ts
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    AppNav.vue .........      ★ neu
+    GradeBadge.vue
+    StatTile.vue
+  data/
+    lecturers.ts
+    seed.ts
+    students.ts
+    subjects.ts
+  lib/
+    grades.ts
+    strings.ts
+  router/
+    index.ts ........... ✎ geändert
+  stores/
+    auth.ts
+  types/
+    domain.ts
+  views/
+    lecturer/
+      GradeEntryView.vue
+      SubjectListView.vue
+    LoginView.vue ...... ✎ geändert
+    NotFoundView.vue ...      ★ neu
+  App.vue .............. ✎ geändert
+  main.ts
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json  (generiert)
+package.json
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

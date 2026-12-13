@@ -287,42 +287,42 @@ Or in the terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/04-seed-and-types
 ```
 
-**9 new or changed, 0 deleted** (🟢 new, 🟡 changed, 🔴 deleted):
+**9 new or changed, 0 deleted** (★ new, ✎ changed):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-     components/
-🟡     GradeBadge.vue  changed
-       StatTile.vue
-🟢   data/  new
-🟢     seed.ts  new
-🟢     students.ts  new
-🟢     subjects.ts  new
-🟢   lib/  new
-🟢     grades.ts  new
-🟢   types/  new
-🟢     domain.ts  new
-🟡   App.vue  changed
-     main.ts
-   .editorconfig
-   .gitattributes
-   .gitignore
-   .oxlintrc.json
-   .prettierrc.json
-   eslint.config.ts
-   index.html
-   package-lock.json  (generated)
-   package.json
-🟡 tsconfig.app.json  changed
-   tsconfig.json
-   tsconfig.node.json
-🟡 vite.config.ts  changed
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue ... ✎ changed
+    StatTile.vue
+  data/
+    seed.ts ..........     ★ new
+    students.ts ......     ★ new
+    subjects.ts ......     ★ new
+  lib/
+    grades.ts ........     ★ new
+  types/
+    domain.ts ........     ★ new
+  App.vue ............ ✎ changed
+  main.ts
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json  (generated)
+package.json
+tsconfig.app.json .... ✎ changed
+tsconfig.json
+tsconfig.node.json
+vite.config.ts ....... ✎ changed
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.

@@ -228,57 +228,58 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/08-auth-store
 ```
 
-**11 neu oder geändert, 1 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
+**11 neu oder geändert, 1 gelöscht** (★ neu, ✎ geändert):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-     components/
-       GradeBadge.vue
-       StatTile.vue
-     data/
-🟢     lecturers.ts  neu
-🟡     seed.ts  geändert
-🟡     students.ts  geändert
-       subjects.ts
-     lib/
-       grades.ts
-🟢     strings.ts  neu
-     router/
-       index.ts
-🟢   stores/  neu
-🟢     auth.ts  neu
-     types/
-🟡     domain.ts  geändert
-     views/
-       lecturer/
-         GradeEntryView.vue
-         SubjectListView.vue
-🟡     LoginView.vue  geändert
-🟡   App.vue  geändert
-🟡   main.ts  geändert
-🔴   session.ts  gelöscht
-   .editorconfig
-   .gitattributes
-   .gitignore
-   .oxlintrc.json
-   .prettierrc.json
-   eslint.config.ts
-   index.html
-🟡 package-lock.json  geändert  (generiert)
-🟡 package.json  geändert
-   tsconfig.app.json
-   tsconfig.json
-   tsconfig.node.json
-   vite.config.ts
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue
+    StatTile.vue
+  data/
+    lecturers.ts ....      ★ neu
+    seed.ts ......... ✎ geändert
+    students.ts ..... ✎ geändert
+    subjects.ts
+  lib/
+    grades.ts
+    strings.ts ......      ★ neu
+  router/
+    index.ts
+  stores/
+    auth.ts .........      ★ neu
+  types/
+    domain.ts ....... ✎ geändert
+  views/
+    lecturer/
+      GradeEntryView.vue
+      SubjectListView.vue
+    LoginView.vue ... ✎ geändert
+  App.vue ........... ✎ geändert
+  main.ts ........... ✎ geändert
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json ... ✎ geändert  (generiert)
+package.json ........ ✎ geändert
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.
+
+**Gelöscht:** `src/session.ts`
 
 <details><summary><code>src/data/lecturers.ts</code> — neu</summary>
 

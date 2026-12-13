@@ -35,8 +35,8 @@ const STRINGS = {
     legend:
       'In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.',
     summary: (changed, deleted) =>
-      `**${changed} new or changed, ${deleted} deleted** (🟢 new, 🟡 changed, 🔴 deleted):`,
-    deleted: 'deleted',
+      `**${changed} new or changed, ${deleted} deleted** (★ new, ✎ changed):`,
+    deleted: 'Deleted',
     new: 'new',
     changed: 'changed',
     generated: 'generated',
@@ -53,8 +53,8 @@ const STRINGS = {
     legend:
       'In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.',
     summary: (changed, deleted) =>
-      `**${changed} neu oder geändert, ${deleted} gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):`,
-    deleted: 'gelöscht',
+      `**${changed} neu oder geändert, ${deleted} gelöscht** (★ neu, ✎ geändert):`,
+    deleted: 'Gelöscht',
     new: 'neu',
     changed: 'geändert',
     generated: 'generiert',
@@ -168,45 +168,44 @@ function langFor(file) {
   return FENCE_LANG_BY_NAME[basename(file)] ?? FENCE_LANG[extname(file)] ?? 'text'
 }
 
-// Markdown cannot colour text, but a coloured square in front of the line reads
-// the same everywhere: green = new, yellow = changed, red = deleted.
-const DOT = { new: '🟢', changed: '🟡', deleted: '🔴' }
-
-/** Every folder on the way to the given files. */
-function dirsOf(files) {
-  const dirs = new Set()
-  for (const file of files) {
-    const parts = file.split('/')
-    for (let depth = 1; depth < parts.length; depth++) dirs.add(parts.slice(0, depth).join('/'))
-  }
-  return dirs
-}
-
 /**
- * `status` maps files and folders to 'new' | 'changed' | 'deleted'. Deleted
- * files are part of `files`, so they show up in the tree, too.
+ * The file tree. Marks (★ new, ✎ changed, notes like "generated") stand in a
+ * column on the right, joined to the name by a line of dots:
+ *
+ *   App.vue ....... ✎ changed
  */
 function tree(files, status, s) {
-  const lines = []
+  const rows = []
   const seenDirs = new Set()
-  const dot = (path) => (DOT[status.get(path)] ? `${DOT[status.get(path)]} ` : '   ')
-  const label = (path) => (status.has(path) ? `  ${s[status.get(path)]}` : '')
   for (const file of files) {
     const parts = file.split('/')
     for (let depth = 0; depth < parts.length - 1; depth++) {
       const dir = parts.slice(0, depth + 1).join('/')
       if (seenDirs.has(dir)) continue
       seenDirs.add(dir)
-      lines.push(`${dot(dir)}${'  '.repeat(depth)}${parts[depth]}/${label(dir)}`)
+      rows.push({ left: `${'  '.repeat(depth)}${parts[depth]}/`, right: '', note: '' })
     }
+    const mark = { new: `★ ${s.new}`, changed: `✎ ${s.changed}` }[status.get(file)] ?? ''
     const note = GENERATED.has(basename(file))
-      ? `  (${s.generated})`
+      ? `(${s.generated})`
       : isBinary(file)
-        ? `  (${s.binary})`
+        ? `(${s.binary})`
         : ''
-    lines.push(`${dot(file)}${'  '.repeat(parts.length - 1)}${parts.at(-1)}${label(file)}${note}`)
+    rows.push({ left: `${'  '.repeat(parts.length - 1)}${parts.at(-1)}`, right: mark, note })
   }
-  return lines.join('\n')
+
+  const annotated = rows.filter((row) => row.right !== '')
+  const leftWidth = Math.max(0, ...annotated.map((row) => row.left.length))
+  const rightWidth = Math.max(0, ...annotated.map((row) => row.right.length))
+  return rows
+    .map(({ left, right, note }) => {
+      // The note ("generated", "binary") hangs behind the aligned mark.
+      const tail = note ? `  ${note}` : ''
+      return right === ''
+        ? `${left}${tail}`
+        : `${left} ${'.'.repeat(leftWidth - left.length + 3)} ${right.padStart(rightWidth)}${tail}`
+    })
+    .join('\n')
 }
 
 function listing(previousDir, currentDir, pageDir, s) {
@@ -225,17 +224,6 @@ function listing(previousDir, currentDir, pageDir, s) {
     }
   }
   const deleted = prevFiles.filter((file) => !currSet.has(file))
-
-  // The tree also shows folders (new or deleted) and the deleted files.
-  const treeStatus = new Map(status)
-  for (const file of deleted) treeStatus.set(file, 'deleted')
-  const prevDirs = dirsOf(prevFiles)
-  const currDirs = dirsOf(currFiles)
-  if (previousDir !== null) {
-    for (const dir of currDirs) if (!prevDirs.has(dir)) treeStatus.set(dir, 'new')
-    for (const dir of prevDirs) if (!currDirs.has(dir)) treeStatus.set(dir, 'deleted')
-  }
-  const treeFiles = [...currFiles, ...deleted].sort(comparePaths)
 
   const out = [START, '']
   out.push(
@@ -261,11 +249,15 @@ function listing(previousDir, currentDir, pageDir, s) {
       : s.summary(changedCount, deleted.length),
     '',
     '```text',
-    tree(treeFiles, treeStatus, s),
+    tree(currFiles, status, s),
     '```',
     '',
   )
   if ([...status.values()].includes('changed')) out.push(s.legend, '')
+
+  if (deleted.length > 0) {
+    out.push(`**${s.deleted}:** ${deleted.map((file) => `\`${file}\``).join(', ')}`, '')
+  }
 
   for (const file of currFiles) {
     const state = status.get(file)

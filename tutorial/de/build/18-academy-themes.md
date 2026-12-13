@@ -193,88 +193,88 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/18-academy-themes
 ```
 
-**16 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
+**16 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-🟢   backgrounds/  neu
-🟢     empire.jpg  neu  (binär)
-🟢     jedi.jpg  neu  (binär)
-🟢     rebels.jpg  neu  (binär)
-🟢     sith.jpg  neu  (binär)
-     favicon.svg
-   src/
-     assets/
-🟡     main.css  geändert
-     components/
-       base/
-         BaseBadge.vue
-         BaseButton.vue
-         BaseCard.vue
-         BaseDialog.vue
-         BaseInput.vue
-         BaseTable.vue
-         EmptyState.vue
-🟢     emblems/  neu
-🟢       EmpireEmblem.vue  neu
-🟢       JediEmblem.vue  neu
-🟢       RebelEmblem.vue  neu
-🟢       SithEmblem.vue  neu
-🟡     AcademyBanner.vue  geändert
-🟢     AcademyEmblem.vue  neu
-🟡     AppNav.vue  geändert
-       GradeBadge.vue
-       GradeDistributionChart.vue
-       GradeInput.vue
-       StatTile.vue
-     composables/
-🟢     useAcademyTheme.ts  neu
-       useGradeStats.ts
-       useLocalStorage.ts
-       useRandomGrades.ts
-     data/
-       academies.ts
-       lecturers.ts
-       seed.ts
-       students.ts
-       subjects.ts
-     lib/
-       collection.ts
-       grades.ts
-       strings.ts
-     router/
-       index.ts
-     stores/
-       auth.ts
-       grades.ts
-     types/
-       domain.ts
-     views/
-       lecturer/
-         GradeEntryView.vue
-         SubjectListView.vue
-       student/
-         DashboardView.vue
-         SubjectMirrorView.vue
-🟡     LoginView.vue  geändert
-       NotFoundView.vue
-🟡   App.vue  geändert
-     main.ts
-   .editorconfig
-   .gitattributes
-   .gitignore
-   .oxlintrc.json
-   .prettierrc.json
-   eslint.config.ts
-🟡 index.html  geändert
-   package-lock.json  (generiert)
-   package.json
-   tsconfig.app.json
-   tsconfig.json
-   tsconfig.node.json
-   vite.config.ts
+.vscode/
+  extensions.json
+public/
+  backgrounds/
+    empire.jpg ...........      ★ neu  (binär)
+    jedi.jpg .............      ★ neu  (binär)
+    rebels.jpg ...........      ★ neu  (binär)
+    sith.jpg .............      ★ neu  (binär)
+  favicon.svg
+src/
+  assets/
+    main.css ............. ✎ geändert
+  components/
+    base/
+      BaseBadge.vue
+      BaseButton.vue
+      BaseCard.vue
+      BaseDialog.vue
+      BaseInput.vue
+      BaseTable.vue
+      EmptyState.vue
+    emblems/
+      EmpireEmblem.vue ...      ★ neu
+      JediEmblem.vue .....      ★ neu
+      RebelEmblem.vue ....      ★ neu
+      SithEmblem.vue .....      ★ neu
+    AcademyBanner.vue .... ✎ geändert
+    AcademyEmblem.vue ....      ★ neu
+    AppNav.vue ........... ✎ geändert
+    GradeBadge.vue
+    GradeDistributionChart.vue
+    GradeInput.vue
+    StatTile.vue
+  composables/
+    useAcademyTheme.ts ...      ★ neu
+    useGradeStats.ts
+    useLocalStorage.ts
+    useRandomGrades.ts
+  data/
+    academies.ts
+    lecturers.ts
+    seed.ts
+    students.ts
+    subjects.ts
+  lib/
+    collection.ts
+    grades.ts
+    strings.ts
+  router/
+    index.ts
+  stores/
+    auth.ts
+    grades.ts
+  types/
+    domain.ts
+  views/
+    lecturer/
+      GradeEntryView.vue
+      SubjectListView.vue
+    student/
+      DashboardView.vue
+      SubjectMirrorView.vue
+    LoginView.vue ........ ✎ geändert
+    NotFoundView.vue
+  App.vue ................ ✎ geändert
+  main.ts
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html ............... ✎ geändert
+package-lock.json  (generiert)
+package.json
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

@@ -197,48 +197,48 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/06-router-two-views
 ```
 
-**7 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
+**7 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-     components/
-       GradeBadge.vue
-       StatTile.vue
-     data/
-       seed.ts
-       students.ts
-       subjects.ts
-     lib/
-       grades.ts
-🟢   router/  neu
-🟢     index.ts  neu
-     types/
-       domain.ts
-🟢   views/  neu
-🟢     lecturer/  neu
-🟢       GradeEntryView.vue  neu
-🟢       SubjectListView.vue  neu
-🟡   App.vue  geändert
-🟡   main.ts  geändert
-   .editorconfig
-   .gitattributes
-   .gitignore
-   .oxlintrc.json
-   .prettierrc.json
-   eslint.config.ts
-   index.html
-🟡 package-lock.json  geändert  (generiert)
-🟡 package.json  geändert
-   tsconfig.app.json
-   tsconfig.json
-   tsconfig.node.json
-   vite.config.ts
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue
+    StatTile.vue
+  data/
+    seed.ts
+    students.ts
+    subjects.ts
+  lib/
+    grades.ts
+  router/
+    index.ts ................      ★ neu
+  types/
+    domain.ts
+  views/
+    lecturer/
+      GradeEntryView.vue ....      ★ neu
+      SubjectListView.vue ...      ★ neu
+  App.vue ................... ✎ geändert
+  main.ts ................... ✎ geändert
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json ........... ✎ geändert  (generiert)
+package.json ................ ✎ geändert
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

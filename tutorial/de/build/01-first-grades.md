@@ -221,26 +221,26 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/01-first-grades
 ```
 
-**4 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
+**4 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-🟡   App.vue  geändert
-     main.ts
-   .gitignore
-   index.html
-🟡 package-lock.json  geändert  (generiert)
-🟡 package.json  geändert
-   tsconfig.app.json
-   tsconfig.json
-   tsconfig.node.json
-🟡 vite.config.ts  geändert
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  App.vue ........... ✎ geändert
+  main.ts
+.gitignore
+index.html
+package-lock.json ... ✎ geändert  (generiert)
+package.json ........ ✎ geändert
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts ...... ✎ geändert
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

@@ -160,50 +160,50 @@ Or in the terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
 ```
 
-**4 new or changed, 0 deleted** (🟢 new, 🟡 changed, 🔴 deleted):
+**4 new or changed, 0 deleted** (★ new, ✎ changed):
 
 ```text
-   .vscode/
-     extensions.json
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-     components/
-       GradeBadge.vue
-       StatTile.vue
-     data/
-       seed.ts
-       students.ts
-       subjects.ts
-     lib/
-       grades.ts
-     router/
-🟡     index.ts  changed
-     types/
-       domain.ts
-     views/
-       lecturer/
-         GradeEntryView.vue
-         SubjectListView.vue
-🟢     LoginView.vue  new
-🟡   App.vue  changed
-     main.ts
-🟢   session.ts  new
-   .editorconfig
-   .gitattributes
-   .gitignore
-   .oxlintrc.json
-   .prettierrc.json
-   eslint.config.ts
-   index.html
-   package-lock.json  (generated)
-   package.json
-   tsconfig.app.json
-   tsconfig.json
-   tsconfig.node.json
-   vite.config.ts
+.vscode/
+  extensions.json
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue
+    StatTile.vue
+  data/
+    seed.ts
+    students.ts
+    subjects.ts
+  lib/
+    grades.ts
+  router/
+    index.ts ........ ✎ changed
+  types/
+    domain.ts
+  views/
+    lecturer/
+      GradeEntryView.vue
+      SubjectListView.vue
+    LoginView.vue ...     ★ new
+  App.vue ........... ✎ changed
+  main.ts
+  session.ts ........     ★ new
+.editorconfig
+.gitattributes
+.gitignore
+.oxlintrc.json
+.prettierrc.json
+eslint.config.ts
+index.html
+package-lock.json  (generated)
+package.json
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.

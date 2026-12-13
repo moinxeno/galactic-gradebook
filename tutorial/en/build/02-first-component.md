@@ -212,34 +212,34 @@ Or in the terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/02-first-component
 ```
 
-**13 new or changed, 0 deleted** (🟢 new, 🟡 changed, 🔴 deleted):
+**13 new or changed, 0 deleted** (★ new, ✎ changed):
 
 ```text
-   .vscode/
-🟡   extensions.json  changed
-   public/
-     favicon.svg
-   src/
-     assets/
-       main.css
-🟢   components/  new
-🟢     GradeBadge.vue  new
-🟢     StatTile.vue  new
-🟡   App.vue  changed
-     main.ts
-🟢 .editorconfig  new
-🟢 .gitattributes  new
-🟡 .gitignore  changed
-🟢 .oxlintrc.json  new
-🟢 .prettierrc.json  new
-🟢 eslint.config.ts  new
-   index.html
-🟡 package-lock.json  changed  (generated)
-🟡 package.json  changed
-   tsconfig.app.json
-   tsconfig.json
-🟡 tsconfig.node.json  changed
-   vite.config.ts
+.vscode/
+  extensions.json .... ✎ changed
+public/
+  favicon.svg
+src/
+  assets/
+    main.css
+  components/
+    GradeBadge.vue ...     ★ new
+    StatTile.vue .....     ★ new
+  App.vue ............ ✎ changed
+  main.ts
+.editorconfig ........     ★ new
+.gitattributes .......     ★ new
+.gitignore ........... ✎ changed
+.oxlintrc.json .......     ★ new
+.prettierrc.json .....     ★ new
+eslint.config.ts .....     ★ new
+index.html
+package-lock.json .... ✎ changed  (generated)
+package.json ......... ✎ changed
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json ... ✎ changed
+vite.config.ts
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
