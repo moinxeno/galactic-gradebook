@@ -26,6 +26,12 @@ flowchart TD
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 07` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 07 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **Create `src/session.ts`.** The app needs to remember whether someone is signed in, and more than
    one component needs to know it. For now, a single `ref` outside any component does the job:
 
@@ -46,8 +52,7 @@ flowchart TD
    [chapter 18](18-academy-themes.md).
 
 2. **Create `src/views/LoginView.vue`** with a real `<form>`, two `<input>` fields and a submit
-   button. The following shows the script and the bare structure; the complete file with its classes
-   is in the listing:
+   button. Write the script first, then the template:
 
    <!-- from: tutorial/steps/07-login-mock/src/views/LoginView.vue -->
    ```vue
@@ -68,11 +73,39 @@ flowchart TD
    </script>
 
    <template>
-     <form @submit.prevent="handleSubmit">
-       <label>Username <input v-model="username" autocomplete="username" /></label>
-       <label>Password <input v-model="password" type="password" autocomplete="current-password" /></label>
-       <button type="submit">Sign in</button>
-     </form>
+     <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+       <h2 class="text-xl font-semibold">Sign in</h2>
+
+       <!--
+         A real <form> with @submit.prevent instead of a button with @click: only
+         then does Enter in a field work, and password managers recognise it.
+       -->
+       <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+         <label class="block text-sm font-medium">
+           Username
+           <input
+             v-model="username"
+             autocomplete="username"
+             class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+           />
+         </label>
+         <label class="block text-sm font-medium">
+           Password
+           <input
+             v-model="password"
+             type="password"
+             autocomplete="current-password"
+             class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+           />
+         </label>
+         <button
+           type="submit"
+           class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+         >
+           Sign in
+         </button>
+       </form>
+     </div>
    </template>
    ```
 
@@ -81,18 +114,64 @@ flowchart TD
    field is which.
 
 3. **Add the `/login` route,** and change the redirect for `/` so that it points there instead of to
-   the subject list. A visitor now starts at the sign-in screen.
+   the subject list. A visitor now starts at the sign-in screen. In `src/router/index.ts`:
+
+   <!-- from: tutorial/steps/07-login-mock/src/router/index.ts -->
+   ```ts
+     routes: [
+       {
+         path: '/login',
+         name: 'login',
+         component: () => import('@/views/LoginView.vue'),
+       },
+       {
+         path: '/',
+         redirect: { name: 'login' },
+       },
+   ```
 
 4. **Add a sign-out button** next to the heading in `App.vue`, and show it only while someone is
    signed in with `v-if="isAuthenticated"`. When it is clicked, set `isAuthenticated.value = false`
    and call `router.push({ name: 'login' })`. Notice that this is the same `isAuthenticated` that
-   `LoginView` imports. The two files share one value, which is the whole point of declaring it in a
-   module of its own.
+   `LoginView` imports. The two files share one value, which is the whole point of declaring it in a module of its own. `App.vue` now looks like this:
+
+   <!-- from: tutorial/steps/07-login-mock/src/App.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { RouterView, useRouter } from 'vue-router'
+   import { isAuthenticated } from '@/session'
+
+   const router = useRouter()
+
+   function signOut() {
+     isAuthenticated.value = false
+     router.push({ name: 'login' })
+   }
+   </script>
+
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <div class="flex items-center justify-between">
+         <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+         <button
+           v-if="isAuthenticated"
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+           @click="signOut"
+         >
+           Sign out
+         </button>
+       </div>
+   ```
 
 5. **Click through the whole flow** until it feels right: sign in, look at the list, open a subject,
    go back, sign out and sign in again. Only when this works smoothly does
    [chapter 08](08-auth-store.md) add the actual check. If something about the flow bothers you, it is
    much easier to change it now than once there is logic attached to it.
+
+   **Try it:** sign in, then reload the page. You are signed out again, because the `ref` lives only in
+   the memory of the running page. Make a note of it: [chapter 12](12-localstorage-composable.md)
+   deals with this.
 
 ### Polish
 
