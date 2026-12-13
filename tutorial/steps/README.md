@@ -35,7 +35,8 @@ project folder the tutorial recommends.
 
 ## Compare your project with a snapshot
 
-From the root of this repository:
+From the root of this repository, `scripts/compare.sh 07` opens every file that differs in VS Code's
+diff editor (yours on the left, the snapshot on the right). The same in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock

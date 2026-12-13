@@ -32,41 +32,72 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 04` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 04 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Richte den Alias `@/` ein.** Ab jetzt importieren sich Dateien quer über Ordner, und Pfade wie
    `../../types/domain` werden schnell unlesbar. Der Alias `@/` steht für den Ordner `src`. Du musst ihn
    an zwei Stellen deklarieren, weil zwei verschiedene Werkzeuge deine Imports lesen. Die erste ist
    `vite.config.ts`, denn Vite löst die Imports auf, wenn es deinen Code ausliefert und bündelt:
 
-     <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
-     ```ts
-     import { fileURLToPath, URL } from 'node:url'
-     // …
+   Ergänze den Import und den Alias:
+
+   **✎ `vite.config.ts`** — geändert
+   <!-- from: tutorial/steps/04-seed-and-types/vite.config.ts -->
+   ```ts
+   import { fileURLToPath, URL } from 'node:url'
+
+   …
+   import vueDevTools from 'vite-plugin-vue-devtools'
+
+   // https://vite.dev/config/
+   export default defineConfig({
+     plugins: [vue(), vueDevTools(), tailwindcss()],
      resolve: {
        alias: {
+         // `@/types/domain` instead of `../../types/domain`. tsconfig.app.json
+         // needs the same mapping under `paths` - Vite resolves the imports,
+         // TypeScript checks them, and each one only reads its own config.
          '@': fileURLToPath(new URL('./src', import.meta.url)),
        },
      },
-     ```
+   ```
 
    Die zweite ist `tsconfig.app.json`, denn TypeScript prüft die Imports und weiß nichts von den
    Einstellungen von Vite:
 
-     <!-- from: tutorial/steps/04-seed-and-types/tsconfig.app.json -->
-     ```jsonc
-     "paths": {
-       "@/*": ["./src/*"]
-     }
-     ```
+   Ergänze den Eintrag `paths` (innerhalb von `compilerOptions`):
+
+   **✎ `tsconfig.app.json`** — geändert
+   <!-- from: tutorial/steps/04-seed-and-types/tsconfig.app.json -->
+   ```json
+       /* Linting */
+       "noUnusedLocals": true,
+       "noUnusedParameters": true,
+       "erasableSyntaxOnly": true,
+       "noFallthroughCasesInSwitch": true,
+       // `list[i]` and `record[key]` may be undefined - make the compiler say so.
+       "noUncheckedIndexedAccess": true,
+
+       /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
+       "paths": {
+         "@/*": ["./src/*"]
+       }
+     },
+   ```
 
    Vergisst du eine der beiden Stellen, entsteht ein verwirrender Widerspruch: Die App läuft, aber
-   `type-check` schlägt fehl, oder umgekehrt. Wenn du ohnehin in `tsconfig.app.json` bist, ergänze auch
-   `"noUncheckedIndexedAccess": true`. Mit dieser Option behandelt TypeScript `list[i]` und `record[key]`
+   `type-check` schlägt fehl, oder umgekehrt. Der Block oben enthält außerdem eine zweite Option, `"noUncheckedIndexedAccess": true`. Mit dieser Option behandelt TypeScript `list[i]` und `record[key]`
    als *möglicherweise `undefined`*, was der Wahrheit entspricht, und zwingt dich, diesen Fall zu
    behandeln. Die Seite [TypeScript](../concepts/03-typescript.md) erklärt die Option.
 
 2. **Beschreibe die Daten in `src/types/domain.ts`.** Diese Typen sind der Kern der Anwendung. Eine
    Akademie enthalten sie noch **nicht**:
 
+   **★ `src/types/domain.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/types/domain.ts -->
    ```ts
    export interface Identifiable {
@@ -102,20 +133,36 @@ flowchart TD
    nicht die Daten selbst, sondern dass ungültige Werte nicht mehr entstehen können, ohne dass der
    Compiler sich meldet.
 
+   **Probier's aus:** Schreibe die Zeile `const g: Grade = 7` in das Script von `App.vue` (und importiere
+   `Grade`) und führe `npm run type-check` aus. Lies den Fehler und entferne die Zeile wieder.
+
+
+
    Vielleicht fragst du dich, warum eine fehlende Bewertung `null` ist und nicht `undefined` oder `0`.
    `undefined` ließe sich nicht von einem Schlüssel unterscheiden, den es gar nicht gibt, und `0` lädt
    dazu ein, den Wert versehentlich mitzurechnen. Die Seite
    [Domänenmodell](../concepts/06-domain-model.md) begründet diese Wahl ausführlich.
 
-3. **Lege zehn Lernende in `src/data/students.ts` an.** Übernimm die Namen aus dem Listing unten, denn
-   sie selbst zu erfinden würde dir nichts beibringen. Die Matrikelnummer wird aus der Position in der
+3. **Lege zehn Lernende in `src/data/students.ts` an.** Nimm diese Namen, denn sie selbst zu erfinden würde dir nichts beibringen. Die Matrikelnummer wird aus der Position in der
    Liste erzeugt:
 
+   **★ `src/data/students.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/data/students.ts -->
    ```ts
+   import type { Student } from '@/types/domain'
+
+   /** Ten trainees of the Jedi Temple. More academies follow in chapter 15. */
    const ROSTER = [
      { id: 's01', firstName: 'Ahsoka', lastName: 'Tano' },
-     // … nine more
+     { id: 's02', firstName: 'Kanan', lastName: 'Jarrus' },
+     { id: 's03', firstName: 'Barriss', lastName: 'Offee' },
+     { id: 's04', firstName: 'Ezra', lastName: 'Bridger' },
+     { id: 's05', firstName: 'Cal', lastName: 'Kestis' },
+     { id: 's06', firstName: 'Quinlan', lastName: 'Vos' },
+     { id: 's07', firstName: 'Depa', lastName: 'Billaba' },
+     { id: 's08', firstName: 'Luminara', lastName: 'Unduli' },
+     { id: 's09', firstName: 'Bastila', lastName: 'Shan' },
+     { id: 's10', firstName: 'Reva', lastName: 'Sevander' },
    ] as const satisfies readonly { id: string; firstName: string; lastName: string }[]
 
    export const STUDENTS = ROSTER.map<Student>((person, index) => ({
@@ -130,12 +177,33 @@ flowchart TD
    dieser Unterschied zählt, erklärt die Seite [TypeScript](../concepts/03-typescript.md).
 
 4. **Lege sechs Fächer in `src/data/subjects.ts` an.** Jedes Fach hat einen `name`, ein `shortName`, ein
-   `semester` und seine `ects`-Punkte, verteilt auf vier Semester. Verwende dasselbe Muster
-   `as const satisfies`.
+   `semester` und seine `ects`-Punkte, verteilt auf vier Semester. Verwende dasselbe Muster `as const satisfies`:
+
+   **★ `src/data/subjects.ts`** — neue Datei
+   <!-- from: tutorial/steps/04-seed-and-types/src/data/subjects.ts -->
+   ```ts
+   import type { Subject } from '@/types/domain'
+
+   /**
+    * Six subjects across four semesters.
+    *
+    * `satisfies` instead of `: readonly Subject[]`: the compiler checks the
+    * structure against `Subject`, but keeps the narrow literal types.
+    */
+   export const SUBJECTS = [
+     { id: 'f01', name: 'Force Control', shortName: 'MK', semester: 1, ects: 6 },
+     { id: 'f02', name: 'Lightsaber Forms I', shortName: 'LSF1', semester: 1, ects: 6 },
+     { id: 'f03', name: 'Meditation and Mindfulness', shortName: 'MED', semester: 2, ects: 4 },
+     { id: 'f04', name: 'History of the Order', shortName: 'GDO', semester: 2, ects: 4 },
+     { id: 'f05', name: 'Galactic Diplomacy', shortName: 'DIP', semester: 3, ects: 5 },
+     { id: 'f06', name: 'Mind Influence', shortName: 'GED', semester: 4, ects: 5 },
+   ] as const satisfies readonly Subject[]
+   ```
 
 5. **Lege `src/data/seed.ts` an.** Diese Datei ist der einzige Einstieg für alles, was Daten sind. Andere
    Teile der App importieren von hier und müssen nicht wissen, wie die Daten dahinter organisiert sind:
 
+   **★ `src/data/seed.ts`** — neue Datei
    <!-- from: tutorial/steps/04-seed-and-types/src/data/seed.ts -->
    ```ts
    import type { Grade, GradeBook } from '@/types/domain'
@@ -186,6 +254,66 @@ flowchart TD
    | `formatGrade(grade)` | Die Note als Text, oder `'–'` für `null`. |
    | `formatAverage(value)` | Einen Text wie `'2,3'`, mit einer Nachkommastelle und deutschem Dezimalkomma. |
 
+   Schreibe die Datei so:
+
+   **★ `src/lib/grades.ts`** — neue Datei
+   <!-- from: tutorial/steps/04-seed-and-types/src/lib/grades.ts -->
+   ```ts
+   import { GRADES, type Grade } from '@/types/domain'
+
+   /** Distribution: how often each grade occurs. */
+   export type GradeDistribution = Record<Grade, number>
+
+   /**
+    * Type guard from `unknown` to `Grade`.
+    *
+    * After `if (isGrade(x))`, TypeScript treats `x` as a `Grade` - the only clean
+    * way to get from runtime data (form input, localStorage, an HTTP response)
+    * into a narrow type.
+    */
+   export function isGrade(value: unknown): value is Grade {
+     return typeof value === 'number' && GRADES.includes(value as Grade)
+   }
+
+   /** Display of a possibly missing grade. */
+   export function formatGrade(grade: Grade | null): string {
+     return grade === null ? '–' : String(grade)
+   }
+
+   /** German grade notation with one decimal place: 2.3333 -> "2,3". */
+   export function formatAverage(value: number | null): string {
+     return value === null ? '–' : value.toFixed(1).replace('.', ',')
+   }
+
+   /**
+    * Average across all *assigned* grades. `null` entries don't count (they are
+    * not 0, they simply don't exist).
+    * Returns `null` when there is nothing to average - never NaN to the outside.
+    */
+   export function average(grades: readonly (Grade | null)[]): number | null {
+     const given = grades.filter((grade): grade is Grade => grade !== null)
+     if (given.length === 0) return null
+
+     const sum = given.reduce((total, grade) => total + grade, 0)
+     return sum / given.length
+   }
+
+   /** Counts per grade. Grades with no occurrence are in there with 0, not missing. */
+   export function distribution(grades: readonly (Grade | null)[]): GradeDistribution {
+     const result = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } satisfies GradeDistribution
+
+     for (const grade of grades) {
+       if (grade !== null) result[grade] += 1
+     }
+     return result
+   }
+
+   /** Number of grades actually assigned. */
+   export function gradedCount(grades: readonly (Grade | null)[]): number {
+     return grades.reduce<number>((count, grade) => (grade === null ? count : count + 1), 0)
+   }
+   ```
+
    Dass Vue aus dieser Datei herausgehalten wird, ist Absicht. Reine Funktionen lassen sich ohne jedes
    Framework testen, was sich in [Kapitel 19](19-tests-vitest.md) auszahlt. Die Begründung steht unter
    [Domänenmodell](../concepts/06-domain-model.md#warum-vue-hier-nichts-zu-suchen-hat).
@@ -195,8 +323,75 @@ flowchart TD
    gehört jede Note zu einer Person, und eingetragen werden Noten Zeile für Zeile in
    [Kapitel 10](10-grades-store-and-draft.md). Wähle vorerst ein festes Fach
    (`const subjectId = 'f01'`), hole seine Noten aus `createGradeBook()` und liste die Lernenden mit ihren
-   Noten auf, links der Name und rechts das `GradeBadge`. Die Kennzahlen kommen nun aus `average`,
-   `distribution` und `gradedCount`.
+   Noten auf, links der Name und rechts das `GradeBadge`. Die Kennzahlen kommen nun aus `average`, `distribution` und `gradedCount`. Ersetze die ganze Datei durch diese:
+
+   **✎ `src/App.vue`** — geändert
+   <!-- from: tutorial/steps/04-seed-and-types/src/App.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { computed, ref } from 'vue'
+   import { createGradeBook, students, subjects } from '@/data/seed'
+   import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+   import { GRADES } from '@/types/domain'
+   import GradeBadge from '@/components/GradeBadge.vue'
+   import StatTile from '@/components/StatTile.vue'
+
+   // Hardcoded for one more chapter: chapter 05 lets you pick a subject.
+   const subjectId = 'f01'
+
+   const book = ref(createGradeBook())
+   const subject = subjects.find((entry) => entry.id === subjectId)
+
+   /** One grade per trainee, in roster order. */
+   const grades = computed(() =>
+     students.map((student) => book.value[subjectId]?.[student.id] ?? null),
+   )
+
+   const stats = computed(() => ({
+     graded: gradedCount(grades.value),
+     average: average(grades.value),
+     distribution: distribution(grades.value),
+   }))
+   </script>
+
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <div>
+         <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+         <p v-if="subject" class="mt-1 text-slate-500">
+           {{ subject.name }} · {{ subject.shortName }} · semester {{ subject.semester }}
+         </p>
+       </div>
+
+       <div class="grid gap-4 sm:grid-cols-2">
+         <StatTile label="Assessed" :value="`${stats.graded} / ${students.length}`" />
+         <StatTile label="Average" :value="formatAverage(stats.average)" />
+       </div>
+
+       <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+         <li
+           v-for="(student, index) in students"
+           :key="student.id"
+           class="flex items-center justify-between px-4 py-2"
+         >
+           <span>
+             {{ student.lastName }}, {{ student.firstName }}
+             <span class="ml-2 text-xs text-slate-400 tabular-nums">
+               {{ student.matriculationNumber }}
+             </span>
+           </span>
+           <GradeBadge :grade="grades[index] ?? null" />
+         </li>
+       </ul>
+
+       <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+         <span v-for="grade in GRADES" :key="grade"
+           >{{ grade }}: {{ stats.distribution[grade] }}×</span
+         >
+       </p>
+     </main>
+   </template>
+   ```
 
    Eine Zeile im Template zeigt `noUncheckedIndexedAccess` bei der Arbeit:
 
@@ -209,8 +404,35 @@ flowchart TD
    an. Der Ausdruck `?? null` macht aus „es gibt keinen Eintrag" ein „nicht bewertet".
 
 8. **Passe `GradeBadge` an.** Sein Prop ändert sich von `number | null` zu `Grade | null`, und den Text
-   formatiert es mit `formatGrade`. Der Button zum Entfernen und sein Emit fallen weg, weil es nichts mehr
-   zu entfernen gibt.
+   formatiert es mit `formatGrade`. Der Button zum Entfernen und sein Emit fallen weg, weil es nichts mehr zu entfernen gibt:
+
+   **✎ `src/components/GradeBadge.vue`** — geändert
+   <!-- from: tutorial/steps/04-seed-and-types/src/components/GradeBadge.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { formatGrade } from '@/lib/grades'
+   import type { Grade } from '@/types/domain'
+
+   defineProps<{
+     grade: Grade | null
+   }>()
+   </script>
+
+   <template>
+     <span class="badge">{{ formatGrade(grade) }}</span>
+   </template>
+   …
+   <style scoped>
+   .badge {
+     display: inline-flex;
+     min-width: 2rem;
+     justify-content: center;
+     border-radius: 0.5rem;
+     padding: 0.25rem 0.5rem;
+     background: #e2e8f0;
+     font-variant-numeric: tabular-nums;
+   }
+   ```
 
 ### Feinschliff
 
@@ -273,7 +495,13 @@ git add -A && git commit -m "refactor: move domain model, seed and grade logic i
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/04-seed-and-types/`](../../steps/04-seed-and-types/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 04
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/04-seed-and-types
@@ -290,17 +518,17 @@ src/
   assets/
     main.css
   components/
-    GradeBadge.vue  ✎ geändert
+    GradeBadge.vue ... ✎ geändert
     StatTile.vue
   data/
-    seed.ts  ★ neu
-    students.ts  ★ neu
-    subjects.ts  ★ neu
+    seed.ts ..........      ★ neu
+    students.ts ......      ★ neu
+    subjects.ts ......      ★ neu
   lib/
-    grades.ts  ★ neu
+    grades.ts ........      ★ neu
   types/
-    domain.ts  ★ neu
-  App.vue  ✎ geändert
+    domain.ts ........      ★ neu
+  App.vue ............ ✎ geändert
   main.ts
 .editorconfig
 .gitattributes
@@ -311,44 +539,67 @@ eslint.config.ts
 index.html
 package-lock.json  (generiert)
 package.json
-tsconfig.app.json  ✎ geändert
+tsconfig.app.json .... ✎ geändert
 tsconfig.json
 tsconfig.node.json
-vite.config.ts  ✎ geändert
+vite.config.ts ....... ✎ geändert
 ```
 
-<details><summary><code>src/components/GradeBadge.vue</code> — geändert</summary>
+In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.
 
-```vue
-<script setup lang="ts">
-import { formatGrade } from '@/lib/grades'
-import type { Grade } from '@/types/domain'
+<details open><summary><code>src/components/GradeBadge.vue</code> — geändert</summary>
 
-defineProps<{
-  grade: Grade | null
-}>()
-</script>
-
-<template>
-  <span class="badge">{{ formatGrade(grade) }}</span>
-</template>
-
-<!--
-  `scoped` limits these rules to this component: Vue adds a unique attribute
-  to the elements and to the selectors. From chapter 17 on, Tailwind classes
-  replace this block - but you should have seen scoped CSS once.
--->
-<style scoped>
-.badge {
-  display: inline-flex;
-  min-width: 2rem;
-  justify-content: center;
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  background: #e2e8f0;
-  font-variant-numeric: tabular-nums;
-}
-</style>
+```diff
+ <script setup lang="ts">
+-defineProps<{
+-  grade: number | null
+-}>()
++import { formatGrade } from '@/lib/grades'
++import type { Grade } from '@/types/domain'
+ 
+-// A component never changes its parent's data. It announces what happened,
+-// and the parent decides. `remove: []` means: an event without payload.
+-const emit = defineEmits<{
+-  remove: []
++defineProps<{
++  grade: Grade | null
+ }>()
+ </script>
+ 
+ <template>
+-  <span class="badge">
+-    {{ grade === null ? '–' : grade }}
+-    <button type="button" class="remove" aria-label="Remove" @click="emit('remove')">×</button>
+-  </span>
++  <span class="badge">{{ formatGrade(grade) }}</span>
+ </template>
+ 
+ <!--
+   `scoped` limits these rules to this component: Vue adds a unique attribute
+   to the elements and to the selectors. From chapter 17 on, Tailwind classes
+   replace this block - but you should have seen scoped CSS once.
+ -->
+ <style scoped>
+ .badge {
+   display: inline-flex;
+   min-width: 2rem;
+-  align-items: center;
+   justify-content: center;
+-  gap: 0.25rem;
+   border-radius: 0.5rem;
+   padding: 0.25rem 0.5rem;
+   background: #e2e8f0;
+   font-variant-numeric: tabular-nums;
+-}
+-
+-.remove {
+-  color: #64748b;
+-}
+-
+-.remove:hover {
+-  color: #dc2626;
+ }
+ </style>
 ```
 
 </details>
@@ -564,151 +815,230 @@ export type GradeBook = Record<SubjectId, Record<StudentId, Grade | null>>
 
 </details>
 
-<details><summary><code>src/App.vue</code> — geändert</summary>
+<details open><summary><code>src/App.vue</code> — geändert</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { createGradeBook, students, subjects } from '@/data/seed'
-import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
-import { GRADES } from '@/types/domain'
-import GradeBadge from '@/components/GradeBadge.vue'
-import StatTile from '@/components/StatTile.vue'
-
-// Hardcoded for one more chapter: chapter 05 lets you pick a subject.
-const subjectId = 'f01'
-
-const book = ref(createGradeBook())
-const subject = subjects.find((entry) => entry.id === subjectId)
-
-/** One grade per trainee, in roster order. */
-const grades = computed(() =>
-  students.map((student) => book.value[subjectId]?.[student.id] ?? null),
-)
-
-const stats = computed(() => ({
-  graded: gradedCount(grades.value),
-  average: average(grades.value),
-  distribution: distribution(grades.value),
-}))
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <div>
-      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-      <p v-if="subject" class="mt-1 text-slate-500">
-        {{ subject.name }} · {{ subject.shortName }} · semester {{ subject.semester }}
-      </p>
-    </div>
-
-    <div class="grid gap-4 sm:grid-cols-2">
-      <StatTile label="Assessed" :value="`${stats.graded} / ${students.length}`" />
-      <StatTile label="Average" :value="formatAverage(stats.average)" />
-    </div>
-
-    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-      <li
-        v-for="(student, index) in students"
-        :key="student.id"
-        class="flex items-center justify-between px-4 py-2"
-      >
-        <span>
-          {{ student.lastName }}, {{ student.firstName }}
-          <span class="ml-2 text-xs text-slate-400 tabular-nums">
-            {{ student.matriculationNumber }}
-          </span>
-        </span>
-        <GradeBadge :grade="grades[index] ?? null" />
-      </li>
-    </ul>
-
-    <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
-      <span v-for="grade in GRADES" :key="grade"
-        >{{ grade }}: {{ stats.distribution[grade] }}×</span
-      >
-    </p>
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed, ref } from 'vue'
+-import GradeBadge from './components/GradeBadge.vue'
+-import StatTile from './components/StatTile.vue'
+-
+-// Every entry gets a stable identity - the prerequisite for removing one.
+-type Entry = { id: number; grade: number }
+-
+-// A module-level counter. Real IDs come from the seed in chapter 04.
+-let nextId = 1
+-const entries = ref<Entry[]>([
+-  { id: nextId++, grade: 1 },
+-  { id: nextId++, grade: 3 },
+-  { id: nextId++, grade: 2 },
+-  { id: nextId++, grade: 5 },
+-  { id: nextId++, grade: 2 },
+-])
+-
+-const grades = computed(() => entries.value.map((entry) => entry.grade))
+-
+-const average = computed(() => {
+-  if (grades.value.length === 0) return null
+-  const sum = grades.value.reduce((a, b) => a + b, 0)
+-  return sum / grades.value.length
+-})
+-
+-const distribution = computed(() => {
+-  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+-  // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.
+-  for (const grade of grades.value) counts[grade] = (counts[grade] ?? 0) + 1
+-  return counts
+-})
++import { createGradeBook, students, subjects } from '@/data/seed'
++import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
++import { GRADES } from '@/types/domain'
++import GradeBadge from '@/components/GradeBadge.vue'
++import StatTile from '@/components/StatTile.vue'
+ 
+-/** The grade that occurs most often - the first one wins a tie. */
+-const mostCommon = computed(() => {
+-  let best: number | null = null
+-  for (const [grade, count] of Object.entries(distribution.value)) {
+-    if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
+-  }
+-  return best
+-})
++// Hardcoded for one more chapter: chapter 05 lets you pick a subject.
++const subjectId = 'f01'
+ 
+-const input = ref('')
++const book = ref(createGradeBook())
++const subject = subjects.find((entry) => entry.id === subjectId)
+ 
+-function addGrade() {
+-  const value = Number(input.value)
+-  // Deliberately unvalidated - chapter 11 turns this into something solid.
+-  entries.value.push({ id: nextId++, grade: value })
+-  input.value = ''
+-}
++/** One grade per trainee, in roster order. */
++const grades = computed(() =>
++  students.map((student) => book.value[subjectId]?.[student.id] ?? null),
++)
+ 
+-function removeGrade(id: number) {
+-  entries.value = entries.value.filter((entry) => entry.id !== id)
+-}
++const stats = computed(() => ({
++  graded: gradedCount(grades.value),
++  average: average(grades.value),
++  distribution: distribution(grades.value),
++}))
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+-
+-    <div class="grid gap-4 sm:grid-cols-3">
+-      <StatTile label="Grades" :value="String(grades.length)" />
+-      <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
+-      <StatTile
+-        label="Most common"
+-        :value="mostCommon === null ? '–' : String(mostCommon)"
+-        hint="the first one wins a tie"
+-      />
++    <div>
++      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
++      <p v-if="subject" class="mt-1 text-slate-500">
++        {{ subject.name }} · {{ subject.shortName }} · semester {{ subject.semester }}
++      </p>
+     </div>
+ 
+-    <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
+-    <form class="flex items-center gap-2" @submit.prevent="addGrade">
+-      <input
+-        v-model="input"
+-        type="number"
+-        min="1"
+-        max="5"
+-        aria-label="New grade"
+-        class="w-20 rounded border border-slate-300 px-2 py-1"
+-      />
+-      <button type="submit" class="rounded bg-slate-800 px-4 py-1.5 text-white hover:bg-slate-700">
+-        Add
+-      </button>
+-    </form>
++    <div class="grid gap-4 sm:grid-cols-2">
++      <StatTile label="Assessed" :value="`${stats.graded} / ${students.length}`" />
++      <StatTile label="Average" :value="formatAverage(stats.average)" />
++    </div>
+ 
+-    <ul class="flex flex-wrap gap-2">
+-      <!-- The key is the ID, not the index: removing from the middle stays correct. -->
+-      <li v-for="entry in entries" :key="entry.id">
+-        <GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />
++    <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
++      <li
++        v-for="(student, index) in students"
++        :key="student.id"
++        class="flex items-center justify-between px-4 py-2"
++      >
++        <span>
++          {{ student.lastName }}, {{ student.firstName }}
++          <span class="ml-2 text-xs text-slate-400 tabular-nums">
++            {{ student.matriculationNumber }}
++          </span>
++        </span>
++        <GradeBadge :grade="grades[index] ?? null" />
+       </li>
+     </ul>
+ 
+-    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+-      {{ grade }}: {{ count }}×
++    <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
++      <span v-for="grade in GRADES" :key="grade"
++        >{{ grade }}: {{ stats.distribution[grade] }}×</span
++      >
+     </p>
+   </main>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>tsconfig.app.json</code> — geändert</summary>
+<details open><summary><code>tsconfig.app.json</code> — geändert</summary>
 
-```json
-{
-  "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": ["vite/client"],
-    "allowArbitraryExtensions": true,
-
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
-    "noUncheckedIndexedAccess": true,
-
-    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
-}
+```diff
+ {
+   "extends": "@vue/tsconfig/tsconfig.dom.json",
+   "compilerOptions": {
+     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+     "types": ["vite/client"],
+     "allowArbitraryExtensions": true,
+ 
+     /* Linting */
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,
+     "erasableSyntaxOnly": true,
+-    "noFallthroughCasesInSwitch": true
++    "noFallthroughCasesInSwitch": true,
++    // `list[i]` and `record[key]` may be undefined - make the compiler say so.
++    "noUncheckedIndexedAccess": true,
++
++    /* The @/ alias - the same mapping as resolve.alias in vite.config.ts */
++    "paths": {
++      "@/*": ["./src/*"]
++    }
+   },
+   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+ }
 ```
 
 </details>
 
-<details><summary><code>vite.config.ts</code> — geändert</summary>
+<details open><summary><code>vite.config.ts</code> — geändert</summary>
 
-```ts
-import { fileURLToPath, URL } from 'node:url'
-
-import tailwindcss from '@tailwindcss/vite'
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-import vueDevTools from 'vite-plugin-vue-devtools'
-
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  resolve: {
-    alias: {
-      // `@/types/domain` instead of `../../types/domain`. tsconfig.app.json
-      // needs the same mapping under `paths` - Vite resolves the imports,
-      // TypeScript checks them, and each one only reads its own config.
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
-  server: {
-    // Inside the container Vite has to listen on every interface. The default
-    // 'localhost' binds to the loopback interface *of the container* only - the
-    // dev server would be unreachable from your machine, port forwarding or not.
-    host: '0.0.0.0',
-    port: 5173,
-    // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
-    // The dev container's port forwarding then points at nothing.
-    strictPort: true,
-    watch: {
-      // No inotify events arrive through a bind mount from the host into the
-      // container (Podman/Docker on macOS and Windows). Without polling Vite
-      // NEVER notices a change: no hot reload, and even a hard reload keeps
-      // serving the old version from its module graph.
-      // Costs a little CPU - in return, save-and-see works.
-      usePolling: true,
-      interval: 300,
-    },
-  },
-  preview: {
-    host: '0.0.0.0',
-    port: 4173,
-    strictPort: true,
-  },
-})
+```diff
++import { fileURLToPath, URL } from 'node:url'
++
+ import tailwindcss from '@tailwindcss/vite'
+ import vue from '@vitejs/plugin-vue'
+ import { defineConfig } from 'vite'
+ import vueDevTools from 'vite-plugin-vue-devtools'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
+   plugins: [vue(), vueDevTools(), tailwindcss()],
++  resolve: {
++    alias: {
++      // `@/types/domain` instead of `../../types/domain`. tsconfig.app.json
++      // needs the same mapping under `paths` - Vite resolves the imports,
++      // TypeScript checks them, and each one only reads its own config.
++      '@': fileURLToPath(new URL('./src', import.meta.url)),
++    },
++  },
+   server: {
+     // Inside the container Vite has to listen on every interface. The default
+     // 'localhost' binds to the loopback interface *of the container* only - the
+     // dev server would be unreachable from your machine, port forwarding or not.
+     host: '0.0.0.0',
+     port: 5173,
+     // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
+     // The dev container's port forwarding then points at nothing.
+     strictPort: true,
+     watch: {
+       // No inotify events arrive through a bind mount from the host into the
+       // container (Podman/Docker on macOS and Windows). Without polling Vite
+       // NEVER notices a change: no hot reload, and even a hard reload keeps
+       // serving the old version from its module graph.
+       // Costs a little CPU - in return, save-and-see works.
+       usePolling: true,
+       interval: 300,
+     },
+   },
+   preview: {
+     host: '0.0.0.0',
+     port: 4173,
+     strictPort: true,
+   },
+ })
 ```
 
 </details>

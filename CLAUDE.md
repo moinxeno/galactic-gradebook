@@ -21,6 +21,9 @@ scripts/check-docs.mjs         checks quoted code, tables of facts, paths and li
 scripts/verify-steps.sh        npm ci, type-check, lint (no changes allowed), test:unit, build per
                                snapshot, then both doc checks
 scripts/try-step.sh            run one snapshot from a /tmp copy
+scripts/compare.sh             learner tool: opens a project's files that differ from a snapshot in VS Code's
+                               diff editor (--list, --copy <file>); runs on the host, bash only
+scripts/lib/linediff.mjs       line diff shared by listings.mjs and check-docs.mjs
 tutorial/playground/           JS/TS exercises for the fundamentals pages
 .devcontainer/                 the repository's own dev container (reference + playground)
 ```
@@ -33,7 +36,8 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
 1. **Listings are generated, never edited by hand.** Everything between
    `<!-- listing:start -->` and `<!-- listing:end -->` comes from `node scripts/listings.mjs`.
    After changing a snapshot, regenerate and commit chapter and snapshot together.
-   `node scripts/listings.mjs --check` must pass.
+   `node scripts/listings.mjs --check` must pass. A changed file is listed as a ```` ```diff ````
+   block of the whole file (`+` new, `-` removed); a new file as a normal block.
 2. **Every snapshot builds.** `scripts/verify-steps.sh` must be green for all of `tutorial/steps/*` and
    `reference/`. Lint runs with `--fix` and must not change any file.
 3. **`reference/` is the state after chapter 21.** The listing of chapter 21 is the diff
@@ -71,6 +75,15 @@ vue-i18n. Podman, not Docker. No backend; data is seeded and persisted to `local
     Tables under `<!-- facts: … -->` in `lookup/` are compared with `reference/` in both
     directions. Prose about behaviour isn't checked: read it against the code when you change
     either.
+12. **Build chapters can be typed along.** The learner learns by typing, so chapter N shows every
+    line that `tutorial/steps/N` adds or changes compared with `N−1`, in `from:` blocks of that file,
+    each step saying which file and where. Only files that are pure data or boilerplate (long seed
+    lists, locale JSON) may instead be marked `<!-- copy: tutorial/steps/N-…/path -->`, and the text
+    then says "copy it". `check-docs.mjs` enforces this for every chapter except 00, the create-vite
+    scaffold. Each `from:` block has a bold label above it, `**✎ \`src/App.vue\`** — changed` (★ new,
+    ✎ changed, no mark if unchanged), and blocks of changed files start with unchanged anchor lines
+    from the file so the learner finds the place; check-docs checks the label. When a snapshot changes, the chapter's blocks change with it. The code blocks are the same in `tutorial/en/` and `tutorial/de/`. Every chapter closes
+    with 1–2 "Try it" experiments, and notes `scripts/compare.sh NN` for when the app doesn't match.
 
 ## Working here
 

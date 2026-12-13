@@ -16,6 +16,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, relative, extname, basename, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { diffLines } from './lib/linediff.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const START = '<!-- listing:start -->'
@@ -27,8 +28,12 @@ const STRINGS = {
   en: {
     heading: '## Code at the end of this chapter',
     snapshot: 'the complete project at this point.',
-    compare: 'Compare it with yours (run from the tutorial repository):',
+    compare:
+      "Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:",
+    orTerminal: 'Or in the terminal:',
     none: 'No files changed in this chapter.',
+    legend:
+      'In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.',
     summary: (changed, deleted) =>
       `**${changed} new or changed, ${deleted} deleted** (★ new, ✎ changed):`,
     deleted: 'Deleted',
@@ -41,8 +46,12 @@ const STRINGS = {
   de: {
     heading: '## Code am Ende dieses Kapitels',
     snapshot: 'das vollständige Projekt an dieser Stelle.',
-    compare: 'Mit deinem vergleichen (im Tutorial-Repository ausführen):',
+    compare:
+      'Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:',
+    orTerminal: 'Oder im Terminal:',
     none: 'In diesem Kapitel hat sich keine Datei geändert.',
+    legend:
+      'In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.',
     summary: (changed, deleted) =>
       `**${changed} neu oder geändert, ${deleted} gelöscht** (★ neu, ✎ geändert):`,
     deleted: 'Gelöscht',
@@ -159,8 +168,14 @@ function langFor(file) {
   return FENCE_LANG_BY_NAME[basename(file)] ?? FENCE_LANG[extname(file)] ?? 'text'
 }
 
+/**
+ * The file tree. Marks (★ new, ✎ changed, notes like "generated") stand in a
+ * column on the right, joined to the name by a line of dots:
+ *
+ *   App.vue ....... ✎ changed
+ */
 function tree(files, status, s) {
-  const lines = []
+  const rows = []
   const seenDirs = new Set()
   for (const file of files) {
     const parts = file.split('/')
@@ -168,17 +183,31 @@ function tree(files, status, s) {
       const dir = parts.slice(0, depth + 1).join('/')
       if (seenDirs.has(dir)) continue
       seenDirs.add(dir)
-      lines.push(`${'  '.repeat(depth)}${parts[depth]}/`)
+      rows.push({ left: `${'  '.repeat(depth)}${parts[depth]}/`, right: '', note: '' })
     }
-    const mark = { new: `  ★ ${s.new}`, changed: `  ✎ ${s.changed}` }[status.get(file)] ?? ''
+    const mark = { new: `★ ${s.new}`, changed: `✎ ${s.changed}` }[status.get(file)] ?? ''
     const note = GENERATED.has(basename(file))
-      ? `  (${s.generated})`
+      ? `(${s.generated})`
       : isBinary(file)
-        ? `  (${s.binary})`
+        ? `(${s.binary})`
         : ''
-    lines.push(`${'  '.repeat(parts.length - 1)}${parts.at(-1)}${mark}${note}`)
+    rows.push({ left: `${'  '.repeat(parts.length - 1)}${parts.at(-1)}`, right: mark, note })
   }
-  return lines.join('\n')
+
+  const annotated = rows.filter((row) => row.right !== '')
+  // The widest entry of the whole tree (marked or not) sets the column: if it has a
+  // mark, it gets exactly three dots, every other mark is pushed to the same end.
+  const leftWidth = Math.max(0, ...rows.map((row) => row.left.length))
+  const rightWidth = Math.max(0, ...annotated.map((row) => row.right.length))
+  return rows
+    .map(({ left, right, note }) => {
+      // The note ("generated", "binary") hangs behind the aligned mark.
+      const tail = note ? `  ${note}` : ''
+      return right === ''
+        ? `${left}${tail}`
+        : `${left} ${'.'.repeat(leftWidth - left.length + 3)} ${right.padStart(rightWidth)}${tail}`
+    })
+    .join('\n')
 }
 
 function listing(previousDir, currentDir, pageDir, s) {
@@ -204,6 +233,12 @@ function listing(previousDir, currentDir, pageDir, s) {
     s.compare,
     '',
     '```bash',
+    `scripts/compare.sh ${currentDir === 'reference' ? '21' : basename(currentDir).slice(0, 2)}`,
+    '```',
+    '',
+    s.orTerminal,
+    '',
+    '```bash',
     `diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook ${currentDir}`,
     '```',
     '',
@@ -220,6 +255,7 @@ function listing(previousDir, currentDir, pageDir, s) {
     '```',
     '',
   )
+  if ([...status.values()].includes('changed')) out.push(s.legend, '')
 
   if (deleted.length > 0) {
     out.push(`**${s.deleted}:** ${deleted.map((file) => `\`${file}\``).join(', ')}`, '')
@@ -242,12 +278,23 @@ function listing(previousDir, currentDir, pageDir, s) {
       continue
     }
     const text = read(join(ROOT, currentDir), file).toString('utf8').replace(/\n$/, '')
-    const fence = fenceFor(text)
+    // A changed file is shown as a diff of the whole file (like an editor's
+    // "uncommitted changes" view); a new file is just shown.
+    const isDiff = state === 'changed'
+    const shown = isDiff
+      ? diffLines(
+          read(join(ROOT, previousDir), file).toString('utf8').replace(/\n$/, '').split('\n'),
+          text.split('\n'),
+        )
+          .map(({ op, line }) => `${op}${line}`)
+          .join('\n')
+      : text
+    const fence = fenceFor(shown)
     out.push(
-      `<details><summary>${summary}</summary>`,
+      `<details${isDiff ? ' open' : ''}><summary>${summary}</summary>`,
       '',
-      `${fence}${langFor(file)}`,
-      text,
+      `${fence}${isDiff ? 'diff' : langFor(file)}`,
+      shown,
       fence,
       '',
       '</details>',

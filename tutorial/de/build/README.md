@@ -21,16 +21,39 @@ Für einzelne Aufgaben gibt es die [How-tos](../how-to/README.md), für Fakten u
 Zu jedem Kapitel gibt es ein vollständiges, lauffähiges Projekt in
 [`tutorial/steps/`](../../steps/README.md): `tutorial/steps/00-scaffold/` bis `tutorial/steps/20-build-deployment/`,
 und `reference/` ist der Stand nach Kapitel 21. Jedes Kapitel endet mit einem Abschnitt **Code
-am Ende dieses Kapitels**, der jede neue oder geänderte Datei vollständig zeigt, dazu ein
-`diff`-Befehl, mit dem du dein Projekt mit dem Snapshot vergleichst.
+am Ende dieses Kapitels**, der jede neue oder geänderte Datei vollständig zeigt (geänderte Dateien als
+Diff), dazu ein `diff`-Befehl, mit dem du dein Projekt mit dem Snapshot vergleichst.
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
 ```
 
 Die Listings werden von `scripts/listings.mjs` aus den Snapshots erzeugt, sie können also nicht
-auseinanderlaufen. Die Regel aus der [Tutorial-README](../README.md) gilt unverändert: erst
-selbst versuchen, und das Listing aufschlagen, wenn du feststeckst oder fertig bist.
+auseinanderlaufen. In einer geänderten Datei sind neue Zeilen mit `+` (grün) und entfernte mit `-`
+(rot) markiert. Du siehst die ganze Datei so, wie ein Editor nicht committete Änderungen zeigt.
+
+Am meisten lernst du durch Tippen und Ausprobieren. Ein Kapitel funktioniert deshalb in drei Stufen,
+in dieser Reihenfolge:
+
+1. **Abtippen.** Das Kapitel zeigt den Code, den du schreibst, Datei für Datei, und sagt, wohin er
+   gehört. Tippe ihn ab, speichere, sieh im Browser nach. Ist eine Datei reine Daten (lange
+   Seed-Listen, Übersetzungen), steht das im Text, und du kopierst sie, statt sie zu tippen.
+2. **Vergleichen.** Passt deine App nicht, führe `scripts/compare.sh 07` im Tutorial-Repository aus.
+   Das Skript öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links und den Snapshot
+   rechts, sodass du nur den Unterschied siehst.
+3. **Eine Datei kopieren.** Nur wenn du gar nicht weiterkommst, kopiert
+   `scripts/compare.sh 07 --copy src/App.vue` eine einzelne Datei aus dem Snapshot in dein Projekt.
+   Siehe [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
+**So liest du einen Codeblock.** Über jedem Block steht fett die Datei, in der er steht, mit dem
+Zeichen aus dem Dateibaum am Kapitelende: **★** heißt, du legst die Datei neu an, **✎**, du änderst
+eine vorhandene. Bei der ersten Erwähnung in einem Kapitel steht dahinter „neue Datei“ oder
+„geändert“; ein weiterer Block derselben Datei trägt nur den Pfad. Ein ✎-Block besteht nicht nur aus neuen
+Zeilen: Was schon in deiner Datei steht, zeigt dir die **Stelle**, und du tippst, was fehlt oder
+anders ist. Eine Zeile `…` steht für Code, den du unverändert lässt.
+
+Das Listing **Code am Ende dieses Kapitels** ist zum Prüfen gedacht, wenn du fertig bist, oder um
+eine Datei vollständig nachzuschlagen.
 
 > **Code und Oberfläche sind englisch.** Snapshots und Referenz haben englische Kommentare und
 > eine englische Oberfläche; Deutsch kommt in [Kapitel 21](21-i18n.md) als zweite Sprache dazu.

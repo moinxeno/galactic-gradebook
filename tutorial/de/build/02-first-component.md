@@ -26,6 +26,12 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 02` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 02 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Räume die Übungen weg.** Entferne den Button *Add a 3* und den `watch` aus `App.vue`. Sie sollten
    dir zeigen, wie sich Reaktivität verhält, und diese Aufgabe haben sie erfüllt.
 
@@ -33,6 +39,7 @@ flowchart TD
    Template, Skript und eigenen Styles. Diese bekommt von ihrer Elternkomponente eine Note und zeigt sie
    an:
 
+   **★ `src/components/GradeBadge.vue`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/src/components/GradeBadge.vue -->
    ```vue
    <script setup lang="ts">
@@ -70,6 +77,7 @@ flowchart TD
 3. **Lege `src/components/StatTile.vue` an.** Die zweite Komponente bekommt ein `label`, einen `value`
    und einen optionalen `hint`:
 
+   **★ `src/components/StatTile.vue`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/src/components/StatTile.vue -->
    ```vue
    <script setup lang="ts">
@@ -83,13 +91,88 @@ flowchart TD
    ```
 
    Das Fragezeichen kennzeichnet `hint` als optional, eine Kachel kann also mit oder ohne Hinweis
-   verwendet werden. Das Template findest du im Listing. Es besteht aus drei `<p>`-Elementen, und das für
-   den Hinweis erscheint dank `v-if="hint"` nur, wenn ein Hinweis übergeben wurde.
+   verwendet werden. Schreibe unter das Script das Template. Es besteht aus drei `<p>`-Elementen in einer Karte, und das für den Hinweis erscheint dank `v-if="hint"` nur, wenn ein Hinweis übergeben wurde:
+
+   **★ `src/components/StatTile.vue`**
+   <!-- from: tutorial/steps/02-first-component/src/components/StatTile.vue -->
+   ```vue
+   <template>
+     <div class="rounded-lg border border-slate-200 bg-white p-4">
+       <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">{{ label }}</p>
+       <p class="mt-1 text-2xl font-semibold tabular-nums">{{ value }}</p>
+       <p v-if="hint" class="mt-1 text-xs text-slate-500">{{ hint }}</p>
+     </div>
+   </template>
+   ```
 
 4. **Verwende beide Komponenten in `App.vue`.** Die Liste rendert nun für jeden Eintrag
    `<GradeBadge :grade="grade" />`, und drei `<StatTile>`-Komponenten über der Liste zeigen die Anzahl
-   der Noten, den Durchschnitt und die häufigste Note. Für die letzte Kennzahl brauchst du ein weiteres
-   `computed`, das auf `distribution` aufbaut.
+   der Noten, den Durchschnitt und die häufigste Note. Beginne im Script von `src/App.vue`: Importiere die beiden Komponenten und entferne `watch` und `addThree` samt ihren Imports (Schritt 1). Die Imports sehen danach so aus:
+
+   **✎ `src/App.vue`** — geändert
+   <!-- from: tutorial/steps/02-first-component/src/App.vue -->
+   ```ts
+   <script setup lang="ts">
+   import { computed, ref } from 'vue'
+   import GradeBadge from './components/GradeBadge.vue'
+   import StatTile from './components/StatTile.vue'
+
+   // Hardcoded. Where the numbers really come from is chapter 04.
+   const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
+   ```
+
+   Für die letzte Kennzahl brauchst du ein weiteres `computed`, das auf `distribution` aufbaut. Ergänze es in `src/App.vue` unter `distribution`:
+
+   **✎ `src/App.vue`**
+   <!-- from: tutorial/steps/02-first-component/src/App.vue -->
+   ```vue
+     for (const grade of grades.value) counts[grade] += 1
+     return counts
+   })
+
+   /** The grade that occurs most often - the first one wins a tie. */
+   const mostCommon = computed(() => {
+     let best: number | null = null
+     for (const [grade, count] of Object.entries(distribution.value)) {
+       if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
+     }
+     return best
+   })
+   </script>
+   ```
+
+   Entferne im Template von `src/App.vue` den Button *Add a 3*, setze die Kacheln über die Liste und lass die Liste die Badges rendern. Die Verteilung unten bleibt, an ihrer neuen Stelle:
+
+   **✎ `src/App.vue`**
+   <!-- from: tutorial/steps/02-first-component/src/App.vue -->
+   ```vue
+   </script>
+
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+
+       <div class="grid gap-4 sm:grid-cols-3">
+         <StatTile label="Grades" :value="String(grades.length)" />
+         <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
+         <StatTile
+           label="Most common"
+           :value="mostCommon === null ? '–' : String(mostCommon)"
+           hint="the first one wins a tie"
+         />
+       </div>
+
+       <ul class="flex flex-wrap gap-2">
+         <li v-for="(grade, index) in grades" :key="index">
+           <GradeBadge :grade="grade" />
+         </li>
+       </ul>
+
+       <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+         {{ grade }}: {{ count }}×
+       </p>
+     </main>
+   ```
 
    Beachte, dass `value` als `string` deklariert ist. Deshalb übergibst du den Durchschnitt als
    `average.toFixed(1)` und die Anzahl als `String(grades.length)`. Übergibst du stattdessen eine Zahl,
@@ -122,15 +205,134 @@ flowchart TD
    | `jiti` | Ermöglicht ESLint, eine in TypeScript geschriebene Konfiguration zu lesen. |
    | `npm-run-all2` | Stellt `run-s` bereit, das mehrere npm-Skripte nacheinander ausführt. |
 
-   Lege als Nächstes die Konfigurationsdateien im Projektwurzelverzeichnis an: `.prettierrc.json`,
-   `.oxlintrc.json`, `eslint.config.ts`, `.editorconfig` und `.gitattributes`. Du findest sie alle im
-   Listing am Ende dieses Kapitels. Auch drei bestehende Dateien ändern sich. `tsconfig.node.json` nimmt
-   `eslint.config.ts` in seine `include`-Liste auf, damit auch die Konfiguration typgeprüft wird.
-   `.gitignore` bekommt `.eslintcache`, weil ein Cache nicht in die Historie gehört. Und
-   `.vscode/extensions.json` empfiehlt die passenden Editor-Erweiterungen.
+   Lege als Nächstes die Konfigurationsdateien im Projektwurzelverzeichnis an. Zuerst Prettier, in `.prettierrc.json`. Diese Einstellungen bedeuten: keine Semikolons, einfache Anführungszeichen und Zeilen von höchstens 100 Zeichen:
+
+   **★ `.prettierrc.json`** — neue Datei
+   <!-- from: tutorial/steps/02-first-component/.prettierrc.json -->
+   ```json
+   {
+     "$schema": "https://json.schemastore.org/prettierrc",
+     "semi": false,
+     "singleQuote": true,
+     "printWidth": 100
+   }
+   ```
+
+   Dann oxlint in `.oxlintrc.json`:
+
+   **★ `.oxlintrc.json`** — neue Datei
+   <!-- from: tutorial/steps/02-first-component/.oxlintrc.json -->
+   ```json
+   {
+     "$schema": "./node_modules/oxlint/configuration_schema.json",
+     "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue"],
+     "env": {
+       "browser": true
+     },
+     "categories": {
+       "correctness": "error"
+     }
+   }
+   ```
+
+   Und ESLint in `eslint.config.ts`, das in TypeScript konfiguriert wird (dafür ist `jiti` da):
+
+   **★ `eslint.config.ts`** — neue Datei
+   <!-- from: tutorial/steps/02-first-component/eslint.config.ts -->
+   ```ts
+   import { globalIgnores } from 'eslint/config'
+   import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
+   import pluginVue from 'eslint-plugin-vue'
+   import pluginOxlint from 'eslint-plugin-oxlint'
+   import skipFormatting from 'eslint-config-prettier/flat'
+
+   // Two linters, one job each:
+   //   oxlint - very fast, catches the common correctness bugs
+   //   ESLint - slower, but knows Vue templates (eslint-plugin-vue)
+   // eslint-plugin-oxlint switches off every ESLint rule that oxlint already
+   // covers, and eslint-config-prettier every rule Prettier takes care of.
+   export default defineConfigWithVueTs(
+     {
+       name: 'app/files-to-lint',
+       files: ['**/*.{vue,ts,mts,tsx}'],
+     },
+
+     globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+
+     ...pluginVue.configs['flat/essential'],
+     vueTsConfigs.recommended,
+
+     ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
+
+     skipFormatting,
+   )
+   ```
+
+   `.editorconfig` und `.gitattributes` sagen Editoren und Git, wie eingerückt wird und welche Zeilenenden gelten:
+
+   **★ `.editorconfig`** — neue Datei
+   <!-- from: tutorial/steps/02-first-component/.editorconfig -->
+   ```ini
+   [*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl}]
+   charset = utf-8
+   indent_size = 2
+   indent_style = space
+   insert_final_newline = true
+   trim_trailing_whitespace = true
+   end_of_line = lf
+   max_line_length = 100
+   ```
+
+   **★ `.gitattributes`** — neue Datei
+   <!-- from: tutorial/steps/02-first-component/.gitattributes -->
+   ```text
+   * text=auto eol=lf
+   ```
+
+   Auch drei bestehende Dateien ändern sich. `tsconfig.node.json` nimmt `eslint.config.ts` in seine `include`-Liste auf, damit auch die Konfiguration typgeprüft wird:
+
+   **✎ `tsconfig.node.json`** — geändert
+   <!-- from: tutorial/steps/02-first-component/tsconfig.node.json -->
+   ```json
+       "noUnusedParameters": true,
+       "erasableSyntaxOnly": true,
+       "noFallthroughCasesInSwitch": true
+     },
+     "include": ["vite.config.ts", "eslint.config.ts"]
+   }
+   ```
+
+   `.gitignore` bekommt `.eslintcache`, weil ein Cache nicht in die Historie gehört:
+
+   **✎ `.gitignore`** — geändert
+   <!-- from: tutorial/steps/02-first-component/.gitignore -->
+   ```gitignore
+   *.sln
+   *.sw?
+
+   # ESLint
+   .eslintcache
+   ```
+
+   Und `.vscode/extensions.json` empfiehlt die passenden Editor-Erweiterungen:
+
+   **✎ `.vscode/extensions.json`** — geändert
+   <!-- from: tutorial/steps/02-first-component/.vscode/extensions.json -->
+   ```json
+   {
+     "recommendations": [
+       "Vue.volar",
+       "dbaeumer.vscode-eslint",
+       "EditorConfig.EditorConfig",
+       "oxc.oxc-vscode",
+       "esbenp.prettier-vscode"
+     ]
+   }
+   ```
 
    Füge zum Schluss vier Skripte zur `package.json` hinzu:
 
+   **✎ `package.json`** — geändert
    <!-- from: tutorial/steps/02-first-component/package.json -->
    ```json
    "lint": "run-s \"lint:*\"",
@@ -146,6 +348,10 @@ flowchart TD
    ist bereits so eingestellt, dass er eine Datei beim Speichern formatiert (`editor.formatOnSave` in
    `devcontainer.json`). Mit `.prettierrc.json` folgt er nun *deinen* Einstellungen: keine Semikolons,
    einfache Anführungszeichen und Zeilen von höchstens 100 Zeichen.
+
+   **Probier's aus:** Rücke eine Zeile in `App.vue` schief ein und speichere: Der Formatierer richtet sie
+   wieder aus. Deklariere dann eine Variable, die du nie benutzt, und rufe `npm run lint` auf. Lies, was
+   die Linter melden, und entferne die Variable wieder.
 
 ### Feinschliff
 
@@ -202,7 +408,13 @@ git add -A && git commit -m "refactor: GradeBadge and StatTile; Prettier, oxlint
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/02-first-component/`](../../steps/02-first-component/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 02
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/02-first-component
@@ -212,44 +424,47 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
 
 ```text
 .vscode/
-  extensions.json  ✎ geändert
+  extensions.json .... ✎ geändert
 public/
   favicon.svg
 src/
   assets/
     main.css
   components/
-    GradeBadge.vue  ★ neu
-    StatTile.vue  ★ neu
-  App.vue  ✎ geändert
+    GradeBadge.vue ...      ★ neu
+    StatTile.vue .....      ★ neu
+  App.vue ............ ✎ geändert
   main.ts
-.editorconfig  ★ neu
-.gitattributes  ★ neu
-.gitignore  ✎ geändert
-.oxlintrc.json  ★ neu
-.prettierrc.json  ★ neu
-eslint.config.ts  ★ neu
+.editorconfig ........      ★ neu
+.gitattributes .......      ★ neu
+.gitignore ........... ✎ geändert
+.oxlintrc.json .......      ★ neu
+.prettierrc.json .....      ★ neu
+eslint.config.ts .....      ★ neu
 index.html
-package-lock.json  ✎ geändert  (generiert)
-package.json  ✎ geändert
+package-lock.json .... ✎ geändert  (generiert)
+package.json ......... ✎ geändert
 tsconfig.app.json
 tsconfig.json
-tsconfig.node.json  ✎ geändert
+tsconfig.node.json ... ✎ geändert
 vite.config.ts
 ```
 
-<details><summary><code>.vscode/extensions.json</code> — geändert</summary>
+In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.
 
-```json
-{
-  "recommendations": [
-    "Vue.volar",
-    "dbaeumer.vscode-eslint",
-    "EditorConfig.EditorConfig",
-    "oxc.oxc-vscode",
-    "esbenp.prettier-vscode"
-  ]
-}
+<details open><summary><code>.vscode/extensions.json</code> — geändert</summary>
+
+```diff
+ {
+-  "recommendations": ["Vue.volar"]
++  "recommendations": [
++    "Vue.volar",
++    "dbaeumer.vscode-eslint",
++    "EditorConfig.EditorConfig",
++    "oxc.oxc-vscode",
++    "esbenp.prettier-vscode"
++  ]
+ }
 ```
 
 </details>
@@ -310,64 +525,91 @@ defineProps<{
 
 </details>
 
-<details><summary><code>src/App.vue</code> — geändert</summary>
+<details open><summary><code>src/App.vue</code> — geändert</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import GradeBadge from './components/GradeBadge.vue'
-import StatTile from './components/StatTile.vue'
-
-// Hardcoded. Where the numbers really come from is chapter 04.
-const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
-
-const average = computed(() => {
-  if (grades.value.length === 0) return null
-  const sum = grades.value.reduce((a, b) => a + b, 0)
-  return sum / grades.value.length
-})
-
-const distribution = computed(() => {
-  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-  for (const grade of grades.value) counts[grade] += 1
-  return counts
-})
-
-/** The grade that occurs most often - the first one wins a tie. */
-const mostCommon = computed(() => {
-  let best: number | null = null
-  for (const [grade, count] of Object.entries(distribution.value)) {
-    if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
-  }
-  return best
-})
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-
-    <div class="grid gap-4 sm:grid-cols-3">
-      <StatTile label="Grades" :value="String(grades.length)" />
-      <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
-      <StatTile
-        label="Most common"
-        :value="mostCommon === null ? '–' : String(mostCommon)"
-        hint="the first one wins a tie"
-      />
-    </div>
-
-    <ul class="flex flex-wrap gap-2">
-      <li v-for="(grade, index) in grades" :key="index">
-        <GradeBadge :grade="grade" />
-      </li>
-    </ul>
-
-    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
-      {{ grade }}: {{ count }}×
-    </p>
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+-import { computed, ref, watch } from 'vue'
++import { computed, ref } from 'vue'
++import GradeBadge from './components/GradeBadge.vue'
++import StatTile from './components/StatTile.vue'
+ 
+ // Hardcoded. Where the numbers really come from is chapter 04.
+ const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
+ 
+-// Derived values are computed, never stored: they follow `grades` on their own.
+ const average = computed(() => {
+   if (grades.value.length === 0) return null
+   const sum = grades.value.reduce((a, b) => a + b, 0)
+   return sum / grades.value.length
+ })
+ 
+ const distribution = computed(() => {
+   const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+   for (const grade of grades.value) counts[grade] += 1
+   return counts
+ })
+ 
+-function addThree() {
+-  grades.value.push(3)
+-}
+-
+-// Not needed by the app - it is here so you see once when a watcher fires.
+-watch(
+-  () => grades.value.length,
+-  (count, previous) => {
+-    console.log(`grades: ${previous} -> ${count}`)
+-  },
+-)
++/** The grade that occurs most often - the first one wins a tie. */
++const mostCommon = computed(() => {
++  let best: number | null = null
++  for (const [grade, count] of Object.entries(distribution.value)) {
++    if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
++  }
++  return best
++})
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+     <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+ 
+-    <p class="text-lg">
+-      Average:
+-      <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
+-      <span class="text-slate-500">({{ grades.length }} grades)</span>
+-    </p>
++    <div class="grid gap-4 sm:grid-cols-3">
++      <StatTile label="Grades" :value="String(grades.length)" />
++      <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
++      <StatTile
++        label="Most common"
++        :value="mostCommon === null ? '–' : String(mostCommon)"
++        hint="the first one wins a tie"
++      />
++    </div>
+ 
+     <ul class="flex flex-wrap gap-2">
+-      <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
++      <li v-for="(grade, index) in grades" :key="index">
++        <GradeBadge :grade="grade" />
++      </li>
+     </ul>
+ 
+     <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+       {{ grade }}: {{ count }}×
+     </p>
+-
+-    <button
+-      type="button"
+-      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
+-      @click="addThree"
+-    >
+-      Add a 3
+-    </button>
+   </main>
+ </template>
 ```
 
 </details>
@@ -395,36 +637,36 @@ max_line_length = 100
 
 </details>
 
-<details><summary><code>.gitignore</code> — geändert</summary>
+<details open><summary><code>.gitignore</code> — geändert</summary>
 
-```gitignore
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# ESLint
-.eslintcache
+```diff
+ # Logs
+ logs
+ *.log
+ npm-debug.log*
+ yarn-debug.log*
+ yarn-error.log*
+ pnpm-debug.log*
+ lerna-debug.log*
+ 
+ node_modules
+ dist
+ dist-ssr
+ *.local
+ 
+ # Editor directories and files
+ .vscode/*
+ !.vscode/extensions.json
+ .idea
+ .DS_Store
+ *.suo
+ *.ntvs*
+ *.njsproj
+ *.sln
+ *.sw?
++
++# ESLint
++.eslintcache
 ```
 
 </details>
@@ -492,78 +734,80 @@ export default defineConfigWithVueTs(
 
 </details>
 
-<details><summary><code>package.json</code> — geändert</summary>
+<details open><summary><code>package.json</code> — geändert</summary>
 
-```json
-{
-  "name": "my-gradebook",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --build",
-    "lint": "run-s \"lint:*\"",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
-  },
-  "dependencies": {
-    "vue": "^3.5.46"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/tsconfig": "^0.9.1",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-oxlint": "^1.97.0",
-    "eslint-plugin-vue": "^10.13.0",
-    "jiti": "^2.7.0",
-    "npm-run-all2": "^9.1.0",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14"
-  }
-}
+```diff
+ {
+   "name": "my-gradebook",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+     "build": "vue-tsc -b && vite build",
+     "preview": "vite preview",
+-    "type-check": "vue-tsc --build"
++    "type-check": "vue-tsc --build",
++    "lint": "run-s \"lint:*\"",
++    "lint:oxlint": "oxlint . --fix",
++    "lint:eslint": "eslint . --fix --cache",
++    "format": "prettier --write --experimental-cli src/"
+   },
+   "dependencies": {
+     "vue": "^3.5.46"
+   },
+   "devDependencies": {
+     "@tailwindcss/vite": "^4.3.5",
+     "@types/node": "^26.6.6",
+     "@vitejs/plugin-vue": "^6.0.11",
++    "@vue/eslint-config-typescript": "^14.9.0",
+     "@vue/tsconfig": "^0.9.1",
++    "eslint": "^10.16.0",
++    "eslint-config-prettier": "^10.1.9",
++    "eslint-plugin-oxlint": "^1.97.0",
++    "eslint-plugin-vue": "^10.13.0",
++    "jiti": "^2.7.0",
++    "npm-run-all2": "^9.1.0",
++    "oxlint": "^1.97.0",
++    "prettier": "^3.10.2",
+     "tailwindcss": "^4.3.5",
+     "typescript": "~6.0.3",
+     "vite": "^8.4.0",
+     "vite-plugin-vue-devtools": "^8.2.1",
+     "vue-tsc": "^3.3.14"
+   }
+ }
 ```
 
 </details>
 
-<details><summary><code>tsconfig.node.json</code> — geändert</summary>
+<details open><summary><code>tsconfig.node.json</code> — geändert</summary>
 
-```json
-{
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "target": "es2023",
-    "lib": ["ES2023"],
-    "types": ["node"],
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "module": "nodenext",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-
-    /* Linting */
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
-  },
-  "include": ["vite.config.ts", "eslint.config.ts"]
-}
+```diff
+ {
+   "compilerOptions": {
+     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+     "target": "es2023",
+     "lib": ["ES2023"],
+     "types": ["node"],
+     "skipLibCheck": true,
+ 
+     /* Bundler mode */
+     "module": "nodenext",
+     "allowImportingTsExtensions": true,
+     "verbatimModuleSyntax": true,
+     "moduleDetection": "force",
+     "noEmit": true,
+ 
+     /* Linting */
+     "noUnusedLocals": true,
+     "noUnusedParameters": true,
+     "erasableSyntaxOnly": true,
+     "noFallthroughCasesInSwitch": true
+   },
+-  "include": ["vite.config.ts"]
++  "include": ["vite.config.ts", "eslint.config.ts"]
+ }
 ```
 
 </details>

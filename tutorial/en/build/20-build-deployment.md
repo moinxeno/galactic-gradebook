@@ -23,11 +23,20 @@ flowchart LR
 
 ## The path
 
-1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
-   the types and then builds, one after the other. Replace it with two scripts:
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 20` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 20 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
+1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
+   the types and then builds, one after the other. In the `scripts` section of `package.json`, replace it with two scripts:
+
+   **✎ `package.json`** — changed
    <!-- from: tutorial/steps/20-build-deployment/package.json -->
    ```json
+     "scripts": {
+       "dev": "vite",
    "build": "run-p type-check \"build-only {@}\" --",
    "build-only": "vite build",
    ```
@@ -45,15 +54,85 @@ flowchart LR
 
 3. **Write a `Containerfile` with two stages,** and a `.containerignore` that keeps `node_modules`,
    `dist`, `.git` and similar folders out of the build. The first stage uses Node to build the app, and
-   the second is a small image that only receives the contents of `dist/`. Without this separation you
-   would ship `node_modules` to production.
+   the second is a small image that only receives the contents of `dist/`. Without this separation you would ship `node_modules` to production.
+
+   `Containerfile`:
+
+   **★ `Containerfile`** — new file
+   <!-- from: tutorial/steps/20-build-deployment/Containerfile -->
+   ```dockerfile
+   # A multi-stage build: the heavy Node image builds, the lean nginx image serves.
+   # Only the second stage ends up in the result - node_modules and the sources stay out.
+
+   FROM docker.io/library/node:24-alpine AS build
+   WORKDIR /app
+
+   # Copy the manifests first, on their own. If only the sources change, the
+   # npm ci layer stays cached and the install is skipped.
+   COPY package.json package-lock.json ./
+   RUN npm ci
+
+   COPY . .
+   RUN npm run build
+
+   FROM docker.io/library/nginx:1.29-alpine AS runtime
+   COPY --from=build /app/dist /usr/share/nginx/html
+   COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+   EXPOSE 80
+   ```
+
+   `.containerignore`:
+
+   **★ `.containerignore`** — new file
+   <!-- from: tutorial/steps/20-build-deployment/.containerignore -->
+   ```gitignore
+   node_modules
+   dist
+   coverage
+   .git
+   .devcontainer
+   .vscode
+   *.md
+   ```
 
 4. **Configure `nginx.conf`, including the rule without which a single-page app is broken:**
 
+   `nginx.conf`:
+
+   **★ `nginx.conf`** — new file
    <!-- from: tutorial/steps/20-build-deployment/nginx.conf -->
    ```nginx
-   location / {
-     try_files $uri $uri/ /index.html;
+   server {
+       listen 80;
+       server_name _;
+       root /usr/share/nginx/html;
+
+       # The SPA fallback. Without it nginx answers a direct visit to
+       # /lecturer/subjects/f03 with a 404: there is no such file, only the router
+       # in the browser knows the route. So try_files hands everything unknown to
+       # index.html, and the router takes over there.
+       location / {
+           try_files $uri $uri/ /index.html;
+       }
+
+       # Built assets carry a hash in their name and never change - they may be
+       # cached for good.
+       location /assets/ {
+           # Only ONE Cache-Control header. `expires 1y` would add a second one,
+           # and two contradicting headers are hard to debug.
+           add_header Cache-Control "public, max-age=31536000, immutable";
+       }
+
+       # index.html on the other hand must NOT be cached: it points at the hashed
+       # files. Were it cached, users would keep seeing the old app after a deploy.
+       location = /index.html {
+           add_header Cache-Control "no-cache";
+       }
+
+       gzip on;
+       gzip_types text/css application/javascript application/json image/svg+xml;
+       gzip_min_length 1024;
    }
    ```
 
@@ -70,7 +149,36 @@ flowchart LR
    `build` on every push, in that order, so that the fastest check fails first. There is one extra step
    after `lint`, namely `git diff --exit-code`. Your `lint` script runs with `--fix`, so if it changed
    anything in CI, the commit was not clean, and the pipeline should fail rather than pass silently. The
-   workflow is written for GitHub. Other platforms look different but run the same commands.
+   workflow is written for GitHub. Other platforms look different but run the same commands. `.github/workflows/ci.yml`:
+
+   **★ `.github/workflows/ci.yml`** — new file
+   <!-- from: tutorial/steps/20-build-deployment/.github/workflows/ci.yml -->
+   ```yaml
+   # Runs the same checks as your machine on every push and pull request.
+   # GitHub only picks this file up at the repository root - in your own
+   # my-gradebook repository, that's exactly where it is.
+   name: CI
+   on: [push, pull_request]
+
+   jobs:
+     check:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+           with:
+             node-version: '24'
+             # Caches ~/.npm keyed on package-lock.json - saves half the time.
+             cache: npm
+         - run: npm ci
+         # Fastest first: lint fails in seconds, the build takes longest.
+         - run: npm run lint
+         # `lint` runs with --fix. If that changed anything, the commit wasn't clean.
+         - run: git diff --exit-code
+         - run: npm run type-check
+         - run: npm run test:unit
+         - run: npm run build
+   ```
 
 7. **Start the result once for real,** on your machine and outside the dev container. First build the
    image:
@@ -87,6 +195,9 @@ flowchart LR
 
    Open `http://localhost:8080`, and remember to open a deep address such as
    `http://localhost:8080/lecturer/subjects/f03` directly as well.
+
+   **Try it:** remove the line `try_files $uri $uri/ /index.html;` from `nginx.conf`, build the image again and
+   open `http://localhost:8080/lecturer/subjects/f03` directly. You get the 404 of step 4. Put the line back.
 
 ## What's still simplified
 
@@ -134,7 +245,13 @@ git add -A && git commit -m "build: production build and container with nginx"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/20-build-deployment/`](../../steps/20-build-deployment/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 20
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/20-build-deployment
@@ -145,7 +262,7 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
 ```text
 .github/
   workflows/
-    ci.yml  ★ new
+    ci.yml .......................     ★ new
 .vscode/
   extensions.json
 public/
@@ -228,18 +345,18 @@ src/
     NotFoundView.vue
   App.vue
   main.ts
-.containerignore  ★ new
+.containerignore .................     ★ new
 .editorconfig
 .gitattributes
 .gitignore
 .oxlintrc.json
 .prettierrc.json
-Containerfile  ★ new
+Containerfile ....................     ★ new
 eslint.config.ts
 index.html
-nginx.conf  ★ new
+nginx.conf .......................     ★ new
 package-lock.json  (generated)
-package.json  ✎ changed
+package.json ..................... ✎ changed
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json
@@ -248,6 +365,8 @@ vite.config.ts
 vitest.config.ts
 vitest.setup.ts
 ```
+
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
 
 <details><summary><code>.github/workflows/ci.yml</code> — new</summary>
 
@@ -358,58 +477,59 @@ server {
 
 </details>
 
-<details><summary><code>package.json</code> — changed</summary>
+<details open><summary><code>package.json</code> — changed</summary>
 
-```json
-{
-  "name": "my-gradebook",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "run-p type-check \"build-only {@}\" --",
-    "build-only": "vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --build",
-    "lint": "run-s \"lint:*\"",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/",
-    "test:unit": "vitest run",
-    "test:watch": "vitest"
-  },
-  "dependencies": {
-    "pinia": "^4.1.0",
-    "vue": "^3.5.46",
-    "vue-router": "^5.6.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vitest/eslint-plugin": "^1.6.28",
-    "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/test-utils": "^2.6.0",
-    "@vue/tsconfig": "^0.9.1",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
-    "eslint-plugin-oxlint": "^1.97.0",
-    "eslint-plugin-vue": "^10.13.0",
-    "jiti": "^2.7.0",
-    "jsdom": "^31.0.1",
-    "npm-run-all2": "^9.1.0",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.14"
-  }
-}
+```diff
+ {
+   "name": "my-gradebook",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+-    "build": "vue-tsc -b && vite build",
++    "build": "run-p type-check \"build-only {@}\" --",
++    "build-only": "vite build",
+     "preview": "vite preview",
+     "type-check": "vue-tsc --build",
+     "lint": "run-s \"lint:*\"",
+     "lint:oxlint": "oxlint . --fix",
+     "lint:eslint": "eslint . --fix --cache",
+     "format": "prettier --write --experimental-cli src/",
+     "test:unit": "vitest run",
+     "test:watch": "vitest"
+   },
+   "dependencies": {
+     "pinia": "^4.1.0",
+     "vue": "^3.5.46",
+     "vue-router": "^5.6.1"
+   },
+   "devDependencies": {
+     "@tailwindcss/vite": "^4.3.5",
+     "@types/jsdom": "^30.0.0",
+     "@types/node": "^26.6.6",
+     "@vitejs/plugin-vue": "^6.0.11",
+     "@vitest/eslint-plugin": "^1.6.28",
+     "@vue/eslint-config-typescript": "^14.9.0",
+     "@vue/test-utils": "^2.6.0",
+     "@vue/tsconfig": "^0.9.1",
+     "eslint": "^10.16.0",
+     "eslint-config-prettier": "^10.1.9",
+     "eslint-plugin-oxlint": "^1.97.0",
+     "eslint-plugin-vue": "^10.13.0",
+     "jiti": "^2.7.0",
+     "jsdom": "^31.0.1",
+     "npm-run-all2": "^9.1.0",
+     "oxlint": "^1.97.0",
+     "prettier": "^3.10.2",
+     "tailwindcss": "^4.3.5",
+     "typescript": "~6.0.3",
+     "vite": "^8.4.0",
+     "vite-plugin-vue-devtools": "^8.2.1",
+     "vitest": "^5.1.2",
+     "vue-tsc": "^3.3.14"
+   }
+ }
 ```
 
 </details>

@@ -35,9 +35,194 @@ of it on the page changes colour.
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 18` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 18 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **Add four blocks to `main.css`,** one for each academy, in the form
    `[data-academy='jedi'] { --color-brand-600: …; … }`. All four must define **the same** properties,
-   so that no theme accidentally inherits a value from another.
+   so that no theme accidentally inherits a value from another. Steps 2 and 3 describe what goes into these blocks. In `src/assets/main.css`:
+
+   **✎ `src/assets/main.css`** — changed
+   <!-- from: tutorial/steps/18-academy-themes/src/assets/main.css -->
+   ```css
+   @import 'tailwindcss';
+
+   /*
+     Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
+     Everything inside @theme becomes CSS custom properties AND utility classes,
+     i.e. --color-grade-1 automatically produces bg-grade-1, text-grade-1, ...
+
+     What the theming further down relies on: Tailwind outputs its utilities as
+     a reference, not as a baked-in value -
+
+         .bg-brand-600 { background-color: var(--color-brand-600) }
+
+     So redefining the custom property under a selector is enough to recolor
+     every use on the page.
+   */
+   @theme {
+     /* Neutral defaults - they apply wherever no academy is set. */
+     --color-brand-50: oklch(0.97 0.01 250);
+     --color-brand-100: oklch(0.93 0.02 250);
+     --color-brand-500: oklch(0.6 0.1 250);
+     --color-brand-600: oklch(0.52 0.1 250);
+     --color-brand-700: oklch(0.44 0.09 250);
+
+     /* Surfaces and text. Overridden per academy. */
+   …
+     --color-ink: oklch(0.25 0.02 250);
+     --color-ink-soft: oklch(0.52 0.02 250);
+
+     /*
+       Link and status colors kept apart from --color-brand-*.
+       Reason: brand-600 has to carry WHITE text (buttons) and at the same time
+       stay readable as a text color on the surface. One value can't do both.
+       On the dark academies these tokens sit considerably lighter.
+     */
+   …
+     /* Shape and type belong to the identity just as much as color does. */
+     --radius-card: 0.75rem;
+     --font-display: ui-sans-serif, system-ui, sans-serif;
+     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+     /* How widely headings are letter-spaced - clearly so for the Empire. */
+     --tracking-display: 0em;
+   }
+
+   /* ===================================================================
+      The four academies.
+
+      Each one redefines the same properties. They differ on several levels
+      at once, on purpose - color alone isn't enough to tell the Empire and
+      the Sith apart.
+      =================================================================== */
+
+   /* --- Jedi: light, teal, soft. Calm and open. ----------------------- */
+   [data-academy='jedi'] {
+     --color-brand-50: oklch(0.96 0.03 195);
+     --color-brand-100: oklch(0.91 0.06 195);
+     --color-brand-500: oklch(0.66 0.12 195);
+     --color-brand-600: oklch(0.57 0.12 195);
+     --color-brand-700: oklch(0.47 0.1 195);
+
+     --color-surface: oklch(0.99 0.005 195);
+     --color-surface-2: oklch(0.96 0.012 195);
+     --color-line: oklch(0.88 0.02 195);
+     --color-ink: oklch(0.26 0.03 220);
+     --color-ink-soft: oklch(0.52 0.025 210);
+
+     --color-link: oklch(0.5 0.12 200);
+     --color-ok: oklch(0.45 0.13 155);
+     --color-warn: oklch(0.5 0.12 70);
+
+     --radius-card: 1rem;
+     --font-display: ui-sans-serif, system-ui, sans-serif;
+     --tracking-display: -0.015em;
+   }
+
+   /* --- Sith: deep black, crimson into purple, serif. Occult, glowing. -- */
+   [data-academy='sith'] {
+     --color-brand-50: oklch(0.32 0.09 12);
+     --color-brand-100: oklch(0.38 0.13 12);
+     --color-brand-500: oklch(0.55 0.21 12);
+     --color-brand-600: oklch(0.48 0.22 10);
+     --color-brand-700: oklch(0.4 0.2 8);
+
+     /* Almost black with a tinge of red - NOT the Empire's steel grey. */
+     --color-surface: oklch(0.16 0.018 15);
+     --color-surface-2: oklch(0.21 0.025 15);
+     --color-line: oklch(0.31 0.045 12);
+     --color-ink: oklch(0.94 0.012 20);
+     --color-ink-soft: oklch(0.68 0.03 15);
+
+     /* Much lighter than brand-600: on an almost black background, text has
+        to reach at least 4.5:1. Measured, not guessed. */
+     --color-link: oklch(0.74 0.16 18);
+     --color-ok: oklch(0.78 0.15 158);
+     --color-warn: oklch(0.83 0.13 80);
+
+     --radius-card: 0.125rem;
+     --font-display: ui-serif, Georgia, 'Times New Roman', serif;
+     --tracking-display: 0.01em;
+   }
+
+   /* --- Empire: cold steel grey, signal red, radius 0, capitals. ------- */
+   [data-academy='empire'] {
+     --color-brand-50: oklch(0.36 0.02 250);
+     --color-brand-100: oklch(0.44 0.03 250);
+     --color-brand-500: oklch(0.58 0.21 27);
+     --color-brand-600: oklch(0.52 0.23 27);
+     --color-brand-700: oklch(0.44 0.21 27);
+
+     /* Neutral grey without any red - the contrast to Korriban. */
+     --color-surface: oklch(0.22 0.004 250);
+     --color-surface-2: oklch(0.28 0.005 250);
+     --color-line: oklch(0.4 0.008 250);
+     --color-ink: oklch(0.95 0.002 250);
+     --color-ink-soft: oklch(0.7 0.006 250);
+
+     --color-link: oklch(0.76 0.15 30);
+     --color-ok: oklch(0.78 0.15 158);
+     --color-warn: oklch(0.83 0.13 80);
+
+     --radius-card: 0;
+     --font-display: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+     --tracking-display: 0.12em;
+   }
+
+   /* --- Rebels: warm, orange and sand, medium rounding. --------------- */
+   [data-academy='rebels'] {
+     --color-brand-50: oklch(0.96 0.035 65);
+     --color-brand-100: oklch(0.9 0.07 65);
+     --color-brand-500: oklch(0.7 0.17 55);
+     --color-brand-600: oklch(0.62 0.18 50);
+     --color-brand-700: oklch(0.52 0.16 45);
+
+     --color-surface: oklch(0.98 0.012 75);
+     --color-surface-2: oklch(0.95 0.025 75);
+     --color-line: oklch(0.87 0.035 70);
+     --color-ink: oklch(0.28 0.035 55);
+     --color-ink-soft: oklch(0.5 0.04 60);
+
+     --color-link: oklch(0.5 0.16 45);
+     --color-ok: oklch(0.45 0.13 155);
+     --color-warn: oklch(0.5 0.12 70);
+
+     --radius-card: 0.5rem;
+     --font-display: ui-sans-serif, system-ui, sans-serif;
+     --tracking-display: 0.005em;
+   }
+
+   /* Sith and Empire bring their own darkness. color-scheme tells the browser,
+      so scrollbars and native form controls turn dark too. */
+   html {
+     color-scheme: light;
+   }
+   html[data-academy='sith'],
+   html[data-academy='empire'] {
+     color-scheme: dark;
+   }
+   …
+     font-family: var(--font-sans);
+     -webkit-font-smoothing: antialiased;
+   }
+
+   /* Headings carry the academy's typeface. */
+   h1,
+   h2 {
+     font-family: var(--font-display);
+     letter-spacing: var(--tracking-display);
+   }
+
+   /* The Empire writes in capitals. Only there. */
+   [data-academy='empire'] h1,
+   [data-academy='empire'] h2 {
+     text-transform: uppercase;
+   }
+   ```
 
 2. **Distinguish the themes on several levels.** Colour alone does not separate the Empire from the Sith,
    because both are dark. Vary the corner radius (`--radius-card`), the typeface (`--font-display`) and
@@ -48,6 +233,77 @@ of it on the page changes colour.
 
 4. **Create `composables/useAcademyTheme.ts`.** It contains a subtlety that is worth seeing once:
 
+   Write the whole file `src/composables/useAcademyTheme.ts` now. Steps 5 and 6 explain its other two parts:
+
+   **★ `src/composables/useAcademyTheme.ts`** — new file
+   <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
+   ```ts
+   import { ref, watch, watchEffect } from 'vue'
+   import { storeToRefs } from 'pinia'
+   import { useAuthStore } from '@/stores/auth'
+   import type { AcademyId } from '@/types/domain'
+
+   /** What the page starts with while nobody is signed in. */
+   const DEFAULT_ACADEMY: AcademyId = 'jedi'
+
+   /**
+    * The previewed academy - what applies without a sign-in.
+    *
+    * CAUTION, this is the key difference in this module: the `ref` sits
+    * **outside** the function. So it exists exactly ONCE for the whole app, and
+    * every caller shares the same value.
+    *
+    * A `ref` INSIDE a composable function (like in `useGradeStats`) creates a
+    * fresh one on every call instead. Both are correct - you just have to know
+    * which one you're writing.
+    */
+   const previewAcademyId = ref<AcademyId>(DEFAULT_ACADEMY)
+
+   /** The academy choice on the sign-in screen. */
+   export function useAcademyPreview() {
+     return { previewAcademyId }
+   }
+
+   /**
+    * Ties the look to the academy - the real one when signed in, the previewed
+    * one otherwise.
+    *
+    * The entire switch is one attribute on the <html> element:
+    *
+    *   <html data-academy="sith">
+    *
+    * `assets/main.css` hangs four palettes off it that give the same CSS custom
+    * properties different values. Because Tailwind outputs its utilities as
+    * `var(--color-…)`, every `bg-brand-600` on the page changes - without a
+    * single component knowing which academy it's rendering for.
+    */
+   export function useAcademyTheme(): void {
+     const { academy } = storeToRefs(useAuthStore())
+
+     // After signing in, remember the real academy as the preview. Otherwise
+     // signing out would be a visual jump: someone signing out of Sith would land
+     // back in the bright Jedi design.
+     // `immediate`: after a reload the restored session is already there when this
+     // runs. It never "changes", but it has to be remembered all the same.
+     watch(
+       academy,
+       (value) => {
+         if (value !== null) previewAcademyId.value = value.id
+       },
+       { immediate: true },
+     )
+
+     // watchEffect instead of watch: the dependencies are detected on the first
+     // run, and that first run happens immediately - exactly what's needed here.
+     watchEffect(() => {
+       document.documentElement.dataset.academy = academy.value?.id ?? previewAcademyId.value
+     })
+   }
+   ```
+
+   The first part, with the `ref` outside the function, is the one to look at:
+
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    // OUTSIDE the function: exists exactly ONCE for the whole app,
@@ -66,6 +322,7 @@ of it on the page changes colour.
 
 5. **Set the attribute:**
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watchEffect(() => {
@@ -74,7 +331,23 @@ of it on the page changes colour.
    ```
 
    We use `watchEffect` rather than `watch` here, because it runs immediately and finds out by itself
-   which values it depends on. The function is called once in `App.vue`, so it applies to the whole app.
+   which values it depends on. The function is called once in `App.vue`, so it applies to the whole app. In `src/App.vue`:
+
+   **✎ `src/App.vue`** — changed
+   <!-- from: tutorial/steps/18-academy-themes/src/App.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { RouterView } from 'vue-router'
+   import AppNav from '@/components/AppNav.vue'
+   import { useAcademyTheme } from '@/composables/useAcademyTheme'
+
+   // Sets data-academy on <html> and with it switches the entire palette.
+   // Called once here, it applies to the whole app.
+   useAcademyTheme()
+   </script>
+   ```
+
+   **Try it:** open the console of the browser DevTools and type `document.documentElement.dataset.academy = 'rebels'`. The whole page changes its look, because every colour is a token and every token is redefined for the attribute. Reload the page to undo it.
 
 6. **Connect the preview on the sign-in screen.** The academy chosen on that screen, from
    [chapter 15](15-four-academies.md), becomes this shared `previewAcademyId`. Replace the local `ref` in
@@ -85,13 +358,78 @@ of it on the page changes colour.
    const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
    ```
 
-   The template keeps its `v-model="selectedAcademyId"`, and the page changes colour on its own.
+   The template keeps its `v-model="selectedAcademyId"`, and the page changes colour on its own. Change `src/views/LoginView.vue`:
+
+   **✎ `src/views/LoginView.vue`** — changed
+   <!-- from: tutorial/steps/18-academy-themes/src/views/LoginView.vue -->
+   ```vue
+   import { academies, accessEntriesFor } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
+   import { useGradesStore } from '@/stores/grades'
+   import { homeRouteFor } from '@/router'
+   import { useAcademyPreview } from '@/composables/useAcademyTheme'
+   import BaseButton from '@/components/base/BaseButton.vue'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import BaseDialog from '@/components/base/BaseDialog.vue'
+   import BaseInput from '@/components/base/BaseInput.vue'
+   import AcademyEmblem from '@/components/AcademyEmblem.vue'
+   …
+   const username = ref('')
+   const password = ref('')
+   const accountsOpen = ref(false)
+
+   // Shared state from the composable: the same choice that switches the theme.
+   // That's why a v-model is enough here - the recoloring happens elsewhere.
+   const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
+   …
+       'All recorded assessments will be restored to their shipped state. Continue?',
+     )
+     if (confirmed) gradesStore.resetAll()
+   }
+   </script>
+
+   <template>
+     <div class="mx-auto max-w-3xl space-y-8">
+       <div class="text-center">
+         <h1 class="text-2xl font-semibold">Galactic Gradebook</h1>
+         <p class="mt-1 text-sm text-ink-soft">Four academies, one sign-in</p>
+       </div>
+
+   …
+       <fieldset>
+         <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
+           Choose an academy — the look switches right away
+         </legend>
+
+         <div class="grid gap-3 sm:grid-cols-2">
+           <label
+             v-for="academy in academies.all()"
+             :key="academy.id"
+             class="flex cursor-pointer items-start gap-3 rounded-card bg-surface p-4 transition-colors"
+   …
+               name="academy"
+               :value="academy.id"
+               class="sr-only"
+             />
+             <span
+               class="mt-0.5 block h-8 w-8 shrink-0"
+               :class="selectedAcademyId === academy.id ? 'text-link' : 'text-ink-soft'"
+             >
+               <AcademyEmblem :academy-id="academy.id" />
+             </span>
+             <span class="min-w-0">
+               <span class="block font-medium">{{ academy.name }}</span>
+               <span class="mt-0.5 block text-xs text-ink-soft italic">“{{ academy.motto }}”</span>
+             </span>
+           </label>
+   ```
 
    There is also a detail that you only notice when you try it: after signing in, the signed-in academy
    has to be remembered as the preview. Otherwise signing out would cause a visual jump, and someone
    leaving the Sith academy would suddenly find themselves in the bright Jedi design. Add this watcher to
    `useAcademyTheme`:
 
+   **★ `src/composables/useAcademyTheme.ts`**
    <!-- from: tutorial/steps/18-academy-themes/src/composables/useAcademyTheme.ts -->
    ```ts
    watch(
@@ -112,22 +450,153 @@ of it on the page changes colour.
    a single line of script has run (see
    [Styling and theming](../concepts/12-styling-tailwind.md#the-flash-on-load)). Someone signed in as
    Sith will still see the Jedi colours for a split second after a reload. Fixing that would require an
-   inline script that reads the session before the app loads, which is not worth it here.
+   inline script that reads the session before the app loads, which is not worth it here. In `index.html`:
+
+   **✎ `index.html`** — changed
+   <!-- from: tutorial/steps/18-academy-themes/index.html -->
+   ```html
+   <!doctype html>
+   <!--
+     data-academy right here, not only via Vue: otherwise the neutral palette
+     flashes briefly on load, before useAcademyTheme() sets the attribute.
+   -->
+   <html lang="en" data-academy="jedi">
+   ```
 
 8. **Add the crests as inline SVG,** one per academy, with `fill="currentColor"`. They then take on the
    text colour and follow the theme automatically, so you do not need an icon library for four symbols.
    Create one component per crest in `components/emblems/`, and let `AcademyEmblem.vue` choose one with a
    `Record<AcademyId, …>` and `<component :is>`. Copy the four SVG files from
    [`tutorial/steps/18-academy-themes/src/components/emblems/`](../../steps/18-academy-themes/src/components/emblems/),
-   since drawing paths by hand is not what this chapter teaches. The crests appear in the navigation, on
-   the cards of the sign-in screen and in the banner.
+   since drawing paths by hand is not what this chapter teaches. The crests appear in the navigation, on the cards of the sign-in screen and in the banner.
+
+   <!-- copy: tutorial/steps/18-academy-themes/src/components/emblems/EmpireEmblem.vue -->
+   <!-- copy: tutorial/steps/18-academy-themes/src/components/emblems/JediEmblem.vue -->
+   <!-- copy: tutorial/steps/18-academy-themes/src/components/emblems/RebelEmblem.vue -->
+   <!-- copy: tutorial/steps/18-academy-themes/src/components/emblems/SithEmblem.vue -->
+
+   `AcademyEmblem.vue` is short enough to type:
+
+   **★ `src/components/AcademyEmblem.vue`** — new file
+   <!-- from: tutorial/steps/18-academy-themes/src/components/AcademyEmblem.vue -->
+   ```vue
+   <script setup lang="ts">
+   import type { AcademyId } from '@/types/domain'
+   import JediEmblem from './emblems/JediEmblem.vue'
+   import SithEmblem from './emblems/SithEmblem.vue'
+   import EmpireEmblem from './emblems/EmpireEmblem.vue'
+   import RebelEmblem from './emblems/RebelEmblem.vue'
+
+   /**
+    * Picks the crest for an academy.
+    *
+    * A `Record<AcademyId, ...>` instead of a v-if chain: add a fifth academy and
+    * the missing entry is a compile error instead of a silent gap on screen.
+    */
+   defineProps<{ academyId: AcademyId }>()
+
+   const EMBLEMS = {
+     jedi: JediEmblem,
+     sith: SithEmblem,
+     empire: EmpireEmblem,
+     rebels: RebelEmblem,
+   } as const satisfies Record<AcademyId, unknown>
+   </script>
+
+   <template>
+     <!-- `<component :is>` renders whichever component the expression yields. -->
+     <component :is="EMBLEMS[academyId]" />
+   </template>
+   ```
+
+   And in `src/components/AppNav.vue` the crest appears next to the name:
+
+   **✎ `src/components/AppNav.vue`** — changed
+   <!-- from: tutorial/steps/18-academy-themes/src/components/AppNav.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { storeToRefs } from 'pinia'
+   import { RouterLink } from 'vue-router'
+   import { signOut } from '@/router'
+   import { useAuthStore } from '@/stores/auth'
+   import BaseButton from '@/components/base/BaseButton.vue'
+   import AcademyEmblem from '@/components/AcademyEmblem.vue'
+   …
+   <template>
+     <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
+     <header class="border-b border-line bg-surface/85 backdrop-blur">
+       <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+         <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2.5">
+           <!-- The crest inherits text-link through currentColor - and follows the theme. -->
+           <span v-if="academy" class="block h-7 w-7 text-link">
+             <AcademyEmblem :academy-id="academy.id" />
+           </span>
+           <span class="text-sm font-semibold tracking-tight">
+             {{ academy?.shortName ?? 'Galactic Gradebook' }}
+           </span>
+         </RouterLink>
+   ```
 
 9. **Add a photo to the banner.** Copy the four images from
    [`tutorial/steps/18-academy-themes/public/backgrounds/`](../../steps/18-academy-themes/public/backgrounds/)
    into your own `public/backgrounds/`. Files in `public/` are served unchanged from the root of the
    site, for example as `/backgrounds/sith.jpg`. In `AcademyBanner`, the image lies at the bottom, an
    overlay with `bg-black/55` on top of it keeps white text readable, and the crest stands next to the
-   name. The `<img>` gets `alt=""`, because it is decoration and the name is already there as text.
+   name. The `<img>` gets `alt=""`, because it is decoration and the name is already there as text. In `src/components/AcademyBanner.vue`:
+
+   **✎ `src/components/AcademyBanner.vue`** — changed
+   <!-- from: tutorial/steps/18-academy-themes/src/components/AcademyBanner.vue -->
+   ```vue
+   <script setup lang="ts">
+   import type { Academy } from '@/types/domain'
+   import AcademyEmblem from './AcademyEmblem.vue'
+
+   /**
+    * The academy's header band: crest, name and motto over a space photograph.
+    *
+    * Why a band and not a full-page background: two of the four academies have
+    * light surfaces. A dark photo behind the whole page would fight readability
+    * there. As a bounded band with a dark overlay, the same image works in all
+    * four palettes.
+    */
+   …
+     title?: string
+     subtitle?: string
+   }>()
+   </script>
+
+   <template>
+     <div class="relative overflow-hidden rounded-card">
+       <!--
+         alt="" is right here, not an oversight: the image is pure decoration.
+         Reading a description aloud would only hold up a screen reader - name
+         and motto are right there as text anyway.
+       -->
+       <img
+         :src="`/backgrounds/${academy.id}.jpg`"
+         alt=""
+         class="h-36 w-full object-cover sm:h-40"
+         loading="lazy"
+       />
+
+       <!-- Dark overlay: keeps the white text readable over any image. -->
+       <div class="absolute inset-0 bg-black/55"></div>
+
+       <div class="absolute inset-0 flex items-center gap-4 px-5 sm:px-7">
+         <span class="hidden h-12 w-12 shrink-0 text-white/90 sm:block">
+           <AcademyEmblem :academy-id="academy.id" />
+         </span>
+         <div class="min-w-0">
+           <h1 class="truncate text-xl font-semibold text-white sm:text-2xl">
+             {{ title ?? academy.name }}
+           </h1>
+           <p class="mt-0.5 truncate text-sm text-white/80 italic">
+             {{ subtitle ?? `“${academy.motto}”` }}
+           </p>
+         </div>
+       </div>
+     </div>
+   ```
 
 ## What's still simplified
 
@@ -179,7 +648,13 @@ git add -A && git commit -m "feat: four academy themes via data-academy"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/18-academy-themes/`](../../steps/18-academy-themes/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 18
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/18-academy-themes
@@ -192,14 +667,14 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
   extensions.json
 public/
   backgrounds/
-    empire.jpg  ★ new  (binary)
-    jedi.jpg  ★ new  (binary)
-    rebels.jpg  ★ new  (binary)
-    sith.jpg  ★ new  (binary)
+    empire.jpg ...................     ★ new  (binary)
+    jedi.jpg .....................     ★ new  (binary)
+    rebels.jpg ...................     ★ new  (binary)
+    sith.jpg .....................     ★ new  (binary)
   favicon.svg
 src/
   assets/
-    main.css  ✎ changed
+    main.css ..................... ✎ changed
   components/
     base/
       BaseBadge.vue
@@ -210,19 +685,19 @@ src/
       BaseTable.vue
       EmptyState.vue
     emblems/
-      EmpireEmblem.vue  ★ new
-      JediEmblem.vue  ★ new
-      RebelEmblem.vue  ★ new
-      SithEmblem.vue  ★ new
-    AcademyBanner.vue  ✎ changed
-    AcademyEmblem.vue  ★ new
-    AppNav.vue  ✎ changed
+      EmpireEmblem.vue ...........     ★ new
+      JediEmblem.vue .............     ★ new
+      RebelEmblem.vue ............     ★ new
+      SithEmblem.vue .............     ★ new
+    AcademyBanner.vue ............ ✎ changed
+    AcademyEmblem.vue ............     ★ new
+    AppNav.vue ................... ✎ changed
     GradeBadge.vue
     GradeDistributionChart.vue
     GradeInput.vue
     StatTile.vue
   composables/
-    useAcademyTheme.ts  ★ new
+    useAcademyTheme.ts ...........     ★ new
     useGradeStats.ts
     useLocalStorage.ts
     useRandomGrades.ts
@@ -250,9 +725,9 @@ src/
     student/
       DashboardView.vue
       SubjectMirrorView.vue
-    LoginView.vue  ✎ changed
+    LoginView.vue ................ ✎ changed
     NotFoundView.vue
-  App.vue  ✎ changed
+  App.vue ........................ ✎ changed
   main.ts
 .editorconfig
 .gitattributes
@@ -260,7 +735,7 @@ src/
 .oxlintrc.json
 .prettierrc.json
 eslint.config.ts
-index.html  ✎ changed
+index.html ....................... ✎ changed
 package-lock.json  (generated)
 package.json
 tsconfig.app.json
@@ -268,6 +743,8 @@ tsconfig.json
 tsconfig.node.json
 vite.config.ts
 ```
+
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
 
 <details><summary><code>public/backgrounds/empire.jpg</code> — new (binary)</summary>
 
@@ -293,204 +770,208 @@ Binary file — copy it from [`tutorial/steps/18-academy-themes/public/backgroun
 
 </details>
 
-<details><summary><code>src/assets/main.css</code> — changed</summary>
+<details open><summary><code>src/assets/main.css</code> — changed</summary>
 
-```css
-@import 'tailwindcss';
-
-/*
-  Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
-  Everything inside @theme becomes CSS custom properties AND utility classes,
-  i.e. --color-grade-1 automatically produces bg-grade-1, text-grade-1, ...
-
-  What the theming further down relies on: Tailwind outputs its utilities as
-  a reference, not as a baked-in value -
-
-      .bg-brand-600 { background-color: var(--color-brand-600) }
-
-  So redefining the custom property under a selector is enough to recolor
-  every use on the page.
-*/
-@theme {
-  /* Neutral defaults - they apply wherever no academy is set. */
-  --color-brand-50: oklch(0.97 0.01 250);
-  --color-brand-100: oklch(0.93 0.02 250);
-  --color-brand-500: oklch(0.6 0.1 250);
-  --color-brand-600: oklch(0.52 0.1 250);
-  --color-brand-700: oklch(0.44 0.09 250);
-
-  /* Surfaces and text. Overridden per academy. */
-  --color-surface: oklch(0.99 0 0);
-  --color-surface-2: oklch(0.97 0.003 250);
-  --color-line: oklch(0.9 0.005 250);
-  --color-ink: oklch(0.25 0.02 250);
-  --color-ink-soft: oklch(0.52 0.02 250);
-
-  /*
-    Link and status colors kept apart from --color-brand-*.
-    Reason: brand-600 has to carry WHITE text (buttons) and at the same time
-    stay readable as a text color on the surface. One value can't do both.
-    On the dark academies these tokens sit considerably lighter.
-  */
-  --color-link: oklch(0.5 0.1 250);
-  --color-ok: oklch(0.45 0.13 155);
-  --color-warn: oklch(0.5 0.12 70);
-
-  /* Grade colors: 1 = best to 5 = worst. */
-  --color-grade-1: oklch(0.65 0.16 155);
-  --color-grade-2: oklch(0.72 0.16 130);
-  --color-grade-3: oklch(0.78 0.15 85);
-  --color-grade-4: oklch(0.7 0.16 55);
-  --color-grade-5: oklch(0.62 0.19 25);
-
-  /* Shape and type belong to the identity just as much as color does. */
-  --radius-card: 0.75rem;
-  --font-display: ui-sans-serif, system-ui, sans-serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  /* How widely headings are letter-spaced - clearly so for the Empire. */
-  --tracking-display: 0em;
-}
-
-/* ===================================================================
-   The four academies.
-
-   Each one redefines the same properties. They differ on several levels
-   at once, on purpose - color alone isn't enough to tell the Empire and
-   the Sith apart.
-   =================================================================== */
-
-/* --- Jedi: light, teal, soft. Calm and open. ----------------------- */
-[data-academy='jedi'] {
-  --color-brand-50: oklch(0.96 0.03 195);
-  --color-brand-100: oklch(0.91 0.06 195);
-  --color-brand-500: oklch(0.66 0.12 195);
-  --color-brand-600: oklch(0.57 0.12 195);
-  --color-brand-700: oklch(0.47 0.1 195);
-
-  --color-surface: oklch(0.99 0.005 195);
-  --color-surface-2: oklch(0.96 0.012 195);
-  --color-line: oklch(0.88 0.02 195);
-  --color-ink: oklch(0.26 0.03 220);
-  --color-ink-soft: oklch(0.52 0.025 210);
-
-  --color-link: oklch(0.5 0.12 200);
-  --color-ok: oklch(0.45 0.13 155);
-  --color-warn: oklch(0.5 0.12 70);
-
-  --radius-card: 1rem;
-  --font-display: ui-sans-serif, system-ui, sans-serif;
-  --tracking-display: -0.015em;
-}
-
-/* --- Sith: deep black, crimson into purple, serif. Occult, glowing. -- */
-[data-academy='sith'] {
-  --color-brand-50: oklch(0.32 0.09 12);
-  --color-brand-100: oklch(0.38 0.13 12);
-  --color-brand-500: oklch(0.55 0.21 12);
-  --color-brand-600: oklch(0.48 0.22 10);
-  --color-brand-700: oklch(0.4 0.2 8);
-
-  /* Almost black with a tinge of red - NOT the Empire's steel grey. */
-  --color-surface: oklch(0.16 0.018 15);
-  --color-surface-2: oklch(0.21 0.025 15);
-  --color-line: oklch(0.31 0.045 12);
-  --color-ink: oklch(0.94 0.012 20);
-  --color-ink-soft: oklch(0.68 0.03 15);
-
-  /* Much lighter than brand-600: on an almost black background, text has
-     to reach at least 4.5:1. Measured, not guessed. */
-  --color-link: oklch(0.74 0.16 18);
-  --color-ok: oklch(0.78 0.15 158);
-  --color-warn: oklch(0.83 0.13 80);
-
-  --radius-card: 0.125rem;
-  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
-  --tracking-display: 0.01em;
-}
-
-/* --- Empire: cold steel grey, signal red, radius 0, capitals. ------- */
-[data-academy='empire'] {
-  --color-brand-50: oklch(0.36 0.02 250);
-  --color-brand-100: oklch(0.44 0.03 250);
-  --color-brand-500: oklch(0.58 0.21 27);
-  --color-brand-600: oklch(0.52 0.23 27);
-  --color-brand-700: oklch(0.44 0.21 27);
-
-  /* Neutral grey without any red - the contrast to Korriban. */
-  --color-surface: oklch(0.22 0.004 250);
-  --color-surface-2: oklch(0.28 0.005 250);
-  --color-line: oklch(0.4 0.008 250);
-  --color-ink: oklch(0.95 0.002 250);
-  --color-ink-soft: oklch(0.7 0.006 250);
-
-  --color-link: oklch(0.76 0.15 30);
-  --color-ok: oklch(0.78 0.15 158);
-  --color-warn: oklch(0.83 0.13 80);
-
-  --radius-card: 0;
-  --font-display: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
-  --tracking-display: 0.12em;
-}
-
-/* --- Rebels: warm, orange and sand, medium rounding. --------------- */
-[data-academy='rebels'] {
-  --color-brand-50: oklch(0.96 0.035 65);
-  --color-brand-100: oklch(0.9 0.07 65);
-  --color-brand-500: oklch(0.7 0.17 55);
-  --color-brand-600: oklch(0.62 0.18 50);
-  --color-brand-700: oklch(0.52 0.16 45);
-
-  --color-surface: oklch(0.98 0.012 75);
-  --color-surface-2: oklch(0.95 0.025 75);
-  --color-line: oklch(0.87 0.035 70);
-  --color-ink: oklch(0.28 0.035 55);
-  --color-ink-soft: oklch(0.5 0.04 60);
-
-  --color-link: oklch(0.5 0.16 45);
-  --color-ok: oklch(0.45 0.13 155);
-  --color-warn: oklch(0.5 0.12 70);
-
-  --radius-card: 0.5rem;
-  --font-display: ui-sans-serif, system-ui, sans-serif;
-  --tracking-display: 0.005em;
-}
-
-/* Sith and Empire bring their own darkness. color-scheme tells the browser,
-   so scrollbars and native form controls turn dark too. */
-html {
-  color-scheme: light;
-}
-html[data-academy='sith'],
-html[data-academy='empire'] {
-  color-scheme: dark;
-}
-
-body {
-  background-color: var(--color-surface-2);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Headings carry the academy's typeface. */
-h1,
-h2 {
-  font-family: var(--font-display);
-  letter-spacing: var(--tracking-display);
-}
-
-/* The Empire writes in capitals. Only there. */
-[data-academy='empire'] h1,
-[data-academy='empire'] h2 {
-  text-transform: uppercase;
-}
-
-/* A visible focus ring for keyboard users - don't optimise it away. */
-:focus-visible {
-  outline: 2px solid var(--color-brand-500);
-  outline-offset: 2px;
-}
+```diff
+ @import 'tailwindcss';
+ 
+ /*
+   Tailwind 4 is configured CSS-first: no tailwind.config.js any more.
+   Everything inside @theme becomes CSS custom properties AND utility classes,
+   i.e. --color-grade-1 automatically produces bg-grade-1, text-grade-1, ...
+ 
+-  The names are SEMANTIC: `surface`, `ink`, `line` say what a color is for,
+-  not what it looks like. `bg-surface` can be dark in another theme;
+-  `bg-gray-100` can't. Chapter 18 builds on exactly that.
++  What the theming further down relies on: Tailwind outputs its utilities as
++  a reference, not as a baked-in value -
++
++      .bg-brand-600 { background-color: var(--color-brand-600) }
++
++  So redefining the custom property under a selector is enough to recolor
++  every use on the page.
+ */
+ @theme {
++  /* Neutral defaults - they apply wherever no academy is set. */
+   --color-brand-50: oklch(0.97 0.01 250);
+   --color-brand-100: oklch(0.93 0.02 250);
+   --color-brand-500: oklch(0.6 0.1 250);
+   --color-brand-600: oklch(0.52 0.1 250);
+   --color-brand-700: oklch(0.44 0.09 250);
+ 
+-  /* Surfaces and text. */
++  /* Surfaces and text. Overridden per academy. */
+   --color-surface: oklch(0.99 0 0);
+   --color-surface-2: oklch(0.97 0.003 250);
+   --color-line: oklch(0.9 0.005 250);
+   --color-ink: oklch(0.25 0.02 250);
+   --color-ink-soft: oklch(0.52 0.02 250);
+ 
+   /*
+     Link and status colors kept apart from --color-brand-*.
+     Reason: brand-600 has to carry WHITE text (buttons) and at the same time
+     stay readable as a text color on the surface. One value can't do both.
++    On the dark academies these tokens sit considerably lighter.
+   */
+   --color-link: oklch(0.5 0.1 250);
+   --color-ok: oklch(0.45 0.13 155);
+   --color-warn: oklch(0.5 0.12 70);
+ 
+   /* Grade colors: 1 = best to 5 = worst. */
+   --color-grade-1: oklch(0.65 0.16 155);
+   --color-grade-2: oklch(0.72 0.16 130);
+   --color-grade-3: oklch(0.78 0.15 85);
+   --color-grade-4: oklch(0.7 0.16 55);
+   --color-grade-5: oklch(0.62 0.19 25);
+ 
+   /* Shape and type belong to the identity just as much as color does. */
+   --radius-card: 0.75rem;
+   --font-display: ui-sans-serif, system-ui, sans-serif;
+   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
++
++  /* How widely headings are letter-spaced - clearly so for the Empire. */
+   --tracking-display: 0em;
+ }
+ 
++/* ===================================================================
++   The four academies.
++
++   Each one redefines the same properties. They differ on several levels
++   at once, on purpose - color alone isn't enough to tell the Empire and
++   the Sith apart.
++   =================================================================== */
++
++/* --- Jedi: light, teal, soft. Calm and open. ----------------------- */
++[data-academy='jedi'] {
++  --color-brand-50: oklch(0.96 0.03 195);
++  --color-brand-100: oklch(0.91 0.06 195);
++  --color-brand-500: oklch(0.66 0.12 195);
++  --color-brand-600: oklch(0.57 0.12 195);
++  --color-brand-700: oklch(0.47 0.1 195);
++
++  --color-surface: oklch(0.99 0.005 195);
++  --color-surface-2: oklch(0.96 0.012 195);
++  --color-line: oklch(0.88 0.02 195);
++  --color-ink: oklch(0.26 0.03 220);
++  --color-ink-soft: oklch(0.52 0.025 210);
++
++  --color-link: oklch(0.5 0.12 200);
++  --color-ok: oklch(0.45 0.13 155);
++  --color-warn: oklch(0.5 0.12 70);
++
++  --radius-card: 1rem;
++  --font-display: ui-sans-serif, system-ui, sans-serif;
++  --tracking-display: -0.015em;
++}
++
++/* --- Sith: deep black, crimson into purple, serif. Occult, glowing. -- */
++[data-academy='sith'] {
++  --color-brand-50: oklch(0.32 0.09 12);
++  --color-brand-100: oklch(0.38 0.13 12);
++  --color-brand-500: oklch(0.55 0.21 12);
++  --color-brand-600: oklch(0.48 0.22 10);
++  --color-brand-700: oklch(0.4 0.2 8);
++
++  /* Almost black with a tinge of red - NOT the Empire's steel grey. */
++  --color-surface: oklch(0.16 0.018 15);
++  --color-surface-2: oklch(0.21 0.025 15);
++  --color-line: oklch(0.31 0.045 12);
++  --color-ink: oklch(0.94 0.012 20);
++  --color-ink-soft: oklch(0.68 0.03 15);
++
++  /* Much lighter than brand-600: on an almost black background, text has
++     to reach at least 4.5:1. Measured, not guessed. */
++  --color-link: oklch(0.74 0.16 18);
++  --color-ok: oklch(0.78 0.15 158);
++  --color-warn: oklch(0.83 0.13 80);
++
++  --radius-card: 0.125rem;
++  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
++  --tracking-display: 0.01em;
++}
++
++/* --- Empire: cold steel grey, signal red, radius 0, capitals. ------- */
++[data-academy='empire'] {
++  --color-brand-50: oklch(0.36 0.02 250);
++  --color-brand-100: oklch(0.44 0.03 250);
++  --color-brand-500: oklch(0.58 0.21 27);
++  --color-brand-600: oklch(0.52 0.23 27);
++  --color-brand-700: oklch(0.44 0.21 27);
++
++  /* Neutral grey without any red - the contrast to Korriban. */
++  --color-surface: oklch(0.22 0.004 250);
++  --color-surface-2: oklch(0.28 0.005 250);
++  --color-line: oklch(0.4 0.008 250);
++  --color-ink: oklch(0.95 0.002 250);
++  --color-ink-soft: oklch(0.7 0.006 250);
++
++  --color-link: oklch(0.76 0.15 30);
++  --color-ok: oklch(0.78 0.15 158);
++  --color-warn: oklch(0.83 0.13 80);
++
++  --radius-card: 0;
++  --font-display: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
++  --tracking-display: 0.12em;
++}
++
++/* --- Rebels: warm, orange and sand, medium rounding. --------------- */
++[data-academy='rebels'] {
++  --color-brand-50: oklch(0.96 0.035 65);
++  --color-brand-100: oklch(0.9 0.07 65);
++  --color-brand-500: oklch(0.7 0.17 55);
++  --color-brand-600: oklch(0.62 0.18 50);
++  --color-brand-700: oklch(0.52 0.16 45);
++
++  --color-surface: oklch(0.98 0.012 75);
++  --color-surface-2: oklch(0.95 0.025 75);
++  --color-line: oklch(0.87 0.035 70);
++  --color-ink: oklch(0.28 0.035 55);
++  --color-ink-soft: oklch(0.5 0.04 60);
++
++  --color-link: oklch(0.5 0.16 45);
++  --color-ok: oklch(0.45 0.13 155);
++  --color-warn: oklch(0.5 0.12 70);
++
++  --radius-card: 0.5rem;
++  --font-display: ui-sans-serif, system-ui, sans-serif;
++  --tracking-display: 0.005em;
++}
++
++/* Sith and Empire bring their own darkness. color-scheme tells the browser,
++   so scrollbars and native form controls turn dark too. */
+ html {
+   color-scheme: light;
+ }
++html[data-academy='sith'],
++html[data-academy='empire'] {
++  color-scheme: dark;
++}
+ 
+ body {
+   background-color: var(--color-surface-2);
+   color: var(--color-ink);
+   font-family: var(--font-sans);
+   -webkit-font-smoothing: antialiased;
+ }
+ 
++/* Headings carry the academy's typeface. */
+ h1,
+ h2 {
+   font-family: var(--font-display);
+   letter-spacing: var(--tracking-display);
++}
++
++/* The Empire writes in capitals. Only there. */
++[data-academy='empire'] h1,
++[data-academy='empire'] h2 {
++  text-transform: uppercase;
+ }
+ 
+ /* A visible focus ring for keyboard users - don't optimise it away. */
+ :focus-visible {
+   outline: 2px solid var(--color-brand-500);
+   outline-offset: 2px;
+ }
 ```
 
 </details>
@@ -602,60 +1083,69 @@ h2 {
 
 </details>
 
-<details><summary><code>src/components/AcademyBanner.vue</code> — changed</summary>
+<details open><summary><code>src/components/AcademyBanner.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import type { Academy } from '@/types/domain'
-import AcademyEmblem from './AcademyEmblem.vue'
-
-/**
- * The academy's header band: crest, name and motto over a space photograph.
- *
- * Why a band and not a full-page background: two of the four academies have
- * light surfaces. A dark photo behind the whole page would fight readability
- * there. As a bounded band with a dark overlay, the same image works in all
- * four palettes.
- */
-const { academy, title, subtitle } = defineProps<{
-  academy: Academy
-  title?: string
-  subtitle?: string
-}>()
-</script>
-
-<template>
-  <div class="relative overflow-hidden rounded-card">
-    <!--
-      alt="" is right here, not an oversight: the image is pure decoration.
-      Reading a description aloud would only hold up a screen reader - name
-      and motto are right there as text anyway.
-    -->
-    <img
-      :src="`/backgrounds/${academy.id}.jpg`"
-      alt=""
-      class="h-36 w-full object-cover sm:h-40"
-      loading="lazy"
-    />
-
-    <!-- Dark overlay: keeps the white text readable over any image. -->
-    <div class="absolute inset-0 bg-black/55"></div>
-
-    <div class="absolute inset-0 flex items-center gap-4 px-5 sm:px-7">
-      <span class="hidden h-12 w-12 shrink-0 text-white/90 sm:block">
-        <AcademyEmblem :academy-id="academy.id" />
-      </span>
-      <div class="min-w-0">
-        <h1 class="truncate text-xl font-semibold text-white sm:text-2xl">
-          {{ title ?? academy.name }}
-        </h1>
-        <p class="mt-0.5 truncate text-sm text-white/80 italic">
-          {{ subtitle ?? `“${academy.motto}”` }}
-        </p>
-      </div>
-    </div>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import type { Academy } from '@/types/domain'
++import AcademyEmblem from './AcademyEmblem.vue'
+ 
+ /**
+- * The academy's header band: name and motto, or a title and subtitle of
+- * your own. Chapter 18 adds a crest and a background image.
++ * The academy's header band: crest, name and motto over a space photograph.
++ *
++ * Why a band and not a full-page background: two of the four academies have
++ * light surfaces. A dark photo behind the whole page would fight readability
++ * there. As a bounded band with a dark overlay, the same image works in all
++ * four palettes.
+  */
+ const { academy, title, subtitle } = defineProps<{
+   academy: Academy
+   title?: string
+   subtitle?: string
+ }>()
+ </script>
+ 
+ <template>
+-  <div class="rounded-card bg-brand-600 px-5 py-6 sm:px-7">
+-    <h1 class="truncate text-xl font-semibold text-white sm:text-2xl">
+-      {{ title ?? academy.name }}
+-    </h1>
+-    <p class="mt-0.5 truncate text-sm text-white/80 italic">
+-      {{ subtitle ?? `“${academy.motto}”` }}
+-    </p>
++  <div class="relative overflow-hidden rounded-card">
++    <!--
++      alt="" is right here, not an oversight: the image is pure decoration.
++      Reading a description aloud would only hold up a screen reader - name
++      and motto are right there as text anyway.
++    -->
++    <img
++      :src="`/backgrounds/${academy.id}.jpg`"
++      alt=""
++      class="h-36 w-full object-cover sm:h-40"
++      loading="lazy"
++    />
++
++    <!-- Dark overlay: keeps the white text readable over any image. -->
++    <div class="absolute inset-0 bg-black/55"></div>
++
++    <div class="absolute inset-0 flex items-center gap-4 px-5 sm:px-7">
++      <span class="hidden h-12 w-12 shrink-0 text-white/90 sm:block">
++        <AcademyEmblem :academy-id="academy.id" />
++      </span>
++      <div class="min-w-0">
++        <h1 class="truncate text-xl font-semibold text-white sm:text-2xl">
++          {{ title ?? academy.name }}
++        </h1>
++        <p class="mt-0.5 truncate text-sm text-white/80 italic">
++          {{ subtitle ?? `“${academy.motto}”` }}
++        </p>
++      </div>
++    </div>
+   </div>
+ </template>
 ```
 
 </details>
@@ -694,59 +1184,61 @@ const EMBLEMS = {
 
 </details>
 
-<details><summary><code>src/components/AppNav.vue</code> — changed</summary>
+<details open><summary><code>src/components/AppNav.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import { RouterLink } from 'vue-router'
-import { signOut } from '@/router'
-import { useAuthStore } from '@/stores/auth'
-import BaseButton from '@/components/base/BaseButton.vue'
-import AcademyEmblem from '@/components/AcademyEmblem.vue'
-
-const auth = useAuthStore()
-
-// storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
-// the value once, and the navigation would never update.
-const { currentUser, academy, isLecturer } = storeToRefs(auth)
-</script>
-
-<template>
-  <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
-  <header class="border-b border-line bg-surface/85 backdrop-blur">
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-      <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2.5">
-        <!-- The crest inherits text-link through currentColor - and follows the theme. -->
-        <span v-if="academy" class="block h-7 w-7 text-link">
-          <AcademyEmblem :academy-id="academy.id" />
-        </span>
-        <span class="text-sm font-semibold tracking-tight">
-          {{ academy?.shortName ?? 'Galactic Gradebook' }}
-        </span>
-      </RouterLink>
-
-      <!-- One link per role. `active-class` applies while the route matches. -->
-      <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
-        <RouterLink
-          :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
-          class="rounded-card px-3 py-1.5 text-ink-soft hover:bg-surface-2"
-          active-class="bg-surface-2 font-medium text-ink"
-        >
-          {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
-        </RouterLink>
-      </nav>
-
-      <div v-if="currentUser" class="ml-auto flex items-center gap-3">
-        <!-- `hidden sm:inline`: on a phone the greeting gives way to the button. -->
-        <span class="hidden text-sm text-ink-soft sm:inline">
-          Hello {{ currentUser.firstName }}
-        </span>
-        <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
-      </div>
-    </div>
-  </header>
-</template>
+```diff
+ <script setup lang="ts">
+ import { storeToRefs } from 'pinia'
+ import { RouterLink } from 'vue-router'
+ import { signOut } from '@/router'
+ import { useAuthStore } from '@/stores/auth'
+ import BaseButton from '@/components/base/BaseButton.vue'
++import AcademyEmblem from '@/components/AcademyEmblem.vue'
+ 
+ const auth = useAuthStore()
+ 
+ // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+ // the value once, and the navigation would never update.
+ const { currentUser, academy, isLecturer } = storeToRefs(auth)
+ </script>
+ 
+ <template>
+   <!-- bg-surface/85: the token at 85 % opacity. With backdrop-blur the page shines through. -->
+   <header class="border-b border-line bg-surface/85 backdrop-blur">
+     <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+-      <RouterLink :to="{ name: 'home' }" class="text-sm font-semibold tracking-tight">
+-        {{ academy?.shortName ?? 'Galactic Gradebook' }}
++      <RouterLink :to="{ name: 'home' }" class="flex items-center gap-2.5">
++        <!-- The crest inherits text-link through currentColor - and follows the theme. -->
++        <span v-if="academy" class="block h-7 w-7 text-link">
++          <AcademyEmblem :academy-id="academy.id" />
++        </span>
++        <span class="text-sm font-semibold tracking-tight">
++          {{ academy?.shortName ?? 'Galactic Gradebook' }}
++        </span>
+       </RouterLink>
+ 
+       <!-- One link per role. `active-class` applies while the route matches. -->
+       <nav v-if="currentUser" class="flex items-center gap-1 text-sm">
+         <RouterLink
+           :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
+           class="rounded-card px-3 py-1.5 text-ink-soft hover:bg-surface-2"
+           active-class="bg-surface-2 font-medium text-ink"
+         >
+           {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
+         </RouterLink>
+       </nav>
+ 
+       <div v-if="currentUser" class="ml-auto flex items-center gap-3">
+         <!-- `hidden sm:inline`: on a phone the greeting gives way to the button. -->
+         <span class="hidden text-sm text-ink-soft sm:inline">
+           Hello {{ currentUser.firstName }}
+         </span>
+         <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
+       </div>
+     </div>
+   </header>
+ </template>
 ```
 
 </details>
@@ -819,244 +1311,252 @@ export function useAcademyTheme(): void {
 
 </details>
 
-<details><summary><code>src/views/LoginView.vue</code> — changed</summary>
+<details open><summary><code>src/views/LoginView.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { storeToRefs } from 'pinia'
-import { academies, accessEntriesFor } from '@/data/seed'
-import { useAuthStore } from '@/stores/auth'
-import { useGradesStore } from '@/stores/grades'
-import { homeRouteFor } from '@/router'
-import { useAcademyPreview } from '@/composables/useAcademyTheme'
-import BaseButton from '@/components/base/BaseButton.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
-import BaseDialog from '@/components/base/BaseDialog.vue'
-import BaseInput from '@/components/base/BaseInput.vue'
-import AcademyEmblem from '@/components/AcademyEmblem.vue'
-
-const auth = useAuthStore()
-const gradesStore = useGradesStore()
-const router = useRouter()
-const route = useRoute()
-
-// storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
-// value once, and the connection to the store is gone.
-const { error } = storeToRefs(auth)
-
-const username = ref('')
-const password = ref('')
-const accountsOpen = ref(false)
-
-// Shared state from the composable: the same choice that switches the theme.
-// That's why a v-model is enough here - the recoloring happens elsewhere.
-const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
-const selectedAcademy = computed(() => academies.require(selectedAcademyId.value))
-
-// A computed, not a constant: picking another academy recomputes the list.
-const accounts = computed(() => accessEntriesFor(selectedAcademyId.value))
-
-function handleSubmit() {
-  if (!auth.login(username.value, password.value)) {
-    password.value = ''
-    return
-  }
-
-  // `redirect` comes from the guard when someone opened a protected URL
-  // directly. It's a query parameter and therefore controlled from outside, so
-  // accept only a path within this app. `router.push` never leaves the site,
-  // but `window.location` would - and `//example.com` also starts with "/".
-  const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
-    router.push(redirect)
-    return
-  }
-
-  router.push(homeRouteFor(auth.role!))
-}
-
-/** Copies an account from the list into both fields. */
-function pickLogin(login: string) {
-  username.value = login
-  password.value = login
-  auth.clearError()
-  accountsOpen.value = false
-}
-
-function resetData() {
-  const confirmed = window.confirm(
-    'All recorded assessments will be restored to their shipped state. Continue?',
-  )
-  if (confirmed) gradesStore.resetAll()
-}
-</script>
-
-<template>
-  <div class="mx-auto max-w-3xl space-y-8">
-    <div class="text-center">
-      <h1 class="text-2xl font-semibold">Galactic Gradebook</h1>
-      <p class="mt-1 text-sm text-ink-soft">Four academies, one sign-in</p>
-    </div>
-
-    <!--
-      Real radio buttons instead of four <button>s: grouping, arrow-key
-      navigation and focus behaviour come from the browser this way. Only the
-      <label> is visible; the input sits next to it as sr-only.
-    -->
-    <fieldset>
-      <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
-        Choose an academy — the look switches right away
-      </legend>
-
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label
-          v-for="academy in academies.all()"
-          :key="academy.id"
-          class="flex cursor-pointer items-start gap-3 rounded-card bg-surface p-4 transition-colors"
-          :class="
-            selectedAcademyId === academy.id
-              ? 'ring-2 ring-link'
-              : 'ring-1 ring-line hover:bg-surface-2'
-          "
-        >
-          <input
-            v-model="selectedAcademyId"
-            type="radio"
-            name="academy"
-            :value="academy.id"
-            class="sr-only"
-          />
-          <span
-            class="mt-0.5 block h-8 w-8 shrink-0"
-            :class="selectedAcademyId === academy.id ? 'text-link' : 'text-ink-soft'"
-          >
-            <AcademyEmblem :academy-id="academy.id" />
-          </span>
-          <span class="min-w-0">
-            <span class="block font-medium">{{ academy.name }}</span>
-            <span class="mt-0.5 block text-xs text-ink-soft italic">“{{ academy.motto }}”</span>
-          </span>
-        </label>
-      </div>
-    </fieldset>
-
-    <div class="mx-auto max-w-md">
-      <BaseCard title="Sign in" subtitle="Username and password are both the last name.">
-        <!--
-          A real <form> with @submit.prevent instead of a button with @click:
-          only then does Enter in a field work, and password managers
-          recognise it.
-        -->
-        <form class="space-y-4" @submit.prevent="handleSubmit">
-          <BaseInput
-            v-model="username"
-            label="Username"
-            autocomplete="username"
-            placeholder="e.g. yoda"
-            @update:model-value="auth.clearError()"
-          />
-          <BaseInput
-            v-model="password"
-            label="Password"
-            type="password"
-            autocomplete="current-password"
-            :error="error"
-          />
-          <BaseButton type="submit" block>Sign in</BaseButton>
-        </form>
-
-        <div class="mt-4 border-t border-line pt-4">
-          <BaseButton variant="secondary" block @click="accountsOpen = true">
-            Show accounts of {{ selectedAcademy.shortName }}
-          </BaseButton>
-        </div>
-      </BaseCard>
-
-      <p class="mt-6 text-center text-xs text-ink-soft">
-        All assessments live in this browser only.
-        <button type="button" class="underline hover:text-ink" @click="resetData">
-          Reset demo data
-        </button>
-      </p>
-    </div>
-
-    <BaseDialog
-      v-model="accountsOpen"
-      :title="`Accounts — ${selectedAcademy.name}`"
-      description="Picking one fills in username and password. Both are the last name, lowercased."
-    >
-      <ul class="divide-y divide-line">
-        <li v-for="entry in accounts" :key="entry.id">
-          <button
-            type="button"
-            class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-link"
-            @click="pickLogin(entry.login)"
-          >
-            <span class="min-w-0 truncate" :class="entry.isLecturer && 'font-medium'">
-              {{
-                entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
-              }}
-            </span>
-            <code class="shrink-0 font-mono text-xs text-ink-soft">{{ entry.login }}</code>
-          </button>
-        </li>
-      </ul>
-    </BaseDialog>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed, ref } from 'vue'
+ import { useRoute, useRouter } from 'vue-router'
+ import { storeToRefs } from 'pinia'
+ import { academies, accessEntriesFor } from '@/data/seed'
+ import { useAuthStore } from '@/stores/auth'
+ import { useGradesStore } from '@/stores/grades'
+ import { homeRouteFor } from '@/router'
+-import type { AcademyId } from '@/types/domain'
++import { useAcademyPreview } from '@/composables/useAcademyTheme'
+ import BaseButton from '@/components/base/BaseButton.vue'
+ import BaseCard from '@/components/base/BaseCard.vue'
+ import BaseDialog from '@/components/base/BaseDialog.vue'
+ import BaseInput from '@/components/base/BaseInput.vue'
++import AcademyEmblem from '@/components/AcademyEmblem.vue'
+ 
+ const auth = useAuthStore()
+ const gradesStore = useGradesStore()
+ const router = useRouter()
+ const route = useRoute()
+ 
+ // storeToRefs, NOT `const { error } = auth`: plain destructuring grabs the
+ // value once, and the connection to the store is gone.
+ const { error } = storeToRefs(auth)
+ 
+ const username = ref('')
+ const password = ref('')
+ const accountsOpen = ref(false)
+ 
+-/** Which academy the accounts list shows. Chapter 18 also switches the design with it. */
+-const selectedAcademyId = ref<AcademyId>('jedi')
++// Shared state from the composable: the same choice that switches the theme.
++// That's why a v-model is enough here - the recoloring happens elsewhere.
++const { previewAcademyId: selectedAcademyId } = useAcademyPreview()
+ const selectedAcademy = computed(() => academies.require(selectedAcademyId.value))
+ 
+ // A computed, not a constant: picking another academy recomputes the list.
+ const accounts = computed(() => accessEntriesFor(selectedAcademyId.value))
+ 
+ function handleSubmit() {
+   if (!auth.login(username.value, password.value)) {
+     password.value = ''
+     return
+   }
+ 
+   // `redirect` comes from the guard when someone opened a protected URL
+   // directly. It's a query parameter and therefore controlled from outside, so
+   // accept only a path within this app. `router.push` never leaves the site,
+   // but `window.location` would - and `//example.com` also starts with "/".
+   const redirect = route.query.redirect
+   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+     router.push(redirect)
+     return
+   }
+ 
+   router.push(homeRouteFor(auth.role!))
+ }
+ 
+ /** Copies an account from the list into both fields. */
+ function pickLogin(login: string) {
+   username.value = login
+   password.value = login
+   auth.clearError()
+   accountsOpen.value = false
+ }
+ 
+ function resetData() {
+   const confirmed = window.confirm(
+     'All recorded assessments will be restored to their shipped state. Continue?',
+   )
+   if (confirmed) gradesStore.resetAll()
+ }
+ </script>
+ 
+ <template>
+   <div class="mx-auto max-w-3xl space-y-8">
++    <div class="text-center">
++      <h1 class="text-2xl font-semibold">Galactic Gradebook</h1>
++      <p class="mt-1 text-sm text-ink-soft">Four academies, one sign-in</p>
++    </div>
++
+     <!--
+       Real radio buttons instead of four <button>s: grouping, arrow-key
+       navigation and focus behaviour come from the browser this way. Only the
+       <label> is visible; the input sits next to it as sr-only.
+     -->
+     <fieldset>
+       <legend class="mb-3 w-full text-center text-sm font-medium text-ink-soft">
+-        Choose an academy
++        Choose an academy — the look switches right away
+       </legend>
+ 
+       <div class="grid gap-3 sm:grid-cols-2">
+         <label
+           v-for="academy in academies.all()"
+           :key="academy.id"
+-          class="flex cursor-pointer flex-col rounded-card bg-surface p-4"
++          class="flex cursor-pointer items-start gap-3 rounded-card bg-surface p-4 transition-colors"
+           :class="
+             selectedAcademyId === academy.id
+               ? 'ring-2 ring-link'
+               : 'ring-1 ring-line hover:bg-surface-2'
+           "
+         >
+           <input
+             v-model="selectedAcademyId"
+             type="radio"
+             name="academy"
+             :value="academy.id"
+             class="sr-only"
+           />
+-          <span class="font-medium">{{ academy.name }}</span>
+-          <span class="mt-0.5 text-xs text-ink-soft italic">“{{ academy.motto }}”</span>
++          <span
++            class="mt-0.5 block h-8 w-8 shrink-0"
++            :class="selectedAcademyId === academy.id ? 'text-link' : 'text-ink-soft'"
++          >
++            <AcademyEmblem :academy-id="academy.id" />
++          </span>
++          <span class="min-w-0">
++            <span class="block font-medium">{{ academy.name }}</span>
++            <span class="mt-0.5 block text-xs text-ink-soft italic">“{{ academy.motto }}”</span>
++          </span>
+         </label>
+       </div>
+     </fieldset>
+ 
+     <div class="mx-auto max-w-md">
+       <BaseCard title="Sign in" subtitle="Username and password are both the last name.">
+         <!--
+           A real <form> with @submit.prevent instead of a button with @click:
+           only then does Enter in a field work, and password managers
+           recognise it.
+         -->
+         <form class="space-y-4" @submit.prevent="handleSubmit">
+           <BaseInput
+             v-model="username"
+             label="Username"
+             autocomplete="username"
+             placeholder="e.g. yoda"
+             @update:model-value="auth.clearError()"
+           />
+           <BaseInput
+             v-model="password"
+             label="Password"
+             type="password"
+             autocomplete="current-password"
+             :error="error"
+           />
+           <BaseButton type="submit" block>Sign in</BaseButton>
+         </form>
+ 
+         <div class="mt-4 border-t border-line pt-4">
+           <BaseButton variant="secondary" block @click="accountsOpen = true">
+             Show accounts of {{ selectedAcademy.shortName }}
+           </BaseButton>
+         </div>
+       </BaseCard>
+ 
+       <p class="mt-6 text-center text-xs text-ink-soft">
+         All assessments live in this browser only.
+         <button type="button" class="underline hover:text-ink" @click="resetData">
+           Reset demo data
+         </button>
+       </p>
+     </div>
+ 
+     <BaseDialog
+       v-model="accountsOpen"
+       :title="`Accounts — ${selectedAcademy.name}`"
+       description="Picking one fills in username and password. Both are the last name, lowercased."
+     >
+       <ul class="divide-y divide-line">
+         <li v-for="entry in accounts" :key="entry.id">
+           <button
+             type="button"
+             class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-link"
+             @click="pickLogin(entry.login)"
+           >
+             <span class="min-w-0 truncate" :class="entry.isLecturer && 'font-medium'">
+               {{
+                 entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
+               }}
+             </span>
+             <code class="shrink-0 font-mono text-xs text-ink-soft">{{ entry.login }}</code>
+           </button>
+         </li>
+       </ul>
+     </BaseDialog>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>src/App.vue</code> — changed</summary>
+<details open><summary><code>src/App.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { RouterView } from 'vue-router'
-import AppNav from '@/components/AppNav.vue'
-import { useAcademyTheme } from '@/composables/useAcademyTheme'
-
-// Sets data-academy on <html> and with it switches the entire palette.
-// Called once here, it applies to the whole app.
-useAcademyTheme()
-</script>
-
-<template>
-  <div class="min-h-dvh">
-    <AppNav />
-    <!-- Mobile first: px-4 on a phone, the max width only bites on wide screens. -->
-    <main class="mx-auto max-w-5xl px-4 py-8">
-      <!-- The router renders the view that matches the URL here. -->
-      <RouterView />
-    </main>
-  </div>
-</template>
+```diff
+ <script setup lang="ts">
+ import { RouterView } from 'vue-router'
+ import AppNav from '@/components/AppNav.vue'
++import { useAcademyTheme } from '@/composables/useAcademyTheme'
++
++// Sets data-academy on <html> and with it switches the entire palette.
++// Called once here, it applies to the whole app.
++useAcademyTheme()
+ </script>
+ 
+ <template>
+   <div class="min-h-dvh">
+     <AppNav />
+     <!-- Mobile first: px-4 on a phone, the max width only bites on wide screens. -->
+     <main class="mx-auto max-w-5xl px-4 py-8">
+       <!-- The router renders the view that matches the URL here. -->
+       <RouterView />
+     </main>
+   </div>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>index.html</code> — changed</summary>
+<details open><summary><code>index.html</code> — changed</summary>
 
-```html
-<!doctype html>
-<!--
-  data-academy right here, not only via Vue: otherwise the neutral palette
-  flashes briefly on load, before useAcademyTheme() sets the attribute.
--->
-<html lang="en" data-academy="jedi">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Galactic Gradebook</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
-</html>
+```diff
+ <!doctype html>
+-<html lang="en">
++<!--
++  data-academy right here, not only via Vue: otherwise the neutral palette
++  flashes briefly on load, before useAcademyTheme() sets the attribute.
++-->
++<html lang="en" data-academy="jedi">
+   <head>
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <title>Galactic Gradebook</title>
+   </head>
+   <body>
+     <div id="app"></div>
+     <script type="module" src="/src/main.ts"></script>
+   </body>
+ </html>
 ```
 
 </details>

@@ -24,12 +24,24 @@ flowchart TD
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 01` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 01 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
+> **How to read the code blocks.** The bold line above each block names its file: ★ new, ✎ changed.
+> What is already in your file shows you the place; `…` stands for code you leave alone. Details in
+> the [chapter overview](README.md#snapshots-the-code-after-every-chapter).
+
 1. **Write the state.** We start with the data, because everything else on the page will be
    calculated from it. In the `<script setup>` block of `App.vue`, create a `ref` that holds eight
    grades:
 
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
+   <script setup lang="ts">
    import { computed, ref, watch } from 'vue'
 
    // Hardcoded. Where the numbers really come from is chapter 04.
@@ -45,8 +57,9 @@ flowchart TD
 
 2. **Derive, don't store.** The average and the distribution both follow from the list of grades.
    Instead of saving them in variables of their own, which we would then have to keep up to date by
-   hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does:
+   hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does. In the script of `src/App.vue`, below `grades`, add:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
    const average = computed(() => {
@@ -71,9 +84,43 @@ flowchart TD
    we start with all five grades set to zero, so that a grade nobody received still appears in the
    result.
 
-3. **Render it.** Now that the values exist, you can show them. The template needs a heading, the
-   average, the list of grades and the distribution. You will find the complete template in the
-   listing at the end of this chapter, but the following line is worth a closer look:
+3. **Render it.** Now that the values exist, you can show them. The template needs a heading, the average, the list of grades and the distribution. In `src/App.vue`, below `</script>`, write the template:
+
+   **✎ `src/App.vue`**
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
+   ```vue
+   </script>
+
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+
+       <p class="text-lg">
+         Average:
+         <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
+         <span class="text-slate-500">({{ grades.length }} grades)</span>
+       </p>
+
+       <ul class="flex flex-wrap gap-2">
+         <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
+       </ul>
+
+       <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+         {{ grade }}: {{ count }}×
+       </p>
+
+       <button
+         type="button"
+         class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
+         @click="addThree"
+       >
+         Add a 3
+       </button>
+     </main>
+   </template>
+   ```
+
+   The following line is worth a closer look:
 
    <!-- example -->
    ```vue
@@ -86,15 +133,28 @@ flowchart TD
    [Chapter 03](03-raw-input.md) shows what goes wrong and how to fix it.
 
 4. **Practice `.value`.** A page that never changes cannot show you reactivity, so give it a way
-   to change. Add a button labelled *Add a 3* whose click handler, `addThree`, calls
-   `grades.value.push(3)`. When you click it, the list grows, and the average and the distribution
-   update along with it. You did not write any code to refresh them: Vue knows that both computed
-   values read `grades`, and it recalculates them for you.
+   to change. The template above already has a button labelled *Add a 3*. Its click handler,
+   `addThree`, calls `grades.value.push(3)`. Write the function in the script of `src/App.vue`, below `distribution`:
+
+   **✎ `src/App.vue`**
+   <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
+   ```ts
+   function addThree() {
+     grades.value.push(3)
+   }
+   ```
+
+   When you click it, the list grows, and the average and the distribution
+   update along with it. You did not write any code to refresh them: Vue knows that both computed values read `grades`, and it recalculates them for you.
+
+   **Try it:** change `grades.value.push(3)` to `grades.push(3)`, save and click the button. Read the
+   error in the browser console, and ask yourself why the template can say `grades` while the script
+   needs `grades.value`. Put the `.value` back afterwards.
 
 5. **Add a `watch`.** Sometimes you do not want to calculate a value but to *do* something when a
-   value changes, such as saving data or writing a log message. That is the job of `watch`. Add one
-   that logs the number of grades to the console:
+   value changes, such as saving data or writing a log message. That is the job of `watch`. At the end of the script in `src/App.vue`, add one that logs the number of grades to the console:
 
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
    ```ts
    watch(
@@ -122,10 +182,22 @@ flowchart TD
    npm install -D vite-plugin-vue-devtools
    ```
 
-   We use `-D` because this is a tool for development only; your users will never need it. To
-   activate the plugin, open `vite.config.ts`, add
-   `import vueDevTools from 'vite-plugin-vue-devtools'` and extend the plugin list to
-   `plugins: [vue(), vueDevTools(), tailwindcss()]`. Then restart `npm run dev`.
+   We use `-D` because this is a tool for development only; your users will never need it. To activate the plugin, open `vite.config.ts` and add the import and the plugin:
+
+   **✎ `vite.config.ts`** — changed
+   <!-- from: tutorial/steps/01-first-grades/vite.config.ts -->
+   ```ts
+   import tailwindcss from '@tailwindcss/vite'
+   import vue from '@vitejs/plugin-vue'
+   import { defineConfig } from 'vite'
+   import vueDevTools from 'vite-plugin-vue-devtools'
+
+   // https://vite.dev/config/
+   export default defineConfig({
+     plugins: [vue(), vueDevTools(), tailwindcss()],
+   ```
+
+   Then restart `npm run dev`.
 
    A small Vue logo now appears at the bottom of the page. Click it and select `App` in the
    component tree, where you will see `grades`, `average` and `distribution` with their current
@@ -136,8 +208,7 @@ flowchart TD
 
 ### Polish
 
-The listing styles the page with a handful of Tailwind classes. We recommend typing them yourself
-instead of pasting them, because that is how this vocabulary sticks.
+The template above styles the page with a handful of Tailwind classes. We recommend typing them yourself instead of pasting them, because that is how this vocabulary sticks.
 
 - On `<main>`, `space-y-6` puts vertical space between all of its children, so you do not have to
   add a margin to each of them.
@@ -207,7 +278,13 @@ derive it.*
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/01-first-grades/`](../../steps/01-first-grades/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 01
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/01-first-grades
@@ -223,153 +300,159 @@ public/
 src/
   assets/
     main.css
-  App.vue  ✎ changed
+  App.vue ............ ✎ changed
   main.ts
 .gitignore
 index.html
-package-lock.json  ✎ changed  (generated)
-package.json  ✎ changed
+package-lock.json .... ✎ changed  (generated)
+package.json ......... ✎ changed
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json
-vite.config.ts  ✎ changed
+vite.config.ts ....... ✎ changed
 ```
 
-<details><summary><code>src/App.vue</code> — changed</summary>
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
 
-```vue
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+<details open><summary><code>src/App.vue</code> — changed</summary>
 
-// Hardcoded. Where the numbers really come from is chapter 04.
-const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
-
-// Derived values are computed, never stored: they follow `grades` on their own.
-const average = computed(() => {
-  if (grades.value.length === 0) return null
-  const sum = grades.value.reduce((a, b) => a + b, 0)
-  return sum / grades.value.length
-})
-
-const distribution = computed(() => {
-  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-  for (const grade of grades.value) counts[grade] += 1
-  return counts
-})
-
-function addThree() {
-  grades.value.push(3)
-}
-
-// Not needed by the app - it is here so you see once when a watcher fires.
-watch(
-  () => grades.value.length,
-  (count, previous) => {
-    console.log(`grades: ${previous} -> ${count}`)
-  },
-)
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-
-    <p class="text-lg">
-      Average:
-      <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
-      <span class="text-slate-500">({{ grades.length }} grades)</span>
-    </p>
-
-    <ul class="flex flex-wrap gap-2">
-      <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
-    </ul>
-
-    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
-      {{ grade }}: {{ count }}×
-    </p>
-
-    <button
-      type="button"
-      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
-      @click="addThree"
-    >
-      Add a 3
-    </button>
-  </main>
-</template>
-```
-
-</details>
-
-<details><summary><code>package.json</code> — changed</summary>
-
-```json
-{
-  "name": "my-gradebook",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "type-check": "vue-tsc --build"
-  },
-  "dependencies": {
-    "vue": "^3.5.46"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vue/tsconfig": "^0.9.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.0",
-    "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14"
-  }
-}
+```diff
+ <script setup lang="ts">
+-// Empty for now. Chapter 01 fills it with the first grades.
++import { computed, ref, watch } from 'vue'
++
++// Hardcoded. Where the numbers really come from is chapter 04.
++const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
++
++// Derived values are computed, never stored: they follow `grades` on their own.
++const average = computed(() => {
++  if (grades.value.length === 0) return null
++  const sum = grades.value.reduce((a, b) => a + b, 0)
++  return sum / grades.value.length
++})
++
++const distribution = computed(() => {
++  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
++  for (const grade of grades.value) counts[grade] += 1
++  return counts
++})
++
++function addThree() {
++  grades.value.push(3)
++}
++
++// Not needed by the app - it is here so you see once when a watcher fires.
++watch(
++  () => grades.value.length,
++  (count, previous) => {
++    console.log(`grades: ${previous} -> ${count}`)
++  },
++)
+ </script>
+ 
+ <template>
+-  <main class="mx-auto max-w-3xl p-8">
++  <main class="mx-auto max-w-3xl space-y-6 p-8">
+     <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+-    <p class="mt-2 text-slate-500">The project runs. Tailwind works.</p>
++
++    <p class="text-lg">
++      Average:
++      <strong class="tabular-nums">{{ average === null ? '–' : average.toFixed(1) }}</strong>
++      <span class="text-slate-500">({{ grades.length }} grades)</span>
++    </p>
++
++    <ul class="flex flex-wrap gap-2">
++      <li v-for="(grade, index) in grades" :key="index">Grade {{ grade }}</li>
++    </ul>
++
++    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
++      {{ grade }}: {{ count }}×
++    </p>
++
++    <button
++      type="button"
++      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700"
++      @click="addThree"
++    >
++      Add a 3
++    </button>
+   </main>
+ </template>
 ```
 
 </details>
 
-<details><summary><code>vite.config.ts</code> — changed</summary>
+<details open><summary><code>package.json</code> — changed</summary>
 
-```ts
-import tailwindcss from '@tailwindcss/vite'
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-import vueDevTools from 'vite-plugin-vue-devtools'
+```diff
+ {
+   "name": "my-gradebook",
+   "private": true,
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+     "build": "vue-tsc -b && vite build",
+     "preview": "vite preview",
+     "type-check": "vue-tsc --build"
+   },
+   "dependencies": {
+     "vue": "^3.5.46"
+   },
+   "devDependencies": {
+     "@tailwindcss/vite": "^4.3.5",
+     "@types/node": "^26.6.6",
+     "@vitejs/plugin-vue": "^6.0.11",
+     "@vue/tsconfig": "^0.9.1",
+     "tailwindcss": "^4.3.5",
+     "typescript": "~6.0.3",
+     "vite": "^8.4.0",
++    "vite-plugin-vue-devtools": "^8.2.1",
+     "vue-tsc": "^3.3.14"
+   }
+ }
+```
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [vue(), vueDevTools(), tailwindcss()],
-  server: {
-    // Inside the container Vite has to listen on every interface. The default
-    // 'localhost' binds to the loopback interface *of the container* only - the
-    // dev server would be unreachable from your machine, port forwarding or not.
-    host: '0.0.0.0',
-    port: 5173,
-    // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
-    // The dev container's port forwarding then points at nothing.
-    strictPort: true,
-    watch: {
-      // No inotify events arrive through a bind mount from the host into the
-      // container (Podman/Docker on macOS and Windows). Without polling Vite
-      // NEVER notices a change: no hot reload, and even a hard reload keeps
-      // serving the old version from its module graph.
-      // Costs a little CPU - in return, save-and-see works.
-      usePolling: true,
-      interval: 300,
-    },
-  },
-  preview: {
-    host: '0.0.0.0',
-    port: 4173,
-    strictPort: true,
-  },
-})
+</details>
+
+<details open><summary><code>vite.config.ts</code> — changed</summary>
+
+```diff
+ import tailwindcss from '@tailwindcss/vite'
+ import vue from '@vitejs/plugin-vue'
+ import { defineConfig } from 'vite'
++import vueDevTools from 'vite-plugin-vue-devtools'
+ 
+ // https://vite.dev/config/
+ export default defineConfig({
+-  plugins: [vue(), tailwindcss()],
++  plugins: [vue(), vueDevTools(), tailwindcss()],
+   server: {
+     // Inside the container Vite has to listen on every interface. The default
+     // 'localhost' binds to the loopback interface *of the container* only - the
+     // dev server would be unreachable from your machine, port forwarding or not.
+     host: '0.0.0.0',
+     port: 5173,
+     // Without strictPort Vite silently falls back to 5174 when 5173 is taken.
+     // The dev container's port forwarding then points at nothing.
+     strictPort: true,
+     watch: {
+       // No inotify events arrive through a bind mount from the host into the
+       // container (Podman/Docker on macOS and Windows). Without polling Vite
+       // NEVER notices a change: no hot reload, and even a hard reload keeps
+       // serving the old version from its module graph.
+       // Costs a little CPU - in return, save-and-see works.
+       usePolling: true,
+       interval: 300,
+     },
+   },
+   preview: {
+     host: '0.0.0.0',
+     port: 4173,
+     strictPort: true,
+   },
+ })
 ```
 
 </details>

@@ -21,16 +21,38 @@ For single tasks there are [how-to guides](../how-to/README.md), and for facts a
 For every chapter there is a complete, runnable project in
 [`tutorial/steps/`](../../steps/README.md): `tutorial/steps/00-scaffold/` through `tutorial/steps/20-build-deployment/`,
 and `reference/` is the state after chapter 21. Each chapter ends with a section **Code at the
-end of this chapter** that lists every new or changed file in full, plus a `diff` command to
-compare your project with the snapshot.
+end of this chapter** that shows every new or changed file in full, changed files as a diff, plus a
+`diff` command to compare your project with the snapshot.
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
 ```
 
 The listings are generated from the snapshots by `scripts/listings.mjs`, so they can't drift
-apart. The rule from the [tutorial README](../README.md) still applies: try it yourself first,
-and open the listing when you're stuck or done.
+apart. In a changed file, new lines are marked `+` (green) and removed lines `-` (red), so you see
+the whole file the way an editor shows uncommitted changes.
+
+You learn most by typing and experimenting, so a chapter works in three steps, in this order:
+
+1. **Type along.** The chapter shows the code you write, file by file, and says where it goes. Type
+   it, save, look at the browser. Where a file is only data (long seed lists, translations), the text
+   says so and tells you to copy it instead of typing it.
+2. **Compare.** If your app doesn't match, run `scripts/compare.sh 07` in the tutorial repository.
+   It opens each file that differs in VS Code's diff editor, yours on the left and the snapshot on
+   the right, so you see only the difference.
+3. **Copy one file.** Only if you are completely stuck:
+   `scripts/compare.sh 07 --copy src/App.vue` copies a single file from the snapshot into your
+   project. See [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
+**How to read a code block.** Above every block, in bold, is the file it belongs to, with the mark
+from the file tree at the end of the chapter: **★** means you create the file, **✎** that you change
+an existing one. The first mention in a chapter adds "new file" or "changed"; further blocks of the
+same file carry just the path. A ✎ block is not only new lines: what is already in your file shows
+you the **place**, and you type what is missing or different. A line `…` stands for code you leave
+as it is.
+
+The **Code at the end of this chapter** listing is for checking when you're done, or for looking
+up a file in full.
 
 > **Two words, two meanings.** *Chapter* in this tutorial always means a page from here — the
 > numbers 00 through 21. The explainer pages in [`concepts/`](../concepts/) have their own

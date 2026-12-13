@@ -24,20 +24,37 @@ flowchart TD
 
 ## The path
 
-1. **Give every entry an ID.** Before you can remove entries, each one needs an identity that stays
-   the same when the list changes. Instead of a list of plain numbers, you now keep a list of
-   objects:
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 03` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 03 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
+1. **Give every entry an ID.** Before you can remove entries, each one needs an identity that stays
+   the same when the list changes. Instead of a list of plain numbers, you now keep a list of objects. Open `src/App.vue` and change the start of the script. The last line derives the list of plain numbers from the entries, which step 4 explains:
+
+   **✎ `src/App.vue`** — changed
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```ts
+   <script setup lang="ts">
+   import { computed, ref } from 'vue'
+   import GradeBadge from './components/GradeBadge.vue'
+   import StatTile from './components/StatTile.vue'
+
+   // Every entry gets a stable identity - the prerequisite for removing one.
    type Entry = { id: number; grade: number }
 
+   // A module-level counter. Real IDs come from the seed in chapter 04.
    let nextId = 1
    const entries = ref<Entry[]>([
      { id: nextId++, grade: 1 },
      { id: nextId++, grade: 3 },
      { id: nextId++, grade: 2 },
+     { id: nextId++, grade: 5 },
+     { id: nextId++, grade: 2 },
    ])
+
+   const grades = computed(() => entries.value.map((entry) => entry.grade))
    ```
 
    In the template, use `:key="entry.id"`. This is more than a detail. With `:key="index"`, deleting
@@ -49,9 +66,17 @@ flowchart TD
    directions: what the user types ends up in the variable, and a change to the variable appears in
    the field.
 
+   Add the state of the field and the two functions at the end of the script in `src/App.vue`, below `mostCommon`:
+
+   **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
    ```vue
-   <script setup lang="ts">
+     for (const [grade, count] of Object.entries(distribution.value)) {
+       if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
+     }
+     return best
+   })
+
    const input = ref('')
 
    function addGrade() {
@@ -65,13 +90,38 @@ flowchart TD
      entries.value = entries.value.filter((entry) => entry.id !== id)
    }
    </script>
+   ```
 
-   <template>
-     <form @submit.prevent="addGrade">
-       <input v-model="input" type="number" min="1" max="5" aria-label="New grade" />
-       <button type="submit">Add</button>
-     </form>
-   </template>
+   Then, in the template of `src/App.vue`, put the form above the list and use the ID as the key:
+
+   **✎ `src/App.vue`**
+   <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
+   ```vue
+           :value="mostCommon === null ? '–' : String(mostCommon)"
+           hint="the first one wins a tie"
+         />
+       </div>
+
+       <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
+       <form class="flex items-center gap-2" @submit.prevent="addGrade">
+         <input
+           v-model="input"
+           type="number"
+           min="1"
+           max="5"
+           aria-label="New grade"
+           class="w-20 rounded border border-slate-300 px-2 py-1"
+         />
+         <button type="submit" class="rounded bg-slate-800 px-4 py-1.5 text-white hover:bg-slate-700">
+           Add
+         </button>
+       </form>
+
+       <ul class="flex flex-wrap gap-2">
+         <!-- The key is the ID, not the index: removing from the middle stays correct. -->
+         <li v-for="entry in entries" :key="entry.id">
+           <GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />
+         </li>
    ```
 
    Notice that the function clears the field after adding the grade, so the user can type the next
@@ -82,11 +132,50 @@ flowchart TD
 3. **Remove entries with an emit.** Give `GradeBadge` a button, and let the component announce a
    `remove` event when it is clicked. This is the smallest useful exercise for emits:
 
+   Open `src/components/GradeBadge.vue` and change it like this:
+
+   **✎ `src/components/GradeBadge.vue`** — changed
    <!-- from: tutorial/steps/03-raw-input/src/components/GradeBadge.vue -->
-   ```ts
+   ```vue
+   <script setup lang="ts">
+   defineProps<{
+     grade: number | null
+   }>()
+
+   // A component never changes its parent's data. It announces what happened,
+   // and the parent decides. `remove: []` means: an event without payload.
    const emit = defineEmits<{
      remove: []
    }>()
+   </script>
+
+   <template>
+     <span class="badge">
+       {{ grade === null ? '–' : grade }}
+       <button type="button" class="remove" aria-label="Remove" @click="emit('remove')">×</button>
+     </span>
+   </template>
+   …
+   <style scoped>
+   .badge {
+     display: inline-flex;
+     min-width: 2rem;
+     align-items: center;
+     justify-content: center;
+     gap: 0.25rem;
+     border-radius: 0.5rem;
+     padding: 0.25rem 0.5rem;
+     background: #e2e8f0;
+     font-variant-numeric: tabular-nums;
+   }
+
+   .remove {
+     color: #64748b;
+   }
+
+   .remove:hover {
+     color: #dc2626;
+   }
    ```
 
    The entry `remove: []` declares an event that carries no data. In the template, the button calls
@@ -98,17 +187,24 @@ flowchart TD
    in one direction.
 
 4. **Derive the list of grades again.** The average, the distribution and the most common grade from
-   chapter 02 all work on a list of plain numbers. Rather than rewriting them, derive such a list from
-   your entries:
-
-   <!-- example -->
-   ```ts
-   const grades = computed(() => entries.value.map((entry) => entry.grade))
-   ```
+   chapter 02 all work on a list of plain numbers. Rather than rewriting them, derive such a list from your entries. You wrote that line in step 1: the `grades` computed.
 
    The distribution needs one small change. A value outside the range from 1 to 5 has no slot in
    `{ 1: 0, …, 5: 0 }`, and adding 1 to `undefined` gives `NaN`. Writing
-   `counts[grade] = (counts[grade] ?? 0) + 1` avoids that.
+   `counts[grade] = (counts[grade] ?? 0) + 1` avoids that:
+
+   **✎ `src/App.vue`**
+   <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
+   ```ts
+     const sum = grades.value.reduce((a, b) => a + b, 0)
+     return sum / grades.value.length
+   })
+
+   const distribution = computed(() => {
+     const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+     // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.
+     for (const grade of grades.value) counts[grade] = (counts[grade] ?? 0) + 1
+   ```
 
 5. **Find the gap.** First type a `9` and press *Add*. The browser stops you and shows a message,
    because the field declares `min="1"` and `max="5"`. That can feel like validation, but it is only
@@ -118,6 +214,10 @@ flowchart TD
 
    Your own code has not checked anything at any point. Remember what this looks like, because
    [chapter 11](11-grade-input.md) fixes it properly.
+
+   **Try it:** in `removeGrade`, replace the `filter` with `entries.value.splice(id, 1)`. Add a few
+   grades and remove the third badge, then another one. Which badge disappears, and why is an ID not
+   the same as a position? Put the `filter` back afterwards.
 
 ### Polish
 
@@ -172,7 +272,13 @@ git add -A && git commit -m "feat: add and remove grades"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/03-raw-input/`](../../steps/03-raw-input/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 03
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/03-raw-input
@@ -189,9 +295,9 @@ src/
   assets/
     main.css
   components/
-    GradeBadge.vue  ✎ changed
+    GradeBadge.vue ... ✎ changed
     StatTile.vue
-  App.vue  ✎ changed
+  App.vue ............ ✎ changed
   main.ts
 .editorconfig
 .gitattributes
@@ -208,158 +314,166 @@ tsconfig.node.json
 vite.config.ts
 ```
 
-<details><summary><code>src/components/GradeBadge.vue</code> — changed</summary>
+In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
 
-```vue
-<script setup lang="ts">
-defineProps<{
-  grade: number | null
-}>()
+<details open><summary><code>src/components/GradeBadge.vue</code> — changed</summary>
 
-// A component never changes its parent's data. It announces what happened,
-// and the parent decides. `remove: []` means: an event without payload.
-const emit = defineEmits<{
-  remove: []
-}>()
-</script>
-
-<template>
-  <span class="badge">
-    {{ grade === null ? '–' : grade }}
-    <button type="button" class="remove" aria-label="Remove" @click="emit('remove')">×</button>
-  </span>
-</template>
-
-<!--
-  `scoped` limits these rules to this component: Vue adds a unique attribute
-  to the elements and to the selectors. From chapter 17 on, Tailwind classes
-  replace this block - but you should have seen scoped CSS once.
--->
-<style scoped>
-.badge {
-  display: inline-flex;
-  min-width: 2rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.5rem;
-  background: #e2e8f0;
-  font-variant-numeric: tabular-nums;
-}
-
-.remove {
-  color: #64748b;
-}
-
-.remove:hover {
-  color: #dc2626;
-}
-</style>
+```diff
+ <script setup lang="ts">
+ defineProps<{
+   grade: number | null
+ }>()
++
++// A component never changes its parent's data. It announces what happened,
++// and the parent decides. `remove: []` means: an event without payload.
++const emit = defineEmits<{
++  remove: []
++}>()
+ </script>
+ 
+ <template>
+-  <span class="badge">{{ grade === null ? '–' : grade }}</span>
++  <span class="badge">
++    {{ grade === null ? '–' : grade }}
++    <button type="button" class="remove" aria-label="Remove" @click="emit('remove')">×</button>
++  </span>
+ </template>
+ 
+ <!--
+   `scoped` limits these rules to this component: Vue adds a unique attribute
+   to the elements and to the selectors. From chapter 17 on, Tailwind classes
+   replace this block - but you should have seen scoped CSS once.
+ -->
+ <style scoped>
+ .badge {
+   display: inline-flex;
+   min-width: 2rem;
++  align-items: center;
+   justify-content: center;
++  gap: 0.25rem;
+   border-radius: 0.5rem;
+   padding: 0.25rem 0.5rem;
+   background: #e2e8f0;
+   font-variant-numeric: tabular-nums;
++}
++
++.remove {
++  color: #64748b;
++}
++
++.remove:hover {
++  color: #dc2626;
+ }
+ </style>
 ```
 
 </details>
 
-<details><summary><code>src/App.vue</code> — changed</summary>
+<details open><summary><code>src/App.vue</code> — changed</summary>
 
-```vue
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import GradeBadge from './components/GradeBadge.vue'
-import StatTile from './components/StatTile.vue'
-
-// Every entry gets a stable identity - the prerequisite for removing one.
-type Entry = { id: number; grade: number }
-
-// A module-level counter. Real IDs come from the seed in chapter 04.
-let nextId = 1
-const entries = ref<Entry[]>([
-  { id: nextId++, grade: 1 },
-  { id: nextId++, grade: 3 },
-  { id: nextId++, grade: 2 },
-  { id: nextId++, grade: 5 },
-  { id: nextId++, grade: 2 },
-])
-
-const grades = computed(() => entries.value.map((entry) => entry.grade))
-
-const average = computed(() => {
-  if (grades.value.length === 0) return null
-  const sum = grades.value.reduce((a, b) => a + b, 0)
-  return sum / grades.value.length
-})
-
-const distribution = computed(() => {
-  const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-  // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.
-  for (const grade of grades.value) counts[grade] = (counts[grade] ?? 0) + 1
-  return counts
-})
-
-/** The grade that occurs most often - the first one wins a tie. */
-const mostCommon = computed(() => {
-  let best: number | null = null
-  for (const [grade, count] of Object.entries(distribution.value)) {
-    if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
-  }
-  return best
-})
-
-const input = ref('')
-
-function addGrade() {
-  const value = Number(input.value)
-  // Deliberately unvalidated - chapter 11 turns this into something solid.
-  entries.value.push({ id: nextId++, grade: value })
-  input.value = ''
-}
-
-function removeGrade(id: number) {
-  entries.value = entries.value.filter((entry) => entry.id !== id)
-}
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-
-    <div class="grid gap-4 sm:grid-cols-3">
-      <StatTile label="Grades" :value="String(grades.length)" />
-      <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
-      <StatTile
-        label="Most common"
-        :value="mostCommon === null ? '–' : String(mostCommon)"
-        hint="the first one wins a tie"
-      />
-    </div>
-
-    <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
-    <form class="flex items-center gap-2" @submit.prevent="addGrade">
-      <input
-        v-model="input"
-        type="number"
-        min="1"
-        max="5"
-        aria-label="New grade"
-        class="w-20 rounded border border-slate-300 px-2 py-1"
-      />
-      <button type="submit" class="rounded bg-slate-800 px-4 py-1.5 text-white hover:bg-slate-700">
-        Add
-      </button>
-    </form>
-
-    <ul class="flex flex-wrap gap-2">
-      <!-- The key is the ID, not the index: removing from the middle stays correct. -->
-      <li v-for="entry in entries" :key="entry.id">
-        <GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />
-      </li>
-    </ul>
-
-    <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
-      {{ grade }}: {{ count }}×
-    </p>
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+ import { computed, ref } from 'vue'
+ import GradeBadge from './components/GradeBadge.vue'
+ import StatTile from './components/StatTile.vue'
+ 
+-// Hardcoded. Where the numbers really come from is chapter 04.
+-const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
++// Every entry gets a stable identity - the prerequisite for removing one.
++type Entry = { id: number; grade: number }
+ 
++// A module-level counter. Real IDs come from the seed in chapter 04.
++let nextId = 1
++const entries = ref<Entry[]>([
++  { id: nextId++, grade: 1 },
++  { id: nextId++, grade: 3 },
++  { id: nextId++, grade: 2 },
++  { id: nextId++, grade: 5 },
++  { id: nextId++, grade: 2 },
++])
++
++const grades = computed(() => entries.value.map((entry) => entry.grade))
++
+ const average = computed(() => {
+   if (grades.value.length === 0) return null
+   const sum = grades.value.reduce((a, b) => a + b, 0)
+   return sum / grades.value.length
+ })
+ 
+ const distribution = computed(() => {
+   const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+-  for (const grade of grades.value) counts[grade] += 1
++  // `?? 0`: a 9 has no slot yet. Without it, 9 would become NaN.
++  for (const grade of grades.value) counts[grade] = (counts[grade] ?? 0) + 1
+   return counts
+ })
+ 
+ /** The grade that occurs most often - the first one wins a tie. */
+ const mostCommon = computed(() => {
+   let best: number | null = null
+   for (const [grade, count] of Object.entries(distribution.value)) {
+     if (count > 0 && (best === null || count > distribution.value[best])) best = Number(grade)
+   }
+   return best
+ })
++
++const input = ref('')
++
++function addGrade() {
++  const value = Number(input.value)
++  // Deliberately unvalidated - chapter 11 turns this into something solid.
++  entries.value.push({ id: nextId++, grade: value })
++  input.value = ''
++}
++
++function removeGrade(id: number) {
++  entries.value = entries.value.filter((entry) => entry.id !== id)
++}
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+     <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+ 
+     <div class="grid gap-4 sm:grid-cols-3">
+       <StatTile label="Grades" :value="String(grades.length)" />
+       <StatTile label="Average" :value="average === null ? '–' : average.toFixed(1)" />
+       <StatTile
+         label="Most common"
+         :value="mostCommon === null ? '–' : String(mostCommon)"
+         hint="the first one wins a tie"
+       />
+     </div>
+ 
++    <!-- A real <form> with @submit.prevent: only then does Enter in the field work. -->
++    <form class="flex items-center gap-2" @submit.prevent="addGrade">
++      <input
++        v-model="input"
++        type="number"
++        min="1"
++        max="5"
++        aria-label="New grade"
++        class="w-20 rounded border border-slate-300 px-2 py-1"
++      />
++      <button type="submit" class="rounded bg-slate-800 px-4 py-1.5 text-white hover:bg-slate-700">
++        Add
++      </button>
++    </form>
++
+     <ul class="flex flex-wrap gap-2">
+-      <li v-for="(grade, index) in grades" :key="index">
+-        <GradeBadge :grade="grade" />
++      <!-- The key is the ID, not the index: removing from the middle stays correct. -->
++      <li v-for="entry in entries" :key="entry.id">
++        <GradeBadge :grade="entry.grade" @remove="removeGrade(entry.id)" />
+       </li>
+     </ul>
+ 
+     <p v-for="(count, grade) in distribution" :key="grade" class="tabular-nums">
+       {{ grade }}: {{ count }}×
+     </p>
+   </main>
+ </template>
 ```
 
 </details>

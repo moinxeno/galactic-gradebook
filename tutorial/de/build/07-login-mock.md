@@ -26,9 +26,16 @@ flowchart TD
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 07` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 07 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Lege `src/session.ts` an.** Die App muss sich merken, ob jemand angemeldet ist, und mehr als eine
    Komponente muss das wissen. Vorerst erledigt das ein einzelner `ref` außerhalb jeder Komponente:
 
+   **★ `src/session.ts`** — neue Datei
    <!-- from: tutorial/steps/07-login-mock/src/session.ts -->
    ```ts
    import { ref } from 'vue'
@@ -46,9 +53,9 @@ flowchart TD
    [Kapitel 18](18-academy-themes.md) begegnet er dir wieder.
 
 2. **Lege `src/views/LoginView.vue` an** mit einem echten `<form>`, zwei `<input>`-Feldern und einem
-   Submit-Button. Das Folgende zeigt das Skript und das nackte Gerüst; die vollständige Datei mit ihren
-   Klassen steht im Listing:
+   Submit-Button. Schreibe zuerst das Script, dann das Template:
 
+   **★ `src/views/LoginView.vue`** — neue Datei
    <!-- from: tutorial/steps/07-login-mock/src/views/LoginView.vue -->
    ```vue
    <script setup lang="ts">
@@ -68,11 +75,39 @@ flowchart TD
    </script>
 
    <template>
-     <form @submit.prevent="handleSubmit">
-       <label>Username <input v-model="username" autocomplete="username" /></label>
-       <label>Password <input v-model="password" type="password" autocomplete="current-password" /></label>
-       <button type="submit">Sign in</button>
-     </form>
+     <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+       <h2 class="text-xl font-semibold">Sign in</h2>
+
+       <!--
+         A real <form> with @submit.prevent instead of a button with @click: only
+         then does Enter in a field work, and password managers recognise it.
+       -->
+       <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+         <label class="block text-sm font-medium">
+           Username
+           <input
+             v-model="username"
+             autocomplete="username"
+             class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+           />
+         </label>
+         <label class="block text-sm font-medium">
+           Password
+           <input
+             v-model="password"
+             type="password"
+             autocomplete="current-password"
+             class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+           />
+         </label>
+         <button
+           type="submit"
+           class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+         >
+           Sign in
+         </button>
+       </form>
+     </div>
    </template>
    ```
 
@@ -81,18 +116,69 @@ flowchart TD
    `autocomplete` sagen ihnen, welches Feld welches ist.
 
 3. **Ergänze die Route `/login`** und ändere die Weiterleitung für `/`, sodass sie dorthin zeigt statt
-   auf die Fächerliste. Besuchende beginnen nun auf dem Anmeldebildschirm.
+   auf die Fächerliste. Besuchende beginnen nun auf dem Anmeldebildschirm. In `src/router/index.ts`:
+
+   **✎ `src/router/index.ts`** — geändert
+   <!-- from: tutorial/steps/07-login-mock/src/router/index.ts -->
+   ```ts
+     // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
+     history: createWebHistory(import.meta.env.BASE_URL),
+     routes: [
+       {
+         path: '/login',
+         name: 'login',
+         component: () => import('@/views/LoginView.vue'),
+       },
+       {
+         path: '/',
+         redirect: { name: 'login' },
+       },
+   ```
 
 4. **Füge einen Abmelde-Button** neben der Überschrift in `App.vue` hinzu und zeige ihn nur, solange
    jemand angemeldet ist, mit `v-if="isAuthenticated"`. Beim Klick setzt du
    `isAuthenticated.value = false` und rufst `router.push({ name: 'login' })` auf. Beachte, dass dies
    dasselbe `isAuthenticated` ist, das auch `LoginView` importiert. Die beiden Dateien teilen sich einen
-   Wert, und genau dafür steht er in einem eigenen Modul.
+   Wert, und genau dafür steht er in einem eigenen Modul. `App.vue` sieht nun so aus:
+
+   **✎ `src/App.vue`** — geändert
+   <!-- from: tutorial/steps/07-login-mock/src/App.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { RouterView, useRouter } from 'vue-router'
+   import { isAuthenticated } from '@/session'
+
+   const router = useRouter()
+
+   function signOut() {
+     isAuthenticated.value = false
+     router.push({ name: 'login' })
+   }
+   </script>
+
+   <template>
+     <main class="mx-auto max-w-3xl space-y-6 p-8">
+       <div class="flex items-center justify-between">
+         <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
+         <button
+           v-if="isAuthenticated"
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+           @click="signOut"
+         >
+           Sign out
+         </button>
+       </div>
+   ```
 
 5. **Klicke den ganzen Ablauf durch,** bis er sich richtig anfühlt: anmelden, die Liste ansehen, ein
    Fach öffnen, zurückgehen, abmelden und wieder anmelden. Erst wenn das reibungslos läuft, ergänzt
    [Kapitel 08](08-auth-store.md) die eigentliche Prüfung. Stört dich etwas am Ablauf, lässt es sich jetzt
    viel leichter ändern als später, wenn Logik daran hängt.
+
+   **Probier's aus:** Melde dich an und lade die Seite neu. Du bist wieder abgemeldet, weil der `ref` nur im
+   Speicher der laufenden Seite lebt. Merk dir das: [Kapitel 12](12-localstorage-composable.md) kümmert
+   sich darum.
 
 ### Feinschliff
 
@@ -148,7 +234,13 @@ git add -A && git commit -m "feat: sign-in screen with no validation"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/07-login-mock/`](../../steps/07-login-mock/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 07
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/07-login-mock
@@ -174,17 +266,17 @@ src/
   lib/
     grades.ts
   router/
-    index.ts  ✎ geändert
+    index.ts ................ ✎ geändert
   types/
     domain.ts
   views/
     lecturer/
       GradeEntryView.vue
       SubjectListView.vue
-    LoginView.vue  ★ neu
-  App.vue  ✎ geändert
+    LoginView.vue ...........      ★ neu
+  App.vue ................... ✎ geändert
   main.ts
-  session.ts  ★ neu
+  session.ts ................      ★ neu
 .editorconfig
 .gitattributes
 .gitignore
@@ -200,43 +292,46 @@ tsconfig.node.json
 vite.config.ts
 ```
 
-<details><summary><code>src/router/index.ts</code> — geändert</summary>
+In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.
 
-```ts
-import { createRouter, createWebHistory } from 'vue-router'
+<details open><summary><code>src/router/index.ts</code> — geändert</summary>
 
-const router = createRouter({
-  // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('@/views/LoginView.vue'),
-    },
-    {
-      path: '/',
-      redirect: { name: 'login' },
-    },
-    {
-      path: '/lecturer/subjects',
-      name: 'lecturer-subjects',
-      // `() => import(...)` loads the view on its first visit only - the build
-      // turns it into a separate file (chapter 20 shows it).
-      component: () => import('@/views/lecturer/SubjectListView.vue'),
-    },
-    {
-      path: '/lecturer/subjects/:subjectId',
-      name: 'lecturer-grade-entry',
-      // `props: true` passes the route params in as props. The view never
-      // calls useRoute() itself and stays testable in isolation.
-      props: true,
-      component: () => import('@/views/lecturer/GradeEntryView.vue'),
-    },
-  ],
-})
-
-export default router
+```diff
+ import { createRouter, createWebHistory } from 'vue-router'
+ 
+ const router = createRouter({
+   // HTML5 history: real paths like /lecturer/subjects instead of /#/lecturer/subjects.
+   history: createWebHistory(import.meta.env.BASE_URL),
+   routes: [
+     {
++      path: '/login',
++      name: 'login',
++      component: () => import('@/views/LoginView.vue'),
++    },
++    {
+       path: '/',
+-      redirect: { name: 'lecturer-subjects' },
++      redirect: { name: 'login' },
+     },
+     {
+       path: '/lecturer/subjects',
+       name: 'lecturer-subjects',
+       // `() => import(...)` loads the view on its first visit only - the build
+       // turns it into a separate file (chapter 20 shows it).
+       component: () => import('@/views/lecturer/SubjectListView.vue'),
+     },
+     {
+       path: '/lecturer/subjects/:subjectId',
+       name: 'lecturer-grade-entry',
+       // `props: true` passes the route params in as props. The view never
+       // calls useRoute() itself and stays testable in isolation.
+       props: true,
+       component: () => import('@/views/lecturer/GradeEntryView.vue'),
+     },
+   ],
+ })
+ 
+ export default router
 ```
 
 </details>
@@ -299,38 +394,40 @@ function handleSubmit() {
 
 </details>
 
-<details><summary><code>src/App.vue</code> — geändert</summary>
+<details open><summary><code>src/App.vue</code> — geändert</summary>
 
-```vue
-<script setup lang="ts">
-import { RouterView, useRouter } from 'vue-router'
-import { isAuthenticated } from '@/session'
-
-const router = useRouter()
-
-function signOut() {
-  isAuthenticated.value = false
-  router.push({ name: 'login' })
-}
-</script>
-
-<template>
-  <main class="mx-auto max-w-3xl space-y-6 p-8">
-    <div class="flex items-center justify-between">
-      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
-      <button
-        v-if="isAuthenticated"
-        type="button"
-        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
-        @click="signOut"
-      >
-        Sign out
-      </button>
-    </div>
-    <!-- The router renders the view that matches the URL here. -->
-    <RouterView />
-  </main>
-</template>
+```diff
+ <script setup lang="ts">
+-import { RouterView } from 'vue-router'
++import { RouterView, useRouter } from 'vue-router'
++import { isAuthenticated } from '@/session'
++
++const router = useRouter()
++
++function signOut() {
++  isAuthenticated.value = false
++  router.push({ name: 'login' })
++}
+ </script>
+ 
+ <template>
+   <main class="mx-auto max-w-3xl space-y-6 p-8">
+-    <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
++    <div class="flex items-center justify-between">
++      <h1 class="text-3xl font-bold text-slate-800">Galactic Gradebook</h1>
++      <button
++        v-if="isAuthenticated"
++        type="button"
++        class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
++        @click="signOut"
++      >
++        Sign out
++      </button>
++    </div>
+     <!-- The router renders the view that matches the URL here. -->
+     <RouterView />
+   </main>
+ </template>
 ```
 
 </details>

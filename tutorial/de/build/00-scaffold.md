@@ -202,7 +202,13 @@ Den Commit dieses Kapitels hast du schon in Schritt 10 gemacht. Es ist der erste
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/00-scaffold/`](../../steps/00-scaffold/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 00
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/00-scaffold
@@ -212,22 +218,22 @@ diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcont
 
 ```text
 .vscode/
-  extensions.json  ★ neu
+  extensions.json .... ★ neu
 public/
-  favicon.svg  ★ neu
+  favicon.svg ........ ★ neu
 src/
   assets/
-    main.css  ★ neu
-  App.vue  ★ neu
-  main.ts  ★ neu
-.gitignore  ★ neu
-index.html  ★ neu
-package-lock.json  ★ neu  (generiert)
-package.json  ★ neu
-tsconfig.app.json  ★ neu
-tsconfig.json  ★ neu
-tsconfig.node.json  ★ neu
-vite.config.ts  ★ neu
+    main.css ......... ★ neu
+  App.vue ............ ★ neu
+  main.ts ............ ★ neu
+.gitignore ........... ★ neu
+index.html ........... ★ neu
+package-lock.json .... ★ neu  (generiert)
+package.json ......... ★ neu
+tsconfig.app.json .... ★ neu
+tsconfig.json ........ ★ neu
+tsconfig.node.json ... ★ neu
+vite.config.ts ....... ★ neu
 ```
 
 <details><summary><code>.vscode/extensions.json</code> — neu</summary>
