@@ -23,6 +23,12 @@ flowchart LR
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 20` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 20 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Teile das Build-Skript auf.** create-vite hat dir `"build": "vue-tsc -b && vite build"` gegeben, das
    erst die Typen prüft und dann baut, eines nach dem anderen. Ersetze es durch zwei Skripte:
 
@@ -48,12 +54,80 @@ flowchart LR
    zweite ist ein kleines Image, das nur den Inhalt von `dist/` bekommt. Ohne diese Trennung würdest du
    `node_modules` mit in die Produktion ausliefern.
 
+   `Containerfile`:
+
+   <!-- from: tutorial/steps/20-build-deployment/Containerfile -->
+   ```dockerfile
+   # A multi-stage build: the heavy Node image builds, the lean nginx image serves.
+   # Only the second stage ends up in the result - node_modules and the sources stay out.
+
+   FROM docker.io/library/node:24-alpine AS build
+   WORKDIR /app
+
+   # Copy the manifests first, on their own. If only the sources change, the
+   # npm ci layer stays cached and the install is skipped.
+   COPY package.json package-lock.json ./
+   RUN npm ci
+
+   COPY . .
+   RUN npm run build
+
+   FROM docker.io/library/nginx:1.29-alpine AS runtime
+   COPY --from=build /app/dist /usr/share/nginx/html
+   COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+   EXPOSE 80
+   ```
+
+   `.containerignore`:
+
+   <!-- from: tutorial/steps/20-build-deployment/.containerignore -->
+   ```gitignore
+   node_modules
+   dist
+   coverage
+   .git
+   .devcontainer
+   .vscode
+   *.md
+   ```
+
 4. **Richte `nginx.conf` ein, einschließlich der Regel, ohne die eine Single-Page-App kaputt ist:**
+
+   `nginx.conf`:
 
    <!-- from: tutorial/steps/20-build-deployment/nginx.conf -->
    ```nginx
-   location / {
-     try_files $uri $uri/ /index.html;
+   server {
+       listen 80;
+       server_name _;
+       root /usr/share/nginx/html;
+
+       # The SPA fallback. Without it nginx answers a direct visit to
+       # /lecturer/subjects/f03 with a 404: there is no such file, only the router
+       # in the browser knows the route. So try_files hands everything unknown to
+       # index.html, and the router takes over there.
+       location / {
+           try_files $uri $uri/ /index.html;
+       }
+
+       # Built assets carry a hash in their name and never change - they may be
+       # cached for good.
+       location /assets/ {
+           # Only ONE Cache-Control header. `expires 1y` would add a second one,
+           # and two contradicting headers are hard to debug.
+           add_header Cache-Control "public, max-age=31536000, immutable";
+       }
+
+       # index.html on the other hand must NOT be cached: it points at the hashed
+       # files. Were it cached, users would keep seeing the old app after a deploy.
+       location = /index.html {
+           add_header Cache-Control "no-cache";
+       }
+
+       gzip on;
+       gzip_types text/css application/javascript application/json image/svg+xml;
+       gzip_min_length 1024;
    }
    ```
 
@@ -71,7 +145,35 @@ flowchart LR
    fehlschlägt. Nach `lint` gibt es einen zusätzlichen Schritt, nämlich `git diff --exit-code`. Dein
    `lint`-Skript läuft mit `--fix`; hat es in der CI etwas geändert, war der Commit nicht sauber, und die
    Pipeline soll fehlschlagen, statt still durchzulaufen. Der Workflow ist für GitHub geschrieben. Andere
-   Plattformen sehen anders aus, führen aber dieselben Befehle aus.
+   Plattformen sehen anders aus, führen aber dieselben Befehle aus. `.github/workflows/ci.yml`:
+
+   <!-- from: tutorial/steps/20-build-deployment/.github/workflows/ci.yml -->
+   ```yaml
+   # Runs the same checks as your machine on every push and pull request.
+   # GitHub only picks this file up at the repository root - in your own
+   # my-gradebook repository, that's exactly where it is.
+   name: CI
+   on: [push, pull_request]
+
+   jobs:
+     check:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+           with:
+             node-version: '24'
+             # Caches ~/.npm keyed on package-lock.json - saves half the time.
+             cache: npm
+         - run: npm ci
+         # Fastest first: lint fails in seconds, the build takes longest.
+         - run: npm run lint
+         # `lint` runs with --fix. If that changed anything, the commit wasn't clean.
+         - run: git diff --exit-code
+         - run: npm run type-check
+         - run: npm run test:unit
+         - run: npm run build
+   ```
 
 7. **Starte das Ergebnis einmal wirklich,** auf deinem Rechner und außerhalb des DevContainers. Baue zuerst
    das Image:
@@ -88,6 +190,10 @@ flowchart LR
 
    Öffne `http://localhost:8080` und denke daran, auch eine tiefe Adresse wie
    `http://localhost:8080/lecturer/subjects/f03` direkt aufzurufen.
+
+   **Probier's aus:** Entferne die Zeile `try_files $uri $uri/ /index.html;` aus `nginx.conf`, baue das Image neu
+   und rufe `http://localhost:8080/lecturer/subjects/f03` direkt auf. Du bekommst das 404 aus Schritt 4. Setze die
+   Zeile wieder ein.
 
 ## Was noch vereinfacht ist
 
