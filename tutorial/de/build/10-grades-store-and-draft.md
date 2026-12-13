@@ -44,6 +44,15 @@ flowchart LR
 
 ## Der Weg
 
+Drei Dateien ändern sich: Du legst `src/stores/grades.ts` neu an und baust `GradeEntryView.vue` und
+`SubjectListView.vue` unter `src/views/lecturer/` um. Tippe den Code selbst ab; der Text sagt dir,
+warum er so aussieht.
+
+> **Wenn etwas nicht passt.** Führe `scripts/compare.sh 10` im Tutorial-Repository aus: Das Skript
+> öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar nicht
+> weiterkommst, kopierst du mit `scripts/compare.sh 10 --copy src/stores/grades.ts` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Lege `src/stores/grades.ts` an** mit `book = ref(createGradeBook())` und Funktionen für den Zugriff:
 
    | Funktion | Zweck |
@@ -54,17 +63,131 @@ flowchart LR
    | `saveSubject(subjectId, draft)` | Übernimmt einen ganzen Draft und akzeptiert nur Werte, die `isGrade` bestehen. |
    | `gradedCountBySubject` | Ein `computed`, das jeder Fach-ID die Anzahl vergebener Noten zuordnet. |
 
-   Dass `gradeMapForSubject` eine Kopie liefert, ist wichtig. Ohne sie würde jeder Tastendruck im Formular
-   direkt den Store ändern, und es gäbe nichts mehr, wohin man beim Verwerfen zurückkehren könnte.
+   Beginne mit dem Zustand und den drei Funktionen, die ihn lesen:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/stores/grades.ts -->
+   ```ts
+   import { computed, ref } from 'vue'
+   import { defineStore } from 'pinia'
+   import { createGradeBook, students, subjects } from '@/data/seed'
+   import { isGrade } from '@/lib/grades'
+   import type { Grade, StudentId, SubjectId } from '@/types/domain'
+
+   /**
+    * The grade book as shared state: list and form read from the same place,
+    * so a save in the form shows up in the list without any syncing by hand.
+    */
+   export const useGradesStore = defineStore('grades', () => {
+     const book = ref(createGradeBook())
+
+     /** All grades of a subject, in roster order. */
+     function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
+       const row = book.value[subjectId] ?? {}
+       return students.map((student) => row[student.id] ?? null)
+     }
+
+     /** The same data as an object - for the draft in the form. */
+     function gradeMapForSubject(subjectId: SubjectId): Record<StudentId, Grade | null> {
+       const row = book.value[subjectId] ?? {}
+       // A shallow copy: the caller must not mutate the store by accident.
+       // Without it, every keystroke in the form would land in the store
+       // directly - and "discard" would be impossible.
+       return Object.fromEntries(students.map((student) => [student.id, row[student.id] ?? null]))
+     }
+
+     function gradeOf(subjectId: SubjectId, studentId: StudentId): Grade | null {
+       return book.value[subjectId]?.[studentId] ?? null
+     }
+   ```
+
+   Dass `gradeMapForSubject` eine Kopie liefert, ist wichtig. Ohne sie würde jeder Tastendruck im
+   Formular direkt den Store ändern, und es gäbe nichts mehr, wohin man beim Verwerfen zurückkehren
+   könnte.
+
+   **Probier's aus:** Ersetze die letzte Zeile von `gradeMapForSubject` kurz durch `return row`.
+   Sobald das Formular funktioniert (Schritt 7), tippe eine Note, ohne zu speichern, und sieh dir den
+   Store in den Vue DevTools an: Er ändert sich mit jedem Tastendruck, und *Discard* bringt nichts mehr
+   zurück. Stelle dann die Kopie wieder her.
+
+   Mach direkt unter `gradeOf` weiter, noch innerhalb der Store-Funktion. Jetzt kommen der
+   Schreibweg, der Fortschrittszähler und das `return`:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/stores/grades.ts -->
+   ```ts
+     /**
+      * Takes over a complete draft for one subject.
+      *
+      * Deliberately *one* call instead of many single setters: the form works on
+      * a local draft and commits only on save. Exactly one write - and from
+      * chapter 12 on, exactly one localStorage write.
+      */
+     function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
+       const row: Record<StudentId, Grade | null> = {}
+
+       for (const student of students) {
+         const value = draft[student.id]
+         // Whatever the form put in there: only a valid grade gets in.
+         row[student.id] = isGrade(value) ? value : null
+       }
+
+       book.value = { ...book.value, [subjectId]: row }
+     }
+
+     /** Subject ID -> number of grades already assigned. For the progress column. */
+     const gradedCountBySubject = computed<Record<SubjectId, number>>(() =>
+       Object.fromEntries(
+         subjects.map((subject) => [
+           subject.id,
+           gradesForSubject(subject.id).filter((grade) => grade !== null).length,
+         ]),
+       ),
+     )
+
+     return {
+       book,
+       gradedCountBySubject,
+       gradesForSubject,
+       gradeMapForSubject,
+       gradeOf,
+       saveSubject,
+     }
+   })
+   ```
 
    Gespeichert wird mit **einem** Aufruf von `saveSubject` statt mit vielen kleinen. Später heißt das
    auch, dass die Daten genau einmal in den `localStorage` geschrieben werden
    ([Kapitel 12](12-localstorage-composable.md)).
 
-2. **Lege den Draft in `GradeEntryView` an:**
+2. **Nutze den Store in `GradeEntryView`.** Öffne `src/views/lecturer/GradeEntryView.vue` und baue den
+   Anfang des Scripts um. Die View baut sich kein eigenes `createGradeBook()` mehr, sondern holt sich
+   den Store, und sie braucht `ref` und `watch`, den Store, ein paar weitere Hilfsfunktionen und
+   `StatTile`. Ersetze die Imports und die Zeile `const book = createGradeBook()`:
 
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   import { computed, ref, watch } from 'vue'
+   import { RouterLink } from 'vue-router'
+   import { students, subjects } from '@/data/seed'
+   import { useGradesStore } from '@/stores/grades'
+   import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+   import { GRADES, type Grade, type StudentId } from '@/types/domain'
+   import StatTile from '@/components/StatTile.vue'
+
+   // Comes from the route (`props: true` in the router).
+   const props = defineProps<{ subjectId: string }>()
+
+   const gradesStore = useGradesStore()
+   ```
+
+3. **Lege den Draft an.** Lösche unter dem `computed` `subject` das alte `computed` `grades` und setze
+   an seine Stelle den Draft:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
+   ```ts
+   /**
+    * The draft is a LOCAL copy, not store state. Typing changes only the draft;
+    * "Save" writes it into the store in one go.
+    */
    const draft = ref<Record<StudentId, Grade | null>>({})
    const savedAt = ref<Date | null>(null)
 
@@ -74,73 +197,215 @@ flowchart LR
    }
    ```
 
-3. **Ergänze den Watcher, der den Draft neu lädt.** Ohne ihn ist die View fehlerhaft:
+4. **Ergänze den Watcher, der den Draft neu lädt.** Ohne ihn ist die View fehlerhaft:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   // `immediate: true` runs the watcher once right away - so the draft is filled
+   // on the first render. Without the watcher, switching from f02 to f03 would
+   // keep the old draft: the route changes, but Vue reuses the component.
    watch(() => props.subjectId, loadDraft, { immediate: true })
    ```
 
-   Erinnere dich an [Kapitel 06](06-router-two-views.md): Vue behält dieselbe View, wenn der Router direkt
-   von einer Fach-URL zu einer anderen wechselt. Der Block `<script setup>` läuft nicht erneut, ein nur
-   einmal geladener Draft bliebe also stehen, und eine lehrende Person könnte die Noten eines Fachs in ein
-   anderes speichern. Noch hat deine App keinen Link, der so zwischen Fächern springt, aber der
-   Browserverlauf kann das, und ein später ergänzter Link „nächstes Fach" würde es auch tun. Der Watcher
-   schützt dich in all diesen Fällen.
+   Erinnere dich an [Kapitel 06](06-router-two-views.md): Vue behält dieselbe View, wenn der Router
+   direkt von einer Fach-URL zur nächsten wechselt. Der `<script setup>`-Block läuft dann nicht erneut,
+   ein nur einmal geladener Draft bliebe stehen, und eine lehrende Person könnte die Noten eines Fachs
+   in ein anderes speichern. Deine App hat noch keinen Link, der so zwischen Fächern springt, aber die
+   Browser-Historie kann es, und ein später ergänzter „Nächstes Fach“-Link würde es ebenfalls tun. Der
+   Watcher schützt dich in allen diesen Fällen.
 
-   Diese Zeile vermeidet zwei häufige Fehler. `watch(props.subjectId, …)` funktioniert **nicht**, weil
-   damit der momentane Wert übergeben wird statt einer Möglichkeit, ihn zu beobachten. Und ohne
+   Diese Zeile vermeidet zwei verbreitete Fehler. `watch(props.subjectId, …)` zu schreiben funktioniert
+   **nicht**, denn das übergibt den aktuellen Wert statt einer Möglichkeit, ihn zu beobachten. Und ohne
    `immediate: true` liefe der Watcher erst nach der ersten Änderung, das Formular wäre also zunächst
    leer.
 
-4. **Leite `isDirty` ab, statt es zu pflegen.** Die View muss wissen, ob es ungespeicherte Änderungen
-   gibt. Statt ein Flag von Hand zu setzen, vergleichst du den Draft mit dem Store:
+5. **Leite ab, was die View wissen muss.** Die Kennzahlen oben lesen nun den Draft statt des Stores,
+   du brauchst also die Noten des Drafts als Liste. Außerdem muss die View wissen, ob es ungespeicherte
+   Änderungen gibt. Statt ein Flag von Hand zu setzen, vergleichst du den Draft mit dem Store. Ergänze
+   beides unter dem Watcher, danach die beiden Funktionen, die die Buttons aufrufen:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   /** Grades in roster order - the input for the metrics. */
+   const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
+
+   /** Does the draft differ from the saved state? Derived, never maintained. */
    const isDirty = computed(() =>
-     students.some((s) => draft.value[s.id] !== gradesStore.gradeOf(props.subjectId, s.id)),
+     students.some(
+       (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+     ),
    )
+
+   function clearAll() {
+     draft.value = Object.fromEntries(students.map((student) => [student.id, null]))
+   }
+
+   function save() {
+     gradesStore.saveSubject(props.subjectId, draft.value)
+     savedAt.value = new Date()
+   }
    ```
 
-   Nach dem Speichern wird `isDirty` von selbst `false`, weil Draft und Store nun übereinstimmen. Du musst
-   nichts zurücksetzen. Hier zahlt sich die Regel aus [Vue-Reaktivität](../concepts/04-vue-reactivity.md)
-   aus: Werte ableiten, statt sie zu pflegen.
+   Nach dem Speichern wird `isDirty` von selbst `false`, weil Draft und Store nun übereinstimmen. Du
+   musst nichts zurücksetzen. Das ist der Gewinn aus der Regel in
+   [Vue-Reaktivität](../concepts/04-vue-reactivity.md): Werte ableiten, statt sie zu pflegen.
 
-5. **Ergänze drei Buttons:** *Clear*, *Discard* und *Save*, wobei die letzten beiden nur aktiv sind,
-   solange `isDirty` wahr ist. Ein kurzer Hinweis zeigt entweder „Unsaved changes" oder
-   „Saved at HH:MM:SS". *Discard* ruft einfach `loadDraft` erneut auf.
+   **Probier's aus:** Entferne `{ immediate: true }` aus dem Watcher und lade die Seite neu. Das
+   Formular ist leer, weil vor der ersten Änderung nichts den Draft lädt. Setze es wieder ein.
 
-6. **Ergänze die Eingabefelder.** Vorerst sind es schlichte Zahlenfelder, eines je Zeile, direkt an den
-   Draft gebunden:
+6. **Ergänze Kennzahlen, Buttons und Statusmeldung.** Im Template kommen direkt unter dem Block mit dem
+   Namen des Fachs und oberhalb des `<ul>` drei Dinge dazu. Zuerst die zwei Kacheln, die nun den Draft
+   lesen. Dann drei Buttons, *Clear*, *Discard* und *Save*, von denen die letzten beiden nur aktiv sind,
+   solange `isDirty` wahr ist. *Discard* ruft einfach `loadDraft` erneut auf. Zuletzt ein kurzer
+   Hinweis, der entweder „Unsaved changes“ oder „Saved at HH:MM:SS“ zeigt:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```vue
-   <input v-model.number="draft[student.id]" type="number" min="1" max="5" />
+       <div class="grid gap-4 sm:grid-cols-2">
+         <StatTile label="Assessed" :value="`${gradedCount(draftGrades)} / ${students.length}`" />
+         <StatTile label="Average" :value="formatAverage(average(draftGrades))" />
+       </div>
+
+       <div class="flex flex-wrap items-center gap-2">
+         <button
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+           @click="clearAll"
+         >
+           Clear
+         </button>
+         <button
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200 disabled:opacity-50"
+           :disabled="!isDirty"
+           @click="loadDraft"
+         >
+           Discard
+         </button>
+         <button
+           type="button"
+           class="rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+           :disabled="!isDirty"
+           @click="save"
+         >
+           Save
+         </button>
+       </div>
+
+       <p v-if="isDirty" class="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
+         Unsaved changes.
+       </p>
+       <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+         Saved at {{ savedAt.toLocaleTimeString() }}.
+       </p>
+   ```
+
+7. **Ersetze die Badges durch Eingabefelder.** Nun die Liste. Die `v-for`-Schleife braucht den `index`
+   nicht mehr, weil die Felder über die ID der oder des Lernenden an den Draft gebunden sind. Ersetze
+   die Zeile `<GradeBadge>` durch ein schlichtes Zahlenfeld, das direkt an den Draft gebunden ist, und
+   lass die Verteilung darunter `draftGrades` statt `grades` lesen. Schreibe das `<ul>` und das
+   darunterstehende `<p>` so um:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
+   ```vue
+       <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+         <li
+           v-for="student in students"
+           :key="student.id"
+           class="flex items-center justify-between px-4 py-2"
+         >
+           <span>
+             {{ student.lastName }}, {{ student.firstName }}
+             <span class="ml-2 text-xs text-slate-400 tabular-nums">
+               {{ student.matriculationNumber }}
+             </span>
+           </span>
+           <!--
+             Bare for now: a 9 gets straight into the draft (saveSubject filters
+             it out again). Chapter 11 replaces this with GradeInput.
+           -->
+           <input
+             v-model.number="draft[student.id]"
+             type="number"
+             min="1"
+             max="5"
+             :aria-label="`Assessment for ${student.firstName} ${student.lastName}`"
+             class="w-16 rounded border border-slate-300 px-2 py-1 text-center tabular-nums"
+           />
+         </li>
+       </ul>
+
+       <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+         <span v-for="grade in GRADES" :key="grade">
+           {{ grade }}: {{ distribution(draftGrades)[grade] }}×
+         </span>
+       </p>
    ```
 
    `.number` ist ein Modifikator von `v-model`, der den Text in eine Zahl umwandelt. Das Feld ist
    absichtlich naiv: Tippst du eine 9, steht im Draft eine 9. `saveSubject` filtert sie beim Speichern
-   heraus, weil es nur Werte annimmt, die `isGrade` bestehen, doch bis dahin ist der Draft falsch. Diese
-   Lücke schließt [Kapitel 11](11-grade-input.md).
+   heraus, weil es nur Werte akzeptiert, die `isGrade` bestehen, aber bis dahin ist der Draft falsch.
+   Diese Lücke schließt [Kapitel 11](11-grade-input.md).
 
-   Gib jedem Feld ein `aria-label` wie `Assessment for Ahsoka Tano`, denn die Zeilen haben keine eigene
-   sichtbare Beschriftung, und ein Screenreader wüsste sonst nicht, welches Feld er vorliest.
+   Das `aria-label`, etwa `Assessment for Ahsoka Tano`, steht dort, weil die Zeilen kein eigenes
+   sichtbares Label haben und ein Screenreader sonst nicht wüsste, welches Feld er vorliest.
 
-7. **Lass die Liste mitziehen.** `SubjectListView` liest nun ebenfalls aus dem Store. Hole den Zustand mit
-   `const { gradedCountBySubject } = storeToRefs(gradesStore)` und rufe für die Funktion
-   `gradesStore.gradesForSubject(...)` auf. Speicherst du im Formular und gehst zurück, ist der
-   Fortschritt schon aktuell, ohne dass Code Werte zwischen Views kopiert. Beide Views können nun auf
-   ihren Aufruf von `createGradeBook()` und die doppelte Hilfsfunktion verzichten.
+   Speichere. Öffne ein Fach, tippe ein paar Noten, drücke *Save*, und der Hinweis wechselt.
+
+8. **Lass die Liste mitziehen.** Auch `SubjectListView` liest nun aus dem Store, damit ein Speichern im
+   Formular in der Liste ankommt. Öffne `src/views/lecturer/SubjectListView.vue` und ersetze das Script.
+   Den Zustand holst du mit `storeToRefs`, und für die Funktion rufst du
+   `gradesStore.gradesForSubject(...)` auf. Beide Views können nun ihren `createGradeBook()`-Aufruf und
+   die doppelte Hilfsfunktion loswerden:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/SubjectListView.vue -->
+   ```ts
+   import { computed } from 'vue'
+   import { RouterLink } from 'vue-router'
+   import { storeToRefs } from 'pinia'
+   import { students, subjects } from '@/data/seed'
+   import { useGradesStore } from '@/stores/grades'
+   import { average, formatAverage } from '@/lib/grades'
+   import StatTile from '@/components/StatTile.vue'
+
+   const gradesStore = useGradesStore()
+   const { gradedCountBySubject } = storeToRefs(gradesStore)
+
+   /**
+    * A row is more than a subject: it carries progress and average along with
+    * it. That enrichment belongs in a `computed`, not in the template - there it
+    * would run again on every render.
+    */
+   const rows = computed(() =>
+     subjects.map((subject) => {
+       const graded = gradedCountBySubject.value[subject.id] ?? 0
+
+       return {
+         subject,
+         graded,
+         isComplete: graded === students.length,
+         average: average(gradesStore.gradesForSubject(subject.id)),
+       }
+     }),
+   )
+
+   const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
+   const totalAverage = computed(() =>
+     average(subjects.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
+   )
+   ```
+
+   Das Template der Liste bleibt, wie es ist. Wenn du im Formular speicherst und zurückgehst, ist der
+   Fortschritt bereits aktuell, ohne dass Code Werte zwischen den Views kopiert.
 
 ### Feinschliff
 
 Die Statusmeldungen sind farbige Kästen: `rounded bg-amber-50 px-3 py-2 text-sm text-amber-800` für
-ungespeicherte Änderungen und dasselbe mit `emerald` für erfolgreiches Speichern. Ein blasser Hintergrund
-mit dunklem Text im selben Farbton ist ein verlässliches Rezept für einen gut lesbaren Hinweis. An den
-Buttons verwenden `disabled:opacity-50` und `disabled:cursor-not-allowed` ein weiteres Varianten-Präfix,
-diesmal eines, das auf einen Zustand des Elements selbst reagiert, damit man sieht, welche Aktionen gerade
-möglich sind.
+ungespeicherte Änderungen und dasselbe mit `emerald` für ein erfolgreiches Speichern. Ein heller
+Hintergrund mit dunklem Text im selben Farbton ist ein verlässliches Rezept für einen Hinweis, der
+leicht zu lesen ist. Bei den Buttons nutzen `disabled:opacity-50` und `disabled:cursor-not-allowed`
+ein weiteres Varianten-Präfix, diesmal eines, das auf einen Zustand des Elements selbst reagiert,
+damit man sieht, welche Aktionen gerade möglich sind.
 
 ## Was noch vereinfacht ist
 
@@ -191,7 +456,13 @@ git add -A && git commit -m "feat: save grades in the store, draft in the form"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/10-grades-store-and-draft/`](../../steps/10-grades-store-and-draft/) — das vollständige Projekt an dieser Stelle.
-Mit deinem vergleichen (im Tutorial-Repository ausführen):
+Mit deinem vergleichen (im Tutorial-Repository ausführen). Das öffnet jede abweichende Datei in VS Codes Diff-Editor, deine links:
+
+```bash
+scripts/compare.sh 10
+```
+
+Oder im Terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/10-grades-store-and-draft

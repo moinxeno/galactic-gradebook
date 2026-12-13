@@ -44,6 +44,15 @@ flowchart LR
 
 ## The path
 
+Three files change: you create `src/stores/grades.ts`, and you rework `GradeEntryView.vue` and
+`SubjectListView.vue` under `src/views/lecturer/`. Type the code yourself; the text says why it looks
+the way it does.
+
+> **If something doesn't match.** Run `scripts/compare.sh 10` in the tutorial repository: it opens
+> each file that differs next to the snapshot, yours on the left. Only if you're completely stuck, copy
+> a single file with `scripts/compare.sh 10 --copy src/stores/grades.ts`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **Create `src/stores/grades.ts`** with `book = ref(createGradeBook())` and functions to access it:
 
    | Function | Purpose |
@@ -54,18 +63,130 @@ flowchart LR
    | `saveSubject(subjectId, draft)` | Takes over a complete draft, accepting only values that pass `isGrade`. |
    | `gradedCountBySubject` | A `computed` that maps each subject ID to the number of assigned grades. |
 
+   Start with the state and the three functions that read it:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/stores/grades.ts -->
+   ```ts
+   import { computed, ref } from 'vue'
+   import { defineStore } from 'pinia'
+   import { createGradeBook, students, subjects } from '@/data/seed'
+   import { isGrade } from '@/lib/grades'
+   import type { Grade, StudentId, SubjectId } from '@/types/domain'
+
+   /**
+    * The grade book as shared state: list and form read from the same place,
+    * so a save in the form shows up in the list without any syncing by hand.
+    */
+   export const useGradesStore = defineStore('grades', () => {
+     const book = ref(createGradeBook())
+
+     /** All grades of a subject, in roster order. */
+     function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
+       const row = book.value[subjectId] ?? {}
+       return students.map((student) => row[student.id] ?? null)
+     }
+
+     /** The same data as an object - for the draft in the form. */
+     function gradeMapForSubject(subjectId: SubjectId): Record<StudentId, Grade | null> {
+       const row = book.value[subjectId] ?? {}
+       // A shallow copy: the caller must not mutate the store by accident.
+       // Without it, every keystroke in the form would land in the store
+       // directly - and "discard" would be impossible.
+       return Object.fromEntries(students.map((student) => [student.id, row[student.id] ?? null]))
+     }
+
+     function gradeOf(subjectId: SubjectId, studentId: StudentId): Grade | null {
+       return book.value[subjectId]?.[studentId] ?? null
+     }
+   ```
+
    It matters that `gradeMapForSubject` returns a copy. Without it, every keystroke in the form would
    change the store directly, and there would be nothing left to go back to when someone wants to
    discard their changes.
+
+   **Try it:** replace the last line of `gradeMapForSubject` with `return row` for a moment. Once the
+   form works (step 7), type a grade without saving and look at the store in the Vue DevTools: it
+   changes with every keystroke, and *Discard* no longer brings anything back. Then restore the copy.
+
+   Continue directly below `gradeOf`, still inside the store function. Now the write path, the
+   progress counter and the `return`:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/stores/grades.ts -->
+   ```ts
+     /**
+      * Takes over a complete draft for one subject.
+      *
+      * Deliberately *one* call instead of many single setters: the form works on
+      * a local draft and commits only on save. Exactly one write - and from
+      * chapter 12 on, exactly one localStorage write.
+      */
+     function saveSubject(subjectId: SubjectId, draft: Record<StudentId, Grade | null>): void {
+       const row: Record<StudentId, Grade | null> = {}
+
+       for (const student of students) {
+         const value = draft[student.id]
+         // Whatever the form put in there: only a valid grade gets in.
+         row[student.id] = isGrade(value) ? value : null
+       }
+
+       book.value = { ...book.value, [subjectId]: row }
+     }
+
+     /** Subject ID -> number of grades already assigned. For the progress column. */
+     const gradedCountBySubject = computed<Record<SubjectId, number>>(() =>
+       Object.fromEntries(
+         subjects.map((subject) => [
+           subject.id,
+           gradesForSubject(subject.id).filter((grade) => grade !== null).length,
+         ]),
+       ),
+     )
+
+     return {
+       book,
+       gradedCountBySubject,
+       gradesForSubject,
+       gradeMapForSubject,
+       gradeOf,
+       saveSubject,
+     }
+   })
+   ```
 
    Saving happens through **one** call to `saveSubject` rather than many small ones. Later, this also
    means that the data is written to `localStorage` exactly once
    ([chapter 12](12-localstorage-composable.md)).
 
-2. **Create the draft in `GradeEntryView`:**
+2. **Use the store in `GradeEntryView`.** Open `src/views/lecturer/GradeEntryView.vue` and rework the
+   top of the script. The view no longer builds its own `createGradeBook()`: it gets the store, and it
+   needs `ref` and `watch`, the store, a few more helpers and `StatTile`. Replace the imports and the
+   line `const book = createGradeBook()`:
 
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   import { computed, ref, watch } from 'vue'
+   import { RouterLink } from 'vue-router'
+   import { students, subjects } from '@/data/seed'
+   import { useGradesStore } from '@/stores/grades'
+   import { average, distribution, formatAverage, gradedCount } from '@/lib/grades'
+   import { GRADES, type Grade, type StudentId } from '@/types/domain'
+   import StatTile from '@/components/StatTile.vue'
+
+   // Comes from the route (`props: true` in the router).
+   const props = defineProps<{ subjectId: string }>()
+
+   const gradesStore = useGradesStore()
+   ```
+
+3. **Create the draft.** Below the `subject` computed, delete the old `grades` computed and put the
+   draft in its place:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
+   ```ts
+   /**
+    * The draft is a LOCAL copy, not store state. Typing changes only the draft;
+    * "Save" writes it into the store in one go.
+    */
    const draft = ref<Record<StudentId, Grade | null>>({})
    const savedAt = ref<Date | null>(null)
 
@@ -75,10 +196,13 @@ flowchart LR
    }
    ```
 
-3. **Add the watcher that reloads the draft.** Without it, the view is broken:
+4. **Add the watcher that reloads the draft.** Without it, the view is broken:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   // `immediate: true` runs the watcher once right away - so the draft is filled
+   // on the first render. Without the watcher, switching from f02 to f03 would
+   // keep the old draft: the route changes, but Vue reuses the component.
    watch(() => props.subjectId, loadDraft, { immediate: true })
    ```
 
@@ -93,30 +217,126 @@ flowchart LR
    it passes the current value instead of a way to observe it. And without `immediate: true`, the
    watcher would only run after the first change, so the form would be empty at first.
 
-4. **Derive `isDirty` instead of maintaining it.** The view needs to know whether there are unsaved
-   changes. Rather than setting a flag by hand, compare the draft with the store:
+5. **Derive what the view needs to know.** The metrics at the top now read the draft instead of the
+   store, so you need the draft's grades as a list. The view also needs to know whether there are
+   unsaved changes. Rather than setting a flag by hand, compare the draft with the store. Add both
+   below the watcher, followed by the two functions the buttons will call:
 
-   <!-- example -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```ts
+   /** Grades in roster order - the input for the metrics. */
+   const draftGrades = computed(() => students.map((student) => draft.value[student.id] ?? null))
+
+   /** Does the draft differ from the saved state? Derived, never maintained. */
    const isDirty = computed(() =>
-     students.some((s) => draft.value[s.id] !== gradesStore.gradeOf(props.subjectId, s.id)),
+     students.some(
+       (student) => draft.value[student.id] !== gradesStore.gradeOf(props.subjectId, student.id),
+     ),
    )
+
+   function clearAll() {
+     draft.value = Object.fromEntries(students.map((student) => [student.id, null]))
+   }
+
+   function save() {
+     gradesStore.saveSubject(props.subjectId, draft.value)
+     savedAt.value = new Date()
+   }
    ```
 
    After saving, `isDirty` becomes `false` by itself, because the draft and the store now agree. There
    is nothing you have to reset. This is the payoff of the rule from
    [Vue reactivity](../concepts/04-vue-reactivity.md): derive values instead of maintaining them.
 
-5. **Add three buttons:** *Clear*, *Discard* and *Save*, where the last two are only enabled while
-   `isDirty` is true. A short hint shows either "Unsaved changes" or "Saved at HH:MM:SS". *Discard*
-   simply calls `loadDraft` again.
+   **Try it:** remove `{ immediate: true }` from the watcher and reload the page. The form is empty,
+   because nothing loads the draft before the first change. Put it back.
 
-6. **Add the input fields.** For now they are plain number inputs, one per row, bound directly to the
-   draft:
+6. **Add the key figures, the buttons and the status message.** In the template, directly below the
+   block with the subject's name and above the `<ul>`, add three things. First the two tiles, which
+   now read the draft. Then three buttons, *Clear*, *Discard* and *Save*, where the last two are only
+   enabled while `isDirty` is true. *Discard* simply calls `loadDraft` again. Last, a short hint that
+   shows either "Unsaved changes" or "Saved at HH:MM:SS":
 
-   <!-- example -->
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
    ```vue
-   <input v-model.number="draft[student.id]" type="number" min="1" max="5" />
+       <div class="grid gap-4 sm:grid-cols-2">
+         <StatTile label="Assessed" :value="`${gradedCount(draftGrades)} / ${students.length}`" />
+         <StatTile label="Average" :value="formatAverage(average(draftGrades))" />
+       </div>
+
+       <div class="flex flex-wrap items-center gap-2">
+         <button
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200"
+           @click="clearAll"
+         >
+           Clear
+         </button>
+         <button
+           type="button"
+           class="rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200 disabled:opacity-50"
+           :disabled="!isDirty"
+           @click="loadDraft"
+         >
+           Discard
+         </button>
+         <button
+           type="button"
+           class="rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+           :disabled="!isDirty"
+           @click="save"
+         >
+           Save
+         </button>
+       </div>
+
+       <p v-if="isDirty" class="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
+         Unsaved changes.
+       </p>
+       <p v-else-if="savedAt" class="rounded bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+         Saved at {{ savedAt.toLocaleTimeString() }}.
+       </p>
+   ```
+
+7. **Replace the badges with input fields.** Now the list. The `v-for` no longer needs the `index`,
+   because the fields are bound to the draft by trainee ID. Replace the `<GradeBadge>` line with a
+   plain number input, bound directly to the draft, and let the distribution below read `draftGrades`
+   instead of `grades`. Rewrite the `<ul>` and the `<p>` below it like this:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
+   ```vue
+       <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+         <li
+           v-for="student in students"
+           :key="student.id"
+           class="flex items-center justify-between px-4 py-2"
+         >
+           <span>
+             {{ student.lastName }}, {{ student.firstName }}
+             <span class="ml-2 text-xs text-slate-400 tabular-nums">
+               {{ student.matriculationNumber }}
+             </span>
+           </span>
+           <!--
+             Bare for now: a 9 gets straight into the draft (saveSubject filters
+             it out again). Chapter 11 replaces this with GradeInput.
+           -->
+           <input
+             v-model.number="draft[student.id]"
+             type="number"
+             min="1"
+             max="5"
+             :aria-label="`Assessment for ${student.firstName} ${student.lastName}`"
+             class="w-16 rounded border border-slate-300 px-2 py-1 text-center tabular-nums"
+           />
+         </li>
+       </ul>
+
+       <p class="flex gap-4 text-sm text-slate-500 tabular-nums">
+         <span v-for="grade in GRADES" :key="grade">
+           {{ grade }}: {{ distribution(draftGrades)[grade] }}×
+         </span>
+       </p>
    ```
 
    `.number` is a modifier of `v-model` that converts the text into a number. The field is
@@ -124,14 +344,55 @@ flowchart LR
    save, because it only accepts values that pass `isGrade`, but until then the draft is wrong. This is
    the gap that [chapter 11](11-grade-input.md) closes.
 
-   Give each field an `aria-label` such as `Assessment for Ahsoka Tano`, because the rows have no
+   The `aria-label`, for example `Assessment for Ahsoka Tano`, is there because the rows have no
    visible label of their own, and a screen reader would otherwise not know which field it is reading.
 
-7. **Let the list follow along.** `SubjectListView` now reads from the store as well. Take the state
-   with `const { gradedCountBySubject } = storeToRefs(gradesStore)` and call
-   `gradesStore.gradesForSubject(...)` for the function. When you save in the form and go back, the
-   progress is already up to date, without any code that copies values between views. Both views can now
-   drop their `createGradeBook()` call and the duplicated helper.
+   Save. Open a subject, type a few grades, press *Save*, and the hint changes.
+
+8. **Let the list follow along.** `SubjectListView` now reads from the store as well, so that a save in
+   the form shows up in the list. Open `src/views/lecturer/SubjectListView.vue` and replace the script.
+   You take the state with `storeToRefs` and call `gradesStore.gradesForSubject(...)` for the
+   function. Both views can now drop their `createGradeBook()` call and the duplicated helper:
+
+   <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/SubjectListView.vue -->
+   ```ts
+   import { computed } from 'vue'
+   import { RouterLink } from 'vue-router'
+   import { storeToRefs } from 'pinia'
+   import { students, subjects } from '@/data/seed'
+   import { useGradesStore } from '@/stores/grades'
+   import { average, formatAverage } from '@/lib/grades'
+   import StatTile from '@/components/StatTile.vue'
+
+   const gradesStore = useGradesStore()
+   const { gradedCountBySubject } = storeToRefs(gradesStore)
+
+   /**
+    * A row is more than a subject: it carries progress and average along with
+    * it. That enrichment belongs in a `computed`, not in the template - there it
+    * would run again on every render.
+    */
+   const rows = computed(() =>
+     subjects.map((subject) => {
+       const graded = gradedCountBySubject.value[subject.id] ?? 0
+
+       return {
+         subject,
+         graded,
+         isComplete: graded === students.length,
+         average: average(gradesStore.gradesForSubject(subject.id)),
+       }
+     }),
+   )
+
+   const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
+   const totalAverage = computed(() =>
+     average(subjects.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
+   )
+   ```
+
+   The template of the list stays as it is. When you save in the form and go back, the progress is
+   already up to date, without any code that copies values between views.
 
 ### Polish
 
@@ -188,7 +449,13 @@ git add -A && git commit -m "feat: save grades in the store, draft in the form"
 <!-- listing:start -->
 
 Snapshot: [`tutorial/steps/10-grades-store-and-draft/`](../../steps/10-grades-store-and-draft/) — the complete project at this point.
-Compare it with yours (run from the tutorial repository):
+Compare it with yours (run from the tutorial repository). This opens every file that differs in VS Code's diff editor, yours on the left:
+
+```bash
+scripts/compare.sh 10
+```
+
+Or in the terminal:
 
 ```bash
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/10-grades-store-and-draft
