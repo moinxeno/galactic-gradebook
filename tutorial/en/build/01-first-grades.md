@@ -41,7 +41,8 @@ flowchart TD
    confuses almost everyone during the first week: inside `<script setup>` you reach the array
    through `grades.value`, while in the template you simply write `grades`, because Vue unwraps
    refs there for you. If that sounds odd, the page on
-   [Vue reactivity](../concepts/04-vue-reactivity.md) explains it in more detail.
+   [Vue reactivity](../concepts/04-vue-reactivity.md) explains it in more detail. The syntax at a glance:
+   [Cheat sheet → Vue](../lookup/cheatsheet.md#vue).
 
 2. **Derive, don't store.** The average and the distribution both follow from the list of grades.
    Instead of saving them in variables of their own, which we would then have to keep up to date by

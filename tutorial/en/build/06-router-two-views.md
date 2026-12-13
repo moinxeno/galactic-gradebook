@@ -62,6 +62,7 @@ flowchart LR
    `app.use` makes the router available to every component. `App.vue` can now shrink to the heading
    and a single `<RouterView />`. This element is a placeholder: the router renders whichever view
    matches the current URL in that spot, while everything around it stays on screen.
+   Route syntax, `meta` and guards on one page: [Cheat sheet → Router](../lookup/cheatsheet.md#router).
 
 2. **Define the routes.** Create `src/router/index.ts`. This file is the one place that says which
    URL shows which view. It uses `createWebHistory`, which gives you normal-looking paths such as

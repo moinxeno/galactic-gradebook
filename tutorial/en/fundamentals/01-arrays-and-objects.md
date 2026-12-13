@@ -3,7 +3,9 @@
 You will work with lists through methods instead of loops, and change objects by copying them.
 Both are what every `computed` and every template in the app does.
 
-Read alongside: [JavaScript fundamentals](../concepts/01-js-fundamentals.md).
+Read alongside: [JavaScript fundamentals](../concepts/01-js-fundamentals.md). To look things up:
+[Cheat sheet → Arrays](../lookup/cheatsheet.md#arrays) and
+[Cheat sheet → Objects](../lookup/cheatsheet.md#objects).
 
 ## Start
 

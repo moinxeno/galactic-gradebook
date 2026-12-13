@@ -12,7 +12,7 @@ signed out, and the grades are back to the sample data.
 
 You write a *composable*, a reusable function that bundles reactive logic, called
 `useLocalStorage<T>`. It keeps a value in the browser's storage, and this **one** function serves both
-stores.
+stores. The pattern on one page: [Cheat sheet → Composables](../lookup/cheatsheet.md#composables).
 
 ```mermaid
 flowchart TD

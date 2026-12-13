@@ -7,6 +7,8 @@ For looking things up, not for reading. See also [Commands](commands.md) and
 
 ## JavaScript
 
+*Practised in the [fundamentals lessons](../fundamentals/README.md), before chapter 00.*
+
 <!-- example -->
 ```js
 const x = 1                  // the default. Binding fixed, object contents still mutable
@@ -31,6 +33,8 @@ Falsy in `if`: `false 0 -0 '' null undefined NaN`. **`[]` and `{}` are truthy.**
 
 ### Arrays
 
+*Introduced in [Lesson 1 — Arrays and objects](../fundamentals/01-arrays-and-objects.md).*
+
 <!-- example -->
 ```js
 arr.map(x => …)              arr.filter(x => …)          arr.find(x => …)
@@ -45,6 +49,8 @@ arr.reduce((acc, x) => …, initialValue)   // don't forget the initial value
 
 ### Objects
 
+*Introduced in [Lesson 1 — Arrays and objects](../fundamentals/01-arrays-and-objects.md).*
+
 <!-- example -->
 ```js
 Object.keys/values/entries(obj)
@@ -54,6 +60,8 @@ Object.fromEntries(list.map(x => [x.id, x]))    // build an index
 ```
 
 ### Functions and async
+
+*Introduced in [Lesson 2 — Functions and async](../fundamentals/02-functions-and-async.md).*
 
 <!-- example -->
 ```js
@@ -70,6 +78,9 @@ for (const id of ids) await load(id)           // sequential — usually wrong
 ```
 
 ## TypeScript
+
+*Introduced in [Lesson 3 — Generics](../fundamentals/03-generics.md); used in the app from
+[chapter 04](../build/04-seed-and-types.md).*
 
 <!-- example -->
 ```ts
@@ -103,6 +114,10 @@ class Registry<T extends WithId> {
 `noUncheckedIndexedAccess`: `arr[0]` is `T | undefined`. `obj[k] ?? fallback`.
 
 ## Vue
+
+*Introduced in [chapter 01](../build/01-first-grades.md). Props in [02](../build/02-first-component.md),
+`v-model` and emits in [03](../build/03-raw-input.md), `defineModel` in
+[11](../build/11-grade-input.md), slots in [16](../build/16-base-components.md).*
 
 <!-- example -->
 ```vue
@@ -146,6 +161,8 @@ v-for="s in list" :key="s.id"    <!-- key = ID, never the index -->
 
 ### Modal without a library
 
+*Introduced in [chapter 16](../build/16-base-components.md).*
+
 <!-- example -->
 ```vue
 <dialog ref="d" @close="open = false" @click.self="open = false" class="m-auto backdrop:bg-black/60">
@@ -156,6 +173,9 @@ closes natively), `m-auto` too (preflight kills the UA centring). jsdom doesn't 
 
 ### State in a composable: own or shared?
 
+*Introduced in [chapter 07](../build/07-login-mock.md), applied in
+[chapter 18](../build/18-academy-themes.md).*
+
 <!-- example -->
 ```ts
 export function useX() { const s = ref(0); … }   // ref INSIDE  -> own per call
@@ -164,6 +184,9 @@ export function useY() { return { shared } }
 ```
 
 ## Router
+
+*Introduced in [chapter 06](../build/06-router-two-views.md). `meta` and guards in
+[09](../build/09-router-guards.md), `onBeforeRouteLeave` in [11](../build/11-grade-input.md).*
 
 <!-- example -->
 ```ts
@@ -198,6 +221,8 @@ onBeforeRouteLeave(() => isDirty.value ? confirm('Really?') : true)
 
 ## Pinia
 
+*Introduced in [chapter 08](../build/08-auth-store.md).*
+
 <!-- example -->
 ```ts
 export const useAuthStore = defineStore('auth', () => {
@@ -217,6 +242,9 @@ const { login, logout } = auth                   // functions: directly
 
 ## Composables
 
+*Introduced in [chapter 12](../build/12-localstorage-composable.md);
+`MaybeRefOrGetter` in [14](../build/14-cohort-comparison-chart.md).*
+
 <!-- example -->
 ```ts
 export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade|null)[]>) {
@@ -234,6 +262,10 @@ export function useLocalStorage<T>(key: string, fallback: T): Ref<T> {
 Call at the top level. `MaybeRefOrGetter` + `toValue`, otherwise the value freezes.
 
 ## Tailwind 4
+
+*Installed in [chapter 00](../build/00-scaffold.md), `@theme` in
+[17](../build/17-tailwind-layout.md), themes through one attribute in
+[18](../build/18-academy-themes.md).*
 
 <!-- example -->
 ```css
@@ -267,6 +299,8 @@ bg-surface text-ink        overflow-x-auto               tabular-nums    sr-only
 
 ## Internationalisation (vue-i18n)
 
+*Introduced in [chapter 21](../build/21-i18n.md).*
+
 <!-- example -->
 ```ts
 // Find files, don't list them - a new language is ONE file
@@ -286,6 +320,8 @@ document.documentElement.lang = 'en'  // screen-reader pronunciation
 all locale files and names the missing ones.
 
 ## Vitest
+
+*Introduced in [chapter 19](../build/19-tests-vitest.md).*
 
 <!-- example -->
 ```ts

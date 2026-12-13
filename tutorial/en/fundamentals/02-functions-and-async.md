@@ -2,7 +2,8 @@
 
 You will pass functions around, meet `this` where it bites, and run asynchronous work in parallel.
 
-Read alongside: [Functions, modules, async](../concepts/02-js-advanced.md).
+Read alongside: [Functions, modules, async](../concepts/02-js-advanced.md). To look things up:
+[Cheat sheet → Functions and async](../lookup/cheatsheet.md#functions-and-async).
 
 ## Start
 

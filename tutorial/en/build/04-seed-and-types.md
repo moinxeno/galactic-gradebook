@@ -62,7 +62,8 @@ flowchart TD
    the other way round. While you are in `tsconfig.app.json`, also add
    `"noUncheckedIndexedAccess": true`. With this option, TypeScript treats `list[i]` and
    `record[key]` as *possibly `undefined`*, which is the truth, and it makes you handle that case.
-   The [TypeScript](../concepts/03-typescript.md) page explains the option.
+   The [TypeScript](../concepts/03-typescript.md) page explains the option, and the
+   [Cheat sheet → TypeScript](../lookup/cheatsheet.md#typescript) lists the syntax used from here on.
 
 2. **Describe the data in `src/types/domain.ts`.** These types are the core of the application. They
    do **not** include an academy yet:

@@ -124,7 +124,8 @@ flowchart TD
    that contains a single line, `@import 'tailwindcss';`.
 
    That is the whole setup of Tailwind 4. There is **no** `tailwind.config.js`; if a tutorial you
-   find online creates one, it was written for version 3.
+   find online creates one, it was written for version 3. The [Cheat sheet → Tailwind 4](../lookup/cheatsheet.md#tailwind-4)
+   keeps the essentials on one page.
 
 9. **Wire everything together.** Change `src/main.ts` so that it imports the new CSS file instead of
    the `style.css` you deleted, and reduce `src/App.vue` to a heading. You will find both files in

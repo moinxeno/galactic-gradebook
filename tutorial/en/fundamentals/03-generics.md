@@ -2,7 +2,8 @@
 
 You will write functions and a class that work with many types and still know which one they have.
 
-Read alongside: [TypeScript](../concepts/03-typescript.md).
+Read alongside: [TypeScript](../concepts/03-typescript.md). To look things up:
+[Cheat sheet → TypeScript](../lookup/cheatsheet.md#typescript).
 
 ## Start
 

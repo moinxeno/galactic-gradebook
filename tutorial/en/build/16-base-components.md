@@ -59,7 +59,8 @@ flowchart TD
    already provides what is hard to get right: focus stays inside the dialog, the Escape key closes it,
    there is a backdrop, and the rest of the page is made inert. What remains is to connect
    `showModal()` and `close()` to a `defineModel<boolean>()`, as shown in
-   [Components](../concepts/05-components.md#a-modal-without-a-library-the-native-dialog).
+   [Components](../concepts/05-components.md#a-modal-without-a-library-the-native-dialog). The short version:
+   [Cheat sheet → Modal without a library](../lookup/cheatsheet.md#modal-without-a-library).
 
 7. **Create `BaseBadge`** with a `tone` of `success`, `warning` or `neutral`, and move **`EmptyState`**
    from `components/`, where [chapter 13](13-trainee-dashboard.md) left it, into `components/base/`. It

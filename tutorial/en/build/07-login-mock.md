@@ -43,7 +43,9 @@ flowchart TD
    Because the `ref` is declared at the top level of a module and not inside a function, it exists
    exactly once, and every file that imports it sees the same value. This difference between a `ref`
    at module level and one inside a function is not an incidental detail. You will meet it again in
-   [chapter 18](18-academy-themes.md).
+   [chapter 18](18-academy-themes.md); the
+   [Cheat sheet → State in a composable](../lookup/cheatsheet.md#state-in-a-composable-own-or-shared)
+   shows both variants in three lines.
 
 2. **Create `src/views/LoginView.vue`** with a real `<form>`, two `<input>` fields and a submit
    button. The following shows the script and the bare structure; the complete file with its classes

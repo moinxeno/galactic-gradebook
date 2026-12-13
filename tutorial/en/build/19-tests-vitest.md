@@ -50,7 +50,8 @@ flowchart TD
    - Add `coverage` to `.gitignore`.
 
    The tests live next to the code they check, in folders named `__tests__/`, for example
-   `src/lib/__tests__/grades.spec.ts`.
+   `src/lib/__tests__/grades.spec.ts`. The matchers and mounting helpers you will need are in the
+   [Cheat sheet → Vitest](../lookup/cheatsheet.md#vitest).
 
 2. **Begin with `lib/`.** Pure functions need no setup, so these tests pass quickly and give you
    confidence. The interesting cases are the edges:

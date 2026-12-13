@@ -7,6 +7,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Cheat sheet links**: the build chapters and fundamentals lessons link to the matching cheat sheet
+  section where its topic first appears, and every cheat sheet section names the chapter that introduces it.
 - **Snapshots** `tutorial/steps/00-scaffold/` … `tutorial/steps/20-build-deployment/`: the complete, runnable
   project after every chapter, each with its own `package-lock.json`.
 - Every build chapter ends with **Code at the end of this chapter**: a `diff` command, the file
