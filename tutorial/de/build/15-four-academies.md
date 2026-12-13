@@ -43,11 +43,79 @@ flowchart LR
 
 ## Der Weg
 
+> **Wenn etwas nicht passt.** Speichere nach jedem Schritt und sieh im Browser nach. Weicht deine
+> Seite von dem ab, was der Text verspricht, führe `scripts/compare.sh 15` im Tutorial-Repository
+> aus: Das Skript öffnet jede abweichende Datei neben dem Snapshot, deine Datei links. Nur wenn du gar
+> nicht weiterkommst, kopierst du mit `scripts/compare.sh 15 --copy src/App.vue` eine einzelne
+> Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
+
 1. **Definiere `AcademyId` als Union-Typ, nicht als `string`:**
 
-   <!-- example -->
+   Die neuen Typen in `src/types/domain.ts` sind `AcademyId` und `Academy`. Die Felder `academyId` an `Person` und `Subject` (Schritt 2) stehen in denselben Änderungen:
+
+   <!-- from: tutorial/steps/15-four-academies/src/types/domain.ts -->
    ```ts
+   export type Role = 'lecturer' | 'student'
+
+   /**
+    * Four training paths. A union instead of `string` here too: that forces every
+    * mapping (color palette, crest, labels) to be complete, or the compiler
+    * complains.
+    */
    export type AcademyId = 'jedi' | 'sith' | 'empire' | 'rebels'
+
+   /** Anything with a stable ID can go into a `Collection<T>` (see lib/collection.ts). */
+   …
+   export const GRADES = [1, 2, 3, 4, 5] as const satisfies readonly Grade[]
+
+   /**
+    * An academy is more than a label: it decides who sees whom.
+    *
+    * Everything worded is a data field here, not an `if` in a view. Adding an
+    * academy means adding an entry - not touching a component.
+    */
+   export interface Academy extends Identifiable {
+     readonly id: AcademyId
+     /** Full name, e.g. "Sith Academy, Korriban". */
+     readonly name: string
+     /** Short form for the navigation. */
+     readonly shortName: string
+     readonly motto: string
+     /** What instructors are called here: "Grand Master", "Dark Lord", ... */
+     readonly lecturerLabel: string
+     /** Singular for trainees: "Padawan", "Acolyte", "Cadet", "Recruit". */
+     readonly studentLabel: string
+     readonly studentPlural: string
+     /** What a subject is called here: "Path", "Teaching", "Course", "Class". */
+     readonly subjectLabel: string
+     /** Grade labels in the academy's tone. Complete, or it's a compile error. */
+     readonly gradeLabels: Record<Grade, string>
+   }
+
+   export interface Person extends Identifiable {
+     readonly firstName: string
+     readonly lastName: string
+     /** Ties the person to exactly one training path. */
+     readonly academyId: AcademyId
+   }
+   …
+     readonly semester: number
+     readonly ects: number
+     /** A subject belongs to exactly one academy - everything else follows from that. */
+     readonly academyId: AcademyId
+   }
+   …
+   /**
+    * The grade matrix: subject -> trainee -> grade.
+    *
+    * Deliberately WITHOUT an academy level. The subject already determines the
+    * academy, and a person belongs to exactly one - a third level of nesting
+    * would be redundant and would have to be kept consistent on every change.
+    *
+    * `null` means "not assessed yet". Deliberately not `undefined` (that would be
+    * indistinguishable from "key missing") and deliberately not `0` (that would be
+    * a value you can accidentally do arithmetic with).
+    */
    ```
 
    Das zwingt jede Zuordnung, ob Farbpalette, Wappen oder Bezeichnungen, alle vier Akademien abzudecken,
@@ -69,16 +137,134 @@ flowchart LR
 
 4. **Ziehe die Trennlinie an einer Stelle** mit zwei Funktionen in `seed.ts`, über die alles andere läuft:
 
-   <!-- example -->
+   In `src/data/seed.ts` stehen die Sammlungen und diese beiden Funktionen oben in der Datei. Dieselben Änderungen enthalten `accessEntriesFor`, das Schritt 11 verwendet:
+
+   <!-- from: tutorial/steps/15-four-academies/src/data/seed.ts -->
    ```ts
-   export function studentsOf(academyId: AcademyId): readonly Student[]
-   export function subjectsOf(academyId: AcademyId): readonly Subject[]
+   import { Collection } from '@/lib/collection'
+   import type {
+     Academy,
+     AcademyId,
+     Grade,
+     GradeBook,
+     Lecturer,
+     Student,
+     Subject,
+     User,
+   } from '@/types/domain'
+   import { fullName, toUsername } from '@/lib/strings'
+   import { ACADEMIES } from './academies'
+   import { LECTURERS } from './lecturers'
+   import { STUDENTS } from './students'
+   import { SUBJECTS } from './subjects'
+
+   export const academies = new Collection<Academy>(ACADEMIES)
+   export const students = new Collection<Student>(STUDENTS)
+   export const lecturers = new Collection<Lecturer>(LECTURERS)
+   export const subjects = new Collection<Subject>(SUBJECTS)
+
+   /** Everyone in one collection - sign-in searches here, across academies. */
+   export const users = new Collection<User>([...LECTURERS, ...STUDENTS])
+
+   /**
+    * The trainees of ONE academy, alphabetically.
+    *
+    * This is the app's central dividing line: whenever "every trainee" is needed
+    * anywhere, it almost always means this function. `Collection.filter` returns
+    * a new collection, the source data stays untouched.
+    */
+   export function studentsOf(academyId: AcademyId): readonly Student[] {
+     return students
+       .filter((student) => student.academyId === academyId)
+       .sortBy((student) => student.lastName)
+       .all()
+   }
+
+   /**
+    * The subjects of ONE academy, by semester and number. One sort key: the
+    * semester dominates, because its contribution (x 1000) is always larger than
+    * anything the number can add.
+    */
+   export function subjectsOf(academyId: AcademyId): readonly Subject[] {
+     return subjects
+       .filter((subject) => subject.academyId === academyId)
+       .sortBy((subject) => subject.semester * 1000 + Number(subject.id.slice(1)))
+       .all()
+   }
+   …
+
+   /**
+    * Every account of one academy: the instructor first, then the trainees
+    * alphabetically (`studentsOf` already sorts them).
+    *
+    * Deliberately returns **raw data**, not a finished display string. Something
+    * like "Yoda (Grand Master)" depends on the language and belongs in the view.
+    * That keeps this function pure and testable without a component or store.
+    */
+   …
+   /**
+    * Every account of one academy: the instructor first, then the trainees
+    * alphabetically (`studentsOf` already sorts them).
+    *
+    * Deliberately returns **raw data**, not a finished display string. Something
+    * like "Yoda (Grand Master)" depends on the language and belongs in the view.
+    * That keeps this function pure and testable without a component or store.
+    */
+   export function accessEntriesFor(academyId: AcademyId): AccessEntry[] {
+     const lecturer = lecturers.find((person) => person.academyId === academyId)
+     const people = [...(lecturer === undefined ? [] : [lecturer]), ...studentsOf(academyId)]
+
+     return people.map((person) => ({
+   …
+   }
+
+   /**
+    * Per academy two subjects are fully graded, four still empty. Every
+    * instructor sees open work right away, every trainee a filled comparison.
+    *
+    * The order matches `studentsOf(...)`, i.e. alphabetical by last name.
+    */
+   const PREFILLED: Partial<Record<string, readonly Grade[]>> = {
+     // Jedi
+     f01: [2, 3, 1, 2, 4, 2, 3, 1, 3, 2],
+     f04: [3, 2, 2, 4, 3, 1, 2, 3, 5, 3],
+     // Sith
+     f07: [1, 4, 2, 3, 1, 5, 2, 3, 4, 2],
+     f10: [3, 3, 5, 2, 4, 3, 1, 4, 3, 2],
+     // Empire
+     f13: [2, 1, 3, 2, 3, 4, 2, 1, 3, 2],
+     f16: [3, 4, 2, 3, 5, 3, 4, 2, 3, 3],
+     // Rebels
+     f19: [1, 2, 3, 2, 1, 3, 2, 4, 2, 1],
+     f22: [4, 3, 2, 3, 4, 2, 5, 3, 3, 4],
+   }
    ```
 
    Wann immer ein Stück Code von jetzt an „alle Lernenden" braucht, ist fast immer `studentsOf` gemeint.
 
-5. **Passe `createGradeBook` an.** Es läuft nun über `studentsOf(subject.academyId)`, und `PREFILLED` bekommt
-   für jede Akademie zwei Fächer. Ein Fach enthält immer nur **Lernende der eigenen Akademie**, ein Padawan
+5. **Passe `createGradeBook` an.** Es läuft nun über `studentsOf(subject.academyId)`, und `PREFILLED` bekommt für jede Akademie zwei Fächer:
+
+   <!-- from: tutorial/steps/15-four-academies/src/data/seed.ts -->
+   ```ts
+   /**
+    * Builds the grade matrix.
+    *
+    * The decisive point compared to the version without academies: a subject
+    * gets **only the trainees of its own academy**. A Padawan never even shows up
+    * in an Imperial subject - the separation is a property of the data structure,
+    * not a matter of diligence in the views.
+    *
+    * A function, not a constant: every call returns a fresh object. Were it an
+    * exported constant, a store and the tests would later share the same
+    * reference, and one test would influence the next.
+    */
+   …
+       const row: Record<string, Grade | null> = {}
+
+       studentsOf(subject.academyId).forEach((student, index) => {
+   ```
+
+    Ein Fach enthält immer nur **Lernende der eigenen Akademie**, ein Padawan
    kann also in einem imperialen Fach gar nicht erst auftauchen. Die Trennung ist nun eine Eigenschaft der
    Datenstruktur und nichts, woran jede View denken muss.
 
@@ -95,16 +281,136 @@ flowchart LR
    `[Symbol.iterator]`, damit man sie in Schleifen verwenden kann. Wie das geht, zeigen die Seiten
    [TypeScript](../concepts/03-typescript.md) und
    [Domänenmodell](../concepts/06-domain-model.md#die-generische-sammlung). Ergänze sie **nach** den ersten
-   fünf Schritten und nicht vorher, denn dann weißt du genau, welche Methoden du brauchst.
+   fünf Schritten und nicht vorher, denn dann weißt du genau, welche Methoden du brauchst. Schreibe die Klasse so:
+
+   <!-- from: tutorial/steps/15-four-academies/src/lib/collection.ts -->
+   ```ts
+   import type { Identifiable } from '@/types/domain'
+
+   /**
+    * A generic, immutable collection of objects with an ID.
+    *
+    * `<T extends Identifiable>` is a *constraint*: T may be anything as long as
+    * it has an `id: string`. That's exactly why `byId()` below may access
+    * `item.id` - without the constraint the compiler wouldn't know the field
+    * exists.
+    *
+    * The class is deliberately immutable: every filter/sort operation returns a
+    * *new* collection. That rules out a whole class of bugs where shared arrays
+    * get changed under each other's feet.
+    */
+   export class Collection<T extends Identifiable> implements Iterable<T> {
+     readonly #items: readonly T[]
+     readonly #byId: ReadonlyMap<string, T>
+
+     constructor(items: readonly T[]) {
+       this.#items = items
+       this.#byId = new Map(items.map((item) => [item.id, item]))
+     }
+
+     get size(): number {
+       return this.#items.length
+     }
+
+     /** All elements as an array - e.g. for `v-for`. */
+     all(): readonly T[] {
+       return this.#items
+     }
+
+     /** Lookup in O(1) through the internal map. `undefined` if the ID doesn't exist. */
+     byId(id: string): T | undefined {
+       return this.#byId.get(id)
+     }
+
+     /**
+      * Like `byId`, but throws instead of returning `undefined`.
+      * Use it where a missing ID would be a programming error - then the calling
+      * code doesn't have to check for `undefined`.
+      */
+     require(id: string): T {
+       const item = this.#byId.get(id)
+       if (item === undefined) {
+         throw new Error(`No entry with the ID "${id}".`)
+       }
+       return item
+     }
+
+     has(id: string): boolean {
+       return this.#byId.has(id)
+     }
+
+     find(predicate: (item: T) => boolean): T | undefined {
+       return this.#items.find(predicate)
+     }
+
+     filter(predicate: (item: T) => boolean): Collection<T> {
+       return new Collection(this.#items.filter(predicate))
+     }
+
+     /**
+      * `map` deliberately returns an array, NOT a collection: the result (e.g.
+      * an array of strings) generally has no `id` field any more and would break
+      * the constraint. `<R>` is a second, independent type parameter - this time
+      * on the method only, not on the class.
+      */
+     map<R>(fn: (item: T, index: number) => R): R[] {
+       return this.#items.map(fn)
+     }
+
+     /** Stable sort by a derived key. */
+     sortBy(select: (item: T) => string | number): Collection<T> {
+       const sorted = [...this.#items].sort((a, b) => {
+         const left = select(a)
+         const right = select(b)
+         if (typeof left === 'string' && typeof right === 'string') {
+           return left.localeCompare(right, 'en')
+         }
+         return Number(left) - Number(right)
+       })
+       return new Collection(sorted)
+     }
+
+     /** Makes `for (const x of collection)` and `[...collection]` possible. */
+     [Symbol.iterator](): Iterator<T> {
+       return this.#items[Symbol.iterator]()
+     }
+   }
+   ```
 
 7. **Ergänze `academy` im `auth`-Store,** abgeleitet und nie gespeichert:
 
+   In `src/stores/auth.ts`:
+
    <!-- from: tutorial/steps/15-four-academies/src/stores/auth.ts -->
    ```ts
-   const academy = computed<Academy | null>(() => {
-     const user = currentUser.value
-     return user === null ? null : (academies.byId(user.academyId) ?? null)
-   })
+   import { computed, ref } from 'vue'
+   import { defineStore } from 'pinia'
+   import { academies, users } from '@/data/seed'
+   import { toUsername } from '@/lib/strings'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
+   import type { Academy, User } from '@/types/domain'
+   …
+     const currentUser = computed<User | null>(() => {
+       if (currentUserId.value === null) return null
+       return users.byId(currentUserId.value) ?? null
+     })
+
+     /**
+      * The signed-in user's academy - the app's pivot point.
+      *
+      * Everything else follows from it: which subjects are visible, who shows up
+      * in the comparison, how grades are labelled, and (chapter 18) which design
+      * applies. Hence derived and not stored: one source of truth.
+      */
+     const academy = computed<Academy | null>(() => {
+       const user = currentUser.value
+       return user === null ? null : (academies.byId(user.academyId) ?? null)
+     })
+
+   …
+       currentUserId,
+       currentUser,
+       academy,
    ```
 
    Dieser Wert ist der Dreh- und Angelpunkt der Anwendung. Welche Fächer sichtbar sind, wer im Vergleich
@@ -114,19 +420,144 @@ flowchart LR
    zu einem Fach gehören, und `gradesForSubject`, `gradeMapForSubject` und `saveSubject` nutzen sie alle.
    Für ein unbekanntes Fach liefert sie eine leere Liste, statt abzustürzen. Zwei weitere Änderungen gehören
    in den Store: `gradesForStudent(studentId, academyId)` führt nur die Fächer dieser Akademie auf, und
-   `studentCountOf(academyId)` gibt der Fächerliste ihren Nenner.
+   `studentCountOf(academyId)` gibt der Fächerliste ihren Nenner. In `src/stores/grades.ts`:
+
+   <!-- from: tutorial/steps/15-four-academies/src/stores/grades.ts -->
+   ```ts
+   import { computed } from 'vue'
+   import { defineStore } from 'pinia'
+   import { createGradeBook, studentsOf, subjects, subjectsOf } from '@/data/seed'
+   import { isGrade } from '@/lib/grades'
+   import { useLocalStorage } from '@/composables/useLocalStorage'
+   import type {
+     AcademyId,
+     Grade,
+     GradeBook,
+     Student,
+     StudentId,
+     Subject,
+     SubjectId,
+   } from '@/types/domain'
+   …
+     const book = useLocalStorage<GradeBook>(GRADES_KEY, createGradeBook(), mergeWithSeed)
+
+     /**
+      * The trainees who belong to a subject.
+      *
+      * Exactly one place that says "which subject belongs to which academy" -
+      * every access function below goes through here. An unknown subject (e.g. a
+      * made-up ID in the URL) yields an empty list instead of a crash.
+      */
+     function rosterFor(subjectId: SubjectId): readonly Student[] {
+       const subject = subjects.byId(subjectId)
+       return subject === undefined ? [] : studentsOf(subject.academyId)
+     }
+
+     /**
+      * All grades of a subject, in the roster order of THIS academy. `rosterFor`
+      * returns only the own academy - so the comparison never contains grades
+      * from a foreign training path.
+      */
+     function gradesForSubject(subjectId: SubjectId): (Grade | null)[] {
+       const row = book.value[subjectId] ?? {}
+       return rosterFor(subjectId).map((student) => row[student.id] ?? null)
+     }
+   …
+       // Without it, every keystroke in the form would land in the store
+       // directly - and "discard" would be impossible.
+       return Object.fromEntries(
+         rosterFor(subjectId).map((student) => [student.id, row[student.id] ?? null]),
+       )
+     }
+
+     /** Every subject of the trainee's own academy, with their grade. */
+     function gradesForStudent(studentId: StudentId, academyId: AcademyId): StudentGradeRow[] {
+       return subjectsOf(academyId).map((subject) => ({
+   …
+       const row: Record<StudentId, Grade | null> = {}
+
+       for (const student of rosterFor(subjectId)) {
+   …
+     )
+
+     /** How many trainees an academy has - the denominator of the progress column. */
+     function studentCountOf(academyId: AcademyId): number {
+       return studentsOf(academyId).length
+     }
+
+     return {
+       book,
+       rosterFor,
+       studentCountOf,
+   ```
 
 9. **Prüfe den Zugriff. Das ist der wichtigste Punkt des Kapitels.** Beide Detail-Views brauchen die
    Prüfung:
 
+   In `src/views/lecturer/GradeEntryView.vue`:
+
    <!-- from: tutorial/steps/15-four-academies/src/views/lecturer/GradeEntryView.vue -->
-   ```ts
+   ```vue
+   import { computed, ref, watch } from 'vue'
+   import { RouterLink, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
+   import { storeToRefs } from 'pinia'
+   import { studentsOf, subjects } from '@/data/seed'
+   import { useAuthStore } from '@/stores/auth'
+   …
+   const props = defineProps<{ subjectId: string }>()
+
+   const auth = useAuthStore()
+   const { academy } = storeToRefs(auth)
+   const gradesStore = useGradesStore()
+   const { randomGradesFor } = useRandomGrades()
+
+   /**
+    * The subject - but only if it belongs to your own academy.
+    *
+    * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
+    * comes from the URL and is freely chosen; without this check a recruit could
+    * open the Sith comparison through the address bar. A foreign subject is
+    * therefore treated like one that doesn't exist.
+    */
    const subject = computed(() => {
      const found = subjects.byId(props.subjectId)
      if (found === undefined || academy.value === null) return undefined
-     // A foreign subject == a subject that doesn't exist.
      return found.academyId === academy.value.id ? found : undefined
    })
+
+   /**
+    * The trainees of THIS subject - those of the academy it belongs to. A
+    * `computed`, not a constant array as before: the list depends on the subject.
+    */
+   const roster = computed(() =>
+     subject.value === undefined ? [] : studentsOf(subject.value.academyId),
+   )
+
+   /**
+    * The draft is a LOCAL copy, not store state. Typing changes only the draft;
+    * "Save" writes it into the store in one go.
+    */
+   …
+
+   /** Grades in roster order - the input for the metrics. */
+   const draftGrades = computed(() => roster.value.map((student) => draft.value[student.id] ?? null))
+   …
+   /** Does the draft differ from the saved state? Derived, never maintained. */
+   const isDirty = computed(() =>
+     roster.value.some(
+   …
+     // One new object instead of ten single assignments: one assignment, one
+     // render. And it fills the draft, not the store - you see the result first.
+     draft.value = randomGradesFor(roster.value.map((student) => student.id))
+   }
+
+   function clearAll() {
+     draft.value = Object.fromEntries(roster.value.map((student) => [student.id, null]))
+   }
+   …
+       <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+         <li
+           v-for="student in roster"
    ```
 
    In `GradeEntryView` wird außerdem die Liste der Lernenden zu einem `computed` namens `roster`, das dem
@@ -137,25 +568,339 @@ flowchart LR
    > Sith-Klasse sehen, indem er deren Adresse eintippte. Frage bei jedem Bezeichner, der aus der URL kommt:
    > *Darf diese Person das überhaupt sehen?*
 
+   **Probier's aus:** Melde dich als `yoda` an und öffne `/lecturer/subjects/f07`, ein Fach der
+   Sith-Akademie. Du siehst „Subject not found“. Ändere dann die Zeile
+   `return found.academyId === academy.value.id ? found : undefined` in `return found`: Jetzt öffnet sich
+   das fremde Fach. Setze die Prüfung wieder ein.
+
 10. **Fülle die Stammdaten:** vier Akademien mit je einer lehrenden Person, zehn Lernenden und sechs
     Fächern. Nachnamen müssen **über alle Akademien hinweg eindeutig** sein, weil die Anmeldung eine
     einzige Liste durchsucht. Vierzig Namen abzutippen bringt dir nichts bei, kopiere deshalb
     `academies.ts`, `lecturers.ts`, `students.ts` und `subjects.ts` aus
     [`tutorial/steps/15-four-academies/src/data/`](../../steps/15-four-academies/src/data/).
 
+    <!-- copy: tutorial/steps/15-four-academies/src/data/academies.ts -->
+    <!-- copy: tutorial/steps/15-four-academies/src/data/lecturers.ts -->
+    <!-- copy: tutorial/steps/15-four-academies/src/data/students.ts -->
+    <!-- copy: tutorial/steps/15-four-academies/src/data/subjects.ts -->
+
 11. **Lass Besuchende auf dem Anmeldebildschirm eine Akademie wählen.** Verwende vier echte Radiobuttons
     (`<input type="radio">` in einem `<fieldset>` mit einer `<legend>`) statt vier `<button>`-Elementen. Der
     Browser liefert dann Gruppierung, Pfeiltasten-Navigation und Fokusverhalten von selbst. Ein Ref
     `selectedAcademyId` hält die Wahl, die Liste der Zugänge wird zu
     `computed(() => accessEntriesFor(selectedAcademyId.value))`, und der Eintrag der lehrenden Person zeigt
-    `selectedAcademy.lecturerLabel` statt „(instructor)". In [Kapitel 18](18-academy-themes.md) schaltet
-    dieselbe Wahl auch das Design um.
+    `selectedAcademy.lecturerLabel` statt „(instructor)". In [Kapitel 18](18-academy-themes.md) schaltet dieselbe Wahl auch das Design um. Ändere `src/views/LoginView.vue`:
+
+    <!-- from: tutorial/steps/15-four-academies/src/views/LoginView.vue -->
+    ```vue
+    <script setup lang="ts">
+    import { computed, ref } from 'vue'
+    import { useRoute, useRouter } from 'vue-router'
+    import { storeToRefs } from 'pinia'
+    import { academies, accessEntriesFor } from '@/data/seed'
+    import { useAuthStore } from '@/stores/auth'
+    import { useGradesStore } from '@/stores/grades'
+    import { homeRouteFor } from '@/router'
+    import type { AcademyId } from '@/types/domain'
+    …
+    const accountsOpen = ref(false)
+
+    /** Which academy the accounts list shows. Chapter 18 also switches the design with it. */
+    const selectedAcademyId = ref<AcademyId>('jedi')
+    const selectedAcademy = computed(() => academies.require(selectedAcademyId.value))
+
+    // A computed, not a constant: picking another academy recomputes the list.
+    const accounts = computed(() => accessEntriesFor(selectedAcademyId.value))
+
+    …
+
+    <template>
+      <div class="mx-auto max-w-3xl space-y-8">
+        <!--
+          Real radio buttons instead of four <button>s: grouping, arrow-key
+          navigation and focus behaviour come from the browser this way. Only the
+          <label> is visible; the input sits next to it as sr-only.
+        -->
+        <fieldset>
+          <legend class="mb-3 w-full text-center text-sm font-medium text-slate-500">
+            Choose an academy
+          </legend>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label
+              v-for="academy in academies.all()"
+              :key="academy.id"
+              class="flex cursor-pointer flex-col rounded-lg border bg-white p-4"
+              :class="
+                selectedAcademyId === academy.id
+                  ? 'border-sky-600 ring-1 ring-sky-600'
+                  : 'border-slate-200 hover:bg-slate-50'
+              "
+            >
+              <input
+                v-model="selectedAcademyId"
+                type="radio"
+                name="academy"
+                :value="academy.id"
+                class="sr-only"
+              />
+              <span class="font-medium">{{ academy.name }}</span>
+              <span class="mt-0.5 text-xs text-slate-500 italic">“{{ academy.motto }}”</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="mx-auto max-w-sm rounded-lg border border-slate-200 bg-white p-6">
+          <h2 class="text-xl font-semibold">Sign in</h2>
+          <p class="mt-1 text-sm text-slate-500">Username and password are both the last name.</p>
+
+          <!--
+          A real <form> with @submit.prevent instead of a button with @click: only
+          then does Enter in a field work, and password managers recognise it.
+        -->
+          <form class="mt-4 space-y-4" @submit.prevent="handleSubmit">
+            <label class="block text-sm font-medium">
+              Username
+              <input
+                v-model="username"
+                autocomplete="username"
+                placeholder="e.g. yoda"
+                class="mt-1 block w-full rounded border border-slate-300 px-3 py-2"
+                @input="auth.clearError()"
+              />
+            </label>
+            <label class="block text-sm font-medium">
+              Password
+              <input
+                v-model="password"
+                type="password"
+                autocomplete="current-password"
+                class="mt-1 block w-full rounded border px-3 py-2"
+                :class="error ? 'border-red-500' : 'border-slate-300'"
+              />
+            </label>
+            <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+            <button
+              type="submit"
+              class="w-full rounded bg-slate-800 px-4 py-2 font-medium text-white hover:bg-slate-700"
+            >
+              Sign in
+            </button>
+          </form>
+
+          <div class="mt-4 border-t border-slate-200 pt-4">
+            <button
+              type="button"
+              class="text-sm text-sky-700 hover:underline"
+              :aria-expanded="accountsOpen"
+              @click="accountsOpen = !accountsOpen"
+            >
+              {{ accountsOpen ? 'Hide accounts' : `Show accounts of ${selectedAcademy.shortName}` }}
+            </button>
+
+            <ul v-if="accountsOpen" class="mt-2 divide-y divide-slate-200">
+              <li v-for="entry in accounts" :key="entry.id">
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between py-2 text-left text-sm hover:text-sky-700"
+                  @click="pickLogin(entry.login)"
+                >
+                  <span :class="entry.isLecturer && 'font-medium'">
+                    {{
+                      entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
+                    }}
+                  </span>
+                  <code class="font-mono text-xs text-slate-500">{{ entry.login }}</code>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <p class="mt-6 text-center text-xs text-slate-500">
+            All assessments live in this browser only.
+            <button type="button" class="underline hover:text-slate-800" @click="resetData">
+              Reset demo data
+            </button>
+          </p>
+        </div>
+      </div>
+    ```
 
 12. **Lass die Views die Sprache der Akademie sprechen.** Tabellenköpfe und Kacheln lesen
     `academy.subjectLabel`, der Vergleich spricht von `academy.studentPlural`, das leere Dashboard nennt
     `academy.lecturerLabel`, und `gradeLabel(grade, academy?.gradeLabels)` reicht die Tabelle der Akademie
-    weiter. Fächerliste und Dashboard bekommen eine Überschrift mit Name und Motto der Akademie, und die
-    Navigation zeigt ihren `shortName`.
+    weiter. Fächerliste und Dashboard bekommen eine Überschrift mit Name und Motto der Akademie, und die Navigation zeigt ihren `shortName`. Die Änderungen, Datei für Datei. Zuerst die Navigation:
+
+    <!-- from: tutorial/steps/15-four-academies/src/components/AppNav.vue -->
+    ```vue
+    // storeToRefs, NOT `const { currentUser } = auth`: plain destructuring grabs
+    // the value once, and the navigation would never update.
+    const { currentUser, academy, isLecturer } = storeToRefs(auth)
+    </script>
+    …
+              active-class="bg-slate-100 font-medium text-slate-900"
+            >
+              {{ isLecturer ? `${academy?.subjectLabel ?? 'Subject'}s` : 'My assessments' }}
+            </RouterLink>
+          </nav>
+
+          <div v-if="currentUser" class="ml-auto flex items-center gap-3">
+            <span class="text-sm text-slate-500">
+              Hello {{ currentUser.firstName }}
+              <span v-if="academy" class="text-slate-400">· {{ academy.shortName }}</span>
+            </span>
+    ```
+
+    Die Fächerliste:
+
+    <!-- from: tutorial/steps/15-four-academies/src/views/lecturer/SubjectListView.vue -->
+    ```vue
+    import { RouterLink } from 'vue-router'
+    import { storeToRefs } from 'pinia'
+    import { subjectsOf } from '@/data/seed'
+    import { useAuthStore } from '@/stores/auth'
+    import { useGradesStore } from '@/stores/grades'
+    import { average, formatAverage } from '@/lib/grades'
+    import StatTile from '@/components/StatTile.vue'
+
+    const auth = useAuthStore()
+    const gradesStore = useGradesStore()
+    const { academy } = storeToRefs(auth)
+    const { gradedCountBySubject } = storeToRefs(gradesStore)
+
+    /** Only your own academy's subjects - the separation happens here. */
+    const ownSubjects = computed(() => (academy.value === null ? [] : subjectsOf(academy.value.id)))
+
+    const studentCount = computed(() =>
+      academy.value === null ? 0 : gradesStore.studentCountOf(academy.value.id),
+    )
+
+    …
+    /**
+     * A row is more than a subject: it carries progress and average along with
+     * it. That enrichment belongs in a `computed`, not in the template - there it
+     * would run again on every render.
+     */
+    const rows = computed(() =>
+      ownSubjects.value.map((subject) => {
+    …
+          subject,
+          graded,
+          isComplete: graded === studentCount.value,
+    …
+    const openCount = computed(() => rows.value.filter((row) => !row.isComplete).length)
+    const totalAverage = computed(() =>
+      average(ownSubjects.value.flatMap((subject) => gradesStore.gradesForSubject(subject.id))),
+    )
+    </script>
+
+    <template>
+      <div v-if="academy" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-semibold">{{ academy.name }}</h2>
+          <p class="text-sm text-slate-500 italic">“{{ academy.motto }}”</p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+          <!-- `+ 's'` is a naive plural. Watch what it does to "Class" - chapter 21 fixes it. -->
+          <StatTile :label="`${academy.subjectLabel}s`" :value="String(ownSubjects.length)" />
+    …
+          <thead class="border-b border-slate-300 text-slate-500">
+            <tr>
+              <th class="py-2 pr-4 font-medium">{{ academy.subjectLabel }}</th>
+    …
+                :class="row.isComplete ? 'text-emerald-700' : 'text-amber-700'"
+              >
+                {{ row.graded }} / {{ studentCount }}
+              </td>
+    ```
+
+    Das Dashboard:
+
+    <!-- from: tutorial/steps/15-four-academies/src/views/student/DashboardView.vue -->
+    ```vue
+    const auth = useAuthStore()
+    const gradesStore = useGradesStore()
+    const { currentUser, academy } = storeToRefs(auth)
+    …
+      const user = currentUser.value
+      if (user === null) return []
+      // The academy comes from the user themselves - so a Padawan never sees an
+      // Imperial subject, whatever is in the URL.
+      return gradesStore.gradesForStudent(user.id, user.academyId)
+    })
+    …
+    <template>
+      <div class="space-y-6">
+        <div v-if="currentUser && academy">
+          <h2 class="text-2xl font-semibold">Hello {{ currentUser.firstName }}</h2>
+          <p class="text-sm text-slate-500">{{ academy.studentLabel }} · {{ academy.name }}</p>
+        </div>
+    …
+            label="Average"
+            :value="formatAverage(stats.average.value)"
+            :hint="`across all assessed ${academy?.subjectLabel ?? 'subject'}s`"
+          />
+          <StatTile
+            :label="`Assessed ${academy?.subjectLabel ?? 'subject'}s`"
+            :value="`${stats.count.value} / ${stats.total.value}`"
+          />
+          <StatTile
+    …
+            v-if="stats.isEmpty.value"
+            title="No assessments yet"
+            :description="`Once your ${academy?.lecturerLabel ?? 'instructor'} records something, it shows up here.`"
+    …
+            <thead class="border-b border-slate-300 text-slate-500">
+              <tr>
+                <th class="px-4 py-2 font-medium">{{ academy?.subjectLabel }}</th>
+    …
+                <td class="px-4 py-3"><GradeBadge :grade="row.grade" /></td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{
+                    row.grade === null
+                      ? 'not assessed yet'
+                      : gradeLabel(row.grade, academy?.gradeLabels)
+                  }}
+                </td>
+    ```
+
+    Und der Vergleich:
+
+    <!-- from: tutorial/steps/15-four-academies/src/views/student/SubjectMirrorView.vue -->
+    ```vue
+    const auth = useAuthStore()
+    const gradesStore = useGradesStore()
+    const { currentUser, academy } = storeToRefs(auth)
+
+    /**
+     * The subject - but only if it belongs to your own academy.
+     *
+     * `subjects.byId` finds ANY subject, a foreign academy's too. The subjectId
+     * comes from the URL and is freely chosen; without this check a recruit could
+     * open the Sith comparison through the address bar. A foreign subject is
+     * therefore treated like one that doesn't exist.
+     */
+    const subject = computed(() => {
+      const found = subjects.byId(props.subjectId)
+      if (found === undefined || academy.value === null) return undefined
+      return found.academyId === academy.value.id ? found : undefined
+    })
+    …
+              <GradeBadge :grade="ownGrade" highlight />
+              <span class="text-sm text-slate-500">
+                {{
+                  ownGrade === null ? 'not assessed yet' : gradeLabel(ownGrade, academy?.gradeLabels)
+                }}
+              </span>
+    …
+        <section class="rounded-lg border border-slate-200 bg-white p-6">
+          <h3 class="font-semibold">Comparison</h3>
+          <p class="mb-6 text-sm text-slate-500">
+            Distribution of all assessments among the {{ academy?.studentPlural ?? 'trainees' }} –
+            anonymous.
+          </p>
+    ```
 
     Für den Plural hängen die Views einfach ein `s` an, wie in `` `${academy.subjectLabel}s` ``. Melde dich
     als `organa` an und sieh dir die Kachel an: Dort steht **„Classs"**. Das ist Absicht: Ein naiver Plural

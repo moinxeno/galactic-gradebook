@@ -27,21 +27,153 @@ flowchart TD
 
 ## The path
 
+> **If something doesn't match.** Save and look at the browser after each step. If your page
+> differs from what the text promises, run `scripts/compare.sh 16` in the tutorial repository: it
+> opens each file that differs next to the snapshot, yours on the left. Only if you're completely
+> stuck, copy a single file with `scripts/compare.sh 16 --copy src/App.vue`. More in
+> [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
+
 1. **Take stock before you build.** Go through your views and write down what appears more than twice.
    Something that appears only once should not become a base component. Trying to generalise everything
    is exactly where many component libraries go wrong.
 
 2. **Create `BaseButton`** with the props `variant` (`primary`, `secondary` or `ghost`), `block` and
    `type`. Every attribute that you do not declare as a prop is passed on to the root element
-   automatically, so you do not need to forward `disabled`, `aria-*` or `@click` yourself.
+   automatically, so you do not need to forward `disabled`, `aria-*` or `@click` yourself. Create the folder `src/components/base/` and write the file `src/components/base/BaseButton.vue`:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/BaseButton.vue -->
+   ```vue
+   <script setup lang="ts">
+   /**
+    * A button with a few fixed variants.
+    *
+    * The point of a base component like this: the design decisions (colors,
+    * spacing, focus ring) live here exactly once, not 40 times as a chain of
+    * utility classes in the views.
+    *
+    * Anything not declared as a prop (`disabled`, `aria-*`, `@click`, ...) falls through to
+    * the root element on its own - "attribute fallthrough".
+    */
+   type Variant = 'primary' | 'secondary' | 'ghost'
+
+   const {
+     variant = 'primary',
+     type = 'button',
+     block = false,
+   } = defineProps<{
+     variant?: Variant
+     type?: 'button' | 'submit' | 'reset'
+     block?: boolean
+   }>()
+
+   const VARIANT_CLASSES: Record<Variant, string> = {
+     primary: 'bg-slate-800 text-white shadow-sm hover:bg-slate-700',
+     secondary: 'bg-white text-slate-900 ring-1 ring-slate-300 hover:bg-slate-100',
+     ghost: 'text-slate-600 hover:bg-slate-100',
+   }
+   </script>
+
+   <template>
+     <button
+       :type="type"
+       class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+       :class="[VARIANT_CLASSES[variant], block && 'w-full']"
+     >
+       <!-- The default slot makes the button universal: text, icon + text, anything. -->
+       <slot />
+     </button>
+   </template>
+   ```
 
 3. **Create `BaseCard`** with `title`, `subtitle`, a default slot and a named slot `#header` for buttons
    in the top right corner. Unlike a prop, a slot lets the parent hand over markup and not just text.
-   Check `$slots.header`, so that the header disappears completely when nobody fills it.
+   Check `$slots.header`, so that the header disappears completely when nobody fills it. In `src/components/base/BaseCard.vue`:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/BaseCard.vue -->
+   ```vue
+   <script setup lang="ts">
+   defineProps<{
+     title?: string
+     subtitle?: string
+   }>()
+   </script>
+
+   <template>
+     <section class="rounded-lg bg-white ring-1 ring-slate-200">
+       <!--
+         Check `$slots.header` so the header disappears entirely when nobody
+         fills it - otherwise an empty box with a border would stay behind.
+       -->
+       <header
+         v-if="title || $slots.header"
+         class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4"
+       >
+         <div>
+           <h2 v-if="title" class="text-base font-semibold">{{ title }}</h2>
+           <p v-if="subtitle" class="mt-0.5 text-sm text-slate-500">{{ subtitle }}</p>
+         </div>
+         <!-- A named slot: room for buttons at the top right of the card. -->
+         <slot name="header" />
+       </header>
+
+       <div class="p-5">
+         <slot />
+       </div>
+     </section>
+   </template>
+   ```
 
 4. **Create `BaseInput`** with `label`, `error` and `defineModel<string>()`. The `<label>` with its
    `for` and `id` belongs here, so you never have to write it by hand again. The component also connects
-   the input to its error message with `aria-describedby`, using an ID from `useId()`.
+   the input to its error message with `aria-describedby`, using an ID from `useId()`. In `src/components/base/BaseInput.vue`:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/BaseInput.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { useId } from 'vue'
+
+   /**
+    * A text field with a label and an error message.
+    *
+    * `defineModel()` is the short form of "prop `modelValue` + event
+    * `update:modelValue`". That makes `v-model` work on this component just like
+    * on a native <input>.
+    */
+   const model = defineModel<string>({ required: true })
+
+   defineProps<{
+     label: string
+     type?: 'text' | 'password'
+     placeholder?: string
+     autocomplete?: string
+     error?: string | null
+   }>()
+
+   // `useId()` returns an ID that is unique in the document. Hand-picked IDs
+   // collide as soon as the same component appears twice on a page - and then
+   // the <label> points at the wrong field.
+   const inputId = useId()
+   const errorId = useId()
+   </script>
+
+   <template>
+     <div>
+       <label :for="inputId" class="block text-sm font-medium">{{ label }}</label>
+       <input
+         :id="inputId"
+         v-model="model"
+         :type="type ?? 'text'"
+         :placeholder="placeholder"
+         :autocomplete="autocomplete"
+         :aria-invalid="Boolean(error)"
+         :aria-describedby="error ? errorId : undefined"
+         class="mt-1 block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm ring-1 placeholder:text-slate-400 focus:ring-2 focus:ring-sky-600 focus:outline-none"
+         :class="error ? 'ring-red-500' : 'ring-slate-300'"
+       />
+       <p v-if="error" :id="errorId" class="mt-1 text-sm text-red-600">{{ error }}</p>
+     </div>
+   </template>
+   ```
 
 5. **Create `BaseTable`.** A component can even have type parameters:
 
@@ -53,17 +185,179 @@ flowchart TD
    ```
 
    Whether you go that far or settle for a component with a `#head` slot and a free default slot is a
-   matter of taste. The snapshot does the latter.
+   matter of taste. The snapshot does the latter. In `src/components/base/BaseTable.vue`:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/BaseTable.vue -->
+   ```vue
+   <script setup lang="ts">
+   /**
+    * A thin frame around a <table>: it only takes care of borders, spacing, and
+    * making the table scroll *within itself* on narrow screens instead of
+    * widening the whole page.
+    *
+    * The content comes entirely through slots - the component knows nothing
+    * about grades or trainees, and that's what makes it reusable.
+    */
+   </script>
+
+   <template>
+     <div class="-mx-5 overflow-x-auto px-5">
+       <table class="w-full min-w-lg border-collapse text-left text-sm">
+         <thead class="text-slate-500">
+           <tr class="border-b border-slate-300">
+             <slot name="head" />
+           </tr>
+         </thead>
+         <tbody class="divide-y divide-slate-200">
+           <slot />
+         </tbody>
+       </table>
+     </div>
+   </template>
+   ```
 
 6. **Build `BaseDialog` on the native `<dialog>` element** instead of using a library. The element
    already provides what is hard to get right: focus stays inside the dialog, the Escape key closes it,
    there is a backdrop, and the rest of the page is made inert. What remains is to connect
    `showModal()` and `close()` to a `defineModel<boolean>()`, as shown in
-   [Components](../concepts/05-components.md#a-modal-without-a-library-the-native-dialog).
+   [Components](../concepts/05-components.md#a-modal-without-a-library-the-native-dialog). In `src/components/base/BaseDialog.vue`:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/BaseDialog.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { useTemplateRef, watch } from 'vue'
+
+   /**
+    * A modal window built on the native <dialog> element.
+    *
+    * `showModal()` brings three things you'd otherwise rebuild by hand:
+    *   - a focus trap (Tab stays inside the window)
+    *   - Escape to close
+    *   - the dimmed backdrop, styled through ::backdrop
+    *
+    * So no home-made overlay here: the browser has been able to do this for ages.
+    */
+   const open = defineModel<boolean>({ required: true })
+
+   defineProps<{
+     title: string
+     description?: string
+   }>()
+
+   const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+
+   watch(open, (isOpen) => {
+     const element = dialog.value
+     if (element === null) return
+
+     if (isOpen) {
+       element.showModal()
+     } else if (element.open) {
+       // The `open` check prevents an endless loop: close() fires `close`, the
+       // handler sets the model to false, which triggers this watcher again.
+       element.close()
+     }
+   })
+   </script>
+
+   <template>
+     <!--
+       @close is not optional. Escape closes the window natively, without Vue
+       noticing - without this handler the model would stay `true`, and a second
+       click on the button would do nothing.
+
+       @click.self closes on a click on the backdrop: the <dialog> itself fills
+       the whole area, `.self` tells it apart from the content.
+
+       `m-auto` is not optional either: browsers centre a modal <dialog> through
+       `margin: auto`. Tailwind's preflight sets `margin: 0` on everything -
+       without m-auto the window sticks to the top left corner.
+     -->
+     <dialog
+       ref="dialog"
+       class="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] rounded-lg bg-white p-0 shadow-xl backdrop:bg-black/60"
+       :aria-label="title"
+       @close="open = false"
+       @click.self="open = false"
+     >
+       <header class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+         <div class="min-w-0">
+           <h2 class="text-base font-semibold">{{ title }}</h2>
+           <p v-if="description" class="mt-0.5 text-sm text-slate-500">{{ description }}</p>
+         </div>
+         <button
+           type="button"
+           class="-mr-1 shrink-0 rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100"
+           aria-label="Close"
+           @click="open = false"
+         >
+           ×
+         </button>
+       </header>
+
+       <!-- With many entries the content scrolls, not the page behind it. -->
+       <div class="max-h-[60vh] overflow-y-auto p-5">
+         <slot />
+       </div>
+     </dialog>
+   </template>
+   ```
+
+   **Try it:** once the sign-in screen uses the dialog (step 8), open it, press <kbd>Tab</kbd> several times
+   and then <kbd>Esc</kbd>. The focus never leaves the dialog, and Escape closes it. You did not write a
+   line of code for either.
 
 7. **Create `BaseBadge`** with a `tone` of `success`, `warning` or `neutral`, and move **`EmptyState`**
-   from `components/`, where [chapter 13](13-trainee-dashboard.md) left it, into `components/base/`. It
-   belongs there now that it is used in more than one place.
+   from `components/`, where [chapter 13](13-trainee-dashboard.md) left it, into `components/base/`. It belongs there now that it is used in more than one place. In `src/components/base/BaseBadge.vue`:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/BaseBadge.vue -->
+   ```vue
+   <script setup lang="ts">
+   type Tone = 'neutral' | 'success' | 'warning'
+
+   const { tone = 'neutral' } = defineProps<{ tone?: Tone }>()
+
+   const TONE_CLASSES: Record<Tone, string> = {
+     neutral: 'bg-slate-100 text-slate-600',
+     success: 'bg-emerald-50 text-emerald-700',
+     warning: 'bg-amber-50 text-amber-700',
+   }
+   </script>
+
+   <template>
+     <span
+       class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap"
+       :class="TONE_CLASSES[tone]"
+     >
+       <slot />
+     </span>
+   </template>
+   ```
+
+   The moved file `src/components/base/EmptyState.vue` has the same content as before. Move it with your editor and check that it matches:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/base/EmptyState.vue -->
+   ```vue
+   <script setup lang="ts">
+   defineProps<{
+     title: string
+     description?: string
+   }>()
+   </script>
+
+   <template>
+     <div class="px-4 py-12 text-center">
+       <p class="text-sm font-medium text-slate-800">{{ title }}</p>
+       <p v-if="description" class="mx-auto mt-1 max-w-md text-sm text-slate-500">
+         {{ description }}
+       </p>
+       <!-- Room for an action, e.g. a link back. Empty if nobody fills it. -->
+       <div class="mt-4">
+         <slot />
+       </div>
+     </div>
+   </template>
+   ```
 
 8. **Rebuild the views, one at a time.** Start with `NotFoundView`, then the subject list, where the
    progress becomes a `BaseBadge` with text **and** colour. In the assessment form, the four buttons
@@ -72,8 +366,358 @@ flowchart TD
    the card into a `BaseDialog`. The sign-out button in `AppNav` becomes a
    `BaseButton variant="ghost"`.
 
-   Click through each view after you have converted it. If a view cannot be converted cleanly, the
-   base component is usually too narrowly designed, and the view is not at fault.
+   Click through each view after you have converted it. If a view cannot be converted cleanly, the base component is usually too narrowly designed, and the view is not at fault.
+
+   The changes, file by file. The `NotFoundView`:
+
+   <!-- from: tutorial/steps/16-base-components/src/views/NotFoundView.vue -->
+   ```vue
+   <script setup lang="ts">
+   import { RouterLink } from 'vue-router'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import EmptyState from '@/components/base/EmptyState.vue'
+   </script>
+
+   <template>
+     <BaseCard>
+       <EmptyState title="Page not found" description="There is nothing at this address.">
+         <RouterLink :to="{ name: 'home' }" class="text-sm font-medium text-sky-700 hover:underline">
+           Go to start
+         </RouterLink>
+       </EmptyState>
+     </BaseCard>
+   </template>
+   ```
+
+   The subject list:
+
+   <!-- from: tutorial/steps/16-base-components/src/views/lecturer/SubjectListView.vue -->
+   ```vue
+   import { useGradesStore } from '@/stores/grades'
+   import { average, formatAverage } from '@/lib/grades'
+   import BaseBadge from '@/components/base/BaseBadge.vue'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import BaseTable from '@/components/base/BaseTable.vue'
+   …
+       </div>
+
+       <BaseCard :title="`${academy.subjectLabel}s`" subtitle="Pick one to record assessments.">
+         <BaseTable>
+           <template #head>
+             <th class="py-2 pr-4 font-medium">{{ academy.subjectLabel }}</th>
+             <th class="py-2 pr-4 font-medium">Semester</th>
+             <th class="py-2 pr-4 font-medium">Progress</th>
+             <th class="py-2 pr-4 text-right font-medium">Ø</th>
+             <th class="py-2"><span class="sr-only">Action</span></th>
+           </template>
+
+           <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
+   …
+             </td>
+             <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+             <td class="py-3 pr-4">
+               <!-- Text plus color: the state must never be told by color alone. -->
+               <BaseBadge :tone="row.isComplete ? 'success' : 'warning'">
+                 {{ row.graded }} / {{ studentCount }}
+               </BaseBadge>
+             </td>
+   …
+             </td>
+           </tr>
+         </BaseTable>
+       </BaseCard>
+     </div>
+   ```
+
+   The assessment form:
+
+   <!-- from: tutorial/steps/16-base-components/src/views/lecturer/GradeEntryView.vue -->
+   ```vue
+   import { useGradeStats } from '@/composables/useGradeStats'
+   import { useRandomGrades } from '@/composables/useRandomGrades'
+   import BaseBadge from '@/components/base/BaseBadge.vue'
+   import BaseButton from '@/components/base/BaseButton.vue'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import BaseTable from '@/components/base/BaseTable.vue'
+   import EmptyState from '@/components/base/EmptyState.vue'
+   …
+
+   <template>
+     <BaseCard v-if="subject === undefined">
+       <EmptyState
+         title="Subject not found"
+         :description="`There is nothing here with the ID «${subjectId}».`"
+       >
+         <RouterLink
+           :to="{ name: 'lecturer-subjects' }"
+           class="text-sm font-medium text-sky-700 hover:underline"
+         >
+           Back to the overview
+         </RouterLink>
+       </EmptyState>
+     </BaseCard>
+   …
+           class="text-sm text-slate-500 hover:underline"
+         >
+           ← All {{ academy?.subjectLabel ?? 'subject' }}s
+         </RouterLink>
+   …
+       </div>
+
+       <BaseCard
+         title="Record grades"
+         subtitle="Values from 1 to 5. An empty field = not assessed yet."
+       >
+         <template #header>
+           <div class="flex flex-wrap gap-2">
+             <BaseButton variant="secondary" @click="fillRandom">Fill at random</BaseButton>
+             <BaseButton variant="ghost" @click="clearAll">Clear</BaseButton>
+             <BaseButton variant="ghost" :disabled="!isDirty" @click="loadDraft">Discard</BaseButton>
+             <BaseButton :disabled="!isDirty" @click="save">Save</BaseButton>
+           </div>
+         </template>
+
+         <p v-if="isDirty" class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+           Unsaved changes.
+         </p>
+         <p
+           v-else-if="savedAt"
+           class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+         >
+           Saved at {{ savedAt.toLocaleTimeString() }}.
+         </p>
+
+         <BaseTable>
+           <template #head>
+             <th class="py-2 pr-4 font-medium">{{ academy?.studentLabel ?? 'Trainee' }}</th>
+             <th class="py-2 pr-4 font-medium">Matriculation no.</th>
+             <th class="py-2 text-right font-medium">Grade</th>
+           </template>
+
+           <tr v-for="student in roster" :key="student.id">
+             <td class="py-2 pr-4">{{ student.lastName }}, {{ student.firstName }}</td>
+             <td class="py-2 pr-4 text-slate-500 tabular-nums">{{ student.matriculationNumber }}</td>
+             <td class="py-2 text-right">
+               <!--
+                 `v-model` written out in its two halves. The reason is the type:
+                 draft[id] may be `undefined` according to TypeScript
+                 (noUncheckedIndexedAccess), but GradeInput wants `Grade | null`.
+                 With the two halves the value can be normalised on the way in.
+               -->
+               <GradeInput
+                 :model-value="draft[student.id] ?? null"
+                 :label="`Assessment for ${student.firstName} ${student.lastName}`"
+                 @update:model-value="(value) => (draft[student.id] = value)"
+               />
+             </td>
+           </tr>
+         </BaseTable>
+
+         <div class="mt-4 flex flex-wrap gap-2">
+           <BaseBadge v-for="grade in GRADES" :key="grade">
+             {{ grade }}: {{ stats.distribution.value[grade] }}×
+           </BaseBadge>
+         </div>
+       </BaseCard>
+     </div>
+   ```
+
+   The dashboard:
+
+   <!-- from: tutorial/steps/16-base-components/src/views/student/DashboardView.vue -->
+   ```vue
+   import { useGradeStats } from '@/composables/useGradeStats'
+   import { formatAverage, gradeLabel } from '@/lib/grades'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import BaseTable from '@/components/base/BaseTable.vue'
+   import EmptyState from '@/components/base/EmptyState.vue'
+   …
+       </div>
+
+       <BaseCard
+         title="My assessments"
+         :subtitle="`Pick one to compare yourself with the other ${academy?.studentPlural ?? 'trainees'}.`"
+       >
+   …
+         />
+
+         <BaseTable v-else>
+           <template #head>
+             <th class="py-2 pr-4 font-medium">{{ academy?.subjectLabel }}</th>
+             <th class="py-2 pr-4 font-medium">Semester</th>
+             <th class="py-2 pr-4 font-medium">Grade</th>
+             <th class="py-2 pr-4 font-medium">Rating</th>
+             <th class="py-2"><span class="sr-only">Action</span></th>
+           </template>
+
+           <tr v-for="row in rows" :key="row.subject.id" class="hover:bg-slate-50">
+             <td class="py-3 pr-4">
+               <div class="font-medium">{{ row.subject.name }}</div>
+               <div class="text-xs text-slate-500">
+                 {{ row.subject.shortName }} · {{ row.subject.ects }} ECTS
+               </div>
+             </td>
+             <td class="py-3 pr-4 text-slate-500 tabular-nums">{{ row.subject.semester }}</td>
+             <td class="py-3 pr-4"><GradeBadge :grade="row.grade" /></td>
+             <td class="py-3 pr-4 text-slate-500">
+               {{
+                 row.grade === null ? 'not assessed yet' : gradeLabel(row.grade, academy?.gradeLabels)
+               }}
+             </td>
+             <td class="py-3 text-right">
+               <RouterLink
+                 :to="{ name: 'student-subject', params: { subjectId: row.subject.id } }"
+                 class="font-medium text-sky-700 hover:underline"
+               >
+                 Compare
+               </RouterLink>
+             </td>
+           </tr>
+         </BaseTable>
+       </BaseCard>
+     </div>
+   ```
+
+   The comparison:
+
+   <!-- from: tutorial/steps/16-base-components/src/views/student/SubjectMirrorView.vue -->
+   ```vue
+   import { useGradeStats } from '@/composables/useGradeStats'
+   import { formatAverage, gradeLabel } from '@/lib/grades'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import EmptyState from '@/components/base/EmptyState.vue'
+   …
+
+   <template>
+     <BaseCard v-if="subject === undefined">
+   …
+         </RouterLink>
+       </EmptyState>
+     </BaseCard>
+   …
+
+       <div class="grid gap-4 sm:grid-cols-4">
+         <div class="rounded-lg bg-white p-4 ring-1 ring-slate-200">
+   …
+       </div>
+
+       <BaseCard
+         title="Comparison"
+         :subtitle="`Distribution of all assessments among the ${academy?.studentPlural ?? 'trainees'} – anonymous.`"
+       >
+   …
+           :own-grade="ownGrade"
+         />
+       </BaseCard>
+     </div>
+   ```
+
+   The sign-in screen:
+
+   <!-- from: tutorial/steps/16-base-components/src/views/LoginView.vue -->
+   ```vue
+   import { homeRouteFor } from '@/router'
+   import type { AcademyId } from '@/types/domain'
+   import BaseButton from '@/components/base/BaseButton.vue'
+   import BaseCard from '@/components/base/BaseCard.vue'
+   import BaseDialog from '@/components/base/BaseDialog.vue'
+   import BaseInput from '@/components/base/BaseInput.vue'
+   …
+             v-for="academy in academies.all()"
+             :key="academy.id"
+             class="flex cursor-pointer flex-col rounded-lg bg-white p-4"
+             :class="
+               selectedAcademyId === academy.id
+                 ? 'ring-2 ring-sky-600'
+                 : 'ring-1 ring-slate-200 hover:bg-slate-50'
+   …
+       </fieldset>
+
+       <div class="mx-auto max-w-md">
+         <BaseCard title="Sign in" subtitle="Username and password are both the last name.">
+           <!--
+             A real <form> with @submit.prevent instead of a button with @click:
+             only then does Enter in a field work, and password managers
+             recognise it.
+           -->
+           <form class="space-y-4" @submit.prevent="handleSubmit">
+             <BaseInput
+               v-model="username"
+               label="Username"
+               autocomplete="username"
+               placeholder="e.g. yoda"
+               @update:model-value="auth.clearError()"
+             />
+             <BaseInput
+               v-model="password"
+               label="Password"
+               type="password"
+               autocomplete="current-password"
+               :error="error"
+             />
+             <BaseButton type="submit" block>Sign in</BaseButton>
+           </form>
+
+           <div class="mt-4 border-t border-slate-200 pt-4">
+             <BaseButton variant="secondary" block @click="accountsOpen = true">
+               Show accounts of {{ selectedAcademy.shortName }}
+             </BaseButton>
+           </div>
+         </BaseCard>
+   ```
+
+   <!-- from: tutorial/steps/16-base-components/src/views/LoginView.vue -->
+   ```vue
+         <p class="mt-6 text-center text-xs text-slate-500">
+           All assessments live in this browser only.
+           <button type="button" class="underline hover:text-slate-800" @click="resetData">
+             Reset demo data
+           </button>
+         </p>
+       </div>
+
+       <BaseDialog
+         v-model="accountsOpen"
+         :title="`Accounts — ${selectedAcademy.name}`"
+         description="Picking one fills in username and password. Both are the last name, lowercased."
+       >
+         <ul class="divide-y divide-slate-200">
+           <li v-for="entry in accounts" :key="entry.id">
+             <button
+               type="button"
+               class="flex w-full items-center justify-between gap-4 py-2.5 text-left text-sm hover:text-sky-700"
+               @click="pickLogin(entry.login)"
+             >
+               <span class="min-w-0 truncate" :class="entry.isLecturer && 'font-medium'">
+                 {{
+                   entry.isLecturer ? `${entry.name} (${selectedAcademy.lecturerLabel})` : entry.name
+                 }}
+               </span>
+               <code class="shrink-0 font-mono text-xs text-slate-500">{{ entry.login }}</code>
+             </button>
+           </li>
+         </ul>
+       </BaseDialog>
+     </div>
+   ```
+
+   And the navigation:
+
+   <!-- from: tutorial/steps/16-base-components/src/components/AppNav.vue -->
+   ```vue
+   import { signOut } from '@/router'
+   import { useAuthStore } from '@/stores/auth'
+   import BaseButton from '@/components/base/BaseButton.vue'
+   …
+           <RouterLink
+             :to="isLecturer ? { name: 'lecturer-subjects' } : { name: 'student-dashboard' }"
+             class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100"
+   …
+             <span v-if="academy" class="text-slate-400">· {{ academy.shortName }}</span>
+           </span>
+           <BaseButton variant="ghost" @click="signOut">Sign out</BaseButton>
+         </div>
+   ```
 
 ### Polish
 
