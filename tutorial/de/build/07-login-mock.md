@@ -43,7 +43,9 @@ flowchart TD
    Weil der `ref` auf der obersten Ebene eines Moduls steht und nicht in einer Funktion, gibt es ihn
    genau einmal, und jede Datei, die ihn importiert, sieht denselben Wert. Dieser Unterschied zwischen
    einem `ref` auf Modulebene und einem in einer Funktion ist kein nebensächliches Detail. In
-   [Kapitel 18](18-academy-themes.md) begegnet er dir wieder.
+   [Kapitel 18](18-academy-themes.md) begegnet er dir wieder; der
+   [Spickzettel → Zustand im Composable](../lookup/cheatsheet.md#zustand-im-composable-eigener-oder-geteilter)
+   zeigt beide Varianten in drei Zeilen.
 
 2. **Lege `src/views/LoginView.vue` an** mit einem echten `<form>`, zwei `<input>`-Feldern und einem
    Submit-Button. Das Folgende zeigt das Skript und das nackte Gerüst; die vollständige Datei mit ihren

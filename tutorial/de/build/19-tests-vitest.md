@@ -51,7 +51,8 @@ flowchart TD
    - Nimm `coverage` in `.gitignore` auf.
 
    Die Tests liegen neben dem Code, den sie prüfen, in Ordnern namens `__tests__/`, zum Beispiel
-   `src/lib/__tests__/grades.spec.ts`.
+   `src/lib/__tests__/grades.spec.ts`. Matcher und Mount-Helfer, die du brauchst, stehen im
+   [Spickzettel → Vitest](../lookup/cheatsheet.md#vitest).
 
 2. **Beginne mit `lib/`.** Reine Funktionen brauchen keine Vorbereitung, diese Tests laufen also schnell
    durch und geben dir Sicherheit. Interessant sind die Randfälle:

@@ -73,7 +73,7 @@ flowchart TD
 
 4. **Schreibe `src/stores/auth.ts`.** Wir verwenden einen sogenannten Setup-Store, der sich ähnlich wie
    ein Block `<script setup>` liest: Ein `ref` hält Zustand, ein `computed` leitet daraus einen Wert ab,
-   und eine gewöhnliche Funktion ändert ihn.
+   und eine gewöhnliche Funktion ändert ihn ([Spickzettel → Pinia](../lookup/cheatsheet.md#pinia)).
 
    <!-- from: tutorial/steps/08-auth-store/src/stores/auth.ts -->
    ```ts

@@ -62,7 +62,8 @@ flowchart LR
    `app.use` stellt den Router jeder Komponente zur Verfügung. `App.vue` kann nun auf die Überschrift und
    ein einziges `<RouterView />` zusammenschrumpfen. Dieses Element ist ein Platzhalter: An dieser Stelle
    rendert der Router die View, die zur aktuellen URL passt, während alles darum herum auf dem Bildschirm
-   bleibt.
+   bleibt. Routen, `meta` und Guards auf einer Seite:
+   [Spickzettel → Router](../lookup/cheatsheet.md#router).
 
 2. **Definiere die Routen.** Lege `src/router/index.ts` an. Diese Datei ist die eine Stelle, die sagt,
    welche URL welche View zeigt. Sie verwendet `createWebHistory`, wodurch du normal aussehende Pfade wie

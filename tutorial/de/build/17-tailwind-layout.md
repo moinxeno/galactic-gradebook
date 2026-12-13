@@ -32,7 +32,8 @@ flowchart TD
 
 2. **Ergänze einen `@theme`-Block in `assets/main.css`.** Alles, was du dort definierst, wird sowohl zu
    einer CSS Custom Property **als auch** zu einem Satz von Utility-Klassen. `--color-grade-1` gibt dir
-   zum Beispiel `bg-grade-1`, `text-grade-1` und weitere.
+   zum Beispiel `bg-grade-1`, `text-grade-1` und weitere
+   ([Spickzettel → Tailwind 4](../lookup/cheatsheet.md#tailwind-4)).
 
 3. **Benenne Tokens nach ihrem Zweck, nicht nach ihrer Farbe.** Verwende Namen wie `--color-surface`,
    `--color-ink`, `--color-line` und `--color-link`, nicht `--color-gray-100`. Dieser Unterschied macht

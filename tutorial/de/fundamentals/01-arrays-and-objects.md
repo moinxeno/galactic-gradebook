@@ -3,7 +3,9 @@
 Du arbeitest mit Listen über Methoden statt Schleifen und änderst Objekte, indem du sie kopierst.
 Beides tut jedes `computed` und jedes Template der App.
 
-Dazu lesen: [JavaScript-Grundlagen](../concepts/01-js-fundamentals.md).
+Dazu lesen: [JavaScript-Grundlagen](../concepts/01-js-fundamentals.md). Zum Nachschlagen:
+[Spickzettel → Arrays](../lookup/cheatsheet.md#arrays) und
+[Spickzettel → Objekte](../lookup/cheatsheet.md#objekte).
 
 ## Start
 

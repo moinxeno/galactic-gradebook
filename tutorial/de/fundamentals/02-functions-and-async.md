@@ -3,7 +3,8 @@
 Du reichst Funktionen herum, begegnest `this` dort, wo es beißt, und lässt asynchrone Arbeit
 parallel laufen.
 
-Dazu lesen: [Funktionen, Module, async](../concepts/02-js-advanced.md).
+Dazu lesen: [Funktionen, Module, async](../concepts/02-js-advanced.md). Zum Nachschlagen:
+[Spickzettel → Funktionen und async](../lookup/cheatsheet.md#funktionen-und-async).
 
 ## Start
 

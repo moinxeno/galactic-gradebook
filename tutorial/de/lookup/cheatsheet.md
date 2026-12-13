@@ -7,6 +7,8 @@ Nachschlagen, nicht lesen. Siehe auch [Befehle](commands.md) und
 
 ## JavaScript
 
+*Geübt in den [Grundlagen-Lektionen](../fundamentals/README.md), vor Kapitel 00.*
+
 <!-- example -->
 ```js
 const x = 1                  // Standard. Bindung fest, Objektinhalt trotzdem änderbar
@@ -31,6 +33,8 @@ Falsch in `if`: `false 0 -0 '' null undefined NaN`. **`[]` und `{}` sind wahr.**
 
 ### Arrays
 
+*Eingeführt in [Lektion 1 — Arrays und Objekte](../fundamentals/01-arrays-and-objects.md).*
+
 <!-- example -->
 ```js
 arr.map(x => …)              arr.filter(x => …)          arr.find(x => …)
@@ -45,6 +49,8 @@ arr.reduce((acc, x) => …, initialValue)   // Startwert nicht vergessen
 
 ### Objekte
 
+*Eingeführt in [Lektion 1 — Arrays und Objekte](../fundamentals/01-arrays-and-objects.md).*
+
 <!-- example -->
 ```js
 Object.keys/values/entries(obj)
@@ -54,6 +60,8 @@ Object.fromEntries(list.map(x => [x.id, x]))     // Index bauen
 ```
 
 ### Funktionen und async
+
+*Eingeführt in [Lektion 2 — Funktionen und async](../fundamentals/02-functions-and-async.md).*
 
 <!-- example -->
 ```js
@@ -70,6 +78,9 @@ for (const id of ids) await load(id)           // nacheinander — meist falsch
 ```
 
 ## TypeScript
+
+*Eingeführt in [Lektion 3 — Generics](../fundamentals/03-generics.md); in der App ab
+[Kapitel 04](../build/04-seed-and-types.md).*
 
 <!-- example -->
 ```ts
@@ -103,6 +114,10 @@ class Registry<T extends WithId> {
 `noUncheckedIndexedAccess`: `arr[0]` ist `T | undefined`. `obj[k] ?? fallback`.
 
 ## Vue
+
+*Eingeführt in [Kapitel 01](../build/01-first-grades.md). Props in [02](../build/02-first-component.md),
+`v-model` und Emits in [03](../build/03-raw-input.md), `defineModel` in
+[11](../build/11-grade-input.md), Slots in [16](../build/16-base-components.md).*
 
 <!-- example -->
 ```vue
@@ -146,6 +161,8 @@ v-for="s in list" :key="s.id"    <!-- key = ID, nie der Index -->
 
 ### Modal ohne Bibliothek
 
+*Eingeführt in [Kapitel 16](../build/16-base-components.md).*
+
 <!-- example -->
 ```vue
 <dialog ref="d" @close="open = false" @click.self="open = false" class="m-auto backdrop:bg-black/60">
@@ -156,6 +173,9 @@ Ersatz in `vitest.setup.ts`.
 
 ### Zustand im Composable: eigener oder geteilter?
 
+*Eingeführt in [Kapitel 07](../build/07-login-mock.md), angewendet in
+[Kapitel 18](../build/18-academy-themes.md).*
+
 <!-- example -->
 ```ts
 export function useX() { const s = ref(0); … }   // ref DRINNEN  -> je Aufruf eigener
@@ -164,6 +184,9 @@ export function useY() { return { shared } }
 ```
 
 ## Router
+
+*Eingeführt in [Kapitel 06](../build/06-router-two-views.md). `meta` und Guards in
+[09](../build/09-router-guards.md), `onBeforeRouteLeave` in [11](../build/11-grade-input.md).*
 
 <!-- example -->
 ```ts
@@ -198,6 +221,8 @@ onBeforeRouteLeave(() => isDirty.value ? confirm('Really?') : true)
 
 ## Pinia
 
+*Eingeführt in [Kapitel 08](../build/08-auth-store.md).*
+
 <!-- example -->
 ```ts
 export const useAuthStore = defineStore('auth', () => {
@@ -217,6 +242,9 @@ const { login, logout } = auth                   // Funktionen: direkt
 
 ## Composables
 
+*Eingeführt in [Kapitel 12](../build/12-localstorage-composable.md);
+`MaybeRefOrGetter` in [14](../build/14-cohort-comparison-chart.md).*
+
 <!-- example -->
 ```ts
 export function useGradeStats(source: MaybeRefOrGetter<readonly (Grade|null)[]>) {
@@ -234,6 +262,10 @@ export function useLocalStorage<T>(key: string, fallback: T): Ref<T> {
 Auf oberster Ebene aufrufen. `MaybeRefOrGetter` + `toValue`, sonst friert der Wert ein.
 
 ## Tailwind 4
+
+*Installiert in [Kapitel 00](../build/00-scaffold.md), `@theme` in
+[17](../build/17-tailwind-layout.md), Themes über ein Attribut in
+[18](../build/18-academy-themes.md).*
 
 <!-- example -->
 ```css
@@ -267,6 +299,8 @@ bg-surface text-ink        overflow-x-auto               tabular-nums    sr-only
 
 ## Mehrsprachigkeit (vue-i18n)
 
+*Eingeführt in [Kapitel 21](../build/21-i18n.md).*
+
 <!-- example -->
 ```ts
 // Dateien finden, nicht aufzaehlen - eine neue Sprache ist EINE Datei
@@ -286,6 +320,8 @@ document.documentElement.lang = 'en'  // Screenreader-Aussprache
 aller Sprachdateien und nennt fehlende beim Namen.
 
 ## Vitest
+
+*Eingeführt in [Kapitel 19](../build/19-tests-vitest.md).*
 
 <!-- example -->
 ```ts

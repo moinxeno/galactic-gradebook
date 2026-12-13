@@ -126,7 +126,8 @@ flowchart TD
    `src/assets/main.css` an, die nur eine Zeile enthält: `@import 'tailwindcss';`.
 
    Mehr braucht Tailwind 4 nicht. Es gibt **keine** `tailwind.config.js`. Legt ein Tutorial, das du im
-   Netz findest, eine an, wurde es für Version 3 geschrieben.
+   Netz findest, eine an, wurde es für Version 3 geschrieben. Das Wichtigste auf einer Seite:
+   [Spickzettel → Tailwind 4](../lookup/cheatsheet.md#tailwind-4).
 
 9. **Verbinde alles miteinander.** Ändere `src/main.ts` so, dass es die neue CSS-Datei anstelle der
    gelöschten `style.css` importiert, und kürze `src/App.vue` auf eine Überschrift. Beide Dateien findest

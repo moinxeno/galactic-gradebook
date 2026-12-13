@@ -59,7 +59,8 @@ flowchart TD
    schon mit, was schwer richtig zu machen ist: Der Fokus bleibt im Dialog, die Escape-Taste schließt ihn,
    es gibt einen Hintergrund, und der Rest der Seite wird unbedienbar. Es bleibt, `showModal()` und `close()`
    mit einem `defineModel<boolean>()` zu verbinden, wie unter
-   [Komponenten](../concepts/05-components.md#ein-modal-ohne-bibliothek-das-native-dialog) gezeigt.
+   [Komponenten](../concepts/05-components.md#ein-modal-ohne-bibliothek-das-native-dialog) gezeigt. Die Kurzfassung:
+   [Spickzettel → Modal ohne Bibliothek](../lookup/cheatsheet.md#modal-ohne-bibliothek).
 
 7. **Lege `BaseBadge` an** mit einem `tone` von `success`, `warning` oder `neutral` und verschiebe
    **`EmptyState`** aus `components/`, wo [Kapitel 13](13-trainee-dashboard.md) es gelassen hat, nach

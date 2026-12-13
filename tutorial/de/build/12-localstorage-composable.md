@@ -12,7 +12,7 @@ abgemeldet, und die Noten stehen wieder auf den Beispieldaten.
 
 Du schreibst ein *Composable*, eine wiederverwendbare Funktion, die reaktive Logik bündelt, namens
 `useLocalStorage<T>`. Es hält einen Wert im Speicher des Browsers, und diese **eine** Funktion bedient
-beide Stores.
+beide Stores. Das Muster auf einer Seite: [Spickzettel → Composables](../lookup/cheatsheet.md#composables).
 
 ```mermaid
 flowchart TD

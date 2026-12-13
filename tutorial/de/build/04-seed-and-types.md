@@ -62,7 +62,8 @@ flowchart TD
    `type-check` schlägt fehl, oder umgekehrt. Wenn du ohnehin in `tsconfig.app.json` bist, ergänze auch
    `"noUncheckedIndexedAccess": true`. Mit dieser Option behandelt TypeScript `list[i]` und `record[key]`
    als *möglicherweise `undefined`*, was der Wahrheit entspricht, und zwingt dich, diesen Fall zu
-   behandeln. Die Seite [TypeScript](../concepts/03-typescript.md) erklärt die Option.
+   behandeln. Die Seite [TypeScript](../concepts/03-typescript.md) erklärt die Option, und der
+   [Spickzettel → TypeScript](../lookup/cheatsheet.md#typescript) zeigt die Syntax, die ab hier vorkommt.
 
 2. **Beschreibe die Daten in `src/types/domain.ts`.** Diese Typen sind der Kern der Anwendung. Eine
    Akademie enthalten sie noch **nicht**:

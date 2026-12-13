@@ -3,7 +3,8 @@
 Du schreibst Funktionen und eine Klasse, die mit vielen Typen arbeiten und trotzdem wissen,
 welchen sie gerade haben.
 
-Dazu lesen: [TypeScript](../concepts/03-typescript.md).
+Dazu lesen: [TypeScript](../concepts/03-typescript.md). Zum Nachschlagen:
+[Spickzettel → TypeScript](../lookup/cheatsheet.md#typescript).
 
 ## Start
 

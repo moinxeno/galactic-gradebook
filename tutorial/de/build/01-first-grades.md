@@ -42,7 +42,8 @@ flowchart TD
    eine Folge, die in der ersten Woche fast alle verwirrt: Innerhalb von `<script setup>` erreichst du
    das Array über `grades.value`, im Template schreibst du dagegen einfach `grades`, weil Vue Refs dort
    für dich auspackt. Klingt das seltsam, erklärt die Seite
-   [Vue-Reaktivität](../concepts/04-vue-reactivity.md) es genauer.
+   [Vue-Reaktivität](../concepts/04-vue-reactivity.md) es genauer. Die Syntax auf einen Blick:
+   [Spickzettel → Vue](../lookup/cheatsheet.md#vue).
 
 2. **Leite ab, statt zu speichern.** Durchschnitt und Verteilung ergeben sich beide aus der Notenliste.
    Statt sie in eigenen Variablen abzulegen, die wir dann von Hand aktuell halten müssten, beschreiben
