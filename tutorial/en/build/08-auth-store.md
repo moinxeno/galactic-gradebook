@@ -227,58 +227,57 @@ Or in the terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/08-auth-store
 ```
 
-**11 new or changed, 1 deleted** (★ new, ✎ changed):
+**11 new or changed, 1 deleted** (🟢 new, 🟡 changed, 🔴 deleted):
 
 ```text
-.vscode/
-  extensions.json
-public/
-  favicon.svg
-src/
-  assets/
-    main.css
-  components/
-    GradeBadge.vue
-    StatTile.vue
-  data/
-    lecturers.ts  ★ new
-    seed.ts  ✎ changed
-    students.ts  ✎ changed
-    subjects.ts
-  lib/
-    grades.ts
-    strings.ts  ★ new
-  router/
-    index.ts
-  stores/
-    auth.ts  ★ new
-  types/
-    domain.ts  ✎ changed
-  views/
-    lecturer/
-      GradeEntryView.vue
-      SubjectListView.vue
-    LoginView.vue  ✎ changed
-  App.vue  ✎ changed
-  main.ts  ✎ changed
-.editorconfig
-.gitattributes
-.gitignore
-.oxlintrc.json
-.prettierrc.json
-eslint.config.ts
-index.html
-package-lock.json  ✎ changed  (generated)
-package.json  ✎ changed
-tsconfig.app.json
-tsconfig.json
-tsconfig.node.json
-vite.config.ts
+   .vscode/
+     extensions.json
+   public/
+     favicon.svg
+   src/
+     assets/
+       main.css
+     components/
+       GradeBadge.vue
+       StatTile.vue
+     data/
+🟢     lecturers.ts  new
+🟡     seed.ts  changed
+🟡     students.ts  changed
+       subjects.ts
+     lib/
+       grades.ts
+🟢     strings.ts  new
+     router/
+       index.ts
+🟢   stores/  new
+🟢     auth.ts  new
+     types/
+🟡     domain.ts  changed
+     views/
+       lecturer/
+         GradeEntryView.vue
+         SubjectListView.vue
+🟡     LoginView.vue  changed
+🟡   App.vue  changed
+🟡   main.ts  changed
+🔴   session.ts  deleted
+   .editorconfig
+   .gitattributes
+   .gitignore
+   .oxlintrc.json
+   .prettierrc.json
+   eslint.config.ts
+   index.html
+🟡 package-lock.json  changed  (generated)
+🟡 package.json  changed
+   tsconfig.app.json
+   tsconfig.json
+   tsconfig.node.json
+   vite.config.ts
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.
-
-**Deleted:** `src/session.ts`
 
 <details><summary><code>src/data/lecturers.ts</code> — new</summary>
 

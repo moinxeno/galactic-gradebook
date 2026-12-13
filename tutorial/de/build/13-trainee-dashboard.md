@@ -145,63 +145,63 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/13-trainee-dashboard
 ```
 
-**5 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
+**5 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
 
 ```text
-.vscode/
-  extensions.json
-public/
-  favicon.svg
-src/
-  assets/
-    main.css
-  components/
-    AppNav.vue  ✎ geändert
-    EmptyState.vue  ★ neu
-    GradeBadge.vue
-    GradeInput.vue
-    StatTile.vue
-  composables/
-    useLocalStorage.ts
-    useRandomGrades.ts
-  data/
-    lecturers.ts
-    seed.ts
-    students.ts
-    subjects.ts
-  lib/
-    grades.ts
-    strings.ts
-  router/
-    index.ts  ✎ geändert
-  stores/
-    auth.ts
-    grades.ts  ✎ geändert
-  types/
-    domain.ts
-  views/
-    lecturer/
-      GradeEntryView.vue
-      SubjectListView.vue
-    student/
-      DashboardView.vue  ★ neu
-    LoginView.vue
-    NotFoundView.vue
-  App.vue
-  main.ts
-.editorconfig
-.gitattributes
-.gitignore
-.oxlintrc.json
-.prettierrc.json
-eslint.config.ts
-index.html
-package-lock.json  (generiert)
-package.json
-tsconfig.app.json
-tsconfig.json
-tsconfig.node.json
-vite.config.ts
+   .vscode/
+     extensions.json
+   public/
+     favicon.svg
+   src/
+     assets/
+       main.css
+     components/
+🟡     AppNav.vue  geändert
+🟢     EmptyState.vue  neu
+       GradeBadge.vue
+       GradeInput.vue
+       StatTile.vue
+     composables/
+       useLocalStorage.ts
+       useRandomGrades.ts
+     data/
+       lecturers.ts
+       seed.ts
+       students.ts
+       subjects.ts
+     lib/
+       grades.ts
+       strings.ts
+     router/
+🟡     index.ts  geändert
+     stores/
+       auth.ts
+🟡     grades.ts  geändert
+     types/
+       domain.ts
+     views/
+       lecturer/
+         GradeEntryView.vue
+         SubjectListView.vue
+🟢     student/  neu
+🟢       DashboardView.vue  neu
+       LoginView.vue
+       NotFoundView.vue
+     App.vue
+     main.ts
+   .editorconfig
+   .gitattributes
+   .gitignore
+   .oxlintrc.json
+   .prettierrc.json
+   eslint.config.ts
+   index.html
+   package-lock.json  (generiert)
+   package.json
+   tsconfig.app.json
+   tsconfig.json
+   tsconfig.node.json
+   vite.config.ts
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

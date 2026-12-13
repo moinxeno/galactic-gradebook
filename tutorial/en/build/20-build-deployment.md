@@ -146,113 +146,113 @@ Or in the terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/20-build-deployment
 ```
 
-**5 new or changed, 0 deleted** (★ new, ✎ changed):
+**5 new or changed, 0 deleted** (🟢 new, 🟡 changed, 🔴 deleted):
 
 ```text
-.github/
-  workflows/
-    ci.yml  ★ new
-.vscode/
-  extensions.json
-public/
-  backgrounds/
-    empire.jpg  (binary)
-    jedi.jpg  (binary)
-    rebels.jpg  (binary)
-    sith.jpg  (binary)
-  favicon.svg
-src/
-  assets/
-    main.css
-  components/
-    __tests__/
-      BaseDialog.spec.ts
-      GradeInput.spec.ts
-    base/
-      BaseBadge.vue
-      BaseButton.vue
-      BaseCard.vue
-      BaseDialog.vue
-      BaseInput.vue
-      BaseTable.vue
-      EmptyState.vue
-    emblems/
-      EmpireEmblem.vue
-      JediEmblem.vue
-      RebelEmblem.vue
-      SithEmblem.vue
-    AcademyBanner.vue
-    AcademyEmblem.vue
-    AppNav.vue
-    GradeBadge.vue
-    GradeDistributionChart.vue
-    GradeInput.vue
-    StatTile.vue
-  composables/
-    __tests__/
-      useAcademyTheme.spec.ts
-      useGradeStats.spec.ts
-    useAcademyTheme.ts
-    useGradeStats.ts
-    useLocalStorage.ts
-    useRandomGrades.ts
-  data/
-    __tests__/
-      academies.spec.ts
-    academies.ts
-    lecturers.ts
-    seed.ts
-    students.ts
-    subjects.ts
-  lib/
-    __tests__/
-      collection.spec.ts
-      grades.spec.ts
-      strings.spec.ts
-    collection.ts
-    grades.ts
-    strings.ts
-  router/
-    index.ts
-  stores/
-    __tests__/
-      auth.spec.ts
-    auth.ts
-    grades.ts
-  types/
-    domain.ts
-  views/
-    __tests__/
-      GradeEntryView.spec.ts
-    lecturer/
-      GradeEntryView.vue
-      SubjectListView.vue
-    student/
-      DashboardView.vue
-      SubjectMirrorView.vue
-    LoginView.vue
-    NotFoundView.vue
-  App.vue
-  main.ts
-.containerignore  ★ new
-.editorconfig
-.gitattributes
-.gitignore
-.oxlintrc.json
-.prettierrc.json
-Containerfile  ★ new
-eslint.config.ts
-index.html
-nginx.conf  ★ new
-package-lock.json  (generated)
-package.json  ✎ changed
-tsconfig.app.json
-tsconfig.json
-tsconfig.node.json
-tsconfig.vitest.json
-vite.config.ts
-vitest.config.ts
-vitest.setup.ts
+🟢 .github/  new
+🟢   workflows/  new
+🟢     ci.yml  new
+   .vscode/
+     extensions.json
+   public/
+     backgrounds/
+       empire.jpg  (binary)
+       jedi.jpg  (binary)
+       rebels.jpg  (binary)
+       sith.jpg  (binary)
+     favicon.svg
+   src/
+     assets/
+       main.css
+     components/
+       __tests__/
+         BaseDialog.spec.ts
+         GradeInput.spec.ts
+       base/
+         BaseBadge.vue
+         BaseButton.vue
+         BaseCard.vue
+         BaseDialog.vue
+         BaseInput.vue
+         BaseTable.vue
+         EmptyState.vue
+       emblems/
+         EmpireEmblem.vue
+         JediEmblem.vue
+         RebelEmblem.vue
+         SithEmblem.vue
+       AcademyBanner.vue
+       AcademyEmblem.vue
+       AppNav.vue
+       GradeBadge.vue
+       GradeDistributionChart.vue
+       GradeInput.vue
+       StatTile.vue
+     composables/
+       __tests__/
+         useAcademyTheme.spec.ts
+         useGradeStats.spec.ts
+       useAcademyTheme.ts
+       useGradeStats.ts
+       useLocalStorage.ts
+       useRandomGrades.ts
+     data/
+       __tests__/
+         academies.spec.ts
+       academies.ts
+       lecturers.ts
+       seed.ts
+       students.ts
+       subjects.ts
+     lib/
+       __tests__/
+         collection.spec.ts
+         grades.spec.ts
+         strings.spec.ts
+       collection.ts
+       grades.ts
+       strings.ts
+     router/
+       index.ts
+     stores/
+       __tests__/
+         auth.spec.ts
+       auth.ts
+       grades.ts
+     types/
+       domain.ts
+     views/
+       __tests__/
+         GradeEntryView.spec.ts
+       lecturer/
+         GradeEntryView.vue
+         SubjectListView.vue
+       student/
+         DashboardView.vue
+         SubjectMirrorView.vue
+       LoginView.vue
+       NotFoundView.vue
+     App.vue
+     main.ts
+🟢 .containerignore  new
+   .editorconfig
+   .gitattributes
+   .gitignore
+   .oxlintrc.json
+   .prettierrc.json
+🟢 Containerfile  new
+   eslint.config.ts
+   index.html
+🟢 nginx.conf  new
+   package-lock.json  (generated)
+🟡 package.json  changed
+   tsconfig.app.json
+   tsconfig.json
+   tsconfig.node.json
+   tsconfig.vitest.json
+   vite.config.ts
+   vitest.config.ts
+   vitest.setup.ts
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.

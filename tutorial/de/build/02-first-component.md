@@ -214,34 +214,34 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/02-first-component
 ```
 
-**13 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
+**13 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
 
 ```text
-.vscode/
-  extensions.json  ✎ geändert
-public/
-  favicon.svg
-src/
-  assets/
-    main.css
-  components/
-    GradeBadge.vue  ★ neu
-    StatTile.vue  ★ neu
-  App.vue  ✎ geändert
-  main.ts
-.editorconfig  ★ neu
-.gitattributes  ★ neu
-.gitignore  ✎ geändert
-.oxlintrc.json  ★ neu
-.prettierrc.json  ★ neu
-eslint.config.ts  ★ neu
-index.html
-package-lock.json  ✎ geändert  (generiert)
-package.json  ✎ geändert
-tsconfig.app.json
-tsconfig.json
-tsconfig.node.json  ✎ geändert
-vite.config.ts
+   .vscode/
+🟡   extensions.json  geändert
+   public/
+     favicon.svg
+   src/
+     assets/
+       main.css
+🟢   components/  neu
+🟢     GradeBadge.vue  neu
+🟢     StatTile.vue  neu
+🟡   App.vue  geändert
+     main.ts
+🟢 .editorconfig  neu
+🟢 .gitattributes  neu
+🟡 .gitignore  geändert
+🟢 .oxlintrc.json  neu
+🟢 .prettierrc.json  neu
+🟢 eslint.config.ts  neu
+   index.html
+🟡 package-lock.json  geändert  (generiert)
+🟡 package.json  geändert
+   tsconfig.app.json
+   tsconfig.json
+🟡 tsconfig.node.json  geändert
+   vite.config.ts
 ```
 
 In geänderten Dateien sind neue Zeilen mit `+` (grün) und entfernte mit `-` (rot) markiert; alles andere ist unverändert.

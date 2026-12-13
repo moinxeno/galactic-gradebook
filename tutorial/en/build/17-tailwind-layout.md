@@ -146,76 +146,76 @@ Or in the terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/17-tailwind-layout
 ```
 
-**21 new or changed, 0 deleted** (★ new, ✎ changed):
+**21 new or changed, 0 deleted** (🟢 new, 🟡 changed, 🔴 deleted):
 
 ```text
-.vscode/
-  extensions.json
-public/
-  favicon.svg
-src/
-  assets/
-    main.css  ✎ changed
-  components/
-    base/
-      BaseBadge.vue  ✎ changed
-      BaseButton.vue  ✎ changed
-      BaseCard.vue  ✎ changed
-      BaseDialog.vue  ✎ changed
-      BaseInput.vue  ✎ changed
-      BaseTable.vue  ✎ changed
-      EmptyState.vue  ✎ changed
-    AcademyBanner.vue  ★ new
-    AppNav.vue  ✎ changed
-    GradeBadge.vue  ✎ changed
-    GradeDistributionChart.vue  ✎ changed
-    GradeInput.vue  ✎ changed
-    StatTile.vue  ✎ changed
-  composables/
-    useGradeStats.ts
-    useLocalStorage.ts
-    useRandomGrades.ts
-  data/
-    academies.ts
-    lecturers.ts
-    seed.ts
-    students.ts
-    subjects.ts
-  lib/
-    collection.ts
-    grades.ts
-    strings.ts
-  router/
-    index.ts
-  stores/
-    auth.ts
-    grades.ts
-  types/
-    domain.ts
-  views/
-    lecturer/
-      GradeEntryView.vue  ✎ changed
-      SubjectListView.vue  ✎ changed
-    student/
-      DashboardView.vue  ✎ changed
-      SubjectMirrorView.vue  ✎ changed
-    LoginView.vue  ✎ changed
-    NotFoundView.vue  ✎ changed
-  App.vue  ✎ changed
-  main.ts
-.editorconfig
-.gitattributes
-.gitignore
-.oxlintrc.json
-.prettierrc.json
-eslint.config.ts
-index.html
-package-lock.json  (generated)
-package.json
-tsconfig.app.json
-tsconfig.json
-tsconfig.node.json
-vite.config.ts
+   .vscode/
+     extensions.json
+   public/
+     favicon.svg
+   src/
+     assets/
+🟡     main.css  changed
+     components/
+       base/
+🟡       BaseBadge.vue  changed
+🟡       BaseButton.vue  changed
+🟡       BaseCard.vue  changed
+🟡       BaseDialog.vue  changed
+🟡       BaseInput.vue  changed
+🟡       BaseTable.vue  changed
+🟡       EmptyState.vue  changed
+🟢     AcademyBanner.vue  new
+🟡     AppNav.vue  changed
+🟡     GradeBadge.vue  changed
+🟡     GradeDistributionChart.vue  changed
+🟡     GradeInput.vue  changed
+🟡     StatTile.vue  changed
+     composables/
+       useGradeStats.ts
+       useLocalStorage.ts
+       useRandomGrades.ts
+     data/
+       academies.ts
+       lecturers.ts
+       seed.ts
+       students.ts
+       subjects.ts
+     lib/
+       collection.ts
+       grades.ts
+       strings.ts
+     router/
+       index.ts
+     stores/
+       auth.ts
+       grades.ts
+     types/
+       domain.ts
+     views/
+       lecturer/
+🟡       GradeEntryView.vue  changed
+🟡       SubjectListView.vue  changed
+       student/
+🟡       DashboardView.vue  changed
+🟡       SubjectMirrorView.vue  changed
+🟡     LoginView.vue  changed
+🟡     NotFoundView.vue  changed
+🟡   App.vue  changed
+     main.ts
+   .editorconfig
+   .gitattributes
+   .gitignore
+   .oxlintrc.json
+   .prettierrc.json
+   eslint.config.ts
+   index.html
+   package-lock.json  (generated)
+   package.json
+   tsconfig.app.json
+   tsconfig.json
+   tsconfig.node.json
+   vite.config.ts
 ```
 
 In changed files, lines marked `+` are new (green) and lines marked `-` are removed (red); everything else is unchanged.

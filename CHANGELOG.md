@@ -14,7 +14,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`scripts/compare.sh <chapter>`**: opens every file of your project that differs from the
   chapter's snapshot in VS Code's diff editor; `--list` and `--copy <file>` for the other two cases.
 - Changed files in "Code at the end of this chapter" are shown as a diff of the whole file
-  (`+` new, `-` removed) instead of plain code.
+  (`+` new, `-` removed) instead of plain code. The file tree marks new (🟢), changed (🟡) and
+  deleted (🔴) files and folders.
 - **Snapshots** `tutorial/steps/00-scaffold/` … `tutorial/steps/20-build-deployment/`: the complete, runnable
   project after every chapter, each with its own `package-lock.json`.
 - Every build chapter ends with **Code at the end of this chapter**: a `diff` command, the file

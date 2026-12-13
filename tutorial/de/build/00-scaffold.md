@@ -214,26 +214,26 @@ Oder im Terminal:
 diff -ru --exclude=node_modules --exclude=.git --exclude=dist --exclude=.devcontainer --exclude='README*' ~/projects/nodejs/my-gradebook tutorial/steps/00-scaffold
 ```
 
-**13 neu oder geändert, 0 gelöscht** (★ neu, ✎ geändert):
+**13 neu oder geändert, 0 gelöscht** (🟢 neu, 🟡 geändert, 🔴 gelöscht):
 
 ```text
-.vscode/
-  extensions.json  ★ neu
-public/
-  favicon.svg  ★ neu
-src/
-  assets/
-    main.css  ★ neu
-  App.vue  ★ neu
-  main.ts  ★ neu
-.gitignore  ★ neu
-index.html  ★ neu
-package-lock.json  ★ neu  (generiert)
-package.json  ★ neu
-tsconfig.app.json  ★ neu
-tsconfig.json  ★ neu
-tsconfig.node.json  ★ neu
-vite.config.ts  ★ neu
+   .vscode/
+🟢   extensions.json  neu
+   public/
+🟢   favicon.svg  neu
+   src/
+     assets/
+🟢     main.css  neu
+🟢   App.vue  neu
+🟢   main.ts  neu
+🟢 .gitignore  neu
+🟢 index.html  neu
+🟢 package-lock.json  neu  (generiert)
+🟢 package.json  neu
+🟢 tsconfig.app.json  neu
+🟢 tsconfig.json  neu
+🟢 tsconfig.node.json  neu
+🟢 vite.config.ts  neu
 ```
 
 <details><summary><code>.vscode/extensions.json</code> — neu</summary>
