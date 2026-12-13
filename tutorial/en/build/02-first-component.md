@@ -117,7 +117,7 @@ flowchart TD
    const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
    ```
 
-   The last figure needs one more `computed`, based on `distribution`. Add it below it:
+   The last figure needs one more `computed`, based on `distribution`. In `src/App.vue`, add it below `distribution`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
@@ -137,7 +137,7 @@ flowchart TD
    </script>
    ```
 
-   In the template, remove the *Add a 3* button, put the tiles above the list, and let the list render the badges. The distribution at the bottom stays, in its new place:
+   In the template of `src/App.vue`, remove the *Add a 3* button, put the tiles above the list, and let the list render the badges. The distribution at the bottom stays, in its new place:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
@@ -201,7 +201,7 @@ flowchart TD
    | `jiti` | Allows ESLint to read a configuration file written in TypeScript. |
    | `npm-run-all2` | Provides `run-s`, which runs several npm scripts one after another. |
 
-   Next, create the configuration files in the project root. Prettier first. These settings mean no semicolons, single quotes and lines of up to 100 characters:
+   Next, create the configuration files in the project root. Prettier first, in `.prettierrc.json`. These settings mean no semicolons, single quotes and lines of up to 100 characters:
 
    **★ `.prettierrc.json`** — new file
    <!-- from: tutorial/steps/02-first-component/.prettierrc.json -->
@@ -214,7 +214,7 @@ flowchart TD
    }
    ```
 
-   Then oxlint:
+   Then oxlint, in `.oxlintrc.json`:
 
    **★ `.oxlintrc.json`** — new file
    <!-- from: tutorial/steps/02-first-component/.oxlintrc.json -->
@@ -231,7 +231,7 @@ flowchart TD
    }
    ```
 
-   And ESLint, which is configured in TypeScript (that is what `jiti` is for):
+   And ESLint in `eslint.config.ts`, which is configured in TypeScript (that is what `jiti` is for):
 
    **★ `eslint.config.ts`** — new file
    <!-- from: tutorial/steps/02-first-component/eslint.config.ts -->

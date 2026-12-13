@@ -67,7 +67,7 @@ flowchart TD
    beide Richtungen synchron: Was die Nutzenden tippen, landet in der Variable, und eine Änderung der
    Variable erscheint im Feld.
 
-   Ergänze am Ende des Scripts, unter `mostCommon`, den Zustand des Feldes und die beiden Funktionen:
+   Ergänze am Ende des Scripts in `src/App.vue`, unter `mostCommon`, den Zustand des Feldes und die beiden Funktionen:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
@@ -93,7 +93,7 @@ flowchart TD
    </script>
    ```
 
-   Setze dann im Template das Formular über die Liste und verwende die ID als Schlüssel:
+   Setze dann im Template von `src/App.vue` das Formular über die Liste und verwende die ID als Schlüssel:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->

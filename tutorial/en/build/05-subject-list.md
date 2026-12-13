@@ -94,8 +94,7 @@ template are both rewritten). Type the code yourself; the text says why it looks
    ```
 
    A row of the table shows more than the subject itself, namely its progress and its average.
-   Calculate these values once in a `computed` instead of in the template, where the calculation
-   would run again every time the page is drawn:
+   Calculate these values once in a `computed` instead of in the template, where the calculation would run again every time the page is drawn. Add it to the script in `src/App.vue`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
@@ -126,7 +125,7 @@ template are both rewritten). Type the code yourself; the text says why it looks
 
 3. **Add the key figures.** The page shows the number of subjects, the number of subjects that are not
    yet fully assessed and the overall average. For the last one, `flatMap` is the right tool, because
-   it combines the grades of all subjects into one list, to which you can then apply `average`:
+   it combines the grades of all subjects into one list, to which you can then apply `average`. Add these `computed` values to the script of `src/App.vue`, below `rows`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
@@ -140,8 +139,7 @@ template are both rewritten). Type the code yourself; the text says why it looks
    ```
 
 4. **Remember the selection.** While `selectedId` is `null`, the page shows the list. Otherwise it
-   shows the grades of the chosen subject together with a button that leads back. Add this at the end
-   of the script, above `</script>`:
+   shows the grades of the chosen subject together with a button that leads back. Add this at the end of the script in `src/App.vue`, above `</script>`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
@@ -156,7 +154,7 @@ template are both rewritten). Type the code yourself; the text says why it looks
    The script is done. Until you have replaced the template in the next two steps, the page shows an
    error, because the old template still talks about `subject` and `stats`. That's expected.
 
-5. **Build the list.** Replace the whole `<template>` with the list view. We use a real `<table>` with
+5. **Build the list.** In `src/App.vue`, replace the whole `<template>` with the list view. We use a real `<table>` with
    `<thead>` and `<tbody>`, because this *is* tabular data and screen readers can then announce rows
    and columns properly. Each row needs `:key="row.subject.id"`:
 
@@ -226,8 +224,7 @@ template are both rewritten). Type the code yourself; the text says why it looks
    (`graded / total`), the average and the button. `v-if` and `v-else` sit on a `<template>` element
    here, which groups several elements without adding one of its own to the page.
 
-6. **Build the detail view.** Directly below the closing `</template>` of the list, still inside
-   `<main>`, add the second branch. It shows the grades of the chosen subject, one line per trainee,
+6. **Build the detail view.** In `src/App.vue`, directly below the closing `</template>` of the list, still inside `<main>`, add the second branch. It shows the grades of the chosen subject, one line per trainee,
    and under them how often each grade occurs:
 
    **✎ `src/App.vue`**

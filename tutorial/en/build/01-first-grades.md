@@ -57,7 +57,7 @@ flowchart TD
 
 2. **Derive, don't store.** The average and the distribution both follow from the list of grades.
    Instead of saving them in variables of their own, which we would then have to keep up to date by
-   hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does:
+   hand, we describe how to calculate them and let Vue do the rest. That is what `computed` does. In the script of `src/App.vue`, below `grades`, add:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
@@ -84,7 +84,7 @@ flowchart TD
    we start with all five grades set to zero, so that a grade nobody received still appears in the
    result.
 
-3. **Render it.** Now that the values exist, you can show them. The template needs a heading, the average, the list of grades and the distribution. Below `</script>`, write the template:
+3. **Render it.** Now that the values exist, you can show them. The template needs a heading, the average, the list of grades and the distribution. In `src/App.vue`, below `</script>`, write the template:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
@@ -134,7 +134,7 @@ flowchart TD
 
 4. **Practice `.value`.** A page that never changes cannot show you reactivity, so give it a way
    to change. The template above already has a button labelled *Add a 3*. Its click handler,
-   `addThree`, calls `grades.value.push(3)`. Write the function in the script, below `distribution`:
+   `addThree`, calls `grades.value.push(3)`. Write the function in the script of `src/App.vue`, below `distribution`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
@@ -152,8 +152,7 @@ flowchart TD
    needs `grades.value`. Put the `.value` back afterwards.
 
 5. **Add a `watch`.** Sometimes you do not want to calculate a value but to *do* something when a
-   value changes, such as saving data or writing a log message. That is the job of `watch`. Add one
-   that logs the number of grades to the console:
+   value changes, such as saving data or writing a log message. That is the job of `watch`. At the end of the script in `src/App.vue`, add one that logs the number of grades to the console:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->

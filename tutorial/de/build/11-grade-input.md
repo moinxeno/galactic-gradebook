@@ -195,7 +195,7 @@ flowchart TD
    import StatTile from '@/components/StatTile.vue'
    ```
 
-   Im Template wird das schlichte Eingabefeld in der Zeile jeder lernenden Person zur Komponente:
+   Im Template von `GradeEntryView.vue` wird das schlichte Eingabefeld in der Zeile jeder lernenden Person zur Komponente:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
@@ -296,7 +296,7 @@ flowchart TD
    Seite nur einmal aktualisieren muss. Außerdem schreibt sie in den *Draft* und nicht in den Store: Der
    Generator füllt die Felder, und du siehst dir das Ergebnis an, bevor du es bestätigst.
 
-   Ergänze neben den anderen drei einen Button mit der Beschriftung *Fill at random*:
+   Ergänze im Template von `GradeEntryView.vue` neben den anderen drei einen Button mit der Beschriftung *Fill at random*:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->

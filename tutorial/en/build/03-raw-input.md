@@ -66,7 +66,7 @@ flowchart TD
    directions: what the user types ends up in the variable, and a change to the variable appears in
    the field.
 
-   Add the state of the field and the two functions at the end of the script, below `mostCommon`:
+   Add the state of the field and the two functions at the end of the script in `src/App.vue`, below `mostCommon`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->
@@ -92,7 +92,7 @@ flowchart TD
    </script>
    ```
 
-   Then, in the template, put the form above the list and use the ID as the key:
+   Then, in the template of `src/App.vue`, put the form above the list and use the ID as the key:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/03-raw-input/src/App.vue -->

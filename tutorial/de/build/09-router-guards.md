@@ -76,7 +76,7 @@ flowchart TD
    }
    ```
 
-2. **Setze `meta` an den Routen.** `/login` bekommt `public: true`, und die Routen der Lehrenden bekommen `role: 'lecturer'`. Die Route `/` leitet jetzt auf `login` um. Die vollständige Liste der Routen sieht so aus; die letzte Route gehört zu Schritt 7:
+2. **Setze `meta` an den Routen.** `/login` bekommt `public: true`, und die Routen der Lehrenden bekommen `role: 'lecturer'`. Die Route `/` leitet jetzt auf `login` um. In `src/router/index.ts` sieht die vollständige Liste der Routen so aus; die letzte Route gehört zu Schritt 7:
 
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
@@ -128,7 +128,7 @@ flowchart TD
    Die Regel gilt für alles, und würdest du sie für jede Route wiederholen, bliebe die vergessene
    ungeschützt.
 
-   Schreibe unter den Router den Guard:
+   Schreibe in `src/router/index.ts` unter den Router den Guard:
 
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
@@ -173,7 +173,7 @@ flowchart TD
 4. **Ergänze eine Funktion `homeRouteFor(role)`** und exportiere sie. Sie beantwortet an genau einer
    Stelle, wo eine Person mit einer bestimmten Rolle nach der Anmeldung landen soll. Sowohl der Guard als
    auch `LoginView` brauchen diese Antwort. Für Lernende gibt es noch keine Views, sie landen deshalb
-   vorerst auf der Seite für unbekannte Adressen. [Kapitel 13](13-trainee-dashboard.md) behebt das. Setze die Funktion über den Guard und die Exporte ganz ans Ende der Datei:
+   vorerst auf der Seite für unbekannte Adressen. [Kapitel 13](13-trainee-dashboard.md) behebt das. Setze in `src/router/index.ts` die Funktion über den Guard und die Exporte ganz ans Ende der Datei:
 
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->
@@ -187,6 +187,8 @@ flowchart TD
      return role === 'lecturer' ? { name: 'lecturer-subjects' } : { name: 'not-found' }
    }
    ```
+
+   Weiter in derselben Datei:
 
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/09-router-guards/src/router/index.ts -->

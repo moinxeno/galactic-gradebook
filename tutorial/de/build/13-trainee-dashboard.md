@@ -45,6 +45,8 @@ flowchart TD
    import type { Grade, GradeBook, StudentId, Subject, SubjectId } from '@/types/domain'
    ```
 
+   Weiter in derselben Datei:
+
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
    ```ts
@@ -58,7 +60,7 @@ flowchart TD
    }
    ```
 
-   Ergänze dann die Funktion selbst neben `gradeOf` und nimm sie in das `return` des Stores auf:
+   Ergänze dann die Funktion selbst in `src/stores/grades.ts` neben `gradeOf` und nimm sie in das `return` des Stores auf:
 
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
@@ -75,6 +77,8 @@ flowchart TD
        }))
      }
    ```
+
+   Weiter in derselben Datei:
 
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/stores/grades.ts -->
@@ -110,6 +114,8 @@ flowchart TD
          meta: { role: 'student' },
        },
    ```
+
+   Weiter in derselben Datei:
 
    **✎ `src/router/index.ts`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/router/index.ts -->
@@ -273,6 +279,8 @@ flowchart TD
    // the value once, and the navigation would never update.
    const { currentUser, isLecturer } = storeToRefs(auth)
    ```
+
+   Weiter in derselben Datei:
 
    **✎ `src/components/AppNav.vue`**
    <!-- from: tutorial/steps/13-trainee-dashboard/src/components/AppNav.vue -->

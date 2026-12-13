@@ -58,7 +58,7 @@ flowchart TD
 
 2. **Leite ab, statt zu speichern.** Durchschnitt und Verteilung ergeben sich beide aus der Notenliste.
    Statt sie in eigenen Variablen abzulegen, die wir dann von Hand aktuell halten müssten, beschreiben
-   wir, wie sie berechnet werden, und überlassen Vue den Rest. Genau das leistet `computed`:
+   wir, wie sie berechnet werden, und überlassen Vue den Rest. Genau das leistet `computed`. Ergänze im Script von `src/App.vue` unter `grades`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
@@ -85,7 +85,7 @@ flowchart TD
    `distribution` beginnen wir mit allen fünf Noten auf null, damit auch eine Note, die niemand bekommen
    hat, im Ergebnis auftaucht.
 
-3. **Zeige die Werte an.** Jetzt, wo es die Werte gibt, kannst du sie darstellen. Das Template braucht eine Überschrift, den Durchschnitt, die Notenliste und die Verteilung. Schreibe es unter `</script>`:
+3. **Zeige die Werte an.** Jetzt, wo es die Werte gibt, kannst du sie darstellen. Das Template braucht eine Überschrift, den Durchschnitt, die Notenliste und die Verteilung. Schreibe es in `src/App.vue` unter `</script>`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
@@ -136,7 +136,7 @@ flowchart TD
 
 4. **Übe den Umgang mit `.value`.** Eine Seite, die sich nie ändert, kann dir Reaktivität nicht zeigen,
    also gib ihr eine Möglichkeit, sich zu ändern. Das Template oben hat bereits einen Button mit der Beschriftung *Add a 3*. Sein Klick-Handler
-   `addThree` ruft `grades.value.push(3)` auf. Schreibe die Funktion im Script, unter `distribution`:
+   `addThree` ruft `grades.value.push(3)` auf. Schreibe die Funktion im Script von `src/App.vue`, unter `distribution`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->
@@ -155,7 +155,7 @@ flowchart TD
 
 5. **Füge einen `watch` hinzu.** Manchmal willst du keinen Wert berechnen, sondern etwas *tun*, wenn
    sich ein Wert ändert, zum Beispiel Daten speichern oder eine Meldung protokollieren. Dafür ist `watch`
-   da. Ergänze einen, der die Anzahl der Noten in die Konsole schreibt:
+   da. Ergänze ihn am Ende des Scripts in `src/App.vue`; er schreibt die Anzahl der Noten in die Konsole:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/01-first-grades/src/App.vue -->

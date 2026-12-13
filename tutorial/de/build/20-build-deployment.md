@@ -30,7 +30,7 @@ flowchart LR
 > Datei. Mehr dazu unter [Mit einem Snapshot vergleichen](../how-to/compare-with-a-snapshot.md).
 
 1. **Teile das Build-Skript auf.** create-vite hat dir `"build": "vue-tsc -b && vite build"` gegeben, das
-   erst die Typen prüft und dann baut, eines nach dem anderen. Ersetze es durch zwei Skripte:
+   erst die Typen prüft und dann baut, eines nach dem anderen. Ersetze es im Abschnitt `scripts` von `package.json` durch zwei Skripte:
 
    **✎ `package.json`** — geändert
    <!-- from: tutorial/steps/20-build-deployment/package.json -->

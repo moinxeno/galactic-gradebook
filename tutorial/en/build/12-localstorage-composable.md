@@ -137,6 +137,8 @@ flowchart TD
    const SESSION_KEY = 'gradebook.session'
    ```
 
+   Next in the same file:
+
    **✎ `src/stores/auth.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
    ```ts
@@ -177,6 +179,8 @@ flowchart TD
    const GRADES_KEY = 'gradebook.grades'
    ```
 
+   Next in the same file:
+
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
@@ -198,7 +202,7 @@ flowchart TD
    provide the **values**, and it only accepts values that pass `isGrade`. One detail is easy to get
    wrong: "the key is missing" and "the value is `null`" mean different things. A missing key means
    that the person is new, so the value from the sample data is used. A stored `null` means that someone
-   deliberately cleared the grade, so it must stay `null`. Write `mergeWithSeed` below the store, at the end of the file:
+   deliberately cleared the grade, so it must stay `null`. Write `mergeWithSeed` below the store, at the end of `src/stores/grades.ts`:
 
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
@@ -240,7 +244,7 @@ flowchart TD
    }
    ```
 
-6. **Offer a way to reset.** Add `resetAll()` to the store (it assigns
+6. **Offer a way to reset.** Add `resetAll()` to the store in `src/stores/grades.ts` (it assigns
    `book.value = createGradeBook()`) and a modest link on the sign-in screen that asks for confirmation
    with `window.confirm`. Without it, you could never return to a clean starting state while you are developing:
 

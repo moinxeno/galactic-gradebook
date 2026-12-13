@@ -544,7 +544,7 @@ flowchart TD
    const { grade, highlight = false } = defineProps<{ grade: Grade | null; highlight?: boolean }>()
    ```
 
-   Das Badge verwendet weiterhin sein Scoped CSS aus [Kapitel 02](02-first-component.md). Ist `highlight`
+   Öffne `src/components/GradeBadge.vue`. Das Badge verwendet weiterhin sein Scoped CSS aus [Kapitel 02](02-first-component.md). Ist `highlight`
    gesetzt, ergänzt es eine Klasse `.highlight`, die einen Umriss zeichnet:
 
    **✎ `src/components/GradeBadge.vue`** — geändert

@@ -95,8 +95,7 @@ aussieht.
    ```
 
    Eine Tabellenzeile zeigt mehr als das Fach selbst, nämlich auch seinen Fortschritt und seinen
-   Durchschnitt. Berechne diese Werte einmal in einem `computed` und nicht im Template, wo die
-   Berechnung bei jedem Neuzeichnen der Seite erneut liefe:
+   Durchschnitt. Berechne diese Werte einmal in einem `computed` und nicht im Template, wo die Berechnung bei jedem Neuzeichnen der Seite erneut liefe. Ergänze es im Script von `src/App.vue`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
@@ -128,8 +127,7 @@ aussieht.
 
 3. **Ergänze die Kennzahlen.** Die Seite zeigt die Anzahl der Fächer, die Anzahl der noch nicht
    vollständig bewerteten Fächer und den Gesamtdurchschnitt. Für den letzten ist `flatMap` das richtige
-   Werkzeug, denn es verbindet die Noten aller Fächer zu einer Liste, auf die du dann `average`
-   anwenden kannst:
+   Werkzeug, denn es verbindet die Noten aller Fächer zu einer Liste, auf die du dann `average` anwenden kannst. Ergänze diese `computed`-Werte im Script von `src/App.vue`, unter `rows`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
@@ -144,7 +142,7 @@ aussieht.
 
 4. **Merke dir die Auswahl.** Solange `selectedId` den Wert `null` hat, zeigt die Seite die Liste.
    Andernfalls zeigt sie die Noten des gewählten Fachs zusammen mit einem Button, der zurückführt.
-   Ergänze das am Ende des Scripts, oberhalb von `</script>`:
+   Ergänze das am Ende des Scripts in `src/App.vue`, oberhalb von `</script>`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/05-subject-list/src/App.vue -->
@@ -159,7 +157,7 @@ aussieht.
    Das Script ist fertig. Bis du in den nächsten beiden Schritten das Template ersetzt hast, zeigt die
    Seite einen Fehler, weil das alte Template noch von `subject` und `stats` spricht. Das ist erwartet.
 
-5. **Baue die Liste.** Ersetze das gesamte `<template>` durch die Listenansicht. Wir nehmen ein echtes
+5. **Baue die Liste.** Ersetze in `src/App.vue` das gesamte `<template>` durch die Listenansicht. Wir nehmen ein echtes
    `<table>` mit `<thead>` und `<tbody>`, weil dies tatsächlich tabellarische Daten *sind* und
    Screenreader dann Zeilen und Spalten richtig ansagen können. Jede Zeile braucht
    `:key="row.subject.id"`:
@@ -230,8 +228,7 @@ aussieht.
    der Durchschnitt und der Button. `v-if` und `v-else` stehen hier an einem `<template>`-Element, das
    mehrere Elemente gruppiert, ohne selbst eines auf der Seite zu erzeugen.
 
-6. **Baue die Detailansicht.** Direkt unter dem schließenden `</template>` der Liste, noch innerhalb
-   von `<main>`, kommt der zweite Zweig. Er zeigt die Noten des gewählten Fachs, eine Zeile je
+6. **Baue die Detailansicht.** In `src/App.vue` kommt direkt unter dem schließenden `</template>` der Liste, noch innerhalb von `<main>`, der zweite Zweig. Er zeigt die Noten des gewählten Fachs, eine Zeile je
    Lernender oder Lernendem, und darunter, wie oft jede Note vorkommt:
 
    **✎ `src/App.vue`**

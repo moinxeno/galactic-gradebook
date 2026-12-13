@@ -121,7 +121,7 @@ flowchart TD
    const grades = ref([1, 3, 2, 5, 2, 4, 3, 2])
    ```
 
-   Für die letzte Kennzahl brauchst du ein weiteres `computed`, das auf `distribution` aufbaut. Ergänze es darunter:
+   Für die letzte Kennzahl brauchst du ein weiteres `computed`, das auf `distribution` aufbaut. Ergänze es in `src/App.vue` unter `distribution`:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
@@ -141,7 +141,7 @@ flowchart TD
    </script>
    ```
 
-   Entferne im Template den Button *Add a 3*, setze die Kacheln über die Liste und lass die Liste die Badges rendern. Die Verteilung unten bleibt, an ihrer neuen Stelle:
+   Entferne im Template von `src/App.vue` den Button *Add a 3*, setze die Kacheln über die Liste und lass die Liste die Badges rendern. Die Verteilung unten bleibt, an ihrer neuen Stelle:
 
    **✎ `src/App.vue`**
    <!-- from: tutorial/steps/02-first-component/src/App.vue -->
@@ -205,7 +205,7 @@ flowchart TD
    | `jiti` | Ermöglicht ESLint, eine in TypeScript geschriebene Konfiguration zu lesen. |
    | `npm-run-all2` | Stellt `run-s` bereit, das mehrere npm-Skripte nacheinander ausführt. |
 
-   Lege als Nächstes die Konfigurationsdateien im Projektwurzelverzeichnis an. Zuerst Prettier. Diese Einstellungen bedeuten: keine Semikolons, einfache Anführungszeichen und Zeilen von höchstens 100 Zeichen:
+   Lege als Nächstes die Konfigurationsdateien im Projektwurzelverzeichnis an. Zuerst Prettier, in `.prettierrc.json`. Diese Einstellungen bedeuten: keine Semikolons, einfache Anführungszeichen und Zeilen von höchstens 100 Zeichen:
 
    **★ `.prettierrc.json`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/.prettierrc.json -->
@@ -218,7 +218,7 @@ flowchart TD
    }
    ```
 
-   Dann oxlint:
+   Dann oxlint in `.oxlintrc.json`:
 
    **★ `.oxlintrc.json`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/.oxlintrc.json -->
@@ -235,7 +235,7 @@ flowchart TD
    }
    ```
 
-   Und ESLint, das in TypeScript konfiguriert wird (dafür ist `jiti` da):
+   Und ESLint in `eslint.config.ts`, das in TypeScript konfiguriert wird (dafür ist `jiti` da):
 
    **★ `eslint.config.ts`** — neue Datei
    <!-- from: tutorial/steps/02-first-component/eslint.config.ts -->

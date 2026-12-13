@@ -182,7 +182,7 @@ the way it does.
    const gradesStore = useGradesStore()
    ```
 
-3. **Create the draft.** Below the `subject` computed, delete the old `grades` computed and put the
+3. **Create the draft.** In `src/views/lecturer/GradeEntryView.vue`, below the `subject` computed, delete the old `grades` computed and put the
    draft in its place:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
@@ -207,7 +207,7 @@ the way it does.
    }
    ```
 
-4. **Add the watcher that reloads the draft.** Without it, the view is broken:
+4. **Add the watcher that reloads the draft.** Without it, the view is broken. Add it to the script of `GradeEntryView.vue`, directly below the draft:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
@@ -231,8 +231,7 @@ the way it does.
 
 5. **Derive what the view needs to know.** The metrics at the top now read the draft instead of the
    store, so you need the draft's grades as a list. The view also needs to know whether there are
-   unsaved changes. Rather than setting a flag by hand, compare the draft with the store. Add both
-   below the watcher, followed by the two functions the buttons will call:
+   unsaved changes. Rather than setting a flag by hand, compare the draft with the store. Add both to the script of `GradeEntryView.vue`, below the watcher, followed by the two functions the buttons will call:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
@@ -264,8 +263,7 @@ the way it does.
    **Try it:** remove `{ immediate: true }` from the watcher and reload the page. The form is empty,
    because nothing loads the draft before the first change. Put it back.
 
-6. **Add the key figures, the buttons and the status message.** In the template, directly below the
-   block with the subject's name and above the `<ul>`, add three things. First the two tiles, which
+6. **Add the key figures, the buttons and the status message.** In the template of `GradeEntryView.vue`, directly below the block with the subject's name and above the `<ul>`, add three things. First the two tiles, which
    now read the draft. Then three buttons, *Clear*, *Discard* and *Save*, where the last two are only
    enabled while `isDirty` is true. *Discard* simply calls `loadDraft` again. Last, a short hint that
    shows either "Unsaved changes" or "Saved at HH:MM:SS":
@@ -320,7 +318,7 @@ the way it does.
 7. **Replace the badges with input fields.** Now the list. The `v-for` no longer needs the `index`,
    because the fields are bound to the draft by trainee ID. Replace the `<GradeBadge>` line with a
    plain number input, bound directly to the draft, and let the distribution below read `draftGrades`
-   instead of `grades`. Rewrite the `<ul>` and the `<p>` below it like this:
+   instead of `grades`. In the template of `GradeEntryView.vue`, rewrite the `<ul>` and the `<p>` below it like this:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->

@@ -30,7 +30,7 @@ flowchart LR
 > [Compare with a snapshot](../how-to/compare-with-a-snapshot.md).
 
 1. **Split the build script.** create-vite gave you `"build": "vue-tsc -b && vite build"`, which checks
-   the types and then builds, one after the other. Replace it with two scripts:
+   the types and then builds, one after the other. In the `scripts` section of `package.json`, replace it with two scripts:
 
    **✎ `package.json`** — changed
    <!-- from: tutorial/steps/20-build-deployment/package.json -->

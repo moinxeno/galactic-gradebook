@@ -139,6 +139,8 @@ flowchart TD
    const SESSION_KEY = 'gradebook.session'
    ```
 
+   Weiter in derselben Datei:
+
    **✎ `src/stores/auth.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/auth.ts -->
    ```ts
@@ -179,6 +181,8 @@ flowchart TD
    const GRADES_KEY = 'gradebook.grades'
    ```
 
+   Weiter in derselben Datei:
+
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
    ```ts
@@ -200,7 +204,7 @@ flowchart TD
    Daten die **Werte** und nimmt nur Werte an, die `isGrade` bestehen. Ein Detail macht man leicht falsch:
    „Der Schlüssel fehlt" und „der Wert ist `null`" bedeuten Verschiedenes. Ein fehlender Schlüssel heißt,
    dass die Person neu ist, also gilt der Wert aus den Beispieldaten. Ein gespeichertes `null` heißt, dass
-   jemand die Note absichtlich geleert hat, also muss es `null` bleiben. Schreibe `mergeWithSeed` unter den Store, ans Ende der Datei:
+   jemand die Note absichtlich geleert hat, also muss es `null` bleiben. Schreibe `mergeWithSeed` unter den Store, ans Ende von `src/stores/grades.ts`:
 
    **✎ `src/stores/grades.ts`**
    <!-- from: tutorial/steps/12-localstorage-composable/src/stores/grades.ts -->
@@ -242,7 +246,7 @@ flowchart TD
    }
    ```
 
-6. **Biete ein Zurücksetzen an.** Ergänze `resetAll()` im Store (es weist
+6. **Biete ein Zurücksetzen an.** Ergänze `resetAll()` im Store in `src/stores/grades.ts` (es weist
    `book.value = createGradeBook()` zu) und einen unauffälligen Link auf dem Anmeldebildschirm, der mit
    `window.confirm` nachfragt. Ohne ihn kämst du während der Entwicklung nie mehr zu einem sauberen
    Ausgangsstand:

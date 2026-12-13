@@ -195,7 +195,7 @@ flowchart TD
    import StatTile from '@/components/StatTile.vue'
    ```
 
-   In the template, the plain input in the row of each student becomes the component:
+   In the template of `GradeEntryView.vue`, the plain input in the row of each student becomes the component:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->
@@ -295,7 +295,7 @@ flowchart TD
    update the page once. It also writes into the *draft* and not into the store: the generator fills the
    fields, and you look at the result before you confirm it.
 
-   Add a button labelled *Fill at random* next to the other three:
+   In the template of `GradeEntryView.vue`, add a button labelled *Fill at random* next to the other three:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/11-grade-input/src/views/lecturer/GradeEntryView.vue -->

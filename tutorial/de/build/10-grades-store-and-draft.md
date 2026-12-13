@@ -183,7 +183,7 @@ warum er so aussieht.
    const gradesStore = useGradesStore()
    ```
 
-3. **Lege den Draft an.** Lösche unter dem `computed` `subject` das alte `computed` `grades` und setze
+3. **Lege den Draft an.** Lösche in `src/views/lecturer/GradeEntryView.vue` unter dem `computed` `subject` das alte `computed` `grades` und setze
    an seine Stelle den Draft:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
@@ -208,7 +208,7 @@ warum er so aussieht.
    }
    ```
 
-4. **Ergänze den Watcher, der den Draft neu lädt.** Ohne ihn ist die View fehlerhaft:
+4. **Ergänze den Watcher, der den Draft neu lädt.** Ohne ihn ist die View fehlerhaft. Ergänze ihn im Script von `GradeEntryView.vue`, direkt unter dem Draft:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
@@ -233,8 +233,7 @@ warum er so aussieht.
 
 5. **Leite ab, was die View wissen muss.** Die Kennzahlen oben lesen nun den Draft statt des Stores,
    du brauchst also die Noten des Drafts als Liste. Außerdem muss die View wissen, ob es ungespeicherte
-   Änderungen gibt. Statt ein Flag von Hand zu setzen, vergleichst du den Draft mit dem Store. Ergänze
-   beides unter dem Watcher, danach die beiden Funktionen, die die Buttons aufrufen:
+   Änderungen gibt. Statt ein Flag von Hand zu setzen, vergleichst du den Draft mit dem Store. Ergänze beides im Script von `GradeEntryView.vue` unter dem Watcher, danach die beiden Funktionen, die die Buttons aufrufen:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->
@@ -266,8 +265,7 @@ warum er so aussieht.
    **Probier's aus:** Entferne `{ immediate: true }` aus dem Watcher und lade die Seite neu. Das
    Formular ist leer, weil vor der ersten Änderung nichts den Draft lädt. Setze es wieder ein.
 
-6. **Ergänze Kennzahlen, Buttons und Statusmeldung.** Im Template kommen direkt unter dem Block mit dem
-   Namen des Fachs und oberhalb des `<ul>` drei Dinge dazu. Zuerst die zwei Kacheln, die nun den Draft
+6. **Ergänze Kennzahlen, Buttons und Statusmeldung.** Im Template von `GradeEntryView.vue` kommen direkt unter dem Block mit dem Namen des Fachs und oberhalb des `<ul>` drei Dinge dazu. Zuerst die zwei Kacheln, die nun den Draft
    lesen. Dann drei Buttons, *Clear*, *Discard* und *Save*, von denen die letzten beiden nur aktiv sind,
    solange `isDirty` wahr ist. *Discard* ruft einfach `loadDraft` erneut auf. Zuletzt ein kurzer
    Hinweis, der entweder „Unsaved changes“ oder „Saved at HH:MM:SS“ zeigt:
@@ -322,8 +320,7 @@ warum er so aussieht.
 7. **Ersetze die Badges durch Eingabefelder.** Nun die Liste. Die `v-for`-Schleife braucht den `index`
    nicht mehr, weil die Felder über die ID der oder des Lernenden an den Draft gebunden sind. Ersetze
    die Zeile `<GradeBadge>` durch ein schlichtes Zahlenfeld, das direkt an den Draft gebunden ist, und
-   lass die Verteilung darunter `draftGrades` statt `grades` lesen. Schreibe das `<ul>` und das
-   darunterstehende `<p>` so um:
+   lass die Verteilung darunter `draftGrades` statt `grades` lesen. Schreibe im Template von `GradeEntryView.vue` das `<ul>` und das darunterstehende `<p>` so um:
 
    **✎ `src/views/lecturer/GradeEntryView.vue`**
    <!-- from: tutorial/steps/10-grades-store-and-draft/src/views/lecturer/GradeEntryView.vue -->

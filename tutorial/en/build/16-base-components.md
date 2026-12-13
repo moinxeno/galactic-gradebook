@@ -734,6 +734,8 @@ flowchart TD
          </BaseCard>
    ```
 
+   Next in the same file:
+
    **✎ `src/views/LoginView.vue`**
    <!-- from: tutorial/steps/16-base-components/src/views/LoginView.vue -->
    ```vue
